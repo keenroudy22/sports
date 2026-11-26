@@ -135,8 +135,9 @@ def build_singles(entries, football, basketball, now, football_revisions=()):
         after = {'win': ticket['winReturn'], 'loss': 0, 'push': balance}[result]
         final_game = finals[key]
         result_url = (final_game.get('sources') or {}).get('page') or final_game.get('source')
-        if not result_url and league in ('NBA', 'CBB') and final_game.get('state') == 'post':
-            # The official hoops store retains ESPN event IDs, not page URLs.
+        # The official hoops store retains ESPN event IDs rather than page URLs.
+        if (not result_url and league in ('NBA', 'CBB') and final_game.get('state') == 'post'
+                and str(final_game.get('eventId')) == event):
             sport = 'nba' if league == 'NBA' else 'mens-college-basketball'
             result_url = f'https://www.espn.com/{sport}/boxscore/_/gameId/{event}'
         if not isinstance(result_url, str) or urlsplit(result_url).scheme != 'https':
