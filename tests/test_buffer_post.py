@@ -789,6 +789,16 @@ class ScheduleTests(unittest.TestCase):
         asked = [call['variables']['id'] for call in fake.calls if 'post(input' in call['query']]
         self.assertEqual(asked[3:], ['bp-pending'], 'only the unresolved post is checked again')
 
+    def test_confirmed_public_post_survives_future_local_due_time(self):
+        now = bp.gates.PUBLIC_PLAYS_STAND_FROM
+        entry = dict(id='original', bufferPostId='provider', dueAt=(now + timedelta(minutes=10)).isoformat())
+        with mock.patch.object(bp, 'graphql', return_value={'post': {'status': 'sent'}}), \
+                mock.patch.object(bp, 'delete_post') as delete:
+            bp.cancel_closed({'original'}, {'posts': [entry]}, now, log=lambda *args: None)
+        delete.assert_not_called()
+        self.assertNotIn('cancelledAt', entry)
+        self.assertNotIn('discord', entry)
+
     def test_cancel_closed_deletes_only_future_scheduled_posts(self):
         fake = FakeBuffer()
         log_book = {'posts': [{'id': 'a', 'bufferPostId': 'bp1', 'dueAt': '2026-09-26T14:00:00Z'},

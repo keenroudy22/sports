@@ -47,6 +47,7 @@ from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parents[1]
 EASTERN = ZoneInfo('America/New_York')
+PUBLIC_PLAYS_STAND_FROM = datetime(2026, 11, 28, 13, 28, tzinfo=timezone.utc)
 # (hour, minute, weekdays or None for every day); Monday is 0, Sunday is 6. PROMPT.md's table.
 SCHEDULE = ((6, 45, None), (7, 30, (6,)), (8, 30, None), (11, 45, None), (14, 45, (6,)), (17, 30, None),
             (18, 50, (0, 3, 6)), (21, 0, None), (23, 30, None))

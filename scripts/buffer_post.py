@@ -1131,12 +1131,20 @@ def expedite_cashed(entry, channel_id, now, key=None, send=http_send):
     return entry
 
 
+def confirm_private_draft(post_id, key=None, send=http_send):
+    post = graphql(STATUS, {'id': post_id}, key=key, send=send, essential=True).get('post') or {}
+    if post.get('status') != 'scheduled' or post.get('sentAt'):
+        raise BufferError('only a provider-confirmed scheduled draft can be cancelled')
+
+
 def cancel_closed(closed_ids, log_book, now, key=None, send=http_send, log=print):
     """Take back a scheduled post whose pick closed before its time."""
     for entry in log_book.get('posts', []):
-        if entry.get('id') in closed_ids and entry.get('bufferPostId') and not entry.get('cancelledAt') \
+        if entry.get('id') in closed_ids and entry.get('bufferPostId') and not any(entry.get(k) for k in ('sentAt', 'tweetId', 'link', 'deletedAt', 'cancelledAt')) \
                 and entry.get('dueAt') and gates.when(entry['dueAt']) > now:
             try:
+                if now >= gates.PUBLIC_PLAYS_STAND_FROM:
+                    confirm_private_draft(entry['bufferPostId'], key=key, send=send)
                 delete_post(entry['bufferPostId'], key=key, send=send)
                 entry['cancelledAt'] = gates.stamp(now)
                 mirror = entry.get('discord') or {}
@@ -1147,6 +1155,9 @@ def cancel_closed(closed_ids, log_book, now, key=None, send=http_send, log=print
                         'text': (f"⚠️ UPDATE: {headline}\n\nPulled before the X post because of confirmed hard news. "
                                  "It stays in the public record and will be graded."),
                     }
+                    if now >= gates.PUBLIC_PLAYS_STAND_FROM:
+                        mirror['followup']['text'] = (f"Update at {now.astimezone(gates.EASTERN):%I:%M %p} ET · {headline}\n\n"
+                                                      "The original play stands and will be graded at its posted terms.")
                     entry['discord'] = mirror
                 log(f"buffer: {entry['id']} cancelled, the pick closed before its post went out")
             except BufferError as error:

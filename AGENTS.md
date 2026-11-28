@@ -1,3 +1,7 @@
+# November 28 public plays and fallback research
+
+The first public appearance on X, Discord or the site fixes the original play, price, book and stake for grading. When news changes, append a timestamped factual update and link the original. Preserve every published original and receipt through settlement under its book rules. A later mirror can identify the original terms and current context. A prepublication hold requires an exact reason, another supported book or a named different game researched in the same review, and a next scheduled check. Send phone notifications only for actual posted plays.
+
 # November 28 daily straight desk
 
 Compare player props across the early slate before selecting a favorite. Compare each repeat player with a different game and record the current role, opponent, expected opportunity, downside and exact book price that justify the selection. Separate realized straight returns from fun tickets in the private weekly review. Track closing line and price coverage and the performance of plus- and minus-money selections. Test one prospective change at a time.

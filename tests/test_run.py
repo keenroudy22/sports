@@ -1405,6 +1405,22 @@ class ParlayGuardTests(unittest.TestCase):
         started = dict(self.GAMES, army=dict(self.GAMES['army'], kickoff='2026-09-25T15:00Z'))
         self.assertEqual(run.parlay_closures(ctx, raw_first, started, self.NOW), [], 'a ticket under way is left to be graded')
 
+    def test_public_price_move_and_affected_parlay_keep_original_terms(self):
+        ctx, originals, ticket, single = self.world(closed=False)
+        key = single['id']
+        now = run.gates.PUBLIC_PLAYS_STAND_FROM
+        with mock.patch.object(run.build_site, 'board_picks', return_value=[dict(single)]), \
+                mock.patch.object(run.desk, 'moves', return_value=[{'id': key, 'breaks': 'total rose to 54.5'}]), \
+                mock.patch.object(run.gates, 'quotes_for', return_value=[]):
+            revisions, checks = run.close_moves(ctx, originals, self.GAMES, [], now)
+        self.assertEqual(revisions, [])
+        self.assertIn('total rose to 54.5', checks[0])
+        games = {k: dict(g, kickoff='2026-11-28T22:00Z') for k, g in self.GAMES.items()}
+        self.assertEqual(run.parlay_closures(ctx, originals, games, now,
+                         closing=[dict(single, entryNote='Off the card: old movement')]), [])
+        self.assertEqual((originals[key][1]['line'], originals[key][1]['odds']), (51.5, -105))
+        self.assertEqual(originals[ticket['id']][1]['status'], 'active')
+
     def test_a_leg_matches_the_same_bet_whatever_the_line(self):
         _, _, ticket, single = self.world()
         navy, spread = ticket['legs'][1], ticket['legs'][2]

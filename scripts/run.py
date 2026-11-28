@@ -560,11 +560,13 @@ def close_moves(ctx, raw_first, games, boards, now):
             moved = desk.breaks(kind, gates.side_of(pick), float(pick['line']), line, pick.get('odds'), odds)
             if moved:
                 breaks = breaks or f'{moved} at {book}'
-        if breaks:
+        if breaks and now >= gates.PUBLIC_PLAYS_STAND_FROM:
+            checks.append(f'{key}: {breaks}. Original terms stand.')
+        elif breaks:
             kind_key, original = raw_first[key]
             revisions.append((pick.get('league'), kind_key, dict(original, status='expired', entryNote=entry_note(now, breaks, original))))
         elif row['breaks'] == 'no comparable current line':
-            checks.append(key)
+            checks.append(f'{key}: no comparable current line')
     return revisions, checks
 
 
@@ -633,6 +635,8 @@ def parlay_note(now, reason, pick, before_post=False):
 
 def parlay_closures(ctx, raw_first, games, now, closing=()):
     """Revisions closing every open fun parlay, not yet under way, that carries a leg the desk has pulled."""
+    if now >= gates.PUBLIC_PLAYS_STAND_FROM:
+        return []
     out = []
     for key, pick in ctx.first.items():
         merged = dict(pick, **ctx.latest.get(key, {}))
@@ -2815,7 +2819,7 @@ def _run(args, now, slot, kinds, status):
     if 'close' in kinds:
         closed, checks = close_moves(ctx, raw_first, games, desk.captures(), now)
         closed += parlay_closures(ctx, raw_first, games, now, closing=[revision for _, _, revision in closed])
-        status['checks'] += [f'CHECK {k}: no comparable current line' for k in checks]
+        status['checks'] += [f'CHECK {message}' for message in checks]
         log(f'closed {len(closed)}, to check by hand {len(checks)}')
     absorb(ctx, settled + closed)
 
@@ -5150,7 +5154,7 @@ def requote(entry, pick, game, ctx, now, log=log):
     with the same card. Returns True when it was replaced."""
     import buffer_post
     import x_post
-    if (entry.get('discord') or {}).get('state') == 'sent':
+    if now >= gates.PUBLIC_PLAYS_STAND_FROM or (entry.get('discord') or {}).get('state') == 'sent':
         import queued_market_context
         return queued_market_context.update(entry,pick,gates.best_now(pick,ctx),now)
     text = x_post.draft(pick, game, learning_weights(), now_quote=gates.best_now(pick, ctx), featured=bool(entry.get('featured')))
@@ -5719,6 +5723,14 @@ def precheck(args):
                     log(f"precheck: {entry['id']} clear: every leg checked")
             if closures and not args.dry_run:
                 buffer_post.cancel_closed({c[2]['id'] for c in closures}, log_book, now, log=log)
+            if now >= gates.PUBLIC_PLAYS_STAND_FROM:
+                # These are original published reports. An unsent mirror can be held independently.
+                for entry in due:
+                    check = entry.get('precheck') or {}
+                    if check.get('result') == 'closed' and entry['id'] in raw_first:
+                        check['result'] = 'mirror held'
+                closures = [item for item in closures if item[2]['id'] not in raw_first]
+            if closures and not args.dry_run:
                 by_league = defaultdict(lambda: ([], [], []))
                 for item in closures:
                     by_league[item[0]][1].append(item)

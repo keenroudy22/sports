@@ -406,6 +406,8 @@ def precheck(now,log_book,root=STORE,delete=None):
         p=originals.get(e['id']);okay=bool(p and current_match(p,now))
         e['cbbPrecheck']=dict(at=boxscores.stamp(now),result='clear' if okay else 'held');changed=True
         if not okay:
+            if now >= gates.PUBLIC_PLAYS_STAND_FROM:
+                buffer_post.confirm_private_draft(e['bufferPostId'])
             (delete or buffer_post.delete_post)(e['bufferPostId'])
             e['cancelledAt']=boxscores.stamp(now)
             e['cbbHold']=(staking.cbb_review_hold(p or {'league': 'CBB'}, now)
