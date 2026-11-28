@@ -320,7 +320,72 @@ def projected_team_margin(game, line):
     return None
 
 
+TREND_LIST_START = datetime(2026, 11, 28, 16, 15, tzinfo=timezone.utc)
+
+
+def hit_rate_list(games, details, now):
+    """Compare priced main lines over the same ten current-season appearances."""
+    from x_post import LIMIT, tweet_length
+
+    rows = []
+    for game in games:
+        kickoff = when(game.get('kickoff'))
+        if not kickoff or kickoff <= now + timedelta(minutes=45):
+            continue
+        for line in (details.get(game['id']) or {}).get('seasonTrends') or []:
+            if (line.get('kind') != 'main' or line.get('direction') not in ('over', 'under')
+                    or line.get('book') not in PUBLIC_BOOKS or not line.get('athleteId')
+                    or not isinstance(line.get('odds'), (int, float))
+                    or not isinstance(line.get('line'), (int, float))
+                    or any(line.get(k) for k in ('injuryStatus', 'roleSuspect', 'priceSuspect'))
+                    or not current(line.get('observedAt'), now, timedelta(hours=4))):
+                continue
+            history = sorted((r for r in line.get('history') or []
+                              if r.get('season') == line.get('season') and not r.get('priorSeason')
+                              and when(r.get('kickoff')) and when(r['kickoff']) < now),
+                             key=lambda r: r['kickoff'])[-10:]
+            if (len(history) != 10 or len({r.get('eventId') for r in history if r.get('eventId')}) != 10
+                    or any(not isinstance(r.get('value'), (float, int)) for r in history)):
+                continue
+            hits = sum(r['value'] > line['line'] if line['direction'] == 'over'
+                       else r['value'] < line['line'] for r in history)
+            if hits < 8:
+                continue
+            rows.append({**line, 'hits': hits, 'games': 10, 'title': f"{line['player']} {line['title']}",
+                         'price': f"{price(line['odds'])} {book_short(line['book'])}",
+                         'metric': f'{hits}/10', 'detail': '', 'kickoff': game['kickoff']})
+    rows.sort(key=lambda r: (-r['hits'], r['player'], r['title'], -r['odds']))
+    shown, players = [], set()
+    for row in rows:
+        player = (row['league'], row['athleteId'])
+        if player not in players:
+            shown.append(row)
+            players.add(player)
+        if len(shown) == 5:
+            break
+    if len(shown) < 4:
+        return None
+    heading = 'Hit in 8+ of the last 10 👀'
+    lines = []
+    for row in shown:
+        market = row['title']
+        for long, short in (('receiving yards','rec yds'), ('rushing yards','rush yds'),
+                            ('passing yards','pass yds'), ('receptions','rec')):
+            market = re.sub(long, short, market, flags=re.I)
+        lines.append(f"{row['hits']}/10 {market} ({row['price']})")
+    caption = '\n'.join([heading, *lines])
+    if tweet_length(caption + '\n\n21+ only') > LIMIT:
+        caption = '\n'.join([heading, *(line.rsplit(' (', 1)[0] for line in lines)])
+        if tweet_length(caption + '\n\n21+ only') > LIMIT:
+            caption = '\n'.join([heading, *(f"{r['hits']}/10 {r['player']}" for r in shown),
+                                  'Lines and prices on the card.'])
+    return {'kind': 'matchup', 'hitRateList': True, 'title': '80%+ PROP LINES',
+            'kicker': 'LAST 10 GAMES THIS SEASON', 'rows': shown, 'accent': CYAN, 'text': caption}
+
+
 def matchup_candidate(games, details, now, teams=None):
+    if now >= TREND_LIST_START:
+        return hit_rate_list(games, details, now)
     rows = []
     for game in games:
         detail = details.get(game['id']) or {}
@@ -422,6 +487,8 @@ def scorer_candidate(games, details, now):
 
 
 def season_candidate(games, details, now):
+    if now >= TREND_LIST_START:
+        return hit_rate_list(games, details, now)
     rows = []
     for game in games:
         for row in (details.get(game['id']) or {}).get('seasonTrends') or []:
@@ -548,6 +615,8 @@ def bounded_caption(choice):
     from x_post import LIMIT, tweet_length
     rows, kind = choice.get('rows') or [], choice.get('kind')
     if not rows or kind not in ('upset', 'spread-dog', 'matchup', 'season', 'end-zone', 'numbers'):
+        return choice['text']
+    if choice.get('hitRateList'):
         return choice['text']
     if kind == 'numbers' and tweet_length(choice.get('text') or '') <= LIMIT:
         return choice['text']
@@ -712,7 +781,7 @@ def select(data, details, now, lines=None, teams=None, order=None, log=None, log
     day = eastern_date(now)
     chosen.update(day=day, key=f"research-{chosen['kind']}-{day.isoformat()}", offDay=not bool(today_games),
                   firstKickoff=min(when(row['kickoff']) for row in chosen['rows']))
-    if chosen['kind'] == 'end-zone' and now >= research_views.SCORER_CHECK_START:
+    if chosen.get('hitRateList') or (chosen['kind'] == 'end-zone' and now >= research_views.SCORER_CHECK_START):
         # The hosted graphic and caption must use the same players and counts even after a rebuild.
         fingerprint = hashlib.sha256(json.dumps(chosen['rows'], sort_keys=True).encode()).hexdigest()[:16]
         chosen['key'] += '-' + fingerprint

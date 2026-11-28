@@ -406,6 +406,27 @@ class ResearchPostTests(unittest.TestCase):
         self.assertNotRegex(text, r'\+\d+ more on the card')
         self.assertEqual(receipts.guard({'text': text}), [])
 
+    def test_hit_rate_list_requires_four_distinct_current_players_and_ten_games(self):
+        now = R.TREND_LIST_START
+        fixture = dict(game(), kickoff='2026-11-28T21:00Z')
+        def line(name, hits):
+            return dict(player=name, athleteId=name, league='CFB', kind='main',
+                        title='Over 4.5 receptions', odds=-110, book='FanDuel',
+                        direction='over', line=4.5, season=2026, observedAt=now.isoformat(),
+                        history=[dict(eventId=str(i), season=2026, kickoff=f'2026-10-{i+1:02}T12:00Z',
+                                      value=5 if i < hits else 4) for i in range(10)])
+        rows = [line('West', 8), line('North', 9), line('East', 10)]
+        details = {fixture['id']: {'seasonTrends': rows}}
+        rows.extend([line('North', 9), dict(line('Out', 10), injuryStatus='Out'),
+                     dict(line('Short', 10), history=rows[0]['history'][:-1])])
+        self.assertIsNone(R.matchup_candidate([fixture], details, now))
+        rows.append(line('South', 8))
+        board = R.season_candidate([fixture], details, now)
+        self.assertEqual([r['hits'] for r in board['rows']], [10, 9, 8, 8])
+        for name in ('North', 'East', 'South', 'West'):
+            self.assertIn(name, R.bounded_caption(board))
+        self.assertIn('4.5', R.bounded_caption(board))
+
     def test_matchup_and_end_zone_are_fallbacks_not_streak_guarantees(self):
         detail = {'favoriteLines': [{'id': 'runner', 'sourceId': 'runner', 'kind': 'player',
                                      'title': 'Runner over 55.5 rushing yards', 'athleteId': '7',
