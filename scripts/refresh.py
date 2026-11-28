@@ -107,8 +107,15 @@ def fetch_by_week(league, season, games, now, end):
     """
     slug = 'nfl' if league == 'NFL' else 'college-football'
     start = now - timedelta(days=2)
+    def needs_coverage(game):
+        kickoff = datetime.fromisoformat(game['kickoff'].replace('Z', '+00:00'))
+        if start <= kickoff <= end:
+            return True
+        return (league == 'CFB' and now - timedelta(days=9) <= kickoff < start
+                and game.get('state') in ('pre', 'in') and not game.get('completed'))
+
     saved = [g for g in games.values() if g['league'] == league and g['season'] == season
-             and start <= datetime.fromisoformat(g['kickoff'].replace('Z', '+00:00')) <= end]
+             and needs_coverage(g)]
     recent = [g for g in games.values() if g['league'] == league and g['season'] == season and g.get('week')
               and g.get('seasonType', 2) == 2
               and datetime.fromisoformat(g['kickoff'].replace('Z', '+00:00')) <= now]
@@ -148,7 +155,17 @@ def fetch_by_week(league, season, games, now, end):
                 raise ValueError(f'{league}: invalid Division I scoreboard for {day}')
             events.update({event['id']: event for event in page if event['id'] in ids})
             urls.append(url)
-    missing = sorted(saved_by_id[k]['id'] for k in saved_by_id.keys() - events.keys())
+    # ESPN may drop future bowl/conference shells which still have two TBD teams.
+    # Keep the saved shells in the slate. Every game with a real participant
+    # must still be recovered, including the previous Saturday's missed finals.
+    def future_placeholder(game):
+        return (league == 'CFB' and game.get('state') == 'pre'
+                and datetime.fromisoformat(game['kickoff'].replace('Z', '+00:00')) > now
+                and all(str(game[side].get('id')) in ('-1', '-2') and
+                        game[side].get('abbreviation') == 'TBD' for side in ('home', 'away')))
+
+    missing = sorted(saved_by_id[k]['id'] for k in saved_by_id.keys() - events.keys()
+                     if not future_placeholder(saved_by_id[k]))
     if missing:
         raise ValueError(f'{league}: weekly fallback missing {len(missing)} saved games: {missing[:4]}')
     return list(events.values()), urls

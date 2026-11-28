@@ -165,6 +165,21 @@ class PipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'missing 1 saved games'):
                 fetch_by_week('CFB',2026,saved,at,at+timedelta(days=14))
 
+    def test_unassigned_future_game_does_not_block_previous_saturday_final(self):
+        at = datetime(2026, 11, 28, 13, tzinfo=timezone.utc)
+        old = dict(self.game(), id='CFB-1', league='CFB', season=2026, week=12,
+                   kickoff='2026-11-22T00:30Z', state='pre', completed=False)
+        shell = dict(old, id='CFB-2', week=15, kickoff='2026-12-12T02:00Z',
+                     home={'id':'-1','abbreviation':'TBD'}, away={'id':'-2','abbreviation':'TBD'})
+        def scoreboard(url):
+            return {'events': [{'id':'1'}] if 'week=12&' in url else []}
+        with patch('refresh.scoreboard_json', side_effect=scoreboard):
+            events, _ = fetch_by_week('CFB', 2026, {'a':old,'b':shell}, at, at+timedelta(days=14))
+            self.assertEqual(events, [{'id':'1'}])
+            shell['home'] = {'id':'97','abbreviation':'LOU'}
+            with self.assertRaisesRegex(ValueError, 'missing 1 saved games'):
+                fetch_by_week('CFB', 2026, {'a':old,'b':shell}, at, at+timedelta(days=14))
+
     def test_week_feed_uses_the_latest_past_week_when_the_saved_window_is_empty(self):
         at=datetime(2026,9,30,16,30,tzinfo=timezone.utc)
         old=self.game();old.update(league='CFB',kickoff='2026-09-20T20:00:00Z',week=4,seasonType=2)
