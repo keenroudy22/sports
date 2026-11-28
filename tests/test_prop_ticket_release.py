@@ -98,6 +98,28 @@ class PropTicketReleaseTests(unittest.TestCase):
         packet['checks'][-1]['odds']=500
         self.assertIn('differs',P.refusal(pick,ctx,packet=packet))
 
+    def test_independent_game_single_prices_can_move_only_on_the_same_quoted_ticket(self):
+        spec,ctx,pick,packet=prepared('CFB-alts')
+        moved=copy.deepcopy(spec)
+        moved['legs'][0]['odds']=-375
+        moved['ticketQuote']['terms']=R.terms(moved)
+        with tempfile.TemporaryDirectory() as conf:
+            P.save(pick['id'],packet,conf)
+            P.recheck(pick['id'],moved,ctx,ctx.now,conf)
+            saved=P.load(pick['id'],conf)
+            self.assertEqual(saved['originalSpec'],spec)
+            self.assertEqual(saved['checks'][-1]['legs'][0]['odds'],-375)
+            self.assertIsNone(P.refusal(pick,ctx,packet=saved))
+        for field,value in [('line',99.5),('athleteId','other'),('period','first_quarter')]:
+            changed=copy.deepcopy(moved)
+            changed['legs'][0][field]=value
+            self.assertFalse(P.same_ticket_quote(spec,changed))
+        self.assertFalse(P.same_ticket_quote(spec,dict(moved,odds=512)))
+        sgp,*_=prepared('MNF')
+        changed=copy.deepcopy(sgp)
+        changed['legs'][0]['odds']=-375
+        self.assertFalse(P.same_ticket_quote(sgp,changed))
+
     def test_missing_or_wrong_book_rules_block_initial_candidate(self):
         for change in ({}, {'verified':False}, {'jurisdiction':'unknown'},
                        {'source':'https://unrelated.invalid/rules'}, {'reprice':''}):

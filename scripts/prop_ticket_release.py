@@ -97,6 +97,22 @@ def candidate(spec, ctx, now):
     return pick, None
 
 
+def same_ticket_quote(original, current):
+    """Independent-game singles may move while the book still offers the exact parlay."""
+    admitted = review.terms(original)
+    observed = review.terms(current)
+    if admitted == observed:
+        return True
+    legs = admitted['legs']
+    if len(legs) < 2 or len({leg['gameId'] for leg in legs}) != len(legs):
+        return False
+    for ticket in (admitted, observed):
+        for leg in ticket['legs']:
+            if not review.price(leg.pop('odds')):
+                return False
+    return admitted == observed
+
+
 def refusal(pick, ctx, now=None, *, packet=None, conf=None, phase='send'):
     """Every release checks the original identity and latest attended evidence."""
     if pick.get('selectionMethod') != METHOD:
@@ -122,7 +138,7 @@ def _refusal(pick, ctx, now=None, *, packet=None, conf=None, phase='send'):
             or pick.get('propTicketFingerprint') != review.fingerprint(pick)):
         return 'Prop-ticket original terms changed; never substitute or reprice a published ticket'
     latest = checks[-1] if checks else original
-    if not isinstance(latest, dict) or review.terms(latest) != review.terms(original):
+    if not isinstance(latest, dict) or not same_ticket_quote(original, latest):
         return 'Send-time combined quote differs from the exact original ticket'
     try:
         if phase == 'send' and gates.when(latest['ticketQuote']['checkedAt']) < gates.when(packet['admittedAt']):
@@ -148,7 +164,7 @@ def _refusal(pick, ctx, now=None, *, packet=None, conf=None, phase='send'):
 
 def recheck(key, spec, ctx, now, conf=None):
     packet = load(key, conf)
-    if not packet or review.terms(spec) != review.terms(packet.get('originalSpec') or {}):
+    if not packet or not same_ticket_quote(packet.get('originalSpec') or {}, spec):
         raise ValueError('Recheck must retain every original term and combined price')
     result = evaluate(dict(spec, id=key), ctx, now)
     if result['state'] != 'reviewed-private':
