@@ -1110,6 +1110,26 @@ def evidence(candidate, ctx, context_file):
     return facts
 
 
+def football_box_coverage(ctx, game, team, stored_games):
+    """Past team fixtures missing a box must not disappear from public usage claims."""
+    if not team:
+        return False
+    for past in ctx.games.values():
+        if (past.get('league') != game.get('league') or past.get('season') != game.get('season')
+                or not past.get('kickoff') or past.get('seasonType') != 2
+                or team not in {str((past.get(s) or {}).get('id')) for s in ('home', 'away')}):
+            continue
+        age = ctx.now - gates.when(past['kickoff'])
+        if age < timedelta(0) or (not past.get('completed') and age < timedelta(hours=8)):
+            continue
+        status = str(past.get('status') or '').lower()
+        if 'cancel' in status or 'postpon' in status:
+            continue
+        if str(past.get('id') or '').split('-', 1)[-1] not in stored_games:
+            return False
+    return True
+
+
 def plan_reasons(candidate, ctx):
     """Directional reasons in the exact owner-plan shape, from stored facts only."""
     import market_support
@@ -1160,16 +1180,19 @@ def plan_reasons(candidate, ctx):
     if candidate.get('athleteId'):
         line, side, market = float(candidate['line']), gates.side_of(candidate), gates.market_key(candidate)
         game = ctx.games[candidate['gameIds'][0]]
-        team = str(candidate.get('_team') or '')
+        team = str(candidate.get('_team') or getattr(ctx, 'player_team', {}).get(str(candidate['athleteId'])) or '')
         logs = [row for row in ctx.player_logs.get(str(candidate['athleteId']), [])
                 if row.get('season') == game.get('season') and (not team or str(row.get('team')) == team)]
-        adjusted_history = season_trends.history(logs, market, game.get('season'), ctx.now, team,
+        stored_games = {str(item.get('eventId')): item for item in ctx.records}
+        team_complete = football_box_coverage(ctx, game, team, stored_games)
+        adjusted_history = season_trends.history(logs if team_complete else [], market, game.get('season'), ctx.now, team,
                                                  ctx.records, candidate.get('athleteId'))
         position = features.GROUP.get(next((row.get('pos') for row in reversed(logs) if row.get('pos')), None))
         opponent = next((str(game[where]['id']) for where in ('home', 'away')
                          if str(game[where]['id']) != team), None)
         opponent_adjustment = None
-        if adjusted_history and position and opponent and side in ('over', 'under'):
+        opponent_complete = football_box_coverage(ctx, game, opponent, stored_games)
+        if adjusted_history and opponent_complete and position and opponent and side in ('over', 'under'):
             fbs = {str(value) for value in model_v2.fbs_teams(ctx.records)} if game.get('league') == 'CFB' else set()
             adjusted_history, _dvp, _splits, opponent_adjustment = season_trends.opponent_context(
                 adjusted_history, line, side, game.get('league'),
@@ -1196,24 +1219,27 @@ def plan_reasons(candidate, ctx):
         volume_key = ('pbpTgt' if market in ('rec', 'recYds') else 'car' if market in ('car', 'rushYds')
                       else 'att' if market in ('att', 'cmp', 'passYds') else None)
         team_key = 'att' if volume_key in ('pbpTgt', 'att') else 'rushAtt'
-        stored_games = {str(item.get('eventId')): item for item in ctx.records}
-        shares = []
+        usage = []
         for log_row in logs:
             source_game = stored_games.get(str(log_row.get('eventId')))
             total = (((source_game or {}).get('teams') or {}).get(str(log_row.get('team'))) or {}).get(team_key)
             volume = (log_row.get('stats') or {}).get(volume_key) if volume_key else None
             if isinstance(volume, (int, float)) and isinstance(total, (int, float)) and total > 0:
-                shares.append(volume / total)
-        if len(shares) >= 4:
-            recent_share, season_share = sum(shares[-3:]) / 3, sum(shares) / len(shares)
+                usage.append((volume, total))
+        if team_complete and len(usage) == len(logs) and len(usage) >= 4:
+            recent_volume, recent_total = map(sum, zip(*usage[-3:]))
+            season_volume, season_total = map(sum, zip(*usage))
+            recent_share, season_share = recent_volume / recent_total, season_volume / season_total
+            volume_word = {'pbpTgt': 'targets', 'car': 'carries', 'att': 'pass attempts'}[volume_key]
+            team_word = 'rushes' if team_key == 'rushAtt' else 'pass attempts'
             change = recent_share / season_share - 1 if season_share else 0
             if (side == 'over' and change >= .20) or (side == 'under' and change <= -.20):
                 reasons.append({'type': 'usage_trend', 'class': 'B', 'direction': 'for',
-                                'text': f"Usage share is {recent_share:.1%} over the last 3, versus {season_share:.1%} this season.",
+                                'text': f"He had {recent_volume:g} {volume_word} on {recent_total:g} team {team_word} in his last three recorded appearances ({recent_share:.1%}), compared with {season_share:.1%} across {len(usage)} appearances.",
                                 'number': {'last3Share': recent_share, 'seasonShare': season_share},
                                 'source': game.get('source'), 'observedAt': logs[-1].get('kickoff') if logs else now})
         latest_log = logs[-1] if logs else None
-        if latest_log and latest_log.get('pos') in ('QB', 'RB', 'WR', 'TE'):
+        if opponent_complete and latest_log and latest_log.get('pos') in ('QB', 'RB', 'WR', 'TE'):
             opponent = next((str(game[where]['id']) for where in ('home', 'away')
                              if str(game[where]['id']) != str(latest_log.get('team'))), None)
             table = [row for row in features.defense_table(cached_defense_logs(ctx, game.get('league')),
@@ -1226,10 +1252,9 @@ def plan_reasons(candidate, ctx):
             count = 10 if game.get('league') == 'NFL' else 25
             if own and ((side == 'over' and own['rank'] > len(table) - count)
                         or (side == 'under' and own['rank'] <= count)):
-                adjective = 'most' if side == 'over' else 'fewest'
-                display_rank = len(table) - own['rank'] + 1 if side == 'over' else own['rank']
+                opponent_name = next((game[s].get('name') or game[s].get('abbreviation') for s in ('home', 'away') if str(game[s]['id']) == opponent), None) or 'The opponent'
                 reasons.append({'type': 'matchup', 'class': 'B', 'direction': 'for',
-                                'text': f"The opponent allows the {ordinal(display_rank)}-{adjective} {pricing.WORDS.get(market, market)} to {latest_log['pos']}s.",
+                                'text': f"{opponent_name} allowed {own['avg']:g} {pricing.WORDS.get(market, market)} per game to opposing {latest_log['pos']}s across {own['n']} recorded games.",
                                 'number': {'rank': own['rank'], 'teams': len(table), 'average': own['avg']},
                                 'source': game.get('source'), 'observedAt': now})
         history = sorted((row for row in ctx.prop_odds_history.get(candidate['gameIds'][0], [])

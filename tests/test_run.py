@@ -40,6 +40,19 @@ class CollegePlayerReviewTests(unittest.TestCase):
             self.assertIsNone(run.cfb_player_review_hold(dict(pick, league='NFL'), ctx, now))
 
 
+class FootballBoxCoverageTests(unittest.TestCase):
+    def test_missing_recent_fixture_blocks_claims_until_official_box_is_present(self):
+        game = {'league': 'CFB', 'season': 2026}
+        past = dict(game, id='CFB-12', seasonType=2, home={'id':'1'}, away={'id':'2'},
+                    completed=False, kickoff='2026-11-21T17:00Z', status='Scheduled')
+        ctx = SimpleNamespace(now=run.gates.when('2026-11-28T13:00Z'), games={'CFB-12': past})
+        self.assertFalse(run.football_box_coverage(ctx, game, '2', {}))
+        self.assertTrue(run.football_box_coverage(ctx, game, '2', {'12': {}}))
+        self.assertTrue(run.football_box_coverage(ctx, game, '3', {}))
+        past['status'] = 'Canceled'
+        self.assertTrue(run.football_box_coverage(ctx, game, '2', {}))
+
+
 class SlotTests(unittest.TestCase):
     def test_nba_game_and_prop_capture_reuse_six_windows_without_an_afternoon_freshness_hole(self):
         windows = [(6,45),(8,30),(10,0),(11,45),(13,30),(16,0),(17,30),(20,0),(21,0),(23,30)]
