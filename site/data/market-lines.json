@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-11-28T16:35:27Z",
+  "updatedAt": "2026-11-28T18:33:50Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
     "lines": 190,
     "current": 0,
-    "references": 1
+    "references": 0
   },
   "lines": [
     {
@@ -10933,9 +10933,9 @@
       "quoteType": "source reference",
       "checkedAt": "2026-11-28T11:46:13Z",
       "kickoff": "2026-11-28T17:00Z",
-      "status": "reference",
-      "quoteStatus": "reference",
-      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "status": "closed",
+      "quoteStatus": "closed",
+      "reason": "Game has started or finished; retained for research history only.",
       "builderEligible": false,
       "title": "Lawayne McCoy OVER 4.5 receptions",
       "id": "line-548f198a68061f736273",
