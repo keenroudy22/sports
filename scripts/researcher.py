@@ -122,6 +122,15 @@ def prompt_for(game, market, side, policy=None, player=None, quarterbacks=None):
     text = PROMPT.format(away=away.get('name') or away.get('abbreviation'), home=home.get('name') or home.get('abbreviation'),
                          league=game.get('league'), kickoff=game.get('kickoff'), market=market, side=side,
                          player_line=(f'\nPlayer: {player}.' if player else '') + quarterback_line(quarterbacks))
+    if not player and side in ('home', 'away'):
+        selected = game.get(side) or {}
+        opponent = game.get('home' if side == 'away' else 'away') or {}
+        text += (f"\nSelected team: {selected.get('name') or selected.get('abbreviation')}. "
+                 f"Opponent: {opponent.get('name') or opponent.get('abbreviation')}. "
+                 "For and against refer to the selected team's wager. "
+                 "A bare absence on the selected team's roster is availability context, "
+                 "not a supporting reason. Explain the sourced impact before assigning a direction. "
+                 "Keep an unresolved impact neutral and identify which team loses the player.")
     if policy is None:
         import learning
         policy = learning.load_policy()
