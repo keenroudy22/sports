@@ -399,8 +399,8 @@
     const book = selectedBook[0] ? selectedBook[1] : null;
     const path = (league, date) => favoritePath(league, date, review, selectedBook[0]);
     const tabs = `<div class="chip-scroll">${segLinks([
-      [favoritePath(selected, route.day), 'Matchup favorites', 'favorites'],
-      [favoritePath(selected, route.day, true), 'All model reviews', 'review'],
+      [favoritePath(selected, route.day, true, selectedBook[0]), 'All model reviews', 'review'],
+      [favoritePath(selected, route.day, false), 'Matchup favorites', 'favorites'],
     ], review ? 'review' : 'favorites')}</div>`;
     const [today, nflPrices, cfbPrices, nba, cbb, sports, record] = await Promise.all([
       get('app/today.json').catch(() => null), !past && leagues.includes('NFL') ? lineData('NFL') : null, !past && leagues.includes('CFB') ? lineData('CFB') : null,

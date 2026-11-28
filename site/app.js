@@ -548,6 +548,7 @@
     const params = new URLSearchParams();
     if (league && league !== 'ALL') params.set('sport', league);
     if (day) params.set('date', day);
+    if (tab === 'favorites' && review === false) params.set('view', 'matchups');
     if (review) {
       params.set('view', 'review');
       if (book) params.set('book', book);
@@ -597,7 +598,7 @@
         const day = ['favorites', 'live'].includes(a) && gameDate(params.get('date'));
         return { view: 'games', tab: ['favorites', 'live', 'final'].includes(a) ? a : 'upcoming',
           league: params.get('sport') ? params.get('sport').toUpperCase() : null, ...(day ? { day } : {}),
-          ...(a === 'favorites' && params.get('view') === 'review' ? { review: true, book: params.get('book') } : {}) };
+          ...(a === 'favorites' ? { review: params.get('view') !== 'matchups', book: params.get('book') } : {}) };
       }
       case 'scores': return { view: 'games', tab: 'live', league: a ? a.toUpperCase() : 'ALL', legacy: true };
       case 'sport': return { view: 'games', tab: 'live', league: (a || 'NBA').toUpperCase(), legacy: true };

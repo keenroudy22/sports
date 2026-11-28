@@ -97,7 +97,7 @@ test('Favorite Lines ranks a posted Chef’s Pick and one current priced lean pe
   const ctx = contextFor(api, games, { etDay: () => C.dayOf(games[0].kickoff), get: async () => ({ games, picks }),
     lineData: async () => ({ lines: [quote(0, 'Smaller lean', 3), quote(1, 'Strongest research', 7), quote(1, 'Second market', 5),
       quote(2, 'Stale quote', 15, { observedAt: new Date(Date.now() - 5 * 3600000).toISOString() }), quote(4, 'Closed reentry', 10)] }) });
-  const route = api.model.resolve('#games/favorites?sport=CFB');
+  const route = api.model.resolve('#games/favorites?sport=CFB&view=matchups');
   assert.equal(route.tab, 'favorites');
   const html = unesc(await factory(ctx).games(route));
   assert.deepEqual([...html.matchAll(/href="#game\/(CFB-\d+)"/g)].map(match => match[1]).filter((id, i, ids) => ids.indexOf(id) === i),
@@ -204,7 +204,8 @@ test('Favorite Lines opens every sport by default and preserves the selected Eas
     etDay: () => day, liveFor: (sport, date) => { asked.push([sport, date]); return null; },
     maybe: async path => path === 'sports.json' ? { leagues: { NHL: { games: [hockey] }, WNBA: { games: [] } } } : null });
   const views = factory(ctx);
-  const html = unesc(await views.games(api.model.resolve('#games/favorites')));
+  assert.equal(api.model.resolve('#games/favorites').review, true);
+  const html = unesc(await views.games(api.model.resolve('#games/favorites?view=matchups')));
   assert.equal(ctx.state.league, 'ALL');
   assert.match(html, new RegExp(`id="favorite-date" data-favorite-date value="${day}"`));
   assert.equal(asked.length, 9);
@@ -213,7 +214,7 @@ test('Favorite Lines opens every sport by default and preserves the selected Eas
   assert.match(html, /Rangers at Hurricanes/);
   assert.match(html, /No ranked line/);
 
-  const route = api.model.resolve(`#games/favorites?sport=NHL&date=${day}`);
+  const route = api.model.resolve(`#games/favorites?sport=NHL&date=${day}&view=matchups`);
   assert.equal(route.day, day);
   assert.equal(api.model.resolve('#games/favorites?date=2026-02-31').day, undefined);
   const hockeyOnly = unesc(await views.games(route));
@@ -232,7 +233,7 @@ test('Favorite Lines keeps actual posted prices on earlier dates without recreat
     title: 'Away +5', status: 'settled', result: 'win', odds: -108, book: 'DraftKings' }] };
   const ctx = contextFor(api, [], { maybe: async path => path === 'app/record.json' ? record : null,
     liveFor: (league, date) => league === 'CBB' && date === day ? { at: Date.now(), games } : null });
-  const html = unesc(await factory(ctx).games(api.model.resolve(`#games/favorites?sport=CBB&date=${day}`)));
+  const html = unesc(await factory(ctx).games(api.model.resolve(`#games/favorites?sport=CBB&date=${day}&view=matchups`)));
   assert.match(html, /href="#pick\/CBB-win"><b>Away \+5/);
   assert.match(html, /Best Bet · Won/);
   assert.match(html, /-108 · DraftKings/);
