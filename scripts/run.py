@@ -4881,7 +4881,7 @@ def mirror(args):
                            or cbb_picks.discord_delivery_due(now, observed_posts)
                            or discord_post.queue_nba_fun_results(copy.deepcopy(observed_posts), now))
     private_waiting = private_release_ready(now)
-    if not args.dry_run and not private_waiting:
+    if not args.dry_run and not private_waiting and not nba_discord_waiting:
         import release_queue
         try:
             saved = load_json(replacement_state_path(), {})

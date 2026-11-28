@@ -2238,6 +2238,26 @@ class DiscordMirrorTests(unittest.TestCase):
                          ('settle', True, False))
         self.assertEqual(settlement.slot, '2245')
 
+    def test_waiting_nba_delivery_precedes_replacement_research(self):
+        import chef_wins, discord_post, nba_trial_runtime, x_post
+        class ReachedDelivery(Exception):
+            pass
+        now = datetime(2026, 11, 28, 18, 0, tzinfo=timezone.utc)
+        args = SimpleNamespace(now=run.stamp(now), dry_run=False)
+        with mock.patch.dict(os.environ, {'KEENROUDY_LIVE_SHADOW': '0', 'BUFFER_TOKEN': 'test'}), \
+                mock.patch.object(run, 'result_recovery_needed', return_value=0), \
+                mock.patch.object(run, 'result_transport_block', return_value=None), \
+                mock.patch.object(chef_wins, 'pending', return_value=[]), \
+                mock.patch.object(discord_post, 'webhook', return_value='test'), \
+                mock.patch.object(x_post, 'load_log', return_value={'posts': []}), \
+                mock.patch.object(nba_trial_runtime, 'discord_delivery_due', return_value=True), \
+                mock.patch.object(run, 'private_release_ready', return_value=False), \
+                mock.patch.object(run, 'replacement_input_change') as replacement, \
+                mock.patch.object(run, 'Lock', side_effect=ReachedDelivery):
+            with self.assertRaises(ReachedDelivery):
+                run.mirror(args)
+        replacement.assert_not_called()
+
     def test_missing_result_without_social_credentials_never_rebuilds(self):
         now = datetime(2026, 10, 18, 13, 15, tzinfo=timezone.utc)
         watcher = SimpleNamespace(run_shadow=mock.Mock(return_value={'pendingFinals': []}))
