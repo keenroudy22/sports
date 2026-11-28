@@ -1015,6 +1015,18 @@ class JudgeTests(unittest.TestCase):
         from types import SimpleNamespace
         return SimpleNamespace(starters={'NFL-10': '5', 'NFL-20': '6'})
 
+    def test_own_team_absences_cannot_bypass_availability_as_support(self):
+        ctx = self.ctx()
+        ctx.games = {'CFB-1': {'away': {'name': 'UCF Knights', 'abbr': 'UCF'},
+                                'home': {'name': 'Colorado'}}}
+        candidate = dict(marketType='moneyline', direction='away', gameIds=['CFB-1'])
+        fact = dict(kind='injury', direction='for', verified=True, origin='codex researcher',
+                    claim='UCF linebacker Tackett Curtis was ruled out against Colorado.')
+        facts = run.relevant_facts(candidate, [fact], ctx)
+        self.assertEqual(facts[0]['direction'], 'neutral')
+        self.assertIn('availability impact', run.unresolved_availability(facts))
+        self.assertEqual(fact['direction'], 'for')
+
     def test_only_facts_that_can_matter_reach_the_judge(self):
         ctx = self.ctx()
         facts = [{'id': 'market-g', 'kind': 'market', 'direction': 'neutral', 'claim': 'moved'},

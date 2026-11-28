@@ -1548,6 +1548,16 @@ def relevant_facts(candidate, facts, ctx):
     for fact in facts:
         kind = fact.get('kind')
         if researcher.from_web(fact):
+            if (not athlete and candidate.get('marketType') in ('moneyline', 'spread')
+                    and kind == 'injury' and fact.get('direction') == 'for' and hard(fact)):
+                game = getattr(ctx, 'games', {}).get((candidate.get('gameIds') or [''])[0], {})
+                side = gates.side_of(candidate)
+                selected = game.get(side) or {}
+                labels = [selected.get(k) for k in ('name', 'abbreviation', 'abbr', 'short')]
+                claim = str(fact.get('claim') or '')
+                if any(label and re.match(r'^(?:The\s+)?' + re.escape(str(label)) + r'\b',
+                                          claim, re.I) for label in labels):
+                    fact = {**fact, 'direction': 'neutral'}
             if opponent_injury_summary(candidate, fact, ctx):
                 continue
             if kind in ('injury', 'role', 'weather'):   # statistical reporting is context, not a separate news hold
