@@ -363,7 +363,7 @@ def hit_rate_list(games, details, now):
             players.add(player)
         if len(shown) == 5:
             break
-    if len(shown) < 4:
+    if len(shown) < 3:
         return None
     heading = 'Hit in 8+ of the last 10 👀'
     lines = []
