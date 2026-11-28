@@ -543,6 +543,7 @@ def basketball_final_timeliness(record, posts, now):
     import buffer_post
     import cbb_picks
     import nba_results
+    import result_display
 
     by_id = {}
     for post in posts:
@@ -558,6 +559,8 @@ def basketball_final_timeliness(record, posts, now):
             continue
         for pick in picks:
             if not isinstance(pick, dict) or not pick.get('posted') or not pick.get('id'):
+                continue
+            if result_display.individual_final_suppressed(pick):
                 continue
             settled = moment(pick.get('settledAt'))
             if not settled or not now - timedelta(hours=72) <= settled <= now:
