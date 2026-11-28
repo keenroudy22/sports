@@ -596,15 +596,21 @@ def retryable_cancelled(entry,now):
  except (KeyError,ValueError,TypeError):return False
 
 
-def record_past_due_rejection(guid, now, root=nba_trial.STORE):
+PAST_DUE_REJECTION = 'Buffer createPost refused: Scheduled time must be in the future'
+LENGTH_REJECTION = 'Buffer createPost refused: Invalid post: Twitter / X posts cannot exceed 280 characters.'
+
+
+def record_past_due_rejection(guid, now, root=nba_trial.STORE, *, source=PAST_DUE_REJECTION):
  """Keep Buffer's definite rejection alongside the original create intent."""
+ if source not in (PAST_DUE_REJECTION, LENGTH_REJECTION):
+  return False
  attempts = [row for row in rows(root) if row.get('type') == 'send-attempt' and row['id'] == guid]
  if len(attempts) != 1 or boxscores.instant(attempts[0]['retrievedAt']) > now:
   return False
  attempt = attempts[0]
  rejection = dict(type='send-rejected', id=guid, season=attempt['season'],
                   retrievedAt=boxscores.stamp(now), attemptAt=attempt['retrievedAt'],
-                  source='Buffer createPost refused: Scheduled time must be in the future')
+                  source=source)
  existing = any(row.get('type') == 'send-rejected' and row['id'] == guid for row in rows(root))
  if existing:
   return False
@@ -619,10 +625,12 @@ def reserve_delivery(guid,now,root=nba_trial.STORE,cancelled=None):
  if not cancelled and len(attempts) == 1 and any(
      row.get('type') == 'send-rejected' and row['id'] == guid
      and row.get('attemptAt') == attempts[0]['retrievedAt']
-     and row.get('source') == 'Buffer createPost refused: Scheduled time must be in the future'
+     and row.get('source') in (PAST_DUE_REJECTION, LENGTH_REJECTION)
      and boxscores.instant(attempts[0]['retrievedAt']) <= boxscores.instant(row['retrievedAt']) <= now
      for row in saved):
-  retry = 'past-due:' + attempts[0]['retrievedAt']
+  reason = next(row['source'] for row in saved if row.get('type')=='send-rejected' and row['id']==guid)
+  prefix = 'past-due:' if reason == PAST_DUE_REJECTION else 'caption-length:'
+  retry = prefix + attempts[0]['retrievedAt']
  if attempts and (not retry or any(r.get('retryOf')==retry for r in attempts)):return False
  if cancelled and not retry:return False
  play=next((r for r in saved if r.get('type')=='publish' and r['id']==guid),None)

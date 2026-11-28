@@ -98,6 +98,9 @@ class BufferPastDue(BufferError):
     """Buffer explicitly declined a create request whose time had passed."""
 
 
+class BufferCaptionTooLong(BufferError):
+    """The provider rejected the caption without creating a post."""
+
 class BufferRateLimited(BufferError):
     def __init__(self, retry_at, window='unknown'):
         self.retry_at, self.window = retry_at, window
@@ -298,6 +301,8 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
     result = data.get('createPost') or {}
     if result.get('message') == 'Scheduled time must be in the future' and not result.get('post'):
         raise BufferPastDue(f"createPost refused: {result['message']}")
+    if result.get('message') == 'Invalid post: Twitter / X posts cannot exceed 280 characters.' and not result.get('post'):
+        raise BufferCaptionTooLong(f"createPost refused: {result['message']}")
     if result.get('message'):
         raise BufferError(f"createPost refused: {result['message']}")
     post = result.get('post') or {}
@@ -993,6 +998,9 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 if isinstance(error, BufferPastDue):
                     nba_trial_runtime.record_past_due_rejection(
                         guid, clock() if clock else attempt_at)
+                elif isinstance(error, BufferCaptionTooLong):
+                    nba_trial_runtime.record_past_due_rejection(
+                        guid, clock() if clock else attempt_at, source=nba_trial_runtime.LENGTH_REJECTION)
                 else:
                     nba_trial_runtime.delivery_failed(guid, now)
             if kind == 'play' and missed_target(guid, due, now, items):

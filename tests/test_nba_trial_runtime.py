@@ -179,6 +179,16 @@ class TrialRuntimeTests(unittest.TestCase):
   self.assertEqual([row['type'] for row in rt.rows(self.root)],
                    ['publish','send-attempt','send-rejected','send-attempt'])
 
+ def test_confirmed_caption_rejection_can_retry_once(self):
+  play={**offer(),'eventId':'NBA-1','direction':'under'}
+  nt.record_publish(play,NOW,self.root,preview_sent='2026-10-09T22:00:00Z')
+  self.assertTrue(rt.reserve_delivery(play['id'],NOW,self.root))
+  self.assertFalse(rt.record_past_due_rejection(play['id'],NOW,self.root,source='timeout'))
+  self.assertTrue(rt.record_past_due_rejection(play['id'],NOW,self.root,source=rt.LENGTH_REJECTION))
+  self.assertTrue(rt.reserve_delivery(play['id'],NOW,self.root))
+  self.assertFalse(rt.reserve_delivery(play['id'],NOW,self.root))
+  self.assertTrue(rt.rows(self.root)[-1]['retryOf'].startswith('caption-length:'))
+
  def test_render_restores_a_confirmed_current_attachment_before_enforcing_history(self):
   play={'id':'NBA-Reviewed-Player','publishedAt':boxscores.stamp(NOW),'marketType':'player'}
   book={'posts':[{'id':play['id'],'cardKey':'nba-reviewed-player','sentAt':boxscores.stamp(NOW)}]}
