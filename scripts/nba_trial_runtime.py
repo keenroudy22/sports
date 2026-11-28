@@ -430,6 +430,9 @@ def social_plans(now,log_book,root=nba_trial.STORE,reserved=(),refresh=True):
     if x_post.tweet_length(final_candidate)>x_post.LIMIT:
      candidate=candidate.removesuffix('\n#NBA')
      final_candidate=buffer_post.x_ticket_copy(social_voice.finish(candidate),'play',play['id'])
+    if x_post.tweet_length(final_candidate)>x_post.LIMIT:
+     candidate=candidate.removeprefix('🏀 ')
+     final_candidate=buffer_post.x_ticket_copy(social_voice.finish(candidate),'play',play['id'])
    if x_post.tweet_length(final_candidate)<=x_post.LIMIT and not x_post.x_style(final_candidate):
     text=candidate;break
   if not text:continue

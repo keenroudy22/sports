@@ -349,6 +349,7 @@ class DraftTests(unittest.TestCase):
         self.assertTrue(text.endswith('@Playbook #CFB'))
 
     def test_url_counts_as_twenty_three(self):
+        self.assertEqual(x_post.tweet_length('🏀 A👇'), 6)
         self.assertEqual(x_post.tweet_length('hi https://keenroudy.com/sports/#pick/a-very-long-identifier-indeed'), 3 + 23)
 
     def test_a_long_why_is_trimmed_to_fit(self):

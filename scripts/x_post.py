@@ -219,9 +219,19 @@ def record(log, key, text, tweet_id, kind, now, card_theme='none'):
 # ------------------------------------------------------------------ drafts and refusals
 
 def tweet_length(text):
-    """X's count: every URL is 23 characters."""
-    words = text.split()
-    return len(text) - sum(len(w) - URL_LENGTH for w in words if w.startswith(('http://', 'https://')))
+    """Conservative X v3 weight, including 23-character links and wide emoji."""
+    import unicodedata
+    text = unicodedata.normalize('NFC', text)
+    count = 0
+    for part in re.split(r'(\s+)', text):
+        if part.startswith(('http://', 'https://')):
+            count += URL_LENGTH
+            continue
+        for char in part:
+            cp = ord(char)
+            narrow = cp <= 0x10ff or 0x2000 <= cp <= 0x200d or 0x2010 <= cp <= 0x201f or 0x2032 <= cp <= 0x2037
+            count += 1 if narrow else 2
+    return count
 
 
 ABBREVIATIONS = ('Jr.', 'Sr.', 'St.', 'vs.', 'Mr.', 'Dr.', 'No.', 'Mt.', 'Ft.', 'Jan.', 'Feb.', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.')
