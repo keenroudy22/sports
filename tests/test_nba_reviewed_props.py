@@ -154,6 +154,25 @@ class ReviewedNBAProps(unittest.TestCase):
         self.assertEqual(len(plans),1)
         self.assertEqual(plans[0][3],now+timedelta(minutes=15))
 
+    def test_chef_caption_keeps_verified_reason_when_optional_hashtag_overflows(self):
+        import buffer_post, social_voice, x_post
+        now = datetime(2026, 11, 28, 14, tzinfo=timezone.utc)
+        p = copy.deepcopy(self.play)
+        p.update(player='Kyshawn George', odds=-107, publishedAt=now.isoformat(),
+                 kickoff='2026-11-28T22:00:00Z', reasons=[
+                     'Orlando gave George room for 11 threes last Sunday. He took 17 shots that night and 20 against Boston with the same starters. I like that volume for 16 points.'])
+        p['game']['teams'] = {'away': {'abbreviation': 'ORL'}, 'home': {'abbreviation': 'WSH'}}
+        with patch.object(nba_trial_runtime, 'public_rows', return_value=[p]), \
+             patch.object(nba_trial_runtime, 'current_match', return_value=True), \
+             patch.object(nba_trial_runtime, 'review_ready', return_value=True), \
+             patch.object(nba_trial_runtime.daily_potd, 'designation', return_value=True):
+            plans = nba_trial_runtime.social_plans(now, {'posts': []}, refresh=False)
+        caption = next(row[2] for row in plans if row[0] == p['id'])
+        final = buffer_post.x_ticket_copy(social_voice.finish(caption), 'play', p['id'])
+        self.assertIn(p['reasons'][0], final)
+        self.assertNotIn('#NBA', final)
+        self.assertLessEqual(x_post.tweet_length(final), x_post.LIMIT)
+
     def test_frozen_probability_adapter_hash_is_unchanged(self):
         self.assertEqual(nba_prop_release.implementation_hash(),
                          '432249595222a8c66cf336af85928d440fccd721da08596a2aef8cfc946f75ef')
