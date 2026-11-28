@@ -494,7 +494,8 @@ def _short_reason(text):
     for clause in llm.re.split(r'\s+(?:and|but|which|while|so|after|because|when)\s+|[;:]', value, maxsplit=1):
         clause = clause.strip().rstrip(',;: ')
         complete = clause + ('' if clause.endswith(('.', '!', '?')) else '.')
-        if 4 <= len(clause.split()) <= 18 and plain(complete):
+        if (4 <= len(clause.split()) <= 18 and plain(complete)
+                and llm.re.search(r'\b(?:is|are|was|were|has|have|had|said|says|will|would|can|could|allows?|averages?|gave|gets?|got|played|plays|caught|rushed|threw|faces?|forecast)\b', clause, llm.re.I)):
             return complete
     return ''
 

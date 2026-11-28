@@ -190,6 +190,11 @@ class DraftTests(unittest.TestCase):
         reason = 'Cowboys cornerback Cobie Durant and tackle Drew Shelton are out with hamstring injuries.'
         self.assertEqual(x_post._short_reason(reason), reason)
 
+    def test_short_reason_does_not_cut_a_compound_subject_into_a_name(self):
+        reason = ('UCF linebacker Tackett Curtis and safety Demari Henderson were ruled out against Colorado, '
+                  'and linebacker Jayden Jennings was listed as questionable.')
+        self.assertNotEqual(x_post._short_reason(reason), 'UCF linebacker Tackett Curtis.')
+
     def test_short_reason_keeps_verified_complete_clause_past_word_preference(self):
         reason = ('East Carolina coach Blake Harrell said safety David Coleman Jr. would be out '
                   'for the foreseeable future after breaking his leg against Temple.')
