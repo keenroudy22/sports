@@ -1864,7 +1864,7 @@ def replacement_check_due(now, previous):
     return 7 <= local.hour < 20 and (not checked or now - gates.when(checked) >= REPLACEMENT_RECHECK)
 
 
-def replacement_input_change(now, previous, root=ROOT):
+def replacement_input_change(now, previous, root=ROOT, conf=None):
     """Detect actual stored price or availability changes without a provider request."""
     import hashlib
     if not replacement_check_due(now, previous):
@@ -1878,6 +1878,21 @@ def replacement_input_change(now, previous, root=ROOT):
                       for team, payload in (data.get('teams') or {}).items()
                       for player in (payload.get('players') or []) if player.get('id'))
     digest.update(json.dumps(injuries).encode())
+    # A desk review can clear a college player's role between market captures.
+    # Hash only files for today's still-upcoming fixtures; the ordinary gates
+    # still validate source, player, freshness and exact market price.
+    folder = (conf or CONF) / 'player-availability'
+    slate = load_json(root / 'site/data/slate.json', {})
+    today = eastern_date(now)
+    for game in sorted(slate.get('games') or [], key=lambda row: row['id']):
+        if game.get('league') != 'CFB' or not game.get('kickoff'):
+            continue
+        kickoff = gates.when(game['kickoff'])
+        if kickoff <= now or eastern_date(kickoff) != today:
+            continue
+        packet = load_json(folder / f"{game['id']}.json", {}).get(game['id'])
+        if packet:
+            digest.update(json.dumps([game['id'], packet], sort_keys=True).encode())
     fingerprint = digest.hexdigest()
     return fingerprint if previous.get('inputs') != fingerprint else None
 

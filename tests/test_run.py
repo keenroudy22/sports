@@ -164,6 +164,27 @@ class SlotTests(unittest.TestCase):
             self.assertIsNotNone(changed)
             self.assertNotEqual(changed, fingerprint)
 
+    def test_private_role_review_wakes_stored_review_for_todays_upcoming_game(self):
+        now = datetime(2026, 11, 28, 8, 0, tzinfo=run.EASTERN)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for store in ('odds', 'prop-odds'):
+                (root / 'data' / store).mkdir(parents=True)
+                (root / 'data' / store / 'ledger.json').write_text('{}')
+            (root / 'site/data').mkdir(parents=True)
+            fixture = {'id':'CFB-1','league':'CFB','kickoff':'2026-11-28T17:00Z'}
+            (root / 'site/data/slate.json').write_text(json.dumps({'games':[fixture]}))
+            reports = root / 'player-availability'
+            reports.mkdir()
+            saved = {'inputs':run.replacement_input_change(now, {}, root, root),
+                     'day':'2026-11-28','checkedAt':run.stamp(now)}
+            (reports / 'CFB-2.json').write_text('{"CFB-2":{"2":{"status":"out"}}}')
+            due = now + timedelta(minutes=15)
+            self.assertIsNone(run.replacement_input_change(due, saved, root, root))
+            (reports / 'CFB-1.json').write_text('{"CFB-1":{"1":{"status":"available"}}}')
+            self.assertIsNone(run.replacement_input_change(now, saved, root, root))
+            self.assertIsNotNone(run.replacement_input_change(due, saved, root, root))
+
     def test_every_official_release_lane_gets_a_draft_without_legacy_flags(self):
         for lane in run.PRIMETIME_COVERAGE_LANES:
             self.assertTrue(run.draft_postable({'lane': lane}), lane)
@@ -1323,6 +1344,7 @@ class AlertTests(unittest.TestCase):
                     mock.patch.object(run, 'git', lambda *a, **k: subprocess.CompletedProcess([], 0, stdout='', stderr='')), \
                     mock.patch.object(run.subprocess, 'run', lambda *a, **k: answer), \
                     mock.patch('urllib.request.urlopen', side_effect=OSError('refused')), \
+                    mock.patch('desk_health.summary', return_value={'issues':[]}), \
                     mock.patch.object(run, 'alert', lambda title, message, **k: sent.append((title, message))):
                 self.assertEqual(run.heartbeat(None), 1)
                 self.assertEqual(run.heartbeat(None), 1)
