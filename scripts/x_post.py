@@ -645,7 +645,16 @@ def draft(pick, game=None, weights=None, reason=None, now_quote=None, featured=F
         stake = (social_units.label(pick['riskUnits']) if pick.get('riskUnits') is not None else '') if social_units.active(pick) else f"$10 → {pick_card.dollars(payout)}"
         if len(legs) >= 6 and pick.get('selectionMethod') == 'sourced-prop-ticket-v1':
             compact = [parlay_caption.compact_prop(leg) for leg in pick['legs']]
-            return parlay_caption.layout(f"{pick['family']} lotto {odds:+d} {public_book(pick['book'])}", compact, stake)
+            from social_copy import x_ticket_copy
+            heading = f"{pick['family']} lotto {odds:+d} {public_book(pick['book'])}"
+            full = parlay_caption.layout(heading, compact, stake)
+            if tweet_length(x_ticket_copy(full, 'play', pick.get('id', ''), pick)) <= LIMIT:
+                return full
+            if all(leg.get('market') in ('recYds', 'rushYds', 'passYds') for leg in pick['legs']):
+                # Label yards once so every player and exact threshold fit with the public footer.
+                heading = f"{league} lotto · yards · {odds:+d} {public_book(pick['book'])}"
+                return parlay_caption.layout(heading, [line.removesuffix(' yds') for line in compact], stake)
+            return full
         top = parlay_caption.layout(parlay_head(pick, league), legs, stake)
         options = ([top, f'{ASK}\n{tail}'], [top, tail])
     else:
