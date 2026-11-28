@@ -469,10 +469,18 @@ def _caption_day(pick, game):
     return eastern_date(gates.when(value)).isoformat()
 
 
+def name_only_reason(text):
+    """Reject a team/position/player label presented as a reason."""
+    return bool(llm.re.fullmatch(
+        r".*\b(?i:quarterback|linebacker|receiver|safety|cornerback|running back|tight end|guard|forward|center) "
+        r"[A-Z][A-Za-z’'.-]+(?: [A-Z][A-Za-z’'.-]+){1,4}[.!]?",
+        str(text or '').strip()))
+
+
 def _short_reason(text):
     """Keep a verified reason short without turning it into a fragment."""
     value = str(text or '').strip()
-    if obvious_reason(value):
+    if obvious_reason(value) or name_only_reason(value):
         return ''
     words = value.split()
     # A complete verified sentence that already fits the real public reason
@@ -784,6 +792,8 @@ def guard(text, pick, reason=None, now_quote=None, *, now=None):
         problems.append(f'{final_length} characters including ticket tag and age notice')
     if units_active or challenge:
         problems += social_style.privacy_issues(text, challenge=challenge)
+    if name_only_reason(reason or reason_in(text)):
+        problems.append('play reason is only a player-name fragment')
     lane = pick.get('lane')
     if lane in ('best_bet', 'chef_pick', 'hot_plate', 'gut_call', 'upset') and not reason:
         problems.append('play has no supporting reason')

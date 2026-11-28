@@ -190,6 +190,12 @@ class DraftTests(unittest.TestCase):
         reason = 'Cowboys cornerback Cobie Durant and tackle Drew Shelton are out with hamstring injuries.'
         self.assertEqual(x_post._short_reason(reason), reason)
 
+    def test_saved_name_fragment_fails_the_first_send_guard(self):
+        reason = 'UCF linebacker Tackett Curtis.'
+        self.assertEqual(x_post._short_reason(reason), '')
+        self.assertIn('play reason is only a player-name fragment',
+                      x_post.guard('Best Bet\n\n' + reason, PICK, reason))
+
     def test_short_reason_does_not_cut_a_compound_subject_into_a_name(self):
         reason = ('UCF linebacker Tackett Curtis and safety Demari Henderson were ruled out against Colorado, '
                   'and linebacker Jayden Jennings was listed as questionable.')
