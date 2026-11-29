@@ -178,6 +178,8 @@ def kind_of(pick):
         return 'ladder'
     if pick.get('legs') or pick.get('parlayType'):
         return 'longshot'
+    if pick.get('selectionMethod') == 'sourced-football-prop-v1':
+        return 'sourcedProp'
     if pick.get('favorite') is True:
         return 'favorite'
     if pick.get('modelLean'):
@@ -1683,6 +1685,11 @@ def revision_frozen(candidate, ctx):
 
 # ------------------------------------------------------------------ running the rules
 
+def reviewed_football_prop(candidate, ctx):
+    import football_reviewed_props
+    return football_reviewed_props.rule(candidate, ctx)
+
+
 COMMON = (not_started, x_window, expiry_ok, fresh_quote, price_present, two_sided_straight, data_sanity,
           sources_https, not_duplicate, not_republished, cfb_jurisdiction, totals_policy, player_overlap,
           player_projection_sanity, qb_change_recent)
@@ -1695,6 +1702,11 @@ RULES = {
                                  prop_not_in_longshot, prop_injury_clear, card_cap, lean_nothing_against),
     'favorite': COMMON + SHOP + (learned_pause, prop_market_not_trailing, card_cap, lean_nothing_against, qb_available, prop_injury_clear),
     'researched': COMMON + SHOP + (learned_pause, prop_market_not_trailing, card_cap, lean_nothing_against, qb_available, prop_injury_clear),
+    # Owner rulebook, Nov 29: a desk-reviewed prop keeps the honesty, price,
+    # timing, card and the player's own injury holds. Model value, projection
+    # sanity, teammate news and recent QB changes are context, not holds.
+    'sourcedProp': tuple(rule for rule in COMMON if rule not in (player_projection_sanity, qb_change_recent))
+                   + (one_book, learned_pause, prop_injury_clear, card_cap, reviewed_football_prop),
     'longshot': (not_started, x_window, expiry_ok, fresh_quote, price_present, sources_https, not_republished, cfb_jurisdiction, longshot_shape, longshot_exact_ticket, reviewed_prop_ticket, longshot_one_per_day, player_overlap, alternate_parlay_frequency),
     'ladder': (not_started, x_window, expiry_ok, fresh_quote, price_present, sources_https, not_republished, cfb_jurisdiction, ladder_one_rung, ladder_selective, ladder_supported, player_overlap),
     'revision': (revision_frozen,),

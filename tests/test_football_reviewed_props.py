@@ -1,0 +1,102 @@
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import football_reviewed_props as f
+import gates
+
+NOW = datetime(2026, 11, 29, 19, 30, tzinfo=timezone.utc)
+
+
+def stamp(value):
+    return value.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+class ReviewedFootballProps(unittest.TestCase):
+    def setUp(self):
+        self.game = {'id': 'NFL-1', 'league': 'NFL', 'state': 'pre', 'kickoff': stamp(NOW + timedelta(hours=2))}
+        self.ctx = SimpleNamespace(now=NOW, games={'NFL-1': self.game})
+        review = {'method': f.METHOD, 'reviewer': 'kookn-desk', 'reviewedAt': stamp(NOW - timedelta(minutes=10)),
+                  'why': 'Five targets in each of his last four games gives him a path to four catches.',
+                  'risk': 'Pressure on his quarterback could cut the short passing game.',
+                  'role': 'Listed starting tight end for this game with a full snap share.',
+                  'sources': [{'kind': 'role', 'url': 'https://www.example-team.com/news/depth-chart',
+                               'fact': 'Team depth chart lists him as the starting tight end.',
+                               'checkedAt': stamp(NOW - timedelta(minutes=30))}]}
+        self.pick = {'selectionMethod': f.METHOD, 'athleteId': '7', 'market': 'rec', 'line': 3.5,
+                     'direction': 'over', 'book': 'FanDuel', 'odds': 124, 'gameIds': ['NFL-1'],
+                     'sourceReview': review, 'why': review['why'], 'risk': review['risk']}
+
+    def test_clear_review_passes(self):
+        self.assertIsNone(f.refusal(self.pick, self.ctx))
+
+    def test_kind_and_rules_drop_model_value_and_teammate_news(self):
+        self.assertEqual(gates.kind_of(self.pick), 'sourcedProp')
+        rules = gates.RULES['sourcedProp']
+        for kept in (gates.prop_injury_clear, gates.card_cap, gates.player_overlap, gates.fresh_quote,
+                     gates.two_sided_straight, gates.not_started, gates.reviewed_football_prop):
+            self.assertIn(kept, rules)
+        for dropped in (gates.lean_nothing_against, gates.qb_available, gates.prop_market_not_trailing,
+                        gates.player_projection_sanity, gates.qb_change_recent, gates.best_quote_by_ev):
+            self.assertNotIn(dropped, rules)
+
+    def test_ordinary_props_keep_their_existing_kind(self):
+        ordinary = dict(self.pick, modelLean=True)
+        ordinary.pop('selectionMethod')
+        self.assertEqual(gates.kind_of(ordinary), 'propLean')
+
+    def test_missing_or_stale_review_holds(self):
+        stale = dict(self.pick, sourceReview=dict(self.pick['sourceReview'],
+                                                  reviewedAt=stamp(NOW - timedelta(hours=3))))
+        self.assertIn('older than two hours', f.refusal(stale, self.ctx))
+        self.assertIn('explicit desk review', f.refusal(dict(self.pick, sourceReview=None), self.ctx))
+
+    def test_delayed_send_keeps_the_original_review(self):
+        source = dict(self.pick['sourceReview']['sources'][0], checkedAt=stamp(NOW - timedelta(hours=4)))
+        stale = dict(self.pick, publishedAt=stamp(NOW - timedelta(minutes=5)),
+                     sourceReview=dict(self.pick['sourceReview'], reviewedAt=stamp(NOW - timedelta(hours=3)),
+                                       sources=[source]))
+        self.assertIsNone(f.refusal(stale, self.ctx, send_recheck=True))
+
+    def test_review_needs_specific_words_and_sources(self):
+        thin = dict(self.pick['sourceReview'], risk='short')
+        self.assertIn('countercase', f.refusal(dict(self.pick, sourceReview=thin, risk='short'), self.ctx))
+        plain = dict(self.pick['sourceReview'], sources=[dict(self.pick['sourceReview']['sources'][0],
+                                                             url='http://example.com/x')])
+        self.assertIn('HTTPS', f.refusal(dict(self.pick, sourceReview=plain), self.ctx))
+
+    def test_public_words_must_match_the_review(self):
+        self.assertIn('reviewed words', f.refusal(dict(self.pick, why='Something else entirely, rewritten later.'),
+                                                  self.ctx))
+
+    def test_release_window_and_game_day(self):
+        self.game['kickoff'] = stamp(NOW + timedelta(minutes=10))
+        self.assertIn('release window', f.refusal(self.pick, self.ctx))
+        self.game['kickoff'] = stamp(NOW + timedelta(days=1))
+        self.assertIn('game day', f.refusal(self.pick, self.ctx))
+
+    def test_scope_is_football_straight_props_at_two_books(self):
+        self.assertIn('DraftKings or FanDuel', f.refusal(dict(self.pick, book='BetMGM'), self.ctx))
+        self.assertIn('straights only', f.refusal(dict(self.pick, legs=[{}]), self.ctx))
+        self.assertIn('receptions', f.refusal(dict(self.pick, market='pts'), self.ctx))
+        self.game['league'] = 'NBA'
+        self.assertIn('NFL or CFB', f.refusal(self.pick, self.ctx))
+
+    def test_not_effective_before_the_rulebook(self):
+        ctx = SimpleNamespace(now=f.EFFECTIVE - timedelta(minutes=1), games=self.ctx.games)
+        self.assertIn('not effective', f.refusal(self.pick, ctx))
+
+    def test_release_recheck_skips_only_the_model_tier_for_this_route(self):
+        source = (Path(__file__).resolve().parents[1] / 'scripts' / 'run.py').read_text(encoding='utf-8')
+        start = source.index('def private_release_refusal')
+        body = source[start:source.index('\ndef ', start + 1)]
+        self.assertIn("pick.get('selectionMethod') != 'sourced-football-prop-v1'", body)
+        self.assertIn('football_reviewed_props.refusal(pick, ctx, now, send_recheck=True)', body)
+        self.assertIn('gates.prop_injury_clear(pick, ctx)', body)
+
+
+if __name__ == '__main__':
+    unittest.main()

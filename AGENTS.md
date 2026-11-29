@@ -35,6 +35,12 @@ model projection is only a tie-breaker; the books have beaten it in every NFL pr
 Nothing else holds a play. A player absent from the injury report is available. Books void a prop when the player
 doesn't play, so don't wait for inactives. A countercase is recorded in one line; it is not a hold.
 
+**Admission commands.** NFL and CFB player props: write a spec and run
+`scripts/football_reviewed_props.py --spec PATH` to preview, then add `--queue` to admit to the private release queue
+(the five-minute worker releases it). It skips the model price bar and keeps only the holds above. NBA props use
+`scripts/nba_reviewed_props.py`; fun tickets `scripts/fun_ticket_review.py`; Climb steps `scripts/climb_review.py`.
+Do not write one-off admission scripts or append quotes to the capture stores by hand.
+
 **Deadlines.** Each window's plays post at least 60 minutes before its first start. At the deadline, post the
 top-ranked plays that clear the holds. Never move a deadline. The morning recap goes first, but a stuck recap never
 blocks plays after 10:00 Eastern.

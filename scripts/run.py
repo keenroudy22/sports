@@ -2289,6 +2289,10 @@ def write_prose(candidate, ctx, records):
                                 f"model graded, one per game. A fun ticket at a quarter unit, tracked apart from the straight picks.")
             candidate['risk'] = 'Most longshots lose. The legs are treated as independent; any one miss sinks the ticket.'
         return candidate
+    if candidate.get('selectionMethod') == 'sourced-football-prop-v1':
+        review = candidate.get('sourceReview') or {}
+        candidate['why'], candidate['risk'] = review.get('why'), review.get('risk')
+        return candidate  # The desk's reviewed words, never a model-number template.
     p = gates.desk_for(candidate, ctx) or {}
     snapshot = ctx.snapshot(candidate['gameIds'][0])
     side, line, odds = gates.side_of(candidate), float(candidate['line']), int(candidate['odds'])
@@ -3969,9 +3973,19 @@ def private_release_refusal(row, ctx, now):
     effective market rule.
     """
     pick = dict(row.get('pick') or {}, league=row.get('league'))
-    held = cfb_player_review_hold(pick, ctx, now) or gates.staking.cbb_review_hold(pick, now)
+    reviewed_prop = pick.get('selectionMethod') == 'sourced-football-prop-v1'
+    held = ((None if reviewed_prop else cfb_player_review_hold(pick, ctx, now))
+            or gates.staking.cbb_review_hold(pick, now))
     if held:
         return held
+    if reviewed_prop:
+        import football_reviewed_props
+        held = football_reviewed_props.refusal(pick, ctx, now, send_recheck=True)
+        if not held:
+            injury = gates.prop_injury_clear(pick, ctx)
+            held = None if injury.ok else injury.reason
+        if held:
+            return held
     if pick.get('selectionMethod') == 'sourced-prop-ticket-v1':
         import prop_ticket_release
         held = prop_ticket_release.refusal(pick, ctx, now, conf=CONF)
@@ -4020,12 +4034,13 @@ def private_release_refusal(row, ctx, now):
         expected = gates.staking.expected(pick) if pick.get('lane') in ('best_bet', 'chef_pick') else None
         if expected is None or pick.get('riskUnits') != expected:
             return 'its selected tier and stake do not match'
-        probe = dict(pick, _planReasons=(row.get('decision') or {}).get('planReasons') or [])
-        probe.pop('_selection', None)
-        probe.pop('_desk', None)
-        verdict = gates.selection_verdict(probe, ctx, pick['lane'])
-        if not verdict.ok:
-            return f'its current tier price check failed: {verdict.reason}'
+        if pick.get('selectionMethod') != 'sourced-football-prop-v1':
+            probe = dict(pick, _planReasons=(row.get('decision') or {}).get('planReasons') or [])
+            probe.pop('_selection', None)
+            probe.pop('_desk', None)
+            verdict = gates.selection_verdict(probe, ctx, pick['lane'])
+            if not verdict.ok:
+                return f'its current tier price check failed: {verdict.reason}'
     return None
 
 
