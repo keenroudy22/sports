@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-11-29T16:41:51Z",
+  "updatedAt": "2026-11-29T19:00:06Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
-    "lines": 190,
+    "lines": 191,
     "current": 0,
     "references": 0
   },
@@ -10971,6 +10971,69 @@
           "source": "https://www.espn.com/college-football/game/_/gameId/401856761",
           "marketWindow": "Full game",
           "cutoff": "OVER 4.5 at +130 or better; off the card at 5+, or at +129 or worse at 4.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "NFL",
+      "gameId": "NFL-401873084",
+      "player": "Kyle Pitts Sr.",
+      "athleteId": null,
+      "position": "TE",
+      "reportId": "NFL-2026-W12-sr-over-3-5-rec-fd",
+      "identityVerified": false,
+      "direction": "OVER",
+      "line": 3.5,
+      "market": "receptions",
+      "book": "FanDuel",
+      "odds": 124,
+      "observedAt": "2026-11-29T16:51:49Z",
+      "expiresAt": "2026-11-29T18:00:00Z",
+      "source": "https://www.espn.com/nfl/game/_/gameId/401873084",
+      "marketWindow": "Full game",
+      "cutoff": "OVER 3.5 at +124 or better; off the card at 4+, or at +123 or worse at 3.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2026-11-29T16:51:49Z",
+      "kickoff": "2026-11-29T18:00Z",
+      "status": "closed",
+      "quoteStatus": "closed",
+      "reason": "Game has started or finished; retained for research history only.",
+      "builderEligible": false,
+      "title": "Kyle Pitts Sr. OVER 3.5 receptions",
+      "id": "line-0526209d6f87b0baa921",
+      "observations": [
+        {
+          "line": 3.5,
+          "odds": 124,
+          "observedAt": "2026-11-29T16:51:49Z",
+          "source": "https://www.espn.com/nfl/game/_/gameId/401873084",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "NFL",
+          "gameId": "NFL-401873084",
+          "player": "Kyle Pitts Sr.",
+          "athleteId": null,
+          "position": "TE",
+          "reportId": "NFL-2026-W12-sr-over-3-5-rec-fd",
+          "identityVerified": false,
+          "direction": "OVER",
+          "line": 3.5,
+          "market": "receptions",
+          "book": "FanDuel",
+          "odds": 124,
+          "observedAt": "2026-11-29T16:51:49Z",
+          "expiresAt": "2026-11-29T18:00:00Z",
+          "source": "https://www.espn.com/nfl/game/_/gameId/401873084",
+          "marketWindow": "Full game",
+          "cutoff": "OVER 3.5 at +124 or better; off the card at 4+, or at +123 or worse at 3.5.",
           "quoteType": "source reference"
         }
       ]
