@@ -3,4 +3,4 @@
 Pregame prices and final scores captured silently. No predictions or published plays.
 
 - **MLB**: 37 games quoted, 173 changed snapshots, 36 finals joined; totals on 173 snapshots, both moneylines on 173.
-- **NHL**: 425 games quoted, 1938 changed snapshots, 412 finals joined; totals on 1938 snapshots, both moneylines on 1938.
+- **NHL**: 425 games quoted, 1939 changed snapshots, 420 finals joined; totals on 1939 snapshots, both moneylines on 1939.
