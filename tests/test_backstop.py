@@ -35,8 +35,9 @@ class Windows(unittest.TestCase):
         self.assertFalse(backstop.due(window, NOW - timedelta(minutes=10)))
         self.assertFalse(backstop.due(window, NOW + timedelta(minutes=30)))
 
-    def test_big_windows_need_two_plays(self):
-        self.assertEqual(backstop.minimum({'games': list('abcdef')}), 2)
+    def test_bigger_windows_need_more_plays(self):
+        self.assertEqual(backstop.minimum({'games': list('abcdef')}), 3)
+        self.assertEqual(backstop.minimum({'games': list('abc')}), 2)
         self.assertEqual(backstop.minimum({'games': list('ab')}), 1)
 
     def test_counts_public_and_queued_straights_but_not_tickets_or_withdrawals(self):
@@ -134,6 +135,46 @@ class FillAndState(unittest.TestCase):
                 self.assertEqual(backstop.fill(window, ctx, [], {}, NOW, conf), ([], []))
             backstop._mark(conf, window)
             self.assertEqual(backstop.due_windows({'a': game('a', 55)}, NOW, conf), [])
+
+
+class NBAWindows(unittest.TestCase):
+    def row(self, **extra):
+        base = {'eventId': '9', 'athleteId': '7', 'name': 'Test Player', 'book': 'DraftKings', 'stat': 'pts',
+                'line': 19.5, 'over': -110, 'under': -110, 'hold': None,
+                'sourceAt': stamp(NOW - timedelta(hours=1)), 'currentRole': {'games': 6, 'medianMinutes': 30},
+                'last10': {'values': [25, 15, 14, 16, 22, 12, 18]}}
+        return dict(base, **extra)
+
+    def test_groups_tonights_tips(self):
+        slate = {'games': [{'id': 'NBA-1', 'status': 'scheduled', 'kickoff': stamp(NOW + timedelta(minutes=50))},
+                           {'id': 'NBA-2', 'status': 'scheduled', 'kickoff': stamp(NOW + timedelta(minutes=80))},
+                           {'id': 'NBA-3', 'status': 'final', 'kickoff': stamp(NOW + timedelta(minutes=50))}]}
+        windows = backstop.nba_windows(NOW, slate)
+        self.assertEqual([w['games'] for w in windows], [['NBA-1', 'NBA-2']])
+        self.assertEqual(windows[0]['league'], 'NBA')
+
+    def test_counts_published_picks_for_the_window(self):
+        window = {'games': ['NBA-9']}
+        ledger = [{'id': 'a', 'type': 'publish', 'eventId': 'NBA-9'}, {'id': 'a', 'type': 'settle', 'eventId': 'NBA-9'},
+                  {'id': 'b', 'type': 'publish', 'eventId': 'NBA-8'}]
+        self.assertEqual(backstop.nba_posted(window, ledger), 1)
+
+    def test_candidates_keep_hard_holds_and_rank_unders_first(self):
+        window = {'games': ['NBA-9']}
+        rows = backstop.nba_candidates(window, NOW, rows=[self.row()])
+        self.assertEqual([r['side'] for r in rows], ['under'])
+        self.assertEqual(backstop.nba_candidates(window, NOW, rows=[self.row(hold='Availability: Out')]), [])
+        self.assertEqual(len(backstop.nba_candidates(window, NOW, rows=[self.row(hold='Availability update needed')])), 1)
+        self.assertEqual(backstop.nba_candidates(window, NOW, rows=[self.row(currentRole={'games': 2, 'medianMinutes': 30})]), [])
+        self.assertEqual(backstop.nba_candidates(window, NOW, rows=[self.row(over=2000, under=-5000)]), [])
+
+    def test_spec_is_an_automated_fact_only_review(self):
+        row = backstop.nba_candidates({'games': ['NBA-9']}, NOW, rows=[self.row()])[0]
+        spec = backstop.nba_spec(row, NOW)
+        self.assertEqual(spec['review']['reviewer'], backstop.REVIEWER)
+        self.assertTrue(spec['review']['automated'])
+        self.assertIn('19 or fewer points in 5 of the last 6 games', spec['review']['why'])
+        self.assertIn('DraftKings has the under at -110', spec['review']['why'])
 
 
 class ClosingReference(unittest.TestCase):

@@ -55,7 +55,9 @@ def due(window, now):
 
 
 def minimum(window):
-    return 2 if len(window['games']) >= 6 else 1
+    """Plays a window must have by its deadline: 1, 2 from three games, 3 from six."""
+    games = len(window['games'])
+    return 3 if games >= 6 else 2 if games >= 3 else 1
 
 
 def straights_in(window, first, queue_rows):
@@ -330,9 +332,13 @@ def run_if_due(now, *, log=print, alert=None, conf=None, root=None):
     slate = build_site.read((Path(root) if root else run.ROOT) / 'site' / 'data' / 'slate.json', {'games': []})
     games = {g['id']: g for g in slate.get('games') or [] if g.get('league') in LEAGUES}
     pending = due_windows(games, now, conf)
-    if not pending:
+    state = _load(state_path(conf))
+    done = set(state.get('done') or [])
+    nba_pending = [w for w in nba_windows(now) if due(w, now) and 'NBA|' + key(w) not in done] if now >= EFFECTIVE else []
+    if not pending and not nba_pending:
         return []
     results = []
+    kalshi = {}
     with run.Lock(conf / 'run.lock', wait=run.RUN_LOCK_WAIT):
         run.sync()
         import release_queue
@@ -358,6 +364,29 @@ def run_if_due(now, *, log=print, alert=None, conf=None, root=None):
                     log(f'backstop: {first} ET window still short; {held}')
                     if alert:
                         alert("Kook'n backstop found no play", f'{first} ET window: {held}')
+        if nba_pending:
+            nba_kalshi = kalshi or kalshi_records(now, conf, log)
+            for window in nba_pending:
+                admitted, attempts = nba_fill(window, now, kalshi=nba_kalshi, log=log)
+                entry = {'window': 'NBA|' + key(window), 'minimum': minimum(window), 'admitted': admitted,
+                         'attempts': attempts}
+                _write_log(conf, now, entry)
+                state = _load(state_path(conf))
+                state['done'] = sorted(set(state.get('done') or []) | {'NBA|' + key(window)})[-200:]
+                path = state_path(conf)
+                path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                path.with_suffix('.tmp').write_text(json.dumps(state, indent=1) + '\n', encoding='utf-8')
+                path.with_suffix('.tmp').replace(path)
+                results.append(entry)
+                first = window['first'].astimezone(run.EASTERN).strftime('%-I:%M %p')
+                if admitted:
+                    log(f"backstop: NBA {first} ET window was short; admitted {', '.join(admitted)}")
+                    run.commit_log(now)
+                elif nba_posted(window) < minimum(window):
+                    held = '; '.join(f"{a['player']}: {a['result']}" for a in attempts[:3]) or 'no eligible NBA prop'
+                    log(f'backstop: NBA {first} ET window still short; {held}')
+                    if alert:
+                        alert("Kook'n backstop found no NBA play", f'{first} ET window: {held}')
     return results
 
 
@@ -411,3 +440,134 @@ def capture_close_if_due(now, *, log=print, conf=None):
     tmp.write_text(json.dumps(state, indent=1) + '\n', encoding='utf-8')
     tmp.replace(path)
     return key(window)
+
+
+# ---------------------------------------------------------------- NBA windows
+
+NBA_WORDS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}
+NBA_ONE = {'pts': 'point', 'reb': 'rebound', 'ast': 'assist'}
+
+
+def _event(value):
+    return str(value or '').removeprefix('NBA-')
+
+
+def nba_windows(now, slate=None):
+    """Tonight's unstarted NBA tips, grouped like football windows."""
+    import nba_capture
+    if slate is None:
+        try:
+            slate = json.loads((nba_capture.STORE / 'slate.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return []
+    games = {g['id']: {'id': g['id'], 'league': 'NFL', 'state': 'pre', 'kickoff': g['kickoff']}
+             for g in slate.get('games') or [] if g.get('status') == 'scheduled' and g.get('kickoff')}
+    out = windows(games, now)        # same grouping; the league tag only satisfies the football filter
+    for window in out:
+        window['league'] = 'NBA'
+    return out
+
+
+def nba_posted(window, ledger=None):
+    """NBA straights already published for the window's games."""
+    import nba_trial_runtime
+    events = {_event(g) for g in window['games']}
+    rows = nba_trial_runtime.rows() if ledger is None else ledger
+    return len({r['id'] for r in rows if r.get('type') == 'publish' and _event(r.get('eventId')) in events})
+
+
+def nba_candidates(window, now, kalshi=None, rows=None):
+    """DraftKings pts/reb/ast props in the window that clear the hard holds, unders first."""
+    import nba_capture
+    import nba_player_props
+    import nba_reviewed_props
+    events = {_event(g) for g in window['games']}
+    rows = nba_player_props.build(now, nba_capture.STORE, limit=None)['rows'] if rows is None else rows
+    out = []
+    for row in rows:
+        if (_event(row.get('eventId')) not in events or row.get('book') != 'DraftKings'
+                or row.get('stat') not in NBA_WORDS or not sane_pair(row)):
+            continue
+        if row.get('hold') and str(row['hold']).startswith(nba_reviewed_props.HARD_HOLDS):
+            continue
+        role = row.get('currentRole') or {}
+        if role.get('games', 0) < 3 or not isinstance(role.get('medianMinutes'), (int, float)) or role['medianMinutes'] < 15:
+            continue
+        if not nba_player_props.fresh(row.get('sourceAt'), now, 4):
+            continue
+        values = [v for v in ((row.get('last10') or {}).get('values') or []) if isinstance(v, (int, float))][-RECENT:]
+        if len(values) < 5:
+            continue
+        line = float(row['line'])
+        pool = [no_vig_over(row['over'], row['under'])]
+        exchange = kalshi_over(kalshi, 'NBA-' + _event(row['eventId']), row['stat'], str(row['athleteId']), line)
+        if exchange is not None:
+            pool.append(exchange)
+        fair_over = sum(pool) / len(pool)
+        for side in ('under', 'over'):
+            price = row[side]
+            if not PRICE_RANGE[0] <= price <= PRICE_RANGE[1]:
+                continue
+            hits = sum(v > line if side == 'over' else v < line for v in values)
+            if hits * 2 < len(values):
+                continue
+            fair = fair_over if side == 'over' else 1 - fair_over
+            out.append({'eventId': row['eventId'], 'athleteId': str(row['athleteId']), 'player': row['name'],
+                        'stat': row['stat'], 'line': line, 'side': side, 'odds': int(price), 'fair': fair,
+                        'value': fair - pricing.break_even(price), 'values': values, 'hits': hits,
+                        'minutes': role['medianMinutes'], 'roleGames': role['games'], 'kalshiOver': exchange})
+    out.sort(key=lambda r: (r['side'] != 'under', -r['value'], -r['hits'], r['player']))
+    return out
+
+
+def nba_spec(row, now):
+    words = NBA_WORDS[row['stat']]
+    parts = row['player'].split()
+    last = parts[-1] if parts[-1].rstrip('.').lower() not in ('jr', 'sr', 'ii', 'iii', 'iv') else parts[-2]
+    n = len(row['values'])
+    stamp = gates.stamp(now)
+    why = (f"{last} has {_threshold(row['line'], row['side'])} {words} in {row['hits']} of the last {n} games, "
+           f"and DraftKings has the {row['side']} at {row['odds']:+d}.")
+    worst = min(row['values']) if row['side'] == 'over' else max(row['values'])
+    unit = NBA_ONE[row['stat']] if worst == 1 else words
+    countercase = (f"The swing game in that stretch was {worst:g} {unit}. Foul trouble or a blowout can change "
+                   f"the minutes this needs.")
+    role = f"{row['player']} has played a median {row['minutes']:g} minutes over the last {row['roleGames']} games."
+    sources = [{'kind': 'stats', 'url': f"https://www.espn.com/nba/player/gamelog/_/id/{row['athleteId']}",
+                'fact': f"Last {n} games, {words}: {', '.join(f'{v:g}' for v in row['values'])}.", 'checkedAt': stamp}]
+    return {'eventId': row['eventId'], 'athleteId': row['athleteId'], 'stat': row['stat'], 'direction': row['side'],
+            'line': row['line'],
+            'review': {'reviewer': REVIEWER, 'automated': True, 'checkedAt': stamp, 'why': why, 'role': role,
+                       'countercase': countercase, 'sources': sources,
+                       'price': {'odds': row['odds'], 'fair': round(row['fair'], 4), 'value': round(row['value'], 4),
+                                 'kalshiOver': row.get('kalshiOver')}}}
+
+
+def nba_fill(window, now, *, kalshi=None, admit=True, log=print):
+    """Admit NBA plays up to the window's shortfall, one per game. Returns (admitted, attempts)."""
+    import nba_reviewed_props
+    import nba_trial
+    need = minimum(window) - nba_posted(window)
+    admitted, attempts, used = [], [], set()
+    if need <= 0:
+        return admitted, attempts
+    for row in nba_candidates(window, now, kalshi):
+        if len(admitted) >= need or len(attempts) >= ATTEMPTS:
+            break
+        if _event(row['eventId']) in used:
+            continue
+        spec = nba_spec(row, now)
+        try:
+            offer = nba_reviewed_props.offer_from(spec, now)
+            held = nba_reviewed_props.refusal(offer, now)
+            if not held and admit:
+                nba_trial.record_publish(offer, now)
+        except (OSError, ValueError, KeyError, StopIteration) as error:
+            held = f'{type(error).__name__}: {error}'
+        attempts.append({'player': row['player'], 'market': row['stat'], 'line': row['line'], 'side': row['side'],
+                         'odds': row['odds'], 'value': round(row['value'], 4),
+                         'result': ('admitted' if admit else 'cleared') if not held else held})
+        if not held:
+            used.add(_event(row['eventId']))
+            admitted.append(offer['id'])
+    return admitted, attempts
