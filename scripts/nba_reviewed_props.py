@@ -19,6 +19,82 @@ import nba_player_props
 METHOD = 'sourced-nba-primary-prop-v1'
 EFFECTIVE = datetime(2026, 11, 10, 16, 0, tzinfo=timezone.utc)
 STATS = {'pts', 'reb', 'ast'}
+# Owner rulebook, Nov 29: from this clock the route keeps only hard holds. A
+# visible screenshot receipt, a fresh official report clock, a role-review
+# clock and the stricter source-host rules are no longer required; the stored
+# DraftKings capture must still match the exact two-sided price, and the
+# player's own listed status still blocks.
+RULEBOOK = datetime(2026, 11, 29, 21, 0, tzinfo=timezone.utc)
+REVIEWERS = ('kookn-desk', 'kookn-backstop')
+HARD_HOLDS = ('Availability: ', 'Availability sources disagree', 'Current roster verification needed', 'Schedule update needed',
+              'Books disagree sharply')
+
+
+def rulebook_refusal(play, now, root, current, send_recheck):
+    """The Nov 29 hard-hold-only check for reviews made under the rulebook."""
+    review = play['sourceReview']
+    at = boxscores.instant(review['checkedAt'])
+    kick = boxscores.instant(play['kickoff'])
+    if ((not send_recheck and not timedelta(0) <= now-at <= timedelta(hours=2))
+            or kick <= now+timedelta(minutes=15)
+            or kick.astimezone(ZoneInfo('America/New_York')).date() != now.astimezone(ZoneInfo('America/New_York')).date()):
+        return 'Current-day review or release window expired'
+    if review.get('approved') is not True or review.get('reviewer') not in REVIEWERS:
+        return 'Explicit sourced review required'
+    if review.get('reviewer') == 'kookn-backstop' and review.get('automated') is not True:
+        return 'Backstop reviews must be marked automated'
+    for field in ('role', 'countercase', 'why'):
+        if not isinstance(review.get(field), str) or len(review[field].strip()) < 20:
+            return 'Specific role, reason and countercase required'
+    facts = review.get('sources')
+    if not isinstance(facts, list) or not facts:
+        return 'At least one sourced fact required'
+    for fact in facts:
+        seen = boxscores.instant(fact['checkedAt'])
+        if (not source(fact['url']) or not isinstance(fact.get('fact'), str) or len(fact['fact'].strip()) < 20
+                or not timedelta(0) <= at-seen <= timedelta(hours=48)):
+            return 'Sourced facts need HTTPS, a specific summary and a check within two days'
+    if not source(play.get('source')) or play.get('reasons') != [review['why']]:
+        return 'Original source and exact reason required'
+    slate = json.loads((Path(root)/'slate.json').read_text())
+    g = next((g for g in slate['games'] if g['id'] == play['eventId']), None)
+    if not g or any(g.get(k) != play['game'].get(k) for k in ('id', 'providerId', 'season', 'seasonType', 'kickoff', 'teams')):
+        return 'Current fixture differs from reviewed fixture'
+    if g.get('status') != 'scheduled' or g['season'] != play['season']:
+        return 'Current regular-season fixture required'
+    data = nba_player_props.build(now, root, limit=None)['rows'] if current is None else current
+    r = next((r for r in data if str(r['eventId']).removeprefix('NBA-') == str(play['eventId']).removeprefix('NBA-')
+              and all(r.get(k) == play.get(k) for k in ('athleteId', 'team', 'stat', 'line', 'book'))), None)
+    if not r or r.get('name') != play['player']:
+        return 'Current player identity or exact line is unavailable'
+    if r.get('hold') and str(r['hold']).startswith(HARD_HOLDS):
+        return f"Hard hold: {r['hold']}"
+    role = r.get('currentRole') or {}
+    if role.get('games', 0) < 3 or type(role.get('medianMinutes')) not in (int, float) or role['medianMinutes'] < 15:
+        return 'Three current role observations and meaningful minutes required'
+    if not nba_player_props.fresh(r.get('sourceAt'), now, 4):
+        return 'Stored exact price needs renewal'
+    side = play['direction']
+    other_side = 'under' if side == 'over' else 'over'
+    if not send_recheck and (r[side] != play['odds'] or r[other_side] != play['oppositeOdds']):
+        return 'Current exact two-sided prices changed'
+    if send_recheck and (type(r.get(side)) not in (int, float) or type(r.get(other_side)) not in (int, float)
+                         or r[side] < play['odds']):
+        return 'Current exact two-sided prices changed'
+    if any(type(play[k]) not in (int, float) or not math.isfinite(play[k]) for k in ('line', 'odds', 'oppositeOdds')):
+        return 'Finite terms required'
+    try:
+        injury = json.loads((Path(root)/'injuries-current.json').read_text())
+        rows, _ = nba_capture.availability_for_game(injury, g, now, max_hours=4)
+    except (OSError, ValueError):
+        rows = []
+    if any(nba_capture.blocks_availability(a.get('status')) for a in rows
+           if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
+        return 'The player is listed out or doubtful'
+    import social_style
+    if social_style.issues(review['why']):
+        return 'Public reason fails current caption policy'
+    return None
 
 
 def source(url):
@@ -48,6 +124,8 @@ def refusal(play, now, *, root=nba_capture.STORE, current=None, send_recheck=Fal
         at = boxscores.instant(review['checkedAt'])
         if send_recheck and not at<=boxscores.instant(play['publishedAt'])<=now:
             return 'Original reviewed publication clock required'
+        if at >= RULEBOOK:
+            return rulebook_refusal(play, now, root, current, send_recheck)
         kick = boxscores.instant(play['kickoff'])
         # Initial admission needs a recent human review. A delayed send keeps
         # that immutable original review and proves the current exact price,
@@ -147,6 +225,22 @@ def verify(play, now):
 def audit_original(play):
     """Audit immutable sourced terms without using today's role/price for yesterday."""
     try:
+        review = play['sourceReview']
+        if boxscores.instant(review['checkedAt']) >= RULEBOOK:
+            at = boxscores.instant(play['publishedAt'])
+            return (play.get('model') == METHOD and play.get('selectionMethod') == METHOD
+                    and play.get('calibrated') is False
+                    and all(play.get(k) is None for k in ('chance', 'rawChance', 'fairOdds', 'expectedValue', 'propEvidence'))
+                    and play.get('stat') in STATS and play.get('period') == 'full_game' and play.get('book') == 'DraftKings'
+                    and review.get('approved') is True and review.get('reviewer') in REVIEWERS
+                    and play.get('reasons') == [review['why']]
+                    and timedelta(0) <= at-boxscores.instant(review['checkedAt']) <= timedelta(hours=2)
+                    and bool(review.get('sources'))
+                    and all(source(f['url']) and f.get('fact') for f in review['sources'])
+                    and all(len(review[k].strip()) >= 20 for k in ('role', 'countercase', 'why')))
+    except (KeyError, TypeError, ValueError):
+        return False
+    try:
         at=boxscores.instant(play['publishedAt']);review=play['sourceReview'];quote=review['quote']
         return (at>=EFFECTIVE and play.get('model')==METHOD and play.get('selectionMethod')==METHOD
                 and play.get('calibrated') is False
@@ -181,6 +275,28 @@ def proposal(row, game, review, now):
     return play
 
 
+def offer_from(spec, now, root=nba_capture.STORE):
+    """Build exact terms from a short spec: eventId, athleteId, stat, direction and a review.
+
+    The line and both prices come from the latest stored DraftKings capture, never from the spec.
+    """
+    rows = nba_player_props.build(now, root, limit=None)['rows']
+    event = str(spec['eventId']).removeprefix('NBA-')
+    row = next((r for r in rows if str(r['eventId']).removeprefix('NBA-') == event
+                and str(r['athleteId']) == str(spec['athleteId']) and r['stat'] == spec['stat']
+                and r.get('book') == 'DraftKings'), None)
+    if not row:
+        raise ValueError('No current DraftKings line for that player and stat')
+    if spec.get('line') is not None and float(spec['line']) != row['line']:
+        raise ValueError(f"Current line is {row['line']}, not {spec['line']}; re-rank at the current number")
+    slate = json.loads((Path(root)/'slate.json').read_text())
+    game = next(g for g in slate['games'] if str(g['id']).removeprefix('NBA-') == event)
+    review = dict(spec['review'], approved=True)
+    review.setdefault('checkedAt', now.strftime('%Y-%m-%dT%H:%M:%SZ'))
+    review['quote'] = dict(review.get('quote') or {}, direction=spec['direction'])
+    return proposal(row, game, review, now)
+
+
 def main():
     import argparse
     import run
@@ -194,6 +310,8 @@ def main():
             run.sync()
         now = datetime.now(timezone.utc)
         offer = json.loads(args.spec.read_text())
+        if 'selectionMethod' not in offer:
+            offer = offer_from(offer, now)
         held = refusal(offer, now)
         if held:
             raise ValueError(held)

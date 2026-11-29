@@ -205,5 +205,68 @@ class ReviewedNBAProps(unittest.TestCase):
         self.assertEqual(result['result'],'loss')
 
 
+
+class RulebookNBAProps(unittest.TestCase):
+    """Reviews made after the owner's Nov 29 rulebook keep only hard holds."""
+    NOW = n.RULEBOOK + timedelta(hours=1)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        kickoff = (self.NOW + timedelta(hours=3)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        self.game = dict(id='NBA-9', providerId='9', season=2027, seasonType='regular-season',
+                         kickoff=kickoff, status='scheduled', teams={'home': {'id': '1'}, 'away': {'id': '2'}})
+        (self.root/'slate.json').write_text(json.dumps({'games': [self.game]}))
+        (self.root/'injuries-current.json').write_text(json.dumps({}))
+        stamp = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
+        why = 'He has 20 or more points in four of his last six games as a starter.'
+        self.play = dict(id='NBA-reviewed-9-7-pts-over-dk', selectionMethod=n.METHOD, model=n.METHOD,
+            league='NBA', season=2027, seasonType=2, eventId='NBA-9', game=self.game, kickoff=kickoff,
+            athleteId='7', team='1', player='Test Player', stat='pts', period='full_game', marketType='player',
+            direction='over', line=19.5, odds=-110, oppositeOdds=-110, book='DraftKings',
+            retrievedAt=stamp(self.NOW - timedelta(hours=2)), rawChance=None, chance=None, calibrated=False,
+            riskUnits=1, source='https://www.espn.com/nba/player/gamelog/_/id/7', reasons=[why],
+            sourceReview=dict(approved=True, reviewer='kookn-desk', checkedAt=stamp(self.NOW - timedelta(minutes=10)),
+                              why=why, role='Starter with 32 minutes a night over his last six games.',
+                              countercase='A blowout could cut his fourth-quarter minutes short.',
+                              sources=[dict(kind='stats', url='https://www.espn.com/nba/player/gamelog/_/id/7',
+                                            fact='Last six games: 24, 18, 22, 21, 15, 26 points.',
+                                            checkedAt=stamp(self.NOW - timedelta(minutes=20)))]))
+        self.current = {'eventId': 'NBA-9', 'athleteId': '7', 'team': '1', 'stat': 'pts', 'line': 19.5,
+                        'book': 'DraftKings', 'name': 'Test Player', 'hold': None, 'over': -110, 'under': -110,
+                        'sourceAt': stamp(self.NOW - timedelta(hours=2)), 'currentRole': {'games': 6, 'medianMinutes': 32}}
+
+    def refusal(self, play=None, current=None, send_recheck=False, now=None):
+        return n.refusal(play or self.play, now or self.NOW, root=self.root, current=[current or self.current],
+                         send_recheck=send_recheck)
+
+    def test_no_screenshot_receipt_report_clock_or_matchup_field_needed(self):
+        self.assertNotIn('quote', self.play['sourceReview'])
+        self.assertIsNone(self.refusal())
+
+    def test_soft_holds_do_not_block_but_hard_holds_do(self):
+        for soft in ('Availability update needed', 'Current-season minutes rose; historical workload needs review'):
+            self.assertIsNone(self.refusal(current={**self.current, 'hold': soft}))
+        for hard in ('Availability: Out', 'Current roster verification needed'):
+            self.assertIn('Hard hold', self.refusal(current={**self.current, 'hold': hard}))
+
+    def test_the_players_own_listed_status_still_blocks(self):
+        with patch.object(n.nba_capture, 'availability_for_game',
+                          return_value=([{'athleteId': '7', 'status': 'Out'}], {})):
+            self.assertIn('out or doubtful', self.refusal())
+        with patch.object(n.nba_capture, 'availability_for_game', return_value=([], {'1': 'not submitted'})):
+            self.assertIsNone(self.refusal())
+
+    def test_exact_price_and_review_age_still_apply(self):
+        self.assertIn('prices changed', self.refusal(current={**self.current, 'over': -120}))
+        old = dict(self.play, sourceReview=dict(self.play['sourceReview'],
+                                                checkedAt=(self.NOW - timedelta(hours=3)).strftime('%Y-%m-%dT%H:%M:%SZ')))
+        self.assertIn('expired', self.refusal(old))
+
+    def test_audit_accepts_rulebook_originals(self):
+        published = dict(self.play, publishedAt=(self.NOW - timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ'))
+        self.assertTrue(n.audit_original(published))
+        self.assertFalse(n.audit_original(dict(published, chance=0.6)))
+
 if __name__=='__main__':
     unittest.main()
