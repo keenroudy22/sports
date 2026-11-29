@@ -614,6 +614,10 @@ def expiry_ok(candidate, ctx):
         # again at release. A scan boundary alone must not expire fresh art.
         limit = min([quoted+timedelta(hours=2)] +
                     [start-timedelta(minutes=15) for start in starts])
+    if candidate.get('selectionMethod') == 'sourced-football-prop-v1':
+        # A desk-reviewed prop lasts two hours from admission or until 15
+        # minutes before kickoff; a desk run boundary must not expire it.
+        limit = min([quoted + timedelta(hours=2)] + [start - timedelta(minutes=15) for start in starts])
     if expires > limit + timedelta(minutes=1):
         return Decision(False, 'expiry_ok', f"expiresAt {candidate['expiresAt']} is past the next run or kickoff "
                                             f'{stamp(limit)}', {'limit': stamp(limit)})

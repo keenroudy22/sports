@@ -186,6 +186,11 @@ def build(spec, ctx, now, records, context_file):
                       're-rank at the current number')
     if spec.get('odds') is not None and int(spec['odds']) != candidate.get('odds'):
         return None, f"Price moved from {int(spec['odds']):+d} to {candidate.get('odds'):+d}; re-rank at the new price"
+    # run.price ends the quote at the next desk run; a reviewed play keeps its
+    # number for two hours or until 15 minutes before kickoff.
+    kickoff = gates.when(game['kickoff'])
+    candidate['expiresAt'] = gates.stamp(min(gates.when(candidate['quotedAt']) + timedelta(hours=2),
+                                             kickoff - RELEASE_MARGIN))
     candidate['_team'] = ctx.player_team.get(athlete)
     candidate['_evidence'] = run.evidence(candidate, ctx, context_file)
     candidate['_research'] = [{'id': f'reviewed-{index}', 'kind': fact.get('kind') or 'stats',

@@ -96,6 +96,16 @@ class ReviewedFootballProps(unittest.TestCase):
         ctx = SimpleNamespace(now=f.EFFECTIVE - timedelta(minutes=1), games=self.ctx.games)
         self.assertIn('not effective', f.refusal(self.pick, ctx))
 
+    def test_reviewed_props_are_not_expired_by_the_next_desk_run(self):
+        later = NOW + timedelta(hours=3)
+        self.game['kickoff'] = stamp(later)
+        ctx = SimpleNamespace(now=NOW, games={'NFL-1': self.game})
+        pick = dict(self.pick, quotedAt=stamp(NOW), expiresAt=stamp(NOW + timedelta(hours=2)))
+        self.assertTrue(gates.expiry_ok(pick, ctx).ok)
+        self.assertFalse(gates.expiry_ok(dict(pick, expiresAt=stamp(NOW + timedelta(hours=2, minutes=5))), ctx).ok)
+        ordinary = dict(pick, selectionMethod=None)
+        self.assertFalse(gates.expiry_ok(ordinary, ctx).ok)
+
     def test_caption_guard_does_not_require_a_model_chance_for_this_route(self):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'x_post.py').read_text(encoding='utf-8')
         self.assertIn("reviewed_prop = pick.get('selectionMethod') == 'sourced-football-prop-v1'", source)
