@@ -30,6 +30,16 @@ class ReviewedTeammateAbsencesTests(unittest.TestCase):
         self.assertTrue(run.reviewed_teammate_absences(self.pick, self.fact, self.ctx))
         self.assertEqual(run.relevant_facts(self.pick, [self.fact], self.ctx), [])
 
+    def test_reviewed_shared_diagnosis_and_negative_status_tail(self):
+        for key in ('1', '2'):
+            self.ctx.injuries['NFL-1'][key]['injury'] = 'Hamstring'
+        fact = dict(self.fact, entities=self.names[1:], claim=
+            "Falcons receivers Jahan Dotson and Zachariah Branch are out with hamstring injuries; "
+            "the team's game report lists no players as questionable or doubtful.")
+        self.assertTrue(run.reviewed_teammate_absences(self.pick, fact, self.ctx))
+        self.assertFalse(run.reviewed_teammate_absences(self.pick,
+            dict(fact, claim=fact['claim'].replace('hamstring', 'knee')), self.ctx))
+
     def test_new_status_selected_player_and_quarterback_still_block(self):
         for change in ({'status': 'Questionable'}, {'position': 'QB'},
                        {'reportedAt': '2026-11-29T16:55:00Z'}):

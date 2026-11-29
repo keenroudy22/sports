@@ -1552,7 +1552,7 @@ def reviewed_teammate_absences(candidate, fact, ctx):
         return False
     reports = (candidate.get('dossier') or {}).get('reports') or []
     players = getattr(ctx, 'injuries', {}).get(gates.team_key(game['league'], own), {})
-    statuses = {}
+    statuses, diagnoses = {}, set()
     for name in names:
         matches = [(key, p) for key, p in players.items() if p.get('name') == name]
         if len(matches) != 1:
@@ -1572,6 +1572,7 @@ def reviewed_teammate_absences(candidate, fact, ctx):
                    for r in reports):
             return False
         statuses[name] = 'out'
+        diagnoses.add(str(player.get('injury') or '').strip().casefold())
     def labels(team):
         values = {str(team[k]) for k in ('name', 'short', 'school', 'abbreviation') if team.get(k)}
         if team.get('name') and ' ' in team['name']:
@@ -1581,8 +1582,13 @@ def reviewed_teammate_absences(candidate, fact, ctx):
     other = next(game[s] for s in ('home', 'away') if str(game[s]['id']) != own)
     text = str(fact.get('claim') or '').strip()
     # Recognize only a plain out-list. Keep additional role/usage claims live.
+    text = re.sub(r"; the team['’]s game report lists no players as questionable or doubtful\.?$", '', text, flags=re.I)
     text = re.sub(rf',? with no (?:{own_labels}) listed as questionable or doubtful\.?$', '', text, flags=re.I)
     text = re.sub(rf' against (?:{labels(other)})\.?$', '', text, flags=re.I)
+    if len(diagnoses) == 1 and '' not in diagnoses:
+        diagnosis = re.escape(next(iter(diagnoses)))
+        text = re.sub(rf' with (?:a |an )?{diagnosis} injur(?:y|ies)\b', '', text, flags=re.I)
+    text = re.sub(r'\breceivers(?=\s+' + re.escape(names[0]) + r'\b)', 'wide receivers', text, flags=re.I)
     text = re.sub(r'\b(?:starting |No\. \d+ |left |right )+(?=(?:guard|tackle|wide receiver)\b)', '', text, flags=re.I)
     match = re.fullmatch(rf'(?:The )?(?:{own_labels}) ruled out (.+?)\.?', text, re.I)
     if match:
