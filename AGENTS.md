@@ -1,3 +1,63 @@
+# Current rulebook — owner, November 29 (read this first)
+
+The owner replaced the accumulated selection rules with this one-page rulebook. It supersedes every dated
+direction below (October 7 through November 28) wherever they differ on selection, evidence, holds, products,
+cadence or posting volume. Everything below this block is history, except these parts, which still apply:
+"Rules that never bend", "Where things are", "Changing the code and deploying", the November 27 Secret Santa
+Run 3 rules (site-only, run by its own task) and the privacy, append-only record and receipt rules. Do not
+append new dated directions to this file. When the owner changes a rule, edit this block in place.
+
+**Goal.** Post plays every day on time, grade them honestly and grow @keenkooks on X. A day with games and no
+posted play is a failed day.
+
+**Products.**
+- Best Bets: player props only (NFL, CFB, NBA). Three a day normally, up to five on NFL Sunday and CFB
+  Saturday, and at least one whenever games are on. 1u each.
+- Chef's Pick: the top-ranked Best Bet, 2u, designated through `scripts/daily_chef_review.py`.
+- One fun ticket a day: two to four legs from different games, lower alternate lines, about +300 to +1000,
+  one book, 0.25u. NFL Sunday may add one bigger lotto.
+- The Climb is resumed: one open step, two legs from different games, about −150 to −200 combined, existing
+  80/20 banking.
+- Paused for new picks: moneylines, spreads, totals, CBB sides, first-quarter parlays and the Daily Double.
+  Already-posted plays grade normally. Secret Santa continues on its own task.
+
+**Selection.** Rank the whole slate, then post. Price comes first: compare DraftKings, FanDuel and Kalshi's free
+public prices for the same player and stat, and take the best available number. One book clearly off the others
+is the strongest sign. Then weigh current role and volume, the opponent, and weather for outdoor football. The
+model projection is only a tie-breaker; the books have beaten it in every NFL prop market.
+
+**The only holds.**
+- The player is listed Out, Doubtful, on IR or inactive, or the team says they won't play. Questionable: skip
+  unless the team says they're expected to play.
+- No current DraftKings or FanDuel price, or the line moved past the number (re-rank at the new number).
+- The game has started, the play contradicts another posted play, or the same player is already posted today.
+
+Nothing else holds a play. A player absent from the injury report is available. Books void a prop when the player
+doesn't play, so don't wait for inactives. A countercase is recorded in one line; it is not a hold.
+
+**Deadlines.** Each window's plays post at least 60 minutes before its first start. At the deadline, post the
+top-ranked plays that clear the holds. Never move a deadline. The morning recap goes first, but a stuck recap never
+blocks plays after 10:00 Eastern.
+
+**Posting.** Site, Discord, then X through Buffer, using the installed workflow. A play is posted only with its X
+link, Discord message ID and site row. One phone alert per posted play. The first publication is final. At most
+four automated X posts a day: the plays, the fun ticket, one research note and wins. Losses go in the morning recap.
+Captions are first person: player, line, book, price, one specific reason, "❤️ if you're tailing", no website links.
+
+**Fun and growth.** One themed post a week built around an occasion: holidays, rivalry games, primetime, playoffs,
+the Super Bowl, March Madness or a player milestone. Test one new thing at a time and judge it after a week by
+views, replies and follows.
+
+**Learning.** Every Tuesday, grade by market, over or under, price band and whether our price beat the close. After
+50 plays, stop a market that is losing money and losing to the close, and give more room to markets that beat it.
+Change one selection rule a week and write down why.
+
+**Who does what.** Scheduled Codex tasks operate the desk and report. They change code only when a bug blocks
+today's posting, through the deploy recipe below; anything else goes in the handoff as a bug. One builder changes
+code at a time.
+
+---
+
 # November 28 public plays and fallback research
 
 The first public appearance on X, Discord or the site fixes the original play, price, book and stake for grading. When news changes, append a timestamped factual update and link the original. Preserve every published original and receipt through settlement under its book rules. A later mirror can identify the original terms and current context. A prepublication hold requires an exact reason, another supported book or a named different game researched in the same review, and a next scheduled check. Send phone notifications only for actual posted plays.
