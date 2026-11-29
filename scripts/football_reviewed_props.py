@@ -31,6 +31,8 @@ REVIEW_AGE = timedelta(hours=2)
 SOURCE_AGE = timedelta(hours=48)
 RELEASE_MARGIN = timedelta(minutes=15)
 MIN_TEXT = 20
+# The desk's own review, or the deadline backstop's automated, fact-only review.
+REVIEWERS = ('kookn-desk', 'kookn-backstop')
 
 
 def https(url):
@@ -47,8 +49,10 @@ def text(value):
 
 def review_refusal(review, now, *, published=None):
     """The desk's explicit review. Initial admission needs it fresh; a delayed send keeps the original."""
-    if not isinstance(review, dict) or review.get('method') != METHOD or review.get('reviewer') != 'kookn-desk':
+    if not isinstance(review, dict) or review.get('method') != METHOD or review.get('reviewer') not in REVIEWERS:
         return 'Reviewed football prop needs the explicit desk review'
+    if review.get('reviewer') == 'kookn-backstop' and review.get('automated') is not True:
+        return 'Backstop reviews must be marked automated'
     try:
         reviewed = gates.when(review.get('reviewedAt'))
     except (TypeError, ValueError):
@@ -134,7 +138,7 @@ def _price_at(candidate, ctx, now, book):
         ctx.prop_odds[game_id] = original
 
 
-def _position(athlete, spec):
+def _position(athlete, spec, records=()):
     import line_payload
     import build_site
     try:
@@ -143,6 +147,13 @@ def _position(athlete, spec):
         rows = []
     found = next((row.get('position') for row in rows
                   if str(row.get('athleteId')) == athlete and row.get('position')), None)
+    if not found:
+        # The latest official box score that lists the player.
+        for game in sorted(records or (), key=lambda g: g.get('kickoff') or '', reverse=True):
+            player = next((p for p in game.get('players') or [] if str(p.get('id')) == athlete), None)
+            if player and player.get('pos'):
+                found = player['pos']
+                break
     return found or spec.get('position')
 
 
@@ -160,7 +171,7 @@ def build(spec, ctx, now, records, context_file):
     if spec.get('market') not in MARKETS or spec.get('direction') not in ('over', 'under') \
             or spec.get('book') not in BOOKS:
         return None, 'Unsupported market, side or book'
-    position = _position(athlete, spec)
+    position = _position(athlete, spec, records)
     if not position:
         return None, 'Player position is unknown; add position to the spec'
     review = dict(spec.get('review') or {}, method=METHOD)

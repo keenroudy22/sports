@@ -85,6 +85,13 @@ class ReviewedFootballProps(unittest.TestCase):
         self.game['league'] = 'NBA'
         self.assertIn('NFL or CFB', f.refusal(self.pick, self.ctx))
 
+    def test_backstop_review_must_be_marked_automated(self):
+        review = dict(self.pick['sourceReview'], reviewer='kookn-backstop')
+        self.assertIn('automated', f.refusal(dict(self.pick, sourceReview=review), self.ctx))
+        self.assertIsNone(f.refusal(dict(self.pick, sourceReview=dict(review, automated=True)), self.ctx))
+        self.assertIn('explicit desk review',
+                      f.refusal(dict(self.pick, sourceReview=dict(review, reviewer='someone')), self.ctx))
+
     def test_not_effective_before_the_rulebook(self):
         ctx = SimpleNamespace(now=f.EFFECTIVE - timedelta(minutes=1), games=self.ctx.games)
         self.assertIn('not effective', f.refusal(self.pick, ctx))

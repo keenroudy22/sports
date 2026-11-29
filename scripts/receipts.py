@@ -18,6 +18,7 @@ import argparse
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gates
@@ -688,6 +689,10 @@ def current_results_hold(log_book, now):
     return prior_day_results_hold(ctx.first, ctx.latest, ctx.games, log_book, now)
 
 
+RESULTS_FIRST_CUTOFF_FROM = date(2026, 11, 29)
+RESULTS_FIRST_CUTOFF_HOUR = 10
+
+
 def prior_day_results_hold(first, latest, games, log_book, now, channel='all'):
     """Explain why today's plays must wait for yesterday's complete recap.
 
@@ -699,6 +704,11 @@ def prior_day_results_hold(first, latest, games, log_book, now, channel='all'):
     """
     today = eastern_date(now)
     if today < RESULTS_FIRST_EFFECTIVE:
+        return None
+    # Owner rulebook, Nov 29: the recap goes first, but a stuck recap never
+    # blocks the day's plays after 10:00 Eastern. Recovery keeps running.
+    if (today >= RESULTS_FIRST_CUTOFF_FROM
+            and now.astimezone(ZoneInfo('America/New_York')).hour >= RESULTS_FIRST_CUTOFF_HOUR):
         return None
     day = today - timedelta(days=1)
     public_first = released_first(first, log_book, games)

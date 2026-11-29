@@ -4963,6 +4963,14 @@ def mirror(args):
     nba_discord_waiting = (nba_trial_runtime.discord_delivery_due(now, observed_posts)
                            or cbb_picks.discord_delivery_due(now, observed_posts)
                            or discord_post.queue_nba_fun_results(copy.deepcopy(observed_posts), now))
+    if not args.dry_run:
+        # Owner rulebook, Nov 29: a window whose deadline passed without its
+        # minimum plays gets the best-priced eligible prop from the backstop.
+        try:
+            import backstop
+            backstop.run_if_due(now, log=log, alert=alert)
+        except Exception as error:
+            log(f'backstop unavailable ({type(error).__name__}: {error})')
     private_waiting = private_release_ready(now)
     if not args.dry_run and not private_waiting and not nba_discord_waiting:
         import release_queue

@@ -1,0 +1,116 @@
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import backstop
+import receipts
+
+NOW = datetime(2026, 11, 30, 20, 10, tzinfo=timezone.utc)   # 3:10 PM Eastern
+
+
+def stamp(value):
+    return value.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def game(gid, minutes, league='NFL'):
+    return {'id': gid, 'league': league, 'state': 'pre', 'kickoff': stamp(NOW + timedelta(minutes=minutes)),
+            'home': {'id': '1'}, 'away': {'id': '2'}}
+
+
+class Windows(unittest.TestCase):
+    def test_groups_nearby_starts_and_splits_later_ones(self):
+        games = {g['id']: g for g in (game('a', 55), game('b', 75), game('c', 300), game('d', 60, 'NBA'))}
+        windows = backstop.windows(games, NOW)
+        self.assertEqual([w['games'] for w in windows], [['a', 'b'], ['c']])
+
+    def test_due_only_between_sixty_and_thirty_minutes_before_the_first_start(self):
+        window = backstop.windows({'a': game('a', 55)}, NOW)[0]
+        self.assertTrue(backstop.due(window, NOW))
+        self.assertFalse(backstop.due(window, NOW - timedelta(minutes=10)))
+        self.assertFalse(backstop.due(window, NOW + timedelta(minutes=30)))
+
+    def test_big_windows_need_two_plays(self):
+        self.assertEqual(backstop.minimum({'games': list('abcdef')}), 2)
+        self.assertEqual(backstop.minimum({'games': list('ab')}), 1)
+
+    def test_counts_public_and_queued_straights_but_not_tickets_or_withdrawals(self):
+        window = {'games': ['a']}
+        first = {'p1': {'gameIds': ['a']}, 't1': {'gameIds': ['a'], 'legs': [{}]}, 'p2': {'gameIds': ['z']}}
+        queue = [{'id': 'q1', 'pick': {'gameIds': ['a']}}, {'id': 'q2', 'withdrawnAt': 'x', 'pick': {'gameIds': ['a']}}]
+        self.assertEqual(backstop.straights_in(window, first, queue), 2)
+
+    def test_not_effective_before_the_release(self):
+        with tempfile.TemporaryDirectory() as conf:
+            self.assertEqual(backstop.due_windows({'a': game('a', 55)}, backstop.EFFECTIVE - timedelta(minutes=1), conf), [])
+
+
+class Ranking(unittest.TestCase):
+    def setUp(self):
+        self.game = game('g', 55)
+        self.ctx = SimpleNamespace(
+            games={'g': self.game}, names={'7': 'Test Player Jr.'}, player_team={'7': '1'},
+            prop_odds={'g': {'retrievedAt': stamp(NOW - timedelta(minutes=20)), 'books': {
+                'draftkings': {'markets': {'rec': {'Test Player': {'line': 4.5, 'over': -105, 'under': -115}}}},
+                'fanduel': {'markets': {'rec': {'Test Player': {'line': 4.5, 'over': -130, 'under': 100}}}}}}})
+        self.records = [{'league': 'NFL', 'season': 2026, 'kickoff': stamp(NOW - timedelta(days=7 * i)),
+                         'players': [{'id': '7', 'rec': value}]} for i, value in enumerate((6, 5, 7, 3, 5, 6), 1)]
+
+    def test_best_price_side_with_supporting_recent_games(self):
+        rows = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW)
+        self.assertEqual([(r['side'], r['book'], r['odds']) for r in rows], [('over', 'DraftKings', -105)])
+        row = rows[0]
+        self.assertEqual(row['player'], 'Test Player Jr.')
+        self.assertEqual((row['hits'], len(row['values'])), (5, 6))
+
+    def test_listed_player_without_the_stat_counts_as_zero(self):
+        self.records[0]['players'] = [{'id': '7', 'car': 4}]
+        self.assertEqual(backstop.recent_values(self.records, '7', 'rec', NOW, 'NFL')[0], 0)
+
+    def test_different_lines_or_missing_book_are_skipped(self):
+        self.ctx.prop_odds['g']['books']['fanduel']['markets']['rec']['Test Player']['line'] = 5.5
+        self.assertEqual(backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW), [])
+        del self.ctx.prop_odds['g']['books']['fanduel']
+        self.assertEqual(backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW), [])
+
+    def test_reason_states_only_stored_facts_in_first_person(self):
+        row = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW)[0]
+        review = backstop.spec_for(row, NOW)['review']
+        self.assertEqual(review['reviewer'], backstop.REVIEWER)
+        self.assertTrue(review['automated'])
+        self.assertIn('5+ catches in 5 of the last 6 games', review['why'])
+        self.assertIn('DraftKings has the over at -105 while FanDuel charges -130', review['why'])
+        self.assertIn("I'll take the better number", review['why'])
+        self.assertIn('The worst of those 6 games was 3 catches', review['risk'])
+
+
+class FillAndState(unittest.TestCase):
+    def test_full_window_is_left_alone_and_handled_windows_do_not_repeat(self):
+        with tempfile.TemporaryDirectory() as conf:
+            window = backstop.windows({'a': game('a', 55)}, NOW)[0]
+            ctx = SimpleNamespace(first={'p': {'gameIds': ['a']}})
+            with patch('release_queue.load', return_value={'plays': []}):
+                self.assertEqual(backstop.fill(window, ctx, [], {}, NOW, conf), ([], []))
+            backstop._mark(conf, window)
+            self.assertEqual(backstop.due_windows({'a': game('a', 55)}, NOW, conf), [])
+
+
+class RecapCutoff(unittest.TestCase):
+    def test_a_missing_recap_stops_holding_plays_at_ten_eastern(self):
+        ten = datetime(2026, 11, 30, 15, 0, tzinfo=timezone.utc)
+        self.assertIsNone(receipts.prior_day_results_hold({}, {}, {}, {'posts': []}, ten))
+
+    def test_worker_and_route_are_wired(self):
+        root = Path(__file__).resolve().parents[1] / 'scripts'
+        self.assertIn('backstop.run_if_due(now, log=log, alert=alert)', (root / 'run.py').read_text(encoding='utf-8'))
+        import football_reviewed_props
+        self.assertIn(backstop.REVIEWER, football_reviewed_props.REVIEWERS)
+
+
+if __name__ == '__main__':
+    unittest.main()
