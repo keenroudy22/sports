@@ -4289,8 +4289,15 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                 flag, kept, facts = last_look(case, game, ctx, context_file, False,
                                               check_status, now)
                 material_facts = relevant_facts(case, facts, ctx)
+                reviewed_prop = pick.get('selectionMethod') == 'sourced-football-prop-v1'
+                if reviewed_prop:
+                    # Owner rulebook, Nov 29: only the player's own status, or
+                    # verified news that names the player, holds a reviewed prop.
+                    # Teammate and quarterback news is in the price and the review.
+                    material_facts = [fact for fact in material_facts if own_fact(case, fact, ctx)]
+                    flag = None
                 reason = release_pull_reason(case, material_facts) or flag
-                if needs_research(case) and not lineup_confirmed(kept):
+                if needs_research(case) and not lineup_confirmed(kept) and not reviewed_prop:
                     reason = reason or 'the last look found no verified player-availability evidence'
                 if not row.get('discordSentAt') and not row.get('publicPath'):
                     reason = reason or unresolved_availability(material_facts)
@@ -5535,6 +5542,17 @@ def last_look(pick, game, ctx, context_file, use_llm, status, now):
         status['research']['verified'] += len(kept)
         facts += [dict(f, verified=True) for f in kept]
     return judge(pick, relevant_facts(pick, facts, ctx), use_llm, status), kept, facts
+
+
+def own_fact(pick, fact, ctx):
+    """Whether a fact is about this pick's own player."""
+    athlete = str(pick.get('athleteId') or '')
+    if not athlete:
+        return False
+    if str(fact.get('id') or '').rsplit('-', 1)[-1] == athlete:
+        return True
+    name = ctx.names.get(athlete)
+    return bool(name) and name in (fact.get('entities') or [])
 
 
 def release_pull_reason(pick, facts):
