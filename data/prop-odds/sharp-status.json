@@ -1,54 +1,54 @@
 {
- "at": "2026-11-29T21:55:41Z",
+ "at": "2026-11-29T22:31:04Z",
  "attempted": {
-  "NFL-401873086": "2026-11-29T21:55:41Z",
-  "NFL-401873094": "2026-11-29T21:55:41Z"
+  "NFL-401873086": "2026-11-29T22:31:04Z",
+  "NFL-401873094": "2026-11-29T22:31:04Z"
  },
  "confirmed": {
-  "NFL-401873086": "2026-11-29T21:56:39Z",
-  "NFL-401873094": "2026-11-29T21:56:39Z"
+  "NFL-401873086": "2026-11-29T22:32:07Z",
+  "NFL-401873094": "2026-11-29T22:32:07Z"
  },
  "leagues": {
   "NFL": {
    "books": {
-    "draftkings": 744,
-    "fanduel": 974
+    "draftkings": 1127,
+    "fanduel": 631
    },
-   "eventsListed": 3,
+   "eventsListed": 12,
    "eventsMatched": 2,
    "games": 2,
    "marketTypes": {
-    "player_assists": 16,
-    "player_defensive_interceptions": 26,
-    "player_extra_points_made": 4,
-    "player_field_goals_made": 4,
-    "player_interceptions": 4,
+    "player_assists": 38,
+    "player_defensive_interceptions": 41,
+    "player_extra_points_made": 6,
+    "player_field_goals_made": 6,
+    "player_interceptions": 6,
     "player_kicking_points": 4,
-    "player_longest_passing_completion": 4,
-    "player_longest_reception": 18,
-    "player_longest_rush": 12,
-    "player_passing_+_rushing_yards": 4,
-    "player_passing_attempts": 4,
-    "player_passing_completions": 4,
+    "player_longest_passing_completion": 8,
+    "player_longest_reception": 40,
+    "player_longest_rush": 20,
+    "player_passing_+_rushing_yards": 8,
+    "player_passing_attempts": 6,
+    "player_passing_completions": 6,
     "player_passing_touchdowns": 23,
-    "player_passing_yards": 93,
-    "player_passing_yards_combo_": 12,
-    "player_receiving_yards": 448,
-    "player_receiving_yards_combo_": 4,
-    "player_receptions": 246,
-    "player_rushing_+_receiving_yards": 22,
-    "player_rushing_attempts": 10,
-    "player_rushing_yards": 221,
-    "player_rushing_yards_combo_": 17,
-    "player_sacks": 44,
-    "player_tackles": 16,
-    "player_tackles_+_assists": 16,
-    "player_touchdowns": 144,
-    "player_touchdowns_combo_": 31,
-    "point_spread": 267
+    "player_passing_yards": 102,
+    "player_passing_yards_combo_": 13,
+    "player_receiving_yards": 463,
+    "player_receiving_yards_combo_": 11,
+    "player_receptions": 189,
+    "player_rushing_+_receiving_yards": 21,
+    "player_rushing_attempts": 16,
+    "player_rushing_yards": 185,
+    "player_rushing_yards_combo_": 20,
+    "player_sacks": 32,
+    "player_tackles": 36,
+    "player_tackles_+_assists": 32,
+    "player_touchdowns": 138,
+    "player_touchdowns_combo_": 89,
+    "point_spread": 199
    },
-   "requestsLeft": 49,
-   "rows": 1718,
+   "requestsLeft": 0,
+   "rows": 1758,
    "slateGames": [
     "Las Vegas Raiders at Cleveland Browns 2026-11-30T01:20Z",
     "Carolina Panthers at Tampa Bay Buccaneers 2026-12-01T01:15Z"
@@ -64,6 +64,7 @@
       "caesars": "315d92c9-e620-2d18-ae04-c29d7c033e0c",
       "draftkings": "34118094",
       "fanatics_markets": "9735525",
+      "fanduel": "36359276",
       "fliff": "407947_c_p_202_prematch",
       "hardrock": "6021640207481307569",
       "matchbook": "mb-33828163604500023",
@@ -72,6 +73,8 @@
       "pinnacle": "1640622530",
       "polymarket": "nfl_chiefs_rams_2026-12-03_b3",
       "polymarket_us": "nfl-kc-lar-2026-12-03",
+      "saba": "138689458",
+      "skybet": "36359276",
       "sport888_it": "1028824903",
       "stake": "93f735cc-93a4-4178-af39-ed5fcbfeb576",
       "thescorebet": "StandardEvent:e4b79e78-6f1f-4136-99f6-7f1b6a0483d6",
@@ -199,6 +202,288 @@
       ]
      },
      "start": "2026-12-04T01:15:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Jacksonville Jaguars",
+     "external": {
+      "ballybet": "1028824939",
+      "betrivers": "1028824939",
+      "caesars": "aab3da93-ede9-30ac-21b3-57e79229c88a",
+      "draftkings": "34118040",
+      "fanatics_markets": "10134577",
+      "fanduel": "36359277",
+      "fliff": "407953_c_p_202_prematch",
+      "novig": "01a20f53-501f-7a92-9f79-ac5ae3b68490",
+      "onexbet": "773820006",
+      "polymarket": "nfl_bears_jaguars_2026-12-06_b2",
+      "polymarket_us": "nfl-jax-chi-2026-12-06",
+      "saba": "138689471",
+      "skybet": "36359277",
+      "sport888_it": "1028824939"
+     },
+     "home": "Chicago Bears",
+     "sample": {
+      "away_team": "Jacksonville Jaguars",
+      "home_team": "Chicago Bears",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T18:00:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Cincinnati Bengals",
+     "external": {
+      "ballybet": "1028824933",
+      "betrivers": "1028824933",
+      "caesars": "1a1fa7ed-0dbf-3049-a0cd-90042e9d2187",
+      "draftkings": "34118090",
+      "fanatics_markets": "10134578",
+      "fanduel": "36359282",
+      "fliff": "407951_c_p_202_prematch",
+      "novig": "01a20f53-5265-7033-9167-d56662ba2b59",
+      "onexbet": "773820012",
+      "polymarket": "nfl_bengals_browns_2026-12-06_b2",
+      "polymarket_us": "nfl-cin-cle-2026-12-06",
+      "saba": "138689467",
+      "skybet": "36359282",
+      "sport888_it": "1028824933"
+     },
+     "home": "Cleveland Browns",
+     "sample": {
+      "away_team": "Cincinnati Bengals",
+      "home_team": "Cleveland Browns",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T18:00:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Los Angeles Chargers",
+     "external": {
+      "ballybet": "1028824934",
+      "betrivers": "1028824934",
+      "caesars": "7c6a5bd7-1536-4076-7783-0fd37f70e729",
+      "fanatics_markets": "10134569",
+      "fanduel": "36359279",
+      "fliff": "407852_c_p_202_prematch",
+      "novig": "01a20f53-53fa-7a01-9f35-c0d8b03636cb",
+      "onexbet": "773820002",
+      "polymarket": "nfl_buccaneers_chargers_2026-12-06_b2",
+      "polymarket_us": "nfl-lac-tb-2026-12-06",
+      "saba": "138689459",
+      "skybet": "36359279",
+      "sport888_it": "1028824934"
+     },
+     "home": "Tampa Bay Buccaneers",
+     "sample": {
+      "away_team": "Los Angeles Chargers",
+      "home_team": "Tampa Bay Buccaneers",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T18:00:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Washington Commanders",
+     "external": {
+      "ballybet": "1028824938",
+      "betrivers": "1028824938",
+      "caesars": "2b800b89-6351-3e42-cb4e-6cca221dd96e",
+      "fanatics_markets": "10134579",
+      "fanduel": "36359278",
+      "fliff": "407952_c_p_202_prematch",
+      "novig": "01a20f53-52d2-73a3-9056-47e00174269b",
+      "onexbet": "773820013",
+      "polymarket": "nfl_commanders_titans_2026-12-06_b2",
+      "polymarket_us": "nfl-was-ten-2026-12-06",
+      "saba": "138689470",
+      "skybet": "36359278",
+      "sport888_it": "1028824938"
+     },
+     "home": "Tennessee Titans",
+     "sample": {
+      "away_team": "Washington Commanders",
+      "home_team": "Tennessee Titans",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T18:00:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Detroit Lions",
+     "external": {
+      "ballybet": "1028824942",
+      "betrivers": "1028824942",
+      "caesars": "e9a6350d-7b91-c8cc-d99f-38444f9ceb28",
+      "draftkings": "34118088",
+      "fanatics_markets": "10134571",
+      "fanduel": "36359280",
+      "fliff": "407950_c_p_202_prematch",
+      "novig": "01a20f53-5172-78e2-830b-9de4259d7d05",
+      "onexbet": "773820014",
+      "polymarket": "nfl_falcons_lions_2026-12-06_b2",
+      "polymarket_us": "nfl-det-atl-2026-12-06",
+      "saba": "138689466",
+      "skybet": "36359280",
+      "sport888_it": "1028824942",
+      "stake": "e7123c12-8cfd-4b5a-a9de-bd8679e082f5"
+     },
+     "home": "Atlanta Falcons",
+     "sample": {
+      "away_team": "Detroit Lions",
+      "home_team": "Atlanta Falcons",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T18:00:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Green Bay Packers",
+     "external": {
+      "ballybet": "1028824937",
+      "betrivers": "1028824937",
+      "draftkings": "34118171",
+      "fanatics_markets": "10134567",
+      "fanduel": "36359284",
+      "fliff": "407949_c_p_202_prematch",
+      "novig": "01a20f53-4ea1-7643-b5b0-512da41f5c0a",
+      "onexbet": "773820011",
+      "polymarket": "nfl_packers_saints_2026-12-06_b2",
+      "polymarket_us": "nfl-gb-no-2026-12-06",
+      "saba": "138689464",
+      "skybet": "36359284",
+      "sport888_it": "1028824937"
+     },
+     "home": "New Orleans Saints",
+     "sample": {
+      "away_team": "Green Bay Packers",
+      "home_team": "New Orleans Saints",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T18:00:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Miami Dolphins",
+     "external": {
+      "ballybet": "1028824936",
+      "betrivers": "1028824936",
+      "caesars": "3d4b1bc6-e693-4f4a-ff48-727fee844174",
+      "draftkings": "34118275",
+      "fanatics_markets": "10134580",
+      "fanduel": "36359283",
+      "fliff": "407954_c_p_202_prematch",
+      "novig": "01a20f53-549e-7772-bfa7-98da1f026d23",
+      "onexbet": "774067459",
+      "polymarket": "nfl_broncos_dolphins_2026-12-06_b2",
+      "polymarket_us": "nfl-mia-den-2026-12-06",
+      "sport888_it": "1028824936"
+     },
+     "home": "Denver Broncos",
+     "sample": {
+      "away_team": "Miami Dolphins",
+      "home_team": "Denver Broncos",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T21:05:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Philadelphia Eagles",
+     "external": {
+      "ballybet": "1028824940",
+      "fanatics_markets": "10134572",
+      "fanduel": "36359281",
+      "novig": "01a20f53-552a-75d2-8771-c9e95e56c50a",
+      "polymarket": "nfl_cardinals_eagles_2026-12-06_b2",
+      "polymarket_us": "nfl-phi-ari-2026-12-06",
+      "saba": "138689475",
+      "sport888_it": "1028824940"
+     },
+     "home": "Arizona Cardinals",
+     "sample": {
+      "away_team": "Philadelphia Eagles",
+      "home_team": "Arizona Cardinals",
+      "markets": [
+       "2nd_half_point_spread",
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "team_total",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-06T21:05:00Z",
+     "type": "fixture"
+    },
+    {
+     "away": "Houston Texans",
+     "external": {
+      "ballybet": "1028824943",
+      "betrivers": "1028824943",
+      "caesars": "109c7000-2ca4-979d-8868-279bc822aaec",
+      "draftkings": "34118062",
+      "fanatics_markets": "10134582",
+      "fliff": "407958_c_p_202_prematch",
+      "novig": "01a20f53-5698-7f91-a6c0-87afa0c9f76d",
+      "polymarket": "nfl_steelers_texans_2026-12-06_b3",
+      "sport888_it": "1028824943"
+     },
+     "home": "Pittsburgh Steelers",
+     "sample": {
+      "away_team": "Houston Texans",
+      "home_team": "Pittsburgh Steelers",
+      "markets": [
+       "draw_no_bet",
+       "moneyline",
+       "point_spread",
+       "total_points"
+      ]
+     },
+     "start": "2026-12-07T01:20:00Z",
      "type": "fixture"
     }
    ]
