@@ -22,8 +22,8 @@ Formats verified live on 2026-11-29 (every observed market matched them):
 For every kind the ticker's last number N means "at least N" and floor_strike is N - 0.5.
 The listing accepts limit=1000 (verified: a 1,000-row page with a continuation cursor).
 
-Each pregame game gets one record per capture, appended to data/kalshi/<league>-<season>.jsonl
-only when its content changed, and frozen by data/kalshi/ledger.json, exactly as data/prop-odds:
+Each pregame game gets one record per capture, appended to the private <conf>/kalshi/<league>-<season>.jsonl
+only when its content changed, and frozen by its ledger.json, exactly as data/prop-odds:
 
   {league, gameId, season, kickoff, retrievedAt, source: "kalshi", sourceUrl, kalshiEvent,
    series: [series read completely in this capture],
@@ -46,6 +46,7 @@ Stdlib only.
 import argparse
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -63,7 +64,10 @@ import boxscores
 from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE = ROOT / 'data' / 'kalshi'
+# Raw Kalshi quotes stay in the private desk folder, not the public repository,
+# until their terms are reviewed in docs/SOURCE-RIGHTS.md. Only derived fair
+# chances may inform public copy.
+STORE = Path(os.environ.get('KEENROUDY_CONF', str(Path.home() / '.config' / 'keenroudy'))) / 'kalshi'
 NFL_SLATE = ROOT / 'site' / 'data' / 'slate.json'
 NBA_SLATE = ROOT / 'data' / 'nba-capture' / 'slate.json'
 NBA_ROSTERS = ROOT / 'data' / 'nba-capture' / 'rosters'
