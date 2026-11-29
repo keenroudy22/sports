@@ -1,0 +1,287 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-11-29T20:04:51Z",
+  "summary": "Released 1: Austin Ekeler UNDER 9.5 receiving yards -106 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "3068267",
+      "market": "recYds",
+      "line": 9.5,
+      "direction": "under",
+      "gameIds": [
+        "NFL-401873092"
+      ],
+      "book": "FanDuel",
+      "odds": -106,
+      "projection": 15.4,
+      "edge": "Price-checked chance 48.8% against the exact two-sided price; 51.5% needed at -106: -2.6 percentage points.",
+      "cutoff": "UNDER 9.5 at -106 or better; off the card at 9 or lower, or at -107 or worse at 9.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-29T18:56:30Z",
+      "quotedAt": "2026-11-29T20:01:56Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 3:01 PM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-11-29T21:10:00Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.368,
+        "chance": 0.488,
+        "calibrated": true,
+        "calibration": 0.09,
+        "calibrationN": 3361,
+        "push": 0.0,
+        "breakEven": 0.515,
+        "edgePoints": -2.6,
+        "evPerUnit": -0.051,
+        "snapshotAt": "2026-11-29T18:56:30Z",
+        "probabilitySpec": "ef58fdbe4bb57028ef4862becf581b92087cf4ef38f68d677d624685348e3311",
+        "evaluatedAt": "2026-11-29T20:01:56Z",
+        "fairChance": 0.485,
+        "anchoredChance": 0.488,
+        "gap": 0.3,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Washington Commanders at Arizona Cardinals",
+      "title": "Austin Ekeler UNDER 9.5 receiving yards",
+      "id": "NFL-2026-W12-ekeler-under-9-5-recyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873092",
+        "https://www.espn.com/nfl/player/gamelog/_/id/3068267"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-backstop",
+        "reviewedAt": "2026-11-29T20:01:55Z",
+        "automated": true,
+        "why": "Ekeler has 9 or fewer receiving yards in 3 of the last 6 games, and FanDuel has the under at -106 while DraftKings charges -118. I'll take the better number.",
+        "risk": "The worst of those 6 games was 26 receiving yards. A quiet game script or a smaller role puts this short.",
+        "role": "Austin Ekeler played in each of the last 6 games with receiving yards: 3, 26, 18, 0, 4, 15.",
+        "sources": [
+          {
+            "kind": "stats",
+            "url": "https://www.espn.com/nfl/player/gamelog/_/id/3068267",
+            "fact": "Last 6 games, receiving yards: 3, 26, 18, 0, 4, 15.",
+            "checkedAt": "2026-11-29T20:01:55Z"
+          }
+        ],
+        "price": {
+          "book": "FanDuel",
+          "odds": -106,
+          "otherOdds": -118,
+          "fair": 0.501,
+          "value": -0.0135,
+          "kalshiOver": 0.495,
+          "retrievedAt": "2026-11-29T19:00:02Z"
+        },
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "Ekeler has 9 or fewer receiving yards in 3 of the last 6 games, and FanDuel has the under at -106 while DraftKings charges -118. I'll take the better number.",
+      "risk": "The worst of those 6 games was 26 receiving yards. A quiet game script or a smaller role puts this short.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Ekeler has 9 or fewer receiving yards in 3 of the last 6 games, and FanDuel has the under at -106 while DraftKings charges -118. I'll take the better number.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-11-29T20:01:56Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 9.5 receiving yards.",
+            "numbers": {
+              "values": [
+                4,
+                0,
+                18,
+                26,
+                3
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 9.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-24T01:15Z"
+          },
+          {
+            "text": "Last 6 games, receiving yards: 3, 26, 18, 0, 4, 15.",
+            "numbers": {},
+            "source": "https://www.espn.com/nfl/player/gamelog/_/id/3068267",
+            "time": "2026-11-29T20:01:55Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 9.5. I say 15.4.",
+            "numbers": {
+              "projection": 15.4,
+              "line": 9.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-29T18:56:30Z"
+          },
+          {
+            "text": "The worst of those 6 games was 26 receiving yards. A quiet game script or a smaller role puts this short.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-11-29T20:01:56Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Jon Gaines II (ARI) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4367199/jon-gaines-ii",
+            "time": "2026-11-28T01:57Z"
+          },
+          {
+            "text": "Hunter Long (ARI) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4239944/hunter-long",
+            "time": "2026-11-28T00:53Z"
+          },
+          {
+            "text": "Carson Beck (ARI) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4430841/carson-beck",
+            "time": "2026-11-27T17:36Z"
+          },
+          {
+            "text": "Karson Sharar (ARI) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4709695/karson-sharar",
+            "time": "2026-11-26T20:31Z"
+          },
+          {
+            "text": "Lucas Patrick (WSH) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/2576736/lucas-patrick",
+            "time": "2026-11-29T17:15Z"
+          },
+          {
+            "text": "Amik Robertson (WSH) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4239694/amik-robertson",
+            "time": "2026-11-27T23:50Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 9.5,
+                "price": -118,
+                "time": "2026-11-29T19:49:55Z"
+              },
+              "now": {
+                "line": 9.5,
+                "price": -118,
+                "time": "2026-11-29T19:49:55Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 9.5,
+                "price": -106,
+                "time": "2026-11-29T19:49:55Z"
+              },
+              "now": {
+                "line": 9.5,
+                "price": -106,
+                "time": "2026-11-29T19:49:55Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 9.5,
+            "price": -106,
+            "time": "2026-11-29T20:01:56Z"
+          }
+        },
+        "ours": {
+          "projection": 15.4,
+          "line": 9.5,
+          "market": "recYds",
+          "text": "Ekeler has 9 or fewer receiving yards in 3 of the last 6 games, and FanDuel has the under at -106 while DraftKings charges -118. I'll take the better number.",
+          "snapshotAt": "2026-11-29T18:56:30Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "stats",
+            "url": "https://www.espn.com/nfl/player/gamelog/_/id/3068267",
+            "time": "2026-11-29T20:01:55Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4367199/jon-gaines-ii",
+            "time": "2026-11-28T01:57Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4239944/hunter-long",
+            "time": "2026-11-28T00:53Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4430841/carson-beck",
+            "time": "2026-11-27T17:36Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4709695/karson-sharar",
+            "time": "2026-11-26T20:31Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/2576736/lucas-patrick",
+            "time": "2026-11-29T17:15Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4239694/amik-robertson",
+            "time": "2026-11-27T23:50Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873092",
+            "time": "2026-11-29T20:01:56Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/player/gamelog/_/id/3068267",
+            "time": "2026-11-29T20:01:56Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-11-29T20:04:51Z"
+    }
+  ]
+}
