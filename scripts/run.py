@@ -1589,8 +1589,11 @@ def reviewed_teammate_absences(candidate, fact, ctx):
         diagnosis = re.escape(next(iter(diagnoses)))
         text = re.sub(rf' with (?:a |an )?{diagnosis} injur(?:y|ies)\b', '', text, flags=re.I)
     text = re.sub(r'\breceivers(?=\s+' + re.escape(names[0]) + r'\b)', 'wide receivers', text, flags=re.I)
+    text = re.sub(r'\bas inactive\b', 'as out', text, flags=re.I)
     text = re.sub(r'\b(?:starting |No\. \d+ |left |right )+(?=(?:guard|tackle|wide receiver)\b)', '', text, flags=re.I)
     match = re.fullmatch(rf'(?:The )?(?:{own_labels}) ruled out (.+?)\.?', text, re.I)
+    if not match:
+        match = re.fullmatch(rf'(?:The )?(?:{own_labels}) listed (.+?) as out\.?', text, re.I)
     if match:
         text = match[1] + ' are out.'
     return matches_reviewed_status_list(text, statuses, game)

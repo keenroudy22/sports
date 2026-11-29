@@ -40,6 +40,11 @@ class ReviewedTeammateAbsencesTests(unittest.TestCase):
         self.assertFalse(run.reviewed_teammate_absences(self.pick,
             dict(fact, claim=fact['claim'].replace('hamstring', 'knee')), self.ctx))
 
+    def test_inactive_list_confirms_the_same_previously_out_players(self):
+        fact = dict(self.fact, claim='Atlanta listed Jahan Dotson, Zachariah Branch '
+                    'and starting left guard Matthew Bergeron as inactive.')
+        self.assertTrue(run.reviewed_teammate_absences(self.pick, fact, self.ctx))
+
     def test_new_status_selected_player_and_quarterback_still_block(self):
         for change in ({'status': 'Questionable'}, {'position': 'QB'},
                        {'reportedAt': '2026-11-29T16:55:00Z'}):
