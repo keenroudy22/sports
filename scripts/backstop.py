@@ -138,59 +138,76 @@ def kalshi_over(kalshi, game_id, stat, athlete, line):
     return kalshi_capture.fair_over(record, stat, athlete, line)
 
 
-def candidates(ctx, window, records, now, kalshi=None):
-    """Two-book exact-line props ranked by best price against the combined fair price.
+def sane_pair(quote):
+    """A two-sided quote whose prices describe one market: both sides, normal hold."""
+    over, under = (quote or {}).get('over'), (quote or {}).get('under')
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) >= 100 for v in (over, under)):
+        return False
+    hold = pricing.break_even(over) + pricing.break_even(under)
+    return 1.0 <= hold <= 1.15
 
-    The fair chance averages DraftKings' and FanDuel's no-vig chances and, when
-    Kalshi quotes the same threshold tightly, Kalshi's reference chance too.
+
+def candidates(ctx, window, records, now, kalshi=None):
+    """Exact-line props ranked for the backstop.
+
+    Fair chance: the no-vig over chance of each book with a sane two-sided quote
+    (DraftKings, FanDuel), plus Kalshi's tight-spread chance at the same line when
+    available. Books more than 10 points apart are treated as a broken quote.
+    Order: unders first (Nov 29 backtest: overs lost about 9% this season, unders
+    were about even), then the best price against the fair chance, then the
+    player's recent games. The side must be priced two-sided at the listed book.
     """
     rows = []
     for game_id in window['games']:
         game = ctx.games.get(game_id)
         record = (ctx.prop_odds or {}).get(game_id) or {}
         books = record.get('books') or {}
-        dk, fd = books.get('draftkings') or {}, books.get('fanduel') or {}
-        if not game or not dk or not fd:
+        if not game:
             continue
+        by_book = {'DraftKings': (books.get('draftkings') or {}).get('markets') or {},
+                   'FanDuel': (books.get('fanduel') or {}).get('markets') or {}}
         for stat in WORDS:
-            left = (dk.get('markets') or {}).get(stat) or {}
-            right = (fd.get('markets') or {}).get(stat) or {}
-            for name in sorted(set(left) & set(right)):
-                a, b = left[name], right[name]
-                prices = (a.get('over'), a.get('under'), b.get('over'), b.get('under'))
-                if a.get('line') != b.get('line') or not all(isinstance(v, (int, float)) and abs(v) >= 100 for v in prices):
+            names = set()
+            for markets in by_book.values():
+                names |= set(markets.get(stat) or {})
+            for name in sorted(names):
+                quotes = {book: (markets.get(stat) or {}).get(name) for book, markets in by_book.items()}
+                usable = {book: q for book, q in quotes.items() if sane_pair(q)}
+                if not usable or len({q['line'] for q in usable.values()}) != 1:
                     continue
-                try:
-                    chances = [no_vig_over(a['over'], a['under']), no_vig_over(b['over'], b['under'])]
-                except ValueError:
+                line = float(next(iter(usable.values()))['line'])
+                chances = {book: no_vig_over(q['over'], q['under']) for book, q in usable.items()}
+                if max(chances.values()) - min(chances.values()) > 0.10:
                     continue
                 athlete = athlete_for(name, game, ctx)
                 if not athlete:
                     continue
-                exchange = kalshi_over(kalshi, game_id, stat, athlete, a['line'])
+                pool = list(chances.values())
+                exchange = kalshi_over(kalshi, game_id, stat, athlete, line)
                 if exchange is not None:
-                    chances.append(exchange)
-                fair_over = sum(chances) / len(chances)
-                for side in ('over', 'under'):
-                    quotes = [('DraftKings', a[side], b[side]), ('FanDuel', b[side], a[side])]
-                    book, price, other = max(quotes, key=lambda q: decimal(q[1]))
+                    pool.append(exchange)
+                fair_over = sum(pool) / len(pool)
+                values = recent_values(records, athlete, stat, now, game['league'])
+                if len(values) < 3:
+                    continue
+                for side in ('under', 'over'):
+                    book, quote = max(usable.items(), key=lambda item: decimal(item[1][side]))
+                    price = quote[side]
                     if not PRICE_RANGE[0] <= price <= PRICE_RANGE[1]:
                         continue
+                    others = [q[side] for b, q in usable.items() if b != book]
                     fair = fair_over if side == 'over' else 1 - fair_over
-                    values = recent_values(records, athlete, stat, now, game['league'])
-                    if len(values) < 3:
-                        continue
-                    line = float(a['line'])
                     hits = sum(v > line if side == 'over' else v < line for v in values)
                     if hits * 2 < len(values):
                         continue
                     rows.append({'gameId': game_id, 'league': game['league'], 'player': ctx.names[athlete],
                                  'bookName': name, 'athleteId': athlete,
                                  'stat': stat, 'line': line, 'side': side, 'book': book, 'odds': int(price),
-                                 'otherOdds': int(other), 'fair': fair, 'value': fair - pricing.break_even(price),
+                                 'otherOdds': int(others[0]) if others else None, 'fair': fair,
+                                 'value': fair - pricing.break_even(price),
                                  'values': values, 'hits': hits, 'retrievedAt': record.get('retrievedAt'),
                                  'kalshiOver': exchange})
-    rows.sort(key=lambda r: (-r['value'], -r['fair'], -r['hits'], r['player']))
+    rows.sort(key=lambda r: (r['side'] != 'under', -r['value'], -r['fair'], -r['hits'], r['player']))
     return rows
 
 
@@ -205,9 +222,12 @@ def spec_for(row, now):
         else row['player'].split()[-2]
     other_book = 'FanDuel' if row['book'] == 'DraftKings' else 'DraftKings'
     n = len(row['values'])
-    why = (f"{last} has {_threshold(row['line'], row['side'])} {words} in {row['hits']} of the last {n} games, "
-           f"and {row['book']} has the {row['side']} at {row['odds']:+d} while {other_book} charges {row['otherOdds']:+d}. "
-           f"I'll take the better number.")
+    if row.get('otherOdds') is not None:
+        price = (f"{row['book']} has the {row['side']} at {row['odds']:+d} while {other_book} charges "
+                 f"{row['otherOdds']:+d}. I'll take the better number.")
+    else:
+        price = f"{row['book']} has the {row['side']} at {row['odds']:+d}."
+    why = f"{last} has {_threshold(row['line'], row['side'])} {words} in {row['hits']} of the last {n} games, and {price}"
     worst = min(row['values']) if row['side'] == 'over' else max(row['values'])
     unit = ONE[row['stat']] if worst == 1 else words
     risk = (f"The worst of those {n} games was {worst:g} {unit}. A quiet game script or a smaller role "

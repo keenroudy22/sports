@@ -31,7 +31,7 @@ How the public record counts does not change. Status here is updated as each ite
 | F4 | Factor chips with measured weights: injury or role news after the price was captured, wind and rain, opponent allowed-by-position, line movement | Chips on every row; weights start at zero and are learned weekly | Planned |
 | F5 | Fix the 51% artifact: anchor every calibrated chance to the book's fair price, not to 50% | Prop chances no longer cluster at 50 to 52% | Planned |
 | F6 | Grade every play against the closing consensus price, not only line movement | Proof numbers by market on the site and in the weekly review | Started Nov 29: a private Kalshi read 3 to 20 minutes before every NFL and NBA start window gives each play a closing reference (the Nov 28 audit matched 0 of 31). Grading against it next |
-| F7 | Backtest F2 and F3 on stored captures and finals before they drive the backstop | Written result, kept even if it fails | Planned |
+| F7 | Backtest F2 and F3 on stored captures and finals before they drive the backstop | Written result, kept even if it fails | Done Nov 29, negative: DraftKings and FanDuel almost never disagree enough to create value (6 of 4,636 NFL sides); top 3 a day by value went -1.3% (NFL +0.5%, CFB -2.6%), no better than the desk's own props (about break-even). Steady pattern: overs lost about 9%, unders about even. Backstop now screens broken quotes, ranks unders first and allows one sane book. A true edge needs a sharp reference: Kalshi history starts Nov 29. Report: work/owner-prompts/backtest-price-first-2026-11-29.md (private) |
 
 ## 3. Website (target Sunday, Dec 13)
 

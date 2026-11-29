@@ -85,11 +85,34 @@ class Ranking(unittest.TestCase):
         self.records[0]['players'] = [{'id': '7', 'car': 4}]
         self.assertEqual(backstop.recent_values(self.records, '7', 'rec', NOW, 'NFL')[0], 0)
 
-    def test_different_lines_or_missing_book_are_skipped(self):
-        self.ctx.prop_odds['g']['books']['fanduel']['markets']['rec']['Test Player']['line'] = 5.5
+    def test_different_lines_are_skipped_but_one_sane_book_is_enough(self):
+        books = self.ctx.prop_odds['g']['books']
+        books['fanduel']['markets']['rec']['Test Player']['line'] = 5.5
         self.assertEqual(backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW), [])
-        del self.ctx.prop_odds['g']['books']['fanduel']
+        del books['fanduel']
+        rows = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW)
+        self.assertEqual([(r['book'], r['otherOdds']) for r in rows], [('DraftKings', None)])
+        self.assertIn('DraftKings has the over at -105.', backstop.spec_for(rows[0], NOW)['review']['why'])
+
+    def test_broken_quotes_are_screened(self):
+        self.assertFalse(backstop.sane_pair({'over': 2000, 'under': -113}))
+        self.assertFalse(backstop.sane_pair({'over': -110}))
+        self.assertTrue(backstop.sane_pair({'over': -110, 'under': -110}))
+        books = self.ctx.prop_odds['g']['books']
+        books['draftkings']['markets']['rec']['Test Player'].update(over=2000, under=-5000)
+        rows = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW)
+        self.assertTrue(all(r['book'] == 'FanDuel' for r in rows))
+
+    def test_books_far_apart_are_treated_as_broken(self):
+        books = self.ctx.prop_odds['g']['books']
+        books['draftkings']['markets']['rec']['Test Player'].update(over=-300, under=230)
         self.assertEqual(backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW), [])
+
+    def test_unders_rank_ahead_of_overs(self):
+        self.records = [{'league': 'NFL', 'season': 2026, 'kickoff': stamp(NOW - timedelta(days=7 * i)),
+                         'players': [{'id': '7', 'rec': value}]} for i, value in enumerate((6, 3, 7, 3, 5, 2), 1)]
+        rows = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW)
+        self.assertEqual([r['side'] for r in rows], ['under', 'over'])
 
     def test_reason_states_only_stored_facts_in_first_person(self):
         row = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW)[0]
