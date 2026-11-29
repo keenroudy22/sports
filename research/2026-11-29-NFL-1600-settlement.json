@@ -1,0 +1,336 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-11-29T21:00:21Z",
+  "targetWeek": 12,
+  "summary": "Research update for Nov 29: Settled 1: Kyle Pitts Sr. OVER 3.5 receptions loss. Nothing to close. Nothing published. odds_api.py: CFB: skipped (70 monthly game-line credits already used for this league) prop_odds.py: props: nothing due (no game inside six hours, or the day's budget is spent)",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "TE",
+      "athleteId": "4360248",
+      "market": "rec",
+      "line": 3.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873084"
+      ],
+      "book": "FanDuel",
+      "odds": 124,
+      "projection": 4.2,
+      "edge": "Price-checked chance 51.1% against the exact two-sided price; 44.6% needed at +124: +6.4 percentage points.",
+      "cutoff": "OVER 3.5 at +124 or better; off the card at 4+, or at +123 or worse at 3.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-29T16:35:38Z",
+      "quotedAt": "2026-11-29T16:51:49Z",
+      "quoteType": "sportsbook",
+      "quoteNote": "Exact public FanDuel paired reception price observed at 11:51:49 AM Eastern.",
+      "expiresAt": "2026-11-29T18:00:00Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.618,
+        "chance": 0.511,
+        "calibrated": true,
+        "calibration": 0.09,
+        "calibrationN": 3361,
+        "push": 0.0,
+        "breakEven": 0.446,
+        "edgePoints": 6.4,
+        "evPerUnit": 0.144,
+        "snapshotAt": "2026-11-29T16:35:38Z",
+        "probabilitySpec": "00781a91dd029585608477973eb77b0d1e2c1c98921df8af2c110822c937095c",
+        "evaluatedAt": "2026-11-29T16:57:17Z",
+        "fairChance": 0.417,
+        "anchoredChance": 0.511,
+        "gap": 9.4,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Atlanta Falcons at Minnesota Vikings",
+      "title": "Kyle Pitts Sr. OVER 3.5 receptions",
+      "id": "NFL-2026-W12-sr-over-3-5-rec-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873084",
+        "https://in.sportsbook.fanduel.com/football/nfl/atlanta-falcons-@-minnesota-vikings-36331656"
+      ],
+      "reasoning": {
+        "history": "Last 10 games: 4 of 10 over 3.5.",
+        "context": [
+          "Role: 1st of 3 ATL TEs by projected targets, 5.9 a game.",
+          "Defense: MIN allows 3.7 receptions a game to TEs, 1st-stingiest of 32 this season."
+        ],
+        "cautions": [
+          "Only 4 of the last 10 games cleared this side of the line; recent results oppose it.",
+          "The defense leans against this side (that's the whole position group, not just him).",
+          "Michael Penix Jr. has completed 34.9% of passes under pressure; Minnesota leads in blitz and pressure rate, and Atlanta is missing starting left guard Matthew Bergeron."
+        ],
+        "historyNote": "Past hit rate is context, not the predicted chance; opponents and roles can change."
+      },
+      "why": "I'm taking catches here. Five targets in each of his last four games gives Pitts a path to four without a big play. Minnesota's pressure is the worry: Penix has struggled against it, and Atlanta is missing Bergeron.",
+      "risk": "Minnesota pressure can disrupt Penix; five targets still leaves little room for missed throws.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Kyle Pitts over 3.5 receptions at Minnesota (+124 FanDuel). Five targets in each of his last four games gives him a route to four catches without needing a big play. The risk is real: Minnesota brings pressure and Penix has struggled with it, especially with Bergeron out.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-11-29T16:53:48Z"
+          },
+          {
+            "text": "Book says 3.5. I say 4.2.",
+            "numbers": {
+              "projection": 4.2,
+              "line": 3.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-29T16:35:38Z"
+          },
+          {
+            "text": "3 of his last 5 games finished over 3.5 receptions.",
+            "numbers": {
+              "values": [
+                5,
+                5,
+                2,
+                3,
+                4
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 3.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-15T18:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Michael Penix Jr. has completed 34.9% of passes under pressure; Minnesota leads in blitz and pressure rate, and Atlanta is missing starting left guard Matthew Bergeron.",
+            "numbers": {},
+            "source": "https://www.atlantafalcons.com/news/blueprint-brian-flores-vikings-49ers-brock-purdy-michael-penix",
+            "time": "2026-11-29T16:53:48Z"
+          },
+          {
+            "text": "Only 4 of the last 10 games cleared this side of the line; recent results oppose it. The defense leans against this side (that's the whole position group, not just him). Michael Penix Jr. has completed 34.9% of passes under pressure; Minnesota leads in blitz and pressure rate, and Atlanta is missing starting left guard Matthew Bergeron. An estimated chance, not a guarantee; a player line turns on a handful of touches. 10 games this season. A player who does not take the field is voided; an in-game injury is graded unless a verified book protection applies.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-11-29T16:53:48Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Kyle Pitts Sr. is listed as the starting tight end ahead of Austin Hooper for this Minnesota fixture, with Michael Penix Jr. the starting quarterback.",
+            "numbers": {},
+            "source": "https://www.atlantafalcons.com/news/atlanta-falcons-week-12-depth-chart-vs-minnesota-vikings",
+            "time": "2026-11-29T16:53:48Z"
+          },
+          {
+            "text": "Blake Cashman (MIN) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3728281/blake-cashman",
+            "time": "2026-11-29T00:30Z"
+          },
+          {
+            "text": "Christian Darrisaw (MIN) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4361985/christian-darrisaw",
+            "time": "2026-11-28T02:06Z"
+          },
+          {
+            "text": "Harrison Smith (MIN) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/14945/harrison-smith",
+            "time": "2026-11-28T00:21Z"
+          },
+          {
+            "text": "Isaiah Rodgers (MIN) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4044540/isaiah-rodgers",
+            "time": "2026-11-28T00:07Z"
+          },
+          {
+            "text": "Jordan Addison (MIN) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429205/jordan-addison",
+            "time": "2026-11-27T20:02Z"
+          },
+          {
+            "text": "Matthew Bergeron (ATL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4568510/matthew-bergeron",
+            "time": "2026-11-28T02:04Z"
+          },
+          {
+            "text": "DeMarcco Hellams (ATL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4567111/demarcco-hellams",
+            "time": "2026-11-28T02:02Z"
+          },
+          {
+            "text": "Billy Bowman Jr. (ATL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4431194/billy-bowman-jr",
+            "time": "2026-11-27T23:45Z"
+          },
+          {
+            "text": "Zachariah Branch (ATL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4870612/zachariah-branch",
+            "time": "2026-11-27T19:39Z"
+          },
+          {
+            "text": "Jahan Dotson (ATL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4361409/jahan-dotson",
+            "time": "2026-11-27T17:51Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 3.5,
+                "price": 124,
+                "time": "2026-11-29T16:51:49Z"
+              },
+              "now": {
+                "line": 3.5,
+                "price": 124,
+                "time": "2026-11-29T16:51:49Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 3.5,
+            "price": 124,
+            "time": "2026-11-29T16:51:49Z"
+          }
+        },
+        "ours": {
+          "projection": 4.2,
+          "line": 3.5,
+          "market": "rec",
+          "text": "Kyle Pitts over 3.5 receptions at Minnesota (+124 FanDuel). Five targets in each of his last four games gives him a route to four catches without needing a big play. The risk is real: Minnesota brings pressure and Penix has struggled with it, especially with Bergeron out.",
+          "snapshotAt": "2026-11-29T16:35:38Z"
+        },
+        "history": "Last 10 games: 4 of 10 over 3.5.",
+        "sources": [
+          {
+            "label": "role",
+            "url": "https://www.atlantafalcons.com/news/atlanta-falcons-week-12-depth-chart-vs-minnesota-vikings",
+            "time": "2026-11-29T16:53:48Z"
+          },
+          {
+            "label": "stats",
+            "url": "https://www.atlantafalcons.com/news/blueprint-brian-flores-vikings-49ers-brock-purdy-michael-penix",
+            "time": "2026-11-29T16:53:48Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3728281/blake-cashman",
+            "time": "2026-11-29T00:30Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4361985/christian-darrisaw",
+            "time": "2026-11-28T02:06Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/14945/harrison-smith",
+            "time": "2026-11-28T00:21Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4044540/isaiah-rodgers",
+            "time": "2026-11-28T00:07Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429205/jordan-addison",
+            "time": "2026-11-27T20:02Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4568510/matthew-bergeron",
+            "time": "2026-11-28T02:04Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4567111/demarcco-hellams",
+            "time": "2026-11-28T02:02Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4431194/billy-bowman-jr",
+            "time": "2026-11-27T23:45Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4870612/zachariah-branch",
+            "time": "2026-11-27T19:39Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4361409/jahan-dotson",
+            "time": "2026-11-27T17:51Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873084",
+            "time": "2026-11-29T16:53:48Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://in.sportsbook.fanduel.com/football/nfl/atlanta-falcons-@-minnesota-vikings-36331656",
+            "time": "2026-11-29T16:53:48Z"
+          }
+        ],
+        "partial": false
+      },
+      "publishedAt": "2026-11-29T17:09:28Z",
+      "result": "loss",
+      "actual": "Kyle Pitts Sr.: 3 receptions",
+      "settledAt": "2026-11-29T21:00:21Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873084",
+      "actualValue": 3,
+      "settlementStats": {
+        "rec": 3,
+        "recYds": 19,
+        "tgt": 5,
+        "pbpTgt": 5
+      },
+      "units": -1
+    }
+  ]
+}
