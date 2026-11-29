@@ -66,7 +66,7 @@ SLOT_TOLERANCE = timedelta(minutes=40)     # a run that fires this far from a sl
 PUBLISH_MARGIN = timedelta(minutes=5)      # nothing is published on a game this close to kickoff
 KINDS = ('settle', 'close', 'lean', 'prop', 'longshot', 'ladder', 'favorite')
 LADDER_SCAN_TIMES = ((10, 0), (13, 30), (16, 0), (20, 0))
-WHITELIST = ('data/morning-brief/', 'data/nba-editorial/', 'research/', 'data/odds/', 'data/prop-odds/', 'data/release-cards/', 'data/betslips.json', 'data/x-posted.json', 'data/x-reasons.json', 'data/learning/',
+WHITELIST = ('site/data/research.json', 'data/morning-brief/', 'data/nba-editorial/', 'research/', 'data/odds/', 'data/prop-odds/', 'data/release-cards/', 'data/betslips.json', 'data/x-posted.json', 'data/x-reasons.json', 'data/learning/',
              'data/paper/', 'data/hoops/', 'data/sport-box/', 'data/nba-capture/', 'data/nba-roster-research/', 'data/nba-roster-exposure-v2/', 'data/nba-roster-exposure-v2-study/', 'data/nba-roster-confirmation-v2/', 'data/nba-roster-confirmation-v3/', 'data/nba-trial/', 'data/cbb-picks/', 'data/market-lab/', 'site/data/market-lab.json', 'data/featured.json', 'data/sports-social/', 'site/data/desk-notes.json')
 BOOK_SLUG = {'DraftKings': 'dk', 'FanDuel': 'fd', 'BetMGM': 'mgm', 'Caesars': 'czr', 'BetRivers': 'br',
              'ESPN BET': 'espnbet', 'Fanatics': 'fan'}
@@ -2710,6 +2710,15 @@ def pick_of_the_day(now, ctx, status, current=None, write=True):
 
 def commit_push(now, slot, counts, push=True, runner=git, cwd=ROOT):
     """Commit only whitelisted paths, in two commits, then push; rebase once on rejection, never force."""
+    if runner is git and any(line[3:].strip().strip('"').startswith('research/')
+                             for line in runner('status', '--porcelain', cwd=cwd).stdout.splitlines()):
+        # A new report changes the derived public index. Keep them in one
+        # commit so a release check rebased on this head finds no stale index.
+        try:
+            import materialize_research
+            materialize_research.build(cwd)
+        except (OSError, ValueError, KeyError, AssertionError) as error:
+            log(f'report index left for the hosted rebuild ({type(error).__name__})')
     changed = []
     for line in runner('status', '--porcelain', cwd=cwd).stdout.splitlines():
         path = line[3:].strip().strip('"')

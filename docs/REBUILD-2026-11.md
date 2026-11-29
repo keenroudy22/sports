@@ -19,6 +19,7 @@ How the public record counts does not change. Status here is updated as each ite
 | R4 | Overnight and weekly Codex tasks rewritten to the rulebook | Saved; they grade, recap and learn without appending rules | Done Nov 29 (prompts saved and confirmed in the app database) |
 | R5 | AGENTS.md cut to the rulebook, never-bend rules and operations; history moved to `docs/AGENTS-HISTORY.md` | Released with doc tests passing | Next |
 | R6 | Paused products removed from the automated paths | No scheduled job prepares or posts them | Planned |
+| R7 | Remove the remaining blocks found on Nov 29 | Each fixed, tested and released | Done Nov 29: reviewed props skip the model caption check; they expire two hours after admission, not at the next desk run; only the player's own news holds them, not a quarterback's; NBA reviews keep hard holds only (no screenshot receipt or report clock) and take a short spec; the desk's commit rebuilds the report index so releases stop failing on a stale index |
 
 ## 2. Formulas (target Sunday, Dec 6)
 
