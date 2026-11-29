@@ -2672,7 +2672,15 @@ def build(now=None):
     import secret_santa
     santa_entries = read(ROOT / 'data' / 'secret-santa.json', [])
     santa_finals = {'NBA': nba_finals, 'CBB': hoops_store.load('CBB')} if santa_entries else {}
-    write(OUT / 'secret-santa.json', secret_santa.build(santa_entries, records, santa_finals, now, nba_boxes + cbb_boxes))
+    santa_revisions = []
+    for league in ('CFB', 'NFL'):
+        originals = [entry for entry in santa_entries if entry.get('league') == league]
+        events = {entry['eventId'] for entry in originals}
+        for year in sorted({entry['startsAt'][:4] for entry in originals}):
+            path = boxscores.STORE / f'{league.lower()}-{year}.jsonl'
+            santa_revisions.extend(row for row in boxscores.read_store(path) if str(row['eventId']) in events)
+    write(OUT / 'secret-santa.json', secret_santa.build(santa_entries, records, santa_finals, now,
+          nba_boxes + cbb_boxes, santa_revisions))
     cbb_index, cbb_shards, cbb_season = build_basketball_players(cbb_boxes, 'CBB')
     write(OUT / 'players' / 'CBB.json', {'keys': list(NBA_LOG_KEYS), 'shards': SHARDS['CBB'],
                                          'players': cbb_index, 'season': cbb_season,

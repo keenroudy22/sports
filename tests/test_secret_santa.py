@@ -80,6 +80,16 @@ class SecretSantaTests(unittest.TestCase):
         view = secret_santa.build([self.play, restart, later], [loss], {}, self.now)
         self.assertEqual((view['current']['run'], view['current']['step'], view['current']['balance']), (2, 1, 2000))
 
+    def test_unchanged_final_recheck_preserves_original_settlement_time(self):
+        loss = dict(self.game, away={'id': '193', 'score': 21})
+        recheck = dict(loss, retrievedAt='2026-11-25T03:45Z')
+        later = dict(self.play, eventId='2', startsAt='2026-11-25T03:50Z', checkedAt='2026-11-25T03:05Z')
+        entries = [self.play, {'restartAfter': self.play['eventId']}, later]
+        view = secret_santa.build(entries, [recheck], {}, self.now, football_revisions=[loss, recheck])
+        self.assertEqual(view['current']['step'], 1)
+        changed = secret_santa.build(entries, [recheck], {}, self.now, football_revisions=[self.game, recheck])
+        self.assertIsNone(changed['current'])
+
     def test_restart_requires_the_named_official_loss(self):
         restart = {'restartAfter': self.play['eventId']}
         self.assertEqual(secret_santa.build([self.play, restart], [], {}, self.now)['run'], 1)
@@ -174,6 +184,15 @@ class SecretSantaPairTests(unittest.TestCase):
         self.assertEqual(self.view()['pushes'],1)
         self.fb_game['players']=[dict(id='3',team='1',rushYds=39)]
         self.assertTrue(self.view()['closed'])
+
+    def test_explicit_single_uses_its_own_price_and_voids_cleanly(self):
+        leg = dict(self.pair['legs'][0], odds=-247)
+        single = dict(self.pair, format='single-player-rollover-v1', legs=[leg], odds=-247)
+        self.assertEqual(self.view([single])['balance'], 2810)
+        self.fb_game['players'][0]['dnp'] = True
+        self.assertEqual(self.view([single])['balance'], 2000)
+        with self.assertRaises(ValueError):
+            self.view([dict(single, odds=-200)])
 
     def test_research_and_quote_validation(self):
         for changes in [dict(legs=self.pair['legs'][:1]),dict(odds=-271),dict(quoteVerified=False),

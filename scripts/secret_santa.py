@@ -55,7 +55,7 @@ def grade(play, game, now):
     return ('win' if margin > 0 else 'loss' if margin < 0 else 'push', detail)
 
 
-def build_singles(entries, football, basketball, now):
+def build_singles(entries, football, basketball, now, football_revisions=()):
     finals = {(game['league'], str(game['eventId'])): game for game in football}
     finals.update({(league, str(game['eventId'])): game for league, games in basketball.items() for game in games})
     balance, history, current = START_CENTS, [], None
@@ -145,6 +145,14 @@ def build_singles(entries, football, basketball, now):
         history.append(dict(ticket, result=result, score=score, after=after, resultUrl=result_url))
         balance = after
         settled = boxscores.instant(final_game['retrievedAt'])
+        # A later identical final must not move the settlement past the next review.
+        for revision in reversed(football_revisions):
+            if (revision['league'], str(revision['eventId'])) != key:
+                continue
+            if (grade(play, revision, now) != final
+                    or not https((revision.get('sources') or {}).get('page') or revision.get('source'))):
+                break
+            settled = min(settled, boxscores.instant(revision['retrievedAt']))
         last_event = event
     results = Counter(row['result'] for row in history if row['run'] == run)
     return dict(run=run, balance=balance, current=current, history=history, passToday=pass_today,
@@ -168,7 +176,8 @@ def pair_ticket(play, day, balance, run, step):
     """Validate the prospective paper original before deriving anything public."""
     legs = play.get('legs', [])
     book, odds = play.get('book'), play.get('odds')
-    if (len(legs) != 2 or book not in ('DraftKings', 'FanDuel') or not american_price(odds)
+    single = play.get('format') == 'single-player-rollover-v1'
+    if (len(legs) != (1 if single else 2) or single and legs[0].get('odds') != odds or book not in ('DraftKings', 'FanDuel') or not american_price(odds)
             or odds < MIN_PAIR_ODDS or play.get('unboosted') is not True or play.get('quoteVerified') is not True
             or not https(play.get('quoteUrl'), book)):
         raise ValueError('Two researched players and an exact qualifying unboosted book ticket are required')
@@ -205,7 +214,7 @@ def pair_ticket(play, day, balance, run, step):
         public.append({k: leg[k] for k in ('selection', 'matchup', 'startsAt', 'odds')})
     if not isinstance(play.get('reason'), str) or not play['reason'].strip():
         raise ValueError('Missing reviewed ticket rationale')
-    return dict(run=run, step=step, selection='Two-player parlay', legs=public,
+    return dict(run=run, step=step, selection=legs[0]['selection'] if single else 'Two-player parlay', legs=public,
                 startsAt=min(starts).isoformat(), checkedAt=play['checkedAt'], balance=balance,
                 winReturn=return_on_win(balance, odds), odds=odds, book=book, reason=play['reason'])
 
@@ -249,9 +258,9 @@ def pair_leg_final(leg, finals, player_boxes, now):
     return dict(result=result, score=detail, resultUrl=source, observed=max(clocks))
 
 
-def build(entries, football, basketball, now, basketball_boxes=()):
+def build(entries, football, basketball, now, basketball_boxes=(), football_revisions=()):
     split = next((i for i, p in enumerate(entries) if p.get('format') == PAIR_FORMAT), len(entries))
-    old = build_singles(entries[:split], football, basketball, now)
+    old = build_singles(entries[:split], football, basketball, now, football_revisions)
     if split == len(entries):
         return old
     marker = entries[split]
