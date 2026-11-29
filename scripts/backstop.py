@@ -119,8 +119,31 @@ def recent_values(records, athlete, stat, now, league, limit=RECENT):
     return rows
 
 
-def candidates(ctx, window, records, now):
-    """Two-book exact-line props ranked by best price against the books' combined fair price."""
+def kalshi_records(now, conf, log=print):
+    """One bounded, free Kalshi read saved to the private store; {} when unavailable."""
+    try:
+        import kalshi_capture
+        summary = kalshi_capture.capture(now, root=Path(conf) / 'kalshi', log=log)
+    except (Exception, SystemExit) as error:
+        log(f'backstop: Kalshi reference unavailable ({type(error).__name__})')
+        return {}
+    return {record['gameId']: record for record in summary.get('records') or []}
+
+
+def kalshi_over(kalshi, game_id, stat, athlete, line):
+    record = (kalshi or {}).get(game_id)
+    if not record:
+        return None
+    import kalshi_capture
+    return kalshi_capture.fair_over(record, stat, athlete, line)
+
+
+def candidates(ctx, window, records, now, kalshi=None):
+    """Two-book exact-line props ranked by best price against the combined fair price.
+
+    The fair chance averages DraftKings' and FanDuel's no-vig chances and, when
+    Kalshi quotes the same threshold tightly, Kalshi's reference chance too.
+    """
     rows = []
     for game_id in window['games']:
         game = ctx.games.get(game_id)
@@ -138,12 +161,16 @@ def candidates(ctx, window, records, now):
                 if a.get('line') != b.get('line') or not all(isinstance(v, (int, float)) and abs(v) >= 100 for v in prices):
                     continue
                 try:
-                    fair_over = (no_vig_over(a['over'], a['under']) + no_vig_over(b['over'], b['under'])) / 2
+                    chances = [no_vig_over(a['over'], a['under']), no_vig_over(b['over'], b['under'])]
                 except ValueError:
                     continue
                 athlete = athlete_for(name, game, ctx)
                 if not athlete:
                     continue
+                exchange = kalshi_over(kalshi, game_id, stat, athlete, a['line'])
+                if exchange is not None:
+                    chances.append(exchange)
+                fair_over = sum(chances) / len(chances)
                 for side in ('over', 'under'):
                     quotes = [('DraftKings', a[side], b[side]), ('FanDuel', b[side], a[side])]
                     book, price, other = max(quotes, key=lambda q: decimal(q[1]))
@@ -161,7 +188,8 @@ def candidates(ctx, window, records, now):
                                  'bookName': name, 'athleteId': athlete,
                                  'stat': stat, 'line': line, 'side': side, 'book': book, 'odds': int(price),
                                  'otherOdds': int(other), 'fair': fair, 'value': fair - pricing.break_even(price),
-                                 'values': values, 'hits': hits, 'retrievedAt': record.get('retrievedAt')})
+                                 'values': values, 'hits': hits, 'retrievedAt': record.get('retrievedAt'),
+                                 'kalshiOver': exchange})
     rows.sort(key=lambda r: (-r['value'], -r['fair'], -r['hits'], r['player']))
     return rows
 
@@ -196,7 +224,7 @@ def spec_for(row, now):
                        'role': role, 'sources': sources,
                        'price': {'book': row['book'], 'odds': row['odds'], 'otherOdds': row['otherOdds'],
                                  'fair': round(row['fair'], 4), 'value': round(row['value'], 4),
-                                 'retrievedAt': row['retrievedAt']}}}
+                                 'kalshiOver': row.get('kalshiOver'), 'retrievedAt': row['retrievedAt']}}}
 
 
 def state_path(conf):
@@ -244,7 +272,7 @@ def _mark(conf, window):
     tmp.replace(path)
 
 
-def fill(window, ctx, records, context_file, now, conf, *, log=print, admit=True):
+def fill(window, ctx, records, context_file, now, conf, *, log=print, admit=True, kalshi=None):
     """Admit up to the window's shortfall. Returns (admitted IDs, attempts)."""
     import football_reviewed_props
     import release_queue
@@ -254,7 +282,7 @@ def fill(window, ctx, records, context_file, now, conf, *, log=print, admit=True
     if need <= 0:
         return admitted, attempts
     used = set()
-    for row in candidates(ctx, window, records, now):
+    for row in candidates(ctx, window, records, now, kalshi):
         if len(admitted) >= need or len(attempts) >= ATTEMPTS:
             break
         if row['athleteId'] in used:
@@ -292,8 +320,11 @@ def run_if_due(now, *, log=print, alert=None, conf=None, root=None):
         stores = gates.Stores(records=records)
         ctx = stores.as_of(now)
         release_queue.merge_context(ctx, conf)
+        queue_rows = release_queue.load(conf).get('plays') or []
+        short = any(straights_in(w, ctx.first, queue_rows) < minimum(w) for w in pending)
+        kalshi = kalshi_records(now, conf, log) if short else {}
         for window in pending:
-            admitted, attempts = fill(window, ctx, records, stores.context_file, now, conf, log=log)
+            admitted, attempts = fill(window, ctx, records, stores.context_file, now, conf, log=log, kalshi=kalshi)
             entry = {'window': key(window), 'minimum': minimum(window), 'admitted': admitted, 'attempts': attempts}
             _write_log(conf, now, entry)
             _mark(conf, window)

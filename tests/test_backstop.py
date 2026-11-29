@@ -68,6 +68,19 @@ class Ranking(unittest.TestCase):
         self.assertEqual(row['player'], 'Test Player Jr.')
         self.assertEqual((row['hits'], len(row['values'])), (5, 6))
 
+    def test_kalshi_joins_the_fair_price_when_it_quotes_the_line(self):
+        plain = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW)[0]
+        with patch.object(backstop, 'kalshi_over', return_value=0.60):
+            blended = backstop.candidates(self.ctx, {'games': ['g']}, self.records, NOW, {'g': {}})[0]
+        self.assertIsNone(plain['kalshiOver'])
+        self.assertEqual(blended['kalshiOver'], 0.60)
+        self.assertGreater(blended['fair'], plain['fair'])
+        self.assertAlmostEqual(blended['fair'], (2 * plain['fair'] + 0.60) / 3, places=6)
+
+    def test_kalshi_failure_leaves_the_backstop_on_two_books(self):
+        with patch('kalshi_capture.capture', side_effect=SystemExit('store changed')):
+            self.assertEqual(backstop.kalshi_records(NOW, '/nonexistent', log=lambda *_: None), {})
+
     def test_listed_player_without_the_stat_counts_as_zero(self):
         self.records[0]['players'] = [{'id': '7', 'car': 4}]
         self.assertEqual(backstop.recent_values(self.records, '7', 'rec', NOW, 'NFL')[0], 0)

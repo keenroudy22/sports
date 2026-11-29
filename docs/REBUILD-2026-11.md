@@ -24,7 +24,7 @@ How the public record counts does not change. Status here is updated as each ite
 
 | ID | Item | Done when | Status |
 |---|---|---|---|
-| F1 | Kalshi capture: NFL and NBA player ladders and game lines, saved with the existing captures | Runs inside the existing capture windows; append-only store with tests | Started Nov 29 |
+| F1 | Kalshi capture: NFL and NBA player ladders and game lines (`scripts/kalshi_capture.py`) | Bounded free reads, private append-only store with tests, used in ranking | Built Nov 29: 13 requests read all 12 series; every game and player matched; median 1.3 points from the books' no-vig price. Raw quotes stay private until a terms review. Used by the backstop; scheduled captures next |
 | F2 | Fair price at the exact line: each source's no-vig chance; DraftKings alternate ladders and Kalshi thresholds fill in other lines; one consensus | Unit-tested; shown on the board | Planned |
 | F3 | Value = consensus fair chance minus what the best offered price needs. Best Bets rank by value; Most Likely ranks by fair chance at −250 or better; the model projection only breaks ties | Used by the desk ranking and the backstop | Planned |
 | F4 | Factor chips with measured weights: injury or role news after the price was captured, wind and rain, opponent allowed-by-position, line movement | Chips on every row; weights start at zero and are learned weekly | Planned |
