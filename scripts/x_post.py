@@ -798,7 +798,10 @@ def guard(text, pick, reason=None, now_quote=None, *, now=None):
     if lane in ('best_bet', 'chef_pick', 'hot_plate', 'gut_call', 'upset') and not reason:
         problems.append('play has no supporting reason')
     probability = pick.get('probabilityAtPublication') or {}
-    if lane in ('best_bet', 'chef_pick', 'hot_plate', 'gut_call', 'upset') and not pick.get('legs'):
+    # Owner rulebook, Nov 29: a desk-reviewed football prop is chosen on price
+    # and role; the model's chance is stored context, never printed or required.
+    reviewed_prop = pick.get('selectionMethod') == 'sourced-football-prop-v1'
+    if lane in ('best_bet', 'chef_pick', 'hot_plate', 'gut_call', 'upset') and not pick.get('legs') and not reviewed_prop:
         chance, needed = probability.get('chance'), probability.get('breakEven')
         if not all(isinstance(value, (int, float)) for value in (chance, needed)):
             problems.append('play has no shared market-anchored chance')

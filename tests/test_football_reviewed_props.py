@@ -96,6 +96,11 @@ class ReviewedFootballProps(unittest.TestCase):
         ctx = SimpleNamespace(now=f.EFFECTIVE - timedelta(minutes=1), games=self.ctx.games)
         self.assertIn('not effective', f.refusal(self.pick, ctx))
 
+    def test_caption_guard_does_not_require_a_model_chance_for_this_route(self):
+        source = (Path(__file__).resolve().parents[1] / 'scripts' / 'x_post.py').read_text(encoding='utf-8')
+        self.assertIn("reviewed_prop = pick.get('selectionMethod') == 'sourced-football-prop-v1'", source)
+        self.assertIn("and not reviewed_prop:", source)
+
     def test_release_recheck_skips_only_the_model_tier_for_this_route(self):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'run.py').read_text(encoding='utf-8')
         start = source.index('def private_release_refusal')

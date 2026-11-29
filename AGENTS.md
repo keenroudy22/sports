@@ -46,8 +46,9 @@ top-ranked plays that clear the holds. Never move a deadline. The morning recap 
 blocks plays after 10:00 Eastern.
 
 **Posting.** Site, Discord, then X through Buffer, using the installed workflow. A play is posted only with its X
-link, Discord message ID and site row. One phone alert per posted play. The first publication is final. At most
-four automated X posts a day: the plays, the fun ticket, one research note and wins. Losses go in the morning recap.
+link, Discord message ID and site row. One phone alert per posted play. The first publication is final. Plays,
+the fun ticket and Climb steps are never capped. Everything else (the recap, win posts, research) is at most four
+automated X posts a day. Losses go in the morning recap.
 Captions are first person: player, line, book, price, one specific reason, "❤️ if you're tailing", no website links.
 
 **Fun and growth.** One themed post a week built around an occasion: holidays, rivalry games, primetime, playoffs,
