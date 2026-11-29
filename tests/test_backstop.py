@@ -113,6 +113,29 @@ class FillAndState(unittest.TestCase):
             self.assertEqual(backstop.due_windows({'a': game('a', 55)}, NOW, conf), [])
 
 
+class ClosingReference(unittest.TestCase):
+    def kalshi_game(self, gid, minutes, league='NBA'):
+        at = NOW + timedelta(minutes=minutes)
+        return {'id': gid, 'league': league, 'at': at, 'pregame': True}
+
+    def test_reads_once_inside_the_last_twenty_minutes_and_never_again(self):
+        games = [self.kalshi_game('n1', 15), self.kalshi_game('n2', 20)]
+        with tempfile.TemporaryDirectory() as conf, \
+                patch('kalshi_capture.load_games', return_value=games), \
+                patch('kalshi_capture.capture', return_value={'written': 2}) as capture:
+            self.assertIsNotNone(backstop.capture_close_if_due(NOW, conf=conf, log=lambda *_: None))
+            self.assertIsNone(backstop.capture_close_if_due(NOW + timedelta(minutes=2), conf=conf, log=lambda *_: None))
+            self.assertEqual(capture.call_count, 1)
+            self.assertTrue(str(capture.call_args.kwargs['root']).endswith('kalshi'))
+
+    def test_waits_until_the_window_is_close(self):
+        with tempfile.TemporaryDirectory() as conf, \
+                patch('kalshi_capture.load_games', return_value=[self.kalshi_game('n1', 45)]), \
+                patch('kalshi_capture.capture') as capture:
+            self.assertIsNone(backstop.capture_close_if_due(NOW, conf=conf, log=lambda *_: None))
+            capture.assert_not_called()
+
+
 class RecapCutoff(unittest.TestCase):
     def test_a_missing_recap_stops_holding_plays_at_ten_eastern(self):
         ten = datetime(2026, 11, 30, 15, 0, tzinfo=timezone.utc)

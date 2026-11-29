@@ -339,3 +339,55 @@ def run_if_due(now, *, log=print, alert=None, conf=None, root=None):
                     if alert:
                         alert("Kook'n backstop found no play", f'{first} ET window: {held}')
     return results
+
+
+# ---------------------------------------------------------------- closing reference
+
+CLOSE_FROM = timedelta(minutes=20)
+CLOSE_UNTIL = timedelta(minutes=3)
+
+
+def close_windows(games, now):
+    """NFL and NBA start windows from the Kalshi module's slates, grouped like the backstop's."""
+    upcoming = sorted((g['at'], g['id']) for g in games if g.get('pregame') and g['at'] > now
+                      and gates.eastern_date(g['at']) == gates.eastern_date(now))
+    out = []
+    for kickoff, game_id in upcoming:
+        if out and kickoff - out[-1]['last'] <= WINDOW_GAP:
+            out[-1]['games'].append(game_id)
+            out[-1]['last'] = kickoff
+        else:
+            out.append({'first': kickoff, 'last': kickoff, 'games': [game_id]})
+    return out
+
+
+def capture_close_if_due(now, *, log=print, conf=None):
+    """One free Kalshi read shortly before each start window, so every play gets a closing reference.
+
+    Saved only to the private store. Returns the window key captured, or None.
+    """
+    if now < EFFECTIVE:
+        return None
+    import kalshi_capture
+    import run
+    conf = Path(conf or run.CONF)
+    state = _load(state_path(conf))
+    closed = set(state.get('closed') or [])
+    window = next((w for w in close_windows(kalshi_capture.load_games(), now)
+                   if w['first'] - CLOSE_FROM <= now <= w['first'] - CLOSE_UNTIL and key(w) not in closed), None)
+    if not window:
+        return None
+    try:
+        summary = kalshi_capture.capture(now, root=conf / 'kalshi', log=lambda *_: None)
+        log(f"closing reference: Kalshi read for the {window['first'].astimezone(run.EASTERN):%-I:%M %p} ET window, "
+            f"{summary.get('written', 0)} game records saved")
+    except (Exception, SystemExit) as error:
+        log(f'closing reference unavailable ({type(error).__name__})')
+    state = _load(state_path(conf))
+    state['closed'] = sorted(set(state.get('closed') or []) | {key(window)})[-200:]
+    path = state_path(conf)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(state, indent=1) + '\n', encoding='utf-8')
+    tmp.replace(path)
+    return key(window)

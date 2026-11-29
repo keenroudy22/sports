@@ -29,7 +29,7 @@ How the public record counts does not change. Status here is updated as each ite
 | F3 | Value = consensus fair chance minus what the best offered price needs. Best Bets rank by value; Most Likely ranks by fair chance at −250 or better; the model projection only breaks ties | Used by the desk ranking and the backstop | Planned |
 | F4 | Factor chips with measured weights: injury or role news after the price was captured, wind and rain, opponent allowed-by-position, line movement | Chips on every row; weights start at zero and are learned weekly | Planned |
 | F5 | Fix the 51% artifact: anchor every calibrated chance to the book's fair price, not to 50% | Prop chances no longer cluster at 50 to 52% | Planned |
-| F6 | Grade every play against the closing consensus price, not only line movement | Proof numbers by market on the site and in the weekly review | Planned |
+| F6 | Grade every play against the closing consensus price, not only line movement | Proof numbers by market on the site and in the weekly review | Started Nov 29: a private Kalshi read 3 to 20 minutes before every NFL and NBA start window gives each play a closing reference (the Nov 28 audit matched 0 of 31). Grading against it next |
 | F7 | Backtest F2 and F3 on stored captures and finals before they drive the backstop | Written result, kept even if it fails | Planned |
 
 ## 3. Website (target Sunday, Dec 13)
