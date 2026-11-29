@@ -1533,6 +1533,63 @@ def opponent_injury_summary(candidate, fact, ctx):
     return not any(name and str(name).casefold() in claim for name in protected)
 
 
+def reviewed_teammate_absences(candidate, fact, ctx):
+    """An unchanged, already reviewed out-list is context, not new player news."""
+    if (not candidate.get('athleteId') or fact.get('kind') != 'injury'
+            or fact.get('direction') != 'neutral' or fact.get('verified') is not True
+            or not str(fact.get('source') or '').startswith('https://')):
+        return False
+    names = fact.get('entities')
+    if not isinstance(names, list) or not names or not all(isinstance(n, str) and n for n in names):
+        return False
+    ids = candidate.get('gameIds') or []
+    if len(ids) != 1 or ids[0] not in ctx.games:
+        return False
+    game = ctx.games[ids[0]]
+    own = str(candidate.get('_team') or ctx.player_team.get(str(candidate['athleteId'])) or '')
+    club = next((game[s] for s in ('home', 'away') if str(game[s]['id']) == own), None)
+    if not club:
+        return False
+    reports = (candidate.get('dossier') or {}).get('reports') or []
+    players = getattr(ctx, 'injuries', {}).get(gates.team_key(game['league'], own), {})
+    statuses = {}
+    for name in names:
+        matches = [(key, p) for key, p in players.items() if p.get('name') == name]
+        if len(matches) != 1:
+            return False
+        key, player = matches[0]
+        if (str(key) == str(candidate['athleteId']) or not player.get('position') or str(player['position']).upper() == 'QB'
+                or str(player.get('status') or '').lower() != 'out'):
+            return False
+        try:
+            if gates.when(player['reportedAt']) > gates.when(candidate['quotedAt']):
+                return False
+        except (KeyError, TypeError, ValueError):
+            return False
+        if not any(str(r.get('source') or '').startswith('https://')
+                   and str((r.get('numbers') or {}).get('status') or '').lower() == 'out'
+                   and re.match(re.escape(name) + r'\s+\(', str(r.get('text') or ''), re.I)
+                   for r in reports):
+            return False
+        statuses[name] = 'out'
+    def labels(team):
+        values = {str(team[k]) for k in ('name', 'short', 'school', 'abbreviation') if team.get(k)}
+        if team.get('name') and ' ' in team['name']:
+            values.add(team['name'].rsplit(' ', 1)[0])
+        return '|'.join(re.escape(v) for v in sorted(values, key=len, reverse=True))
+    own_labels = labels(club)
+    other = next(game[s] for s in ('home', 'away') if str(game[s]['id']) != own)
+    text = str(fact.get('claim') or '').strip()
+    # Recognize only a plain out-list. Keep additional role/usage claims live.
+    text = re.sub(rf',? with no (?:{own_labels}) listed as questionable or doubtful\.?$', '', text, flags=re.I)
+    text = re.sub(rf' against (?:{labels(other)})\.?$', '', text, flags=re.I)
+    text = re.sub(r'\b(?:starting |No\. \d+ |left |right )+(?=(?:guard|tackle|wide receiver)\b)', '', text, flags=re.I)
+    match = re.fullmatch(rf'(?:The )?(?:{own_labels}) ruled out (.+?)\.?', text, re.I)
+    if match:
+        text = match[1] + ' are out.'
+    return matches_reviewed_status_list(text, statuses, game)
+
+
 def relevant_facts(candidate, facts, ctx):
     """The facts that can change what this pick depends on. The line's move is not one: the price is already
     taken at the current number, and backtests show a move away from our number does not hurt our side. Long
@@ -1559,6 +1616,8 @@ def relevant_facts(candidate, facts, ctx):
                                           claim, re.I) for label in labels):
                     fact = {**fact, 'direction': 'neutral'}
             if opponent_injury_summary(candidate, fact, ctx):
+                continue
+            if reviewed_teammate_absences(candidate, fact, ctx):
                 continue
             if kind in ('injury', 'role', 'weather'):   # statistical reporting is context, not a separate news hold
                 out.append(fact)
