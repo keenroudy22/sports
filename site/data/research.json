@@ -81197,5 +81197,441 @@
         "publishedAt": "2026-11-29T20:04:51Z"
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-11-29T20:33:29Z",
+    "summary": "Released 1: Rhamondre Stevenson OVER 2.5 receptions +112 at FanDuel.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "RB",
+        "athleteId": "4569173",
+        "market": "rec",
+        "line": 2.5,
+        "direction": "over",
+        "gameIds": [
+          "NFL-401873093"
+        ],
+        "book": "FanDuel",
+        "odds": 112,
+        "projection": 2.5,
+        "edge": "Price-checked chance 50.0% against the exact two-sided price; 47.2% needed at +112: +2.8 percentage points.",
+        "cutoff": "OVER 2.5 at +112 or better; off the card at 3+, or at +111 or worse at 2.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-11-29T19:46:27Z",
+        "quotedAt": "2026-11-29T20:30:34Z",
+        "quoteType": "capture",
+        "quoteNote": "FanDuel's number and price from the 3:30 PM ET capture across 1 book; FanDuel is the only book with this market so far.",
+        "expiresAt": "2026-11-29T20:50:00Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.5,
+          "chance": 0.5,
+          "calibrated": true,
+          "calibration": 0.09,
+          "calibrationN": 3361,
+          "push": 0.0,
+          "breakEven": 0.472,
+          "edgePoints": 2.8,
+          "evPerUnit": 0.06,
+          "snapshotAt": "2026-11-29T19:46:27Z",
+          "probabilitySpec": "00781a91dd029585608477973eb77b0d1e2c1c98921df8af2c110822c937095c",
+          "evaluatedAt": "2026-11-29T20:30:34Z",
+          "fairChance": 0.441,
+          "anchoredChance": 0.5,
+          "gap": 5.9,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "New England Patriots at Los Angeles Chargers",
+        "title": "Rhamondre Stevenson OVER 2.5 receptions",
+        "id": "NFL-2026-W12-stevenson-over-2-5-rec-fd",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873093",
+          "https://www.espn.com/nfl/player/gamelog/_/id/4569173"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-backstop",
+          "reviewedAt": "2026-11-29T20:30:33Z",
+          "automated": true,
+          "why": "Stevenson has 3+ catches in 4 of the last 6 games, and FanDuel has the over at +112 while DraftKings charges -105. I'll take the better number.",
+          "risk": "The worst of those 6 games was 0 catches. A quiet game script or a smaller role puts this short.",
+          "role": "Rhamondre Stevenson played in each of the last 6 games with catches: 1, 3, 3, 5, 0, 3.",
+          "sources": [
+            {
+              "kind": "stats",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4569173",
+              "fact": "Last 6 games, catches: 1, 3, 3, 5, 0, 3.",
+              "checkedAt": "2026-11-29T20:30:33Z"
+            }
+          ],
+          "price": {
+            "book": "FanDuel",
+            "odds": 112,
+            "otherOdds": -105,
+            "fair": 0.4596,
+            "value": -0.0121,
+            "kalshiOver": 0.455,
+            "retrievedAt": "2026-11-29T19:00:02Z"
+          },
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "Stevenson has 3+ catches in 4 of the last 6 games, and FanDuel has the over at +112 while DraftKings charges -105. I'll take the better number.",
+        "risk": "The worst of those 6 games was 0 catches. A quiet game script or a smaller role puts this short.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "Stevenson has 3+ catches in 4 of the last 6 games, and FanDuel has the over at +112 while DraftKings charges -105. I'll take the better number.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-11-29T20:30:34Z"
+            },
+            {
+              "text": "3 of his last 5 games finished over 2.5 receptions.",
+              "numbers": {
+                "values": [
+                  0,
+                  5,
+                  3,
+                  3,
+                  1
+                ],
+                "hits": 3,
+                "games": 5,
+                "line": 2.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-15T14:30Z"
+            },
+            {
+              "text": "Last 6 games, catches: 1, 3, 3, 5, 0, 3.",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/player/gamelog/_/id/4569173",
+              "time": "2026-11-29T20:30:33Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Book says 2.5. I say 2.5.",
+              "numbers": {
+                "projection": 2.5,
+                "line": 2.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-11-29T19:46:27Z"
+            },
+            {
+              "text": "Drake Maye (QB, NE) is listed Out, Lower Leg",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye",
+              "time": "2026-11-23T20:26Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Drake Maye (QB, NE) is listed Out, Lower Leg",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye",
+              "time": "2026-11-23T20:26Z"
+            },
+            {
+              "text": "Isas Waxter (LAC) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4574105/isas-waxter",
+              "time": "2026-11-29T19:14Z"
+            },
+            {
+              "text": "Kendall Williamson (LAC) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4360745/kendall-williamson",
+              "time": "2026-11-28T02:32Z"
+            },
+            {
+              "text": "Tuli Tuipulotu (LAC) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431442/tuli-tuipulotu",
+              "time": "2026-11-28T01:31Z"
+            },
+            {
+              "text": "Brenen Thompson (LAC) is listed Doubtful.",
+              "numbers": {
+                "status": "Doubtful"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4685553/brenen-thompson",
+              "time": "2026-11-28T01:24Z"
+            },
+            {
+              "text": "Tarheeb Still (LAC) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4432571/tarheeb-still",
+              "time": "2026-11-28T01:22Z"
+            },
+            {
+              "text": "Akheem Mesidor (LAC) is listed Doubtful.",
+              "numbers": {
+                "status": "Doubtful"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4429190/akheem-mesidor",
+              "time": "2026-11-28T01:13Z"
+            },
+            {
+              "text": "Daiyan Henley (LAC) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4241597/daiyan-henley",
+              "time": "2026-11-28T01:08Z"
+            },
+            {
+              "text": "Justin Herbert (LAC) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4038941/justin-herbert",
+              "time": "2026-11-27T22:24Z"
+            },
+            {
+              "text": "David Njoku (LAC) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/3123076/david-njoku",
+              "time": "2026-11-27T22:23Z"
+            },
+            {
+              "text": "Keaton Mitchell (LAC) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4596334/keaton-mitchell",
+              "time": "2026-11-27T22:20Z"
+            },
+            {
+              "text": "Dalvin Tomlinson (LAC) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/2979860/dalvin-tomlinson",
+              "time": "2026-11-26T02:19Z"
+            },
+            {
+              "text": "Alijah Vera-Tucker (NE) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4259646/alijah-vera-tucker",
+              "time": "2026-11-29T01:43Z"
+            },
+            {
+              "text": "Walter Rouse (NE) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4428394/walter-rouse",
+              "time": "2026-11-28T02:29Z"
+            },
+            {
+              "text": "Christian Barmore (NE) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4372030/christian-barmore",
+              "time": "2026-11-28T01:58Z"
+            },
+            {
+              "text": "Reggie Gilliam (NE) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4039505/reggie-gilliam",
+              "time": "2026-11-28T00:46Z"
+            },
+            {
+              "text": "Carlton Davis III (NE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/3916923/carlton-davis-iii",
+              "time": "2026-11-27T23:29Z"
+            },
+            {
+              "text": "Drake Maye (NE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye",
+              "time": "2026-11-23T20:26Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 2.5,
+                  "price": -105,
+                  "time": "2026-11-29T19:49:55Z"
+                },
+                "now": {
+                  "line": 2.5,
+                  "price": -105,
+                  "time": "2026-11-29T19:49:55Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 2.5,
+                  "price": 112,
+                  "time": "2026-11-29T19:49:55Z"
+                },
+                "now": {
+                  "line": 2.5,
+                  "price": 112,
+                  "time": "2026-11-29T19:49:55Z"
+                }
+              }
+            },
+            "best": {
+              "book": "FanDuel",
+              "line": 2.5,
+              "price": 112,
+              "time": "2026-11-29T20:30:34Z"
+            }
+          },
+          "ours": {
+            "projection": 2.5,
+            "line": 2.5,
+            "market": "rec",
+            "text": "Stevenson has 3+ catches in 4 of the last 6 games, and FanDuel has the over at +112 while DraftKings charges -105. I'll take the better number.",
+            "snapshotAt": "2026-11-29T19:46:27Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "injury",
+              "url": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye",
+              "time": "2026-11-23T20:26Z"
+            },
+            {
+              "label": "stats",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4569173",
+              "time": "2026-11-29T20:30:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4574105/isas-waxter",
+              "time": "2026-11-29T19:14Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4360745/kendall-williamson",
+              "time": "2026-11-28T02:32Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4431442/tuli-tuipulotu",
+              "time": "2026-11-28T01:31Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4685553/brenen-thompson",
+              "time": "2026-11-28T01:24Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4432571/tarheeb-still",
+              "time": "2026-11-28T01:22Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4429190/akheem-mesidor",
+              "time": "2026-11-28T01:13Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4241597/daiyan-henley",
+              "time": "2026-11-28T01:08Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4038941/justin-herbert",
+              "time": "2026-11-27T22:24Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/3123076/david-njoku",
+              "time": "2026-11-27T22:23Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4596334/keaton-mitchell",
+              "time": "2026-11-27T22:20Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/2979860/dalvin-tomlinson",
+              "time": "2026-11-26T02:19Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4259646/alijah-vera-tucker",
+              "time": "2026-11-29T01:43Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4428394/walter-rouse",
+              "time": "2026-11-28T02:29Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4372030/christian-barmore",
+              "time": "2026-11-28T01:58Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4039505/reggie-gilliam",
+              "time": "2026-11-28T00:46Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/3916923/carlton-davis-iii",
+              "time": "2026-11-27T23:29Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873093",
+              "time": "2026-11-29T20:30:34Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4569173",
+              "time": "2026-11-29T20:30:34Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-11-29T20:33:29Z"
+      }
+    ]
   }
 ]
