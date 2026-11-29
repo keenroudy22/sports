@@ -25,7 +25,7 @@ class SecretSantaTests(unittest.TestCase):
         play=dict(self.play,league='NBA',eventId='401909323',homeId='10',awayId='21',
                   market='moneyline',side='home',line=0,odds=-424)
         game=dict(eventId='401909323',kickoff=self.start,home={'id':'10'},away={'id':'21'},
-                  homeScore=116,awayScore=104,type=2,retrievedAt='2026-11-25T02:55:00Z')
+                  homeScore=116,awayScore=104,state='post',type=2,retrievedAt='2026-11-25T02:55:00Z')
         view=secret_santa.build([play],[],{'NBA':[game]},self.now)
         self.assertIsNone(view['current'])
         self.assertEqual(view['balance'],2472)
