@@ -257,6 +257,8 @@
   const boardPrice = (quote, kickoff, now) => Boolean(bookLabel(quote.book) && isNum(quote.odds) && Math.abs(quote.odds) >= 100
     && Date.parse(quote.observedAt) <= now
     && ['fresh', 'aging'].includes(quoteAge(quote.observedAt, kickoff, now, quote).kind));
+  /* Reader wording for a team-level availability hold; the internal freshness limit stays private (owner, Oct 7). */
+  const readerHold = text => /official .*report.*(older|stale|missing)|report is older/i.test(String(text)) ? 'Waiting on the next official injury report' : String(text);
   const nbaLineupsPending = game => !game.rosterContext?.reportedAt || Boolean(game.rosterContext.holds?.length);
   const footballFavorites = rows => rows.filter(row => {
     const grade = row.grade || {};
@@ -780,10 +782,10 @@ return `<article class="card" style="margin-top:12px"><h3>${p.athleteId ? `<a hr
     // probability inferred from the score ratio, prices or projection gap.
     const v2 = {...p}; delete v2.margin;
     if (g.status !== 'scheduled') delete v2.winProb;
-    const roster = g.status === 'scheduled' && g.rosterContext ? `<p class="small muted">${esc(g.rosterContext.note)}${g.rosterContext.holds?.length ? ' ' + g.rosterContext.holds.map(esc).join(' · ') : ''}</p>` : '';
+    const roster = g.status === 'scheduled' && g.rosterContext ? `<p class="small muted">${esc(g.rosterContext.note)}${g.rosterContext.holds?.length ? ' ' + [...new Set(g.rosterContext.holds.map(readerHold))].map(esc).join(' · ') : ''}</p>` : '';
     const adjustedMargin = g.rosterContext?.adjustedMarkets?.includes('margin');
     const modelNote = isNum(v2.winProb) && v2.winProb >= 0 && v2.winProb <= 1 ? `<p class="small muted">Model win chance is a score-model estimate; ${adjustedMargin ? 'validated roster adjustment applied; not a bet.' : 'not injury-adjusted or a bet.'}</p>` : '';
-    return projCard({id:g.id,league:'NBA',kickoff:g.kickoff,home:team('home'),away:team('away'),state:g.status === 'in_progress' ? 'in' : 'pre',completed:g.status === 'final',v2},{link:link !== false,ranks:false,barLabel:'Model win chance',extra:comparison + (g.status === 'scheduled' && g.rosterContext?.holds?.length ? `<p class="small caution">${esc(g.rosterContext.holds.join(' · '))}</p>` : '') + (prices.length ? `<p class="small muted">${esc(bookLabel((spread || quote || ml).book))} · checked ${esc(ago((spread || quote || ml).retrievedAt))}</p>` : '<p class="small muted">No fresh book price.</p>') + `<details class="more-box"><summary>Prices & availability</summary>${extra.slice(comparison.length)}${roster}${modelNote}</details>`});
+    return projCard({id:g.id,league:'NBA',kickoff:g.kickoff,home:team('home'),away:team('away'),state:g.status === 'in_progress' ? 'in' : 'pre',completed:g.status === 'final',v2},{link:link !== false,ranks:false,barLabel:'Model win chance',extra:comparison + (g.status === 'scheduled' && g.rosterContext?.holds?.length ? `<p class="small muted">${esc([...new Set(g.rosterContext.holds.map(readerHold))].join(' · '))}</p>` : '') + (prices.length ? `<p class="small muted">${esc(bookLabel((spread || quote || ml).book))} · checked ${esc(ago((spread || quote || ml).retrievedAt))}</p>` : '<p class="small muted">No fresh book price.</p>') + `<details class="more-box"><summary>Prices & availability</summary>${extra.slice(comparison.length)}${roster}${modelNote}</details>`});
   };
   const nbaSummaryGame = g => {
     const p = g.projection || {}, delayed = g.status === 'scheduled' && Date.parse(g.kickoff) <= Date.now();
@@ -793,7 +795,7 @@ return `<article class="card" style="margin-top:12px"><h3>${p.athleteId ? `<a hr
     const score = delayed ? '—' : hasScore ? `${g.scores.away}–${g.scores.home}` : isNum(p.away) && isNum(p.home) ? `${C.fixed(p.away,0)}–${C.fixed(p.home,0)}` : '—';
     const freshTotal = g.totalQuote && g.status === 'scheduled' && Date.now() < Date.parse(g.kickoff) && Date.now()-Date.parse(g.totalQuote.retrievedAt) >= 0 && Date.now()-Date.parse(g.totalQuote.retrievedAt) <= 14400000;
     const note = delayed ? 'Tip time passed' : hasScore && isNum(p.away) ? `Kook’n had ${C.fixed(p.away,0)}–${C.fixed(p.home,0)}` : isNum(p.total) ? `Kook’n total ${C.fixed(p.total,1)}${freshTotal ? ` · Book ${g.totalQuote.line}` : ''}` : 'Projection pending';
-    const team = side => { const t = g.teams[side]; return `<span class="today-game-team">${teamMark(t,'sm','NBA')}<span><b>${esc(t.name || t.displayName || t.abbreviation)}</b><small>${esc(t.abbreviation || '')}</small></span></span>`; };
+    const team = side => { const t = g.teams[side]; return `<span class="today-game-team">${teamMark(t,'sm','NBA')}<span><b>${esc(t.shortName || t.name || t.displayName || t.abbreviation)}</b><small>${esc(t.abbreviation || '')}</small></span></span>`; };
     return `<a class="today-game-row${live ? ' is-live' : ''}" href="${delayed ? '#games/live?sport=NBA' : `#game/${esc(g.id)}`}"><span class="today-game-matchup">${team('away')}<span class="today-game-at">at</span>${team('home')}</span><span class="today-game-read"><small>${esc(label)}</small><b class="num">${esc(score)}</b><span>${esc(note)}</span></span><span class="today-game-arrow" aria-hidden="true">›</span></a>`;
   };
   views.nbaSummary = (data, { showPicks = true } = {}) => {

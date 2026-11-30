@@ -588,6 +588,11 @@ button.cal-day { cursor: pointer; }
   views.lab = async () => views.record({ tab: 'official' });
   views.climb = async route => views.record({ ...(route || {}), tab: 'climb', standalone: true });
   /* Keep old bookmarks working without publishing private timing and health pages. */
+  /* Saved review notes sometimes carry a raw list such as "[23, 25, 26]"; read it as "23, 25 and 26". */
+  const plainList = text => String(text ?? '').replace(/\[\s*(-?[\d.]+(?:\s*,\s*-?[\d.]+)*)\s*\]/g, (_, list) => {
+    const items = list.split(',').map(x => x.trim()).filter(Boolean);
+    return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items.join('');
+  });
   views.pickNotes = (pick, showNotes, why, tape, prose) => {
     const host = (url, i) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (_) { return `Source ${i + 1}`; } };
     const sourceLink = (url, i) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(host(url, i))} ↗</a>`;
@@ -595,9 +600,9 @@ button.cal-day { cursor: pointer; }
     const facts = showNotes ? (pick.sourceFacts || []).filter(({ url }) => sources.includes(url)) : [];
     const remaining = sources.filter(url => !facts.some(fact => fact.url === url));
     const notes = showNotes && (why || pick.risk || facts.length) ? tape('Why I played it', `<div class="card">
-      ${why ? `<p>${esc(prose(why))}</p>` : ''}
-      ${facts.length ? `<h3 class="small" style="margin-top:14px">What I checked</h3><ul class="steps">${facts.map(({ fact, url }, i) => `<li>${esc(fact)} ${sourceLink(url, i)}</li>`).join('')}</ul>` : ''}
-      ${pick.risk ? `<h3 class="small" style="margin-top:14px">What could beat it</h3><p>${esc(prose(pick.risk))}</p>` : ''}
+      ${why ? `<p>${esc(plainList(prose(why)))}</p>` : ''}
+      ${facts.length ? `<h3 class="small" style="margin-top:14px">What I checked</h3><ul class="steps">${facts.map(({ fact, url }, i) => `<li>${esc(plainList(fact))} ${sourceLink(url, i)}</li>`).join('')}</ul>` : ''}
+      ${pick.risk ? `<h3 class="small" style="margin-top:14px">What could beat it</h3><p>${esc(plainList(prose(pick.risk)))}</p>` : ''}
       ${pick.reasoning?.historyNote ? `<p class="small muted" style="margin-top:6px">${esc(pick.reasoning.historyNote)}</p>` : ''}
     </div>`) : '';
     return { notes, sourceLinks: remaining.length ? `<p class="small muted" style="margin-top:14px">Sources: ${remaining.map(sourceLink).join(' · ')}</p>` : '' };
