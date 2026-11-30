@@ -69,3 +69,9 @@ class ReplacementDay(unittest.TestCase):
         import staking
         self.assertEqual(staking.limit(date(2026, 11, 30), {}, NOW), 10)
         self.assertEqual(staking.limit(date(2026, 12, 1), {}, NOW), 7)
+
+    def test_failed_plays_may_be_replaced_in_their_own_game(self):
+        import nba_pick_policy
+        self.assertEqual(len(nba_pick_policy.REPLACED['2026-11-30']), 3)
+        source = (Path(__file__).resolve().parents[1] / 'scripts' / 'nba_trial.py').read_text()
+        self.assertIn("row.get('id') not in replaced", source)

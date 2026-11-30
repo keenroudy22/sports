@@ -94,9 +94,10 @@ def evaluate(offer, rows, now=None, preview_sent=None, calibration_verified=Fals
             if row.get('type')=='publish' and row.get('id')==offer.get('id'):problems.append('published ID is immutable')
             if row.get('type')=='publish' and boxscores.instant(row['kickoff']).astimezone(EASTERN).date()==game_day:
                 today.append(row)
-        if len(today)>=nba_pick_policy.daily_cap(now):
+        replaced=nba_pick_policy.REPLACED.get(game_day.isoformat(),frozenset())
+        if len(today)>=nba_pick_policy.daily_cap(now)+len(replaced):
             problems.append('NBA daily pick cap' if nba_pick_policy.active(now) else 'one play per day')
-        if nba_pick_policy.active(now) and any(row.get('eventId')==offer.get('eventId') for row in today):
+        if nba_pick_policy.active(now) and any(row.get('eventId')==offer.get('eventId') and row.get('id') not in replaced for row in today):
             problems.append('one NBA pick per game')
         if snapshot(rows)['paused']:problems.append('30-graded loss pause')
         if not nba_pick_policy.active(now) and (not preview_sent or now-boxscores.instant(preview_sent)<timedelta(hours=2)):problems.append('first-card veto hold')
