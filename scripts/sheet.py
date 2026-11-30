@@ -130,8 +130,7 @@ def watch_copy(count, *, single_game=False):
         return ("My number next to Vegas. A green outline marks a current line I’m watching." if single_game else
                 "My scores next to the book. Green outlines mark current lines I’m watching.")
     if count == 0:
-        return ("My number next to Vegas. No current priced line cleared the watch check." if single_game else
-                "My scores next to the book. No line is outlined because none cleared the current watch check.")
+        return ("My number next to Vegas." if single_game else "My score for every game, next to the book.")
     if count == 1:
         return ("My number next to Vegas, plus the line I like most." if single_game else
                 "My scores next to the book. The outlined matchup contains the line I’m watching.")
@@ -310,7 +309,7 @@ def svg(games, league, day, week=None, logos=None, now=None):
     w = (WIDTH - 72 - 20) // 2
     title = title_for(games, league, day, week)
     when = f"{day:%A, %B} {day.day}"
-    ring_note = ("no current priced line cleared the watch check" if not watch else
+    ring_note = ("my number next to the market" if not watch else
                  "the ring names the line we like" if len(watch) == 1 else
                  "numbered rings name the lines we like")
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" '

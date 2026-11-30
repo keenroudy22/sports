@@ -1,0 +1,199 @@
+"""Today's card against the owner's daily standard (owner, Nov 30). Read-only.
+
+The owner's standard, every day with games:
+  - five straights, one of them the 2u Chef's Pick (the favorite of the five)
+  - one Daily Double near even money
+  - one daily parlay, +500 to +1000 (higher welcome)
+  - a Climb step whenever one qualifies, never more than two days between steps
+    (three is acceptable when no football is on)
+  - Saturday and Sunday: one full-slate NFL or CFB lotto, eight or more legs
+The daily operator runs this at the start of every run and works the "still needed" list. It reads
+the public record, the NBA and CBB ledgers and the private release queue; it never writes or posts.
+
+Usage: scripts/daily_checklist.py [--json]
+"""
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import gates
+from sports_refresh import eastern_date
+
+ROOT = Path(__file__).resolve().parent.parent
+STRAIGHTS = 5
+CLIMB_GAP = 2           # days; "no more than 2 days between a step unless 3 is okay"
+FOOTBALL = ('NFL', 'CFB')
+SUPPORTED = ('NFL', 'CFB', 'NBA')
+
+
+def kind_of(row):
+    """straight, ladder, daily-double, lotto or parlay; None for rows outside the standard."""
+    if row.get('personalTicket') or row.get('historicalImport') or row.get('community'):
+        return None
+    if row.get('parlayType') == 'ladder':
+        return 'ladder'
+    if row.get('legs') or row.get('parlayType'):
+        style = row.get('parlayStyle')
+        if style == 'daily-double':
+            return 'daily-double'
+        if style in ('stored-lotto', 'lotto'):
+            return 'lotto'
+        if style == 'first-quarter':
+            return None
+        return 'parlay'
+    return 'straight'
+
+
+def label(row):
+    return str(row.get('title') or row.get('selection') or row.get('id'))
+
+
+def slate(games, day, now):
+    """{league: [kickoffs not yet started]} for the Eastern day."""
+    out = {}
+    for game in games.values():
+        league = game.get('league')
+        if league not in SUPPORTED:
+            continue
+        try:
+            kickoff = gates.when(game.get('kickoff'))
+        except (TypeError, ValueError):
+            continue
+        if eastern_date(kickoff) == day and kickoff > now and game.get('state') in (None, 'pre', 'scheduled'):
+            out.setdefault(league, []).append(kickoff)
+    return out
+
+
+def chef_named(day, rows):
+    path = ROOT / 'data/daily-chef-designations.json'
+    try:
+        designated = day.isoformat() in json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        designated = False
+    return designated or any(row.get('dailyChef') is True for row in rows)
+
+
+def climb_status(ctx, today, football_today, now):
+    import ladder
+    where = ladder.state(ctx.first, ctx.latest, now)
+    steps = []
+    for row in ctx.first.values():
+        if row.get('parlayType') != 'ladder':
+            continue
+        try:
+            steps.append(eastern_date(gates.when(row.get('publishedAt') or row.get('admittedAt'))))
+        except (TypeError, ValueError):
+            continue
+    last = max(steps) if steps else None
+    gap = (today - last).days if last else None
+    if where.get('open'):
+        state, needed = f"step {where.get('step')} is open; the next waits for its result", False
+    elif last == today:
+        state, needed = 'today\'s step is in', False
+    elif not football_today:
+        state, needed = 'no NFL or CFB games today; the next football day takes the step', False
+    elif gap is None or gap >= CLIMB_GAP:
+        state, needed = (f"due today (last step {gap} days ago)" if gap is not None
+                         else 'due today (no step yet in this run)'), True
+    else:
+        state, needed = f'last step {gap} day ago; a qualifying step today is welcome', False
+    return {'run': where.get('run'), 'step': where.get('step'), 'stake': where.get('stake'),
+            'lastStepDay': last.isoformat() if last else None, 'state': state, 'needed': needed}
+
+
+def checklist(now=None):
+    import prop_ticket_review
+    import receipts
+    import release_queue
+    import run
+    import staking
+    import x_post
+    now = now or datetime.now(timezone.utc)
+    today = eastern_date(now)
+    stores = gates.Stores()
+    ctx = stores.as_of(now)
+    results_games = dict(ctx.games)
+    release_queue.merge_context(ctx, run.CONF)
+    ctx.games.update(prop_ticket_review.nba_fixtures(ROOT))
+    games = {**ctx.games, **getattr(ctx, 'risk_games', {})}
+    rows = {**getattr(ctx, 'risk_external', {}), **ctx.first}
+    card = {'straight': [], 'daily-double': [], 'parlay': [], 'lotto': [], 'ladder': []}
+    todays = []
+    for key, row in rows.items():
+        if staking.day(row, games) != today or row.get('withdrawn') or row.get('status') == 'withdrawn':
+            continue
+        kind = kind_of(row)
+        if kind is None:
+            continue
+        todays.append(row)
+        card[kind].append({'id': key, 'title': label(row), 'odds': row.get('odds'), 'riskUnits': row.get('riskUnits'),
+                           'state': 'queued' if row.get('_pendingRelease') else 'posted',
+                           'chef': row.get('dailyChef') is True})
+    on = slate(games, today, now)
+    football = any(on.get(league) for league in FOOTBALL)
+    weekend = today.weekday() in (5, 6)
+    first_start = min((k for starts in on.values() for k in starts), default=None)
+    chef = chef_named(today, todays)
+    climb = climb_status(ctx, today, football, now)
+    try:
+        recap = receipts.prior_day_results_hold(ctx.first, ctx.latest, results_games, x_post.load_log(), now)
+    except Exception as error:  # read-only report; never stop the run over it
+        recap = f'recap check failed ({type(error).__name__})'
+    needed = []
+    if on:
+        if len(card['straight']) < STRAIGHTS:
+            needed.append(f"{STRAIGHTS - len(card['straight'])} more straight(s) (have {len(card['straight'])} of {STRAIGHTS})")
+        if not chef:
+            needed.append("the Chef's Pick: the favorite of the five, 2u, \"chef\": true in its spec")
+        if not card['daily-double']:
+            needed.append('the Daily Double: two favorites near even money (stored_ticket.py --style daily-double)')
+        if not card['parlay']:
+            needed.append('the daily parlay, +500 to +1000 or higher (stored_ticket.py)')
+        if climb['needed']:
+            needed.append(f"a Climb step: {climb['state']} (stored_ticket.py --climb)")
+        if weekend and football and not card['lotto']:
+            needed.append('the weekend full-slate lotto: 8+ NFL or CFB legs (stored_ticket.py --style lotto)')
+    return {'day': today.isoformat(), 'at': gates.stamp(now),
+            'slate': {league: len(starts) for league, starts in sorted(on.items())},
+            'firstStart': gates.stamp(first_start) if first_start else None,
+            'card': card, 'chef': chef, 'climb': climb, 'weekend': weekend,
+            'recapHold': recap, 'needed': needed}
+
+
+def text(report):
+    day = datetime.fromisoformat(report['day'])
+    lines = [f"Today's card · {day:%a %b} {day.day}"]
+    if not report['slate']:
+        lines.append('No supported games left today.')
+    else:
+        start = gates.when(report['firstStart']).astimezone(gates.EASTERN)
+        lines.append('Slate: ' + ', '.join(f'{n} {league}' for league, n in report['slate'].items())
+                     + f" · first start {start:%-I:%M %p} ET (post each window 60 minutes before its first start)")
+    card = report['card']
+    for kind, word in (('straight', 'Straights'), ('daily-double', 'Daily Double'), ('parlay', 'Parlay'),
+                       ('lotto', 'Weekend lotto'), ('ladder', 'Climb ticket today')):
+        items = card[kind]
+        shown = '; '.join(f"{item['title']} {item['odds']:+d}" if isinstance(item.get('odds'), int) else item['title']
+                          for item in items) or 'none'
+        count = f" {len(items)}/{STRAIGHTS}" if kind == 'straight' else ''
+        lines.append(f"{word}{count}: {shown}")
+    lines.append(f"Chef's Pick: {'named' if report['chef'] else 'not named yet'}")
+    climb = report['climb']
+    lines.append(f"Climb run {climb['run']} step {climb['step']} (${climb['stake']}): {climb['state']}")
+    lines.append(f"Yesterday's recap: {report['recapHold'] or 'done'}")
+    if report['needed']:
+        lines.append('Still needed:')
+        lines += [f'  - {item}' for item in report['needed']]
+    elif report['slate']:
+        lines.append('The standard card is complete. Add more only if a play clearly qualifies.')
+    return '\n'.join(lines)
+
+
+def main():
+    report = checklist()
+    print(json.dumps(report, indent=1, default=str) if '--json' in sys.argv else text(report))
+
+
+if __name__ == '__main__':
+    main()

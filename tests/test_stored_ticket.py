@@ -30,8 +30,8 @@ class StoredTicket(unittest.TestCase):
         self.ctx = SimpleNamespace(
             now=NOW, games=self.games, names={'11': 'Ann Able', '22': 'Ben Bell', '33': 'Cal Cole'},
             prop_odds={'NFL-1': capture('Ann Able', 'rec', 4.5, -110, -110, [(2.5, -250)]),
-                       'NFL-2': capture('Ben Bell', 'recYds', 40.5, -115, -105),
-                       'NFL-3': capture('Cal Cole', 'rushYds', 60.5, -110, -110)})
+                       'NFL-2': capture('Ben Bell', 'recYds', 40.5, -145, 125),
+                       'NFL-3': capture('Cal Cole', 'rushYds', 60.5, -125, 105)})
         reason = 'Five targets in each of his last four games in the same role.'
         self.spec = {'book': 'FanDuel', 'why': 'Three steady roles in three different games today.',
                      'risk': 'One short day from any of the three ends the ticket.',
@@ -48,7 +48,7 @@ class StoredTicket(unittest.TestCase):
     def test_prices_main_and_alternate_lines_from_the_capture(self):
         legs, held = self.legs()
         self.assertIsNone(held)
-        self.assertEqual([l['odds'] for l in legs], [-250, -105, -110])
+        self.assertEqual([l['odds'] for l in legs], [-250, 125, 105])
         self.assertEqual([l['alternate'] for l in legs], [True, False, False])
         self.assertEqual(legs[0]['title'], 'Ann Able 3+ receptions')
         self.assertEqual(legs[1]['title'], 'Ben Bell under 40.5 receiving yards')
@@ -83,20 +83,20 @@ class StoredTicket(unittest.TestCase):
         ticket = self.ticket()
         self.assertIsNone(t.refusal(ticket, self.ctx))
         self.assertIn('different game', t.refusal(dict(ticket, legs=[ticket['legs'][0]] * 2), self.ctx))
-        self.assertIn('two to four', t.refusal(dict(ticket, legs=ticket['legs'][:1]), self.ctx))
+        self.assertIn('2 to 5 legs', t.refusal(dict(ticket, legs=ticket['legs'][:1]), self.ctx))
         # A worse current price at release holds; a better one keeps the posted terms.
         self.ctx.prop_odds['NFL-3']['books']['fanduel']['markets']['rushYds']['Cal Cole']['under'] = -130
         self.assertIn('no longer holds', t.refusal(ticket, self.ctx, send_recheck=True))
-        self.ctx.prop_odds['NFL-3']['books']['fanduel']['markets']['rushYds']['Cal Cole']['under'] = -102
+        self.ctx.prop_odds['NFL-3']['books']['fanduel']['markets']['rushYds']['Cal Cole']['under'] = 110
         self.assertIsNone(t.refusal(ticket, self.ctx, send_recheck=True))
 
     def test_price_must_fit_the_fun_range_and_match_its_legs(self):
         ticket = self.ticket()
         self.assertIn('product of its leg prices', t.refusal(dict(ticket, odds=900), self.ctx))
+        self.assertEqual(ticket['odds'], 546)                 # -250, +125, +105
+        self.assertIsNone(t.refusal(ticket, self.ctx))
         two = dict(ticket, legs=ticket['legs'][1:], odds=t.combined([l['odds'] for l in ticket['legs'][1:]]))
-        self.assertIsNone(t.refusal(two, self.ctx))          # -105, -110 -> +281
-        self.assertIn('prices +250', t.refusal(dict(ticket, legs=ticket['legs'][:2],
-                                                     odds=t.combined([-250, -105])), self.ctx))
+        self.assertIn('prices +500 to +2500', t.refusal(two, self.ctx))   # +125, +105 -> +361
 
     def test_started_leg_and_effective_clock(self):
         ticket = self.ticket()
@@ -112,7 +112,7 @@ class StoredTicket(unittest.TestCase):
         self.assertTrue(gates.alternate_parlay_frequency(ticket, ctx).ok)
         other = dict(ticket, selectionMethod=None)
         self.assertFalse(gates.longshot_exact_ticket(other, ctx).ok)
-        self.assertFalse(gates.longshot_shape(dict(ticket, odds=2000), ctx).ok)
+        self.assertFalse(gates.longshot_shape(dict(ticket, odds=3000), ctx).ok)
 
     def test_release_recheck_calls_the_route(self):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'run.py').read_text(encoding='utf-8')

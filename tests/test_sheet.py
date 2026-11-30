@@ -149,7 +149,8 @@ class PostTests(unittest.TestCase):
         one = card('one', '2026-09-27T17:00Z')
         two = card('two', '2026-09-27T20:25Z')
         for watched in (one,two): watched['value']['spread']['observedAt']='2026-09-27T10:30:00Z'
-        self.assertIn('No line is outlined', sheet.post(self.GAMES, early, cards=[none])['text'])
+        self.assertIn('My score for every game, next to the book.', sheet.post(self.GAMES, early, cards=[none])['text'])
+        self.assertNotIn('watch check', sheet.post(self.GAMES, early, cards=[none])['text'])
         self.assertIn('The outlined matchup', sheet.post(self.GAMES, early, cards=[one])['text'])
         self.assertIn('Numbered outlines mark the lines', sheet.post(self.GAMES, early, cards=[one,two])['text'])
 

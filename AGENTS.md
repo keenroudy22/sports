@@ -10,19 +10,28 @@ append new dated directions to this file. When the owner changes a rule, edit th
 **Goal.** Post plays every day on time, grade them honestly and grow @keenkooks on X. A day with games and no
 posted play is a failed day.
 
-**Products.**
-- Best Bets: player props only (NFL, CFB, NBA). Three a day normally, up to five on NFL Sunday and CFB
-  Saturday, and at least one whenever games are on. 1u each.
-- Chef's Pick: the day's top-ranked Best Bet, 2u, one per day. Add `"chef": true` to its football or NBA spec
-  so it is admitted at 2u and named before it can post. `scripts/daily_chef_review.py --pick ID` upgrades an
-  unsent queued football play instead.
-- One fun ticket a day: two to four player legs from different games, all NFL/CFB or all NBA, one book, lower
-  alternate lines welcome (football), about +300 to +1000, 0.25u. NBA tickets use DraftKings main lines.
-- The Climb: one open step at a time, one per day, NFL/CFB alternate-line legs from different games, priced
-  from stored leg prices. Its ledger sets the format: the current full-rollover run takes one or two legs at
-  −220 to −200; the 80/20 format takes two or three at −200 to −150. `scripts/stored_ticket.py --climb`.
-- Paused for new picks: moneylines, spreads, totals, CBB sides, first-quarter parlays and the Daily Double.
-  Already-posted plays grade normally. Secret Santa continues on its own task.
+**Products: the owner's daily standard (Nov 30).** Every day with games. `scripts/daily_checklist.py` shows
+what today's card has and what is still needed; run it at the start of every operator run.
+- Five straights: player props (NFL, CFB, NBA), 1u each. More on a big slate only when they clearly qualify.
+- Chef's Pick: the favorite of the five, 2u, one per day. Add `"chef": true` to its football or NBA spec so it
+  is admitted at 2u and named before it can post. `scripts/daily_chef_review.py --pick ID` upgrades an unsent
+  queued football play instead.
+- Daily Double: two favorites (three at most) from different games, as close to even money as the slate allows,
+  −140 to +140, 0.25u. `scripts/stored_ticket.py --style daily-double`.
+- Daily parlay: two to five legs from different games, +500 to +1000, higher welcome (up to +2500), 0.25u.
+  `scripts/stored_ticket.py` (style fun). All NFL/CFB or all NBA; NBA tickets use DraftKings main lines.
+- The Climb: one open step at a time, NFL/CFB alternate-line legs from different games, priced from stored leg
+  prices. Never more than two days between steps; three is fine when no football is on. Its ledger sets the
+  format: the current full-rollover run takes one or two legs at −220 to −200. `scripts/stored_ticket.py --climb`.
+- Weekend lotto: Saturday and Sunday, one NFL or CFB full-slate lotto, eight or more legs (one per game), +1500 or
+  longer, 0.25u. `scripts/stored_ticket.py --style lotto`.
+- Paused for new picks: moneylines, spreads, totals, CBB sides and first-quarter parlays. Already-posted plays
+  grade normally. Secret Santa is the owner's private website-only challenge on its own task; never post it.
+- Exposure: 7u on an ordinary day and 8u on a big slate, so the standard card always fits.
+
+**Checks.** The operator runs at 6:00, every 30 minutes from 7:00 to 12:00, then 2:30, 5:00 and 7:30 Eastern.
+Post plays as soon as they qualify, before lines move. Each window still posts at least 60 minutes before its
+first start.
 
 **Selection.** Rank the whole slate, then post. Price comes first: compare DraftKings, FanDuel and Kalshi's free
 public prices for the same player and stat, and take the best available number. One book clearly off the others
@@ -41,9 +50,9 @@ doesn't play, so don't wait for inactives. A countercase is recorded in one line
 **Admission commands.** NFL and CFB player props: write a spec and run
 `scripts/football_reviewed_props.py --spec PATH` to preview, then add `--queue` to admit to the private release queue
 (the five-minute worker releases it). It skips the model price bar and keeps only the holds above. NBA props use
-`scripts/nba_reviewed_props.py`. Fun tickets: `scripts/stored_ticket.py --spec PATH`, then `--queue`; each leg is
-priced from the stored capture and the ticket price is the legs multiplied, labeled as such. Climb steps use the
-same spec with `--climb`.
+`scripts/nba_reviewed_props.py`. Tickets: `scripts/stored_ticket.py --spec PATH [--style fun|daily-double|lotto]`, then
+`--queue`; each leg is priced from the stored capture and the ticket price is the legs multiplied, labeled as such.
+Climb steps use the same spec with `--climb`.
 Do not write one-off admission scripts or append quotes to the capture stores by hand.
 
 **Deadlines.** Each window's plays post at least 60 minutes before its first start. At the deadline, post the
@@ -52,7 +61,7 @@ blocks plays after 10:00 Eastern.
 
 **Posting.** Site, Discord, then X through Buffer, using the installed workflow. A play is posted only with its X
 link, Discord message ID and site row. One phone alert per posted play. The first publication is final. Plays,
-the fun ticket and Climb steps are never capped. Everything else (the recap, Today's Menu, win posts, research) is
+tickets (Daily Double, parlay, weekend lotto) and Climb steps are never capped. Everything else (the recap, Today's Menu, win posts, research) is
 at most four automated X posts a day. Losses go in the morning recap.
 **Today's Menu** (`scripts/todays_menu.py`): the desk posts it on X by itself at 10:15 Eastern on game days, after
 the recap: yesterday's straight record, today's slate and a quote of yesterday's best win. It never names an

@@ -13,6 +13,9 @@ EASTERN = ZoneInfo('America/New_York')
 OWNER_UNIT = 25  # Private Climb dollar-to-exposure conversion; never rescale old results.
 SEPARATE_CLIMB = datetime.fromisoformat('2026-11-19T16:11:00+00:00')
 CAP_EFFECTIVE = datetime.fromisoformat('2026-11-08T15:30:00+00:00')
+# Owner standard, Nov 30: five straights with a 2u Chef's Pick plus the 0.25u
+# Daily Double and parlay is 6.5u, so an ordinary day's ceiling is 7u.
+STANDARD_CAP_EFFECTIVE = datetime.fromisoformat('2026-11-30T05:00:00+00:00')
 CBB_REVIEW_HOLD_FROM = datetime.fromisoformat('2026-11-25T21:52:00+00:00')
 CBB_REVIEW_HOLD = 'New CBB plays paused for a selection review'
 
@@ -107,6 +110,8 @@ def large_slate(on, games, now=None):
 def limit(on, games, now=None):
     now = now or datetime.now(CAP_EFFECTIVE.tzinfo)
     large = large_slate(on, games, now)
+    if now >= STANDARD_CAP_EFFECTIVE and on >= STANDARD_CAP_EFFECTIVE.astimezone(EASTERN).date():
+        return 8 if large else 7
     if now >= CAP_EFFECTIVE and on >= CAP_EFFECTIVE.astimezone(EASTERN).date():
         return 8 if large else 5
     return 5 if large else 3

@@ -1,4 +1,9 @@
-"""The daily fun ticket from the desk's own stored leg prices (owner rulebook, Nov 29).
+"""Daily tickets from the desk's own stored leg prices (owner standard, Nov 30).
+
+Three styles, each at most once a day and 0.25u:
+  fun           the daily parlay: two to five legs, +500 to +2500 (aim +500 to +1000, higher welcome)
+  daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
+  lotto         the weekend full-slate lotto: Saturday/Sunday NFL or CFB, eight or more legs, one per game
 
 The desk names two to four player legs from different games at one book, all
 NFL/CFB or all NBA. Football legs are priced from the latest stored DraftKings
@@ -12,6 +17,8 @@ and legs grade automatically from the official box score. Never a wager.
 Usage (through the standard wrapper, from the production checkout):
     scripts/stored_ticket.py --spec PATH            # preview, no writes
     scripts/stored_ticket.py --spec PATH --queue    # admit to the private release queue
+    scripts/stored_ticket.py --style daily-double --spec PATH [--queue]
+    scripts/stored_ticket.py --style lotto --spec PATH [--queue]
     scripts/stored_ticket.py --climb --spec PATH [--queue]   # the next Climb step instead
 
 A Climb step uses the same spec: one or two NFL/CFB alternate-line legs (more
@@ -42,9 +49,22 @@ NBA_HARD_HOLDS = ('Availability: ', 'Availability sources disagree', 'Current ro
                   'Schedule update needed', 'Books disagree sharply')
 BOOKS = {'DraftKings': 'draftkings', 'FanDuel': 'fanduel'}
 MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
-LEGS = (2, 4)
-PRICE_RANGE = (250, 1200)        # the rulebook's "about +300 to +1000"
-LEG_PRICE_RANGE = (-600, 250)
+STYLES = {
+    # Owner standard, Nov 30: "Daily 500-1000 parlay (shoot for higher if you can)".
+    'fun': {'parlayStyle': 'stored-fun', 'legs': (2, 5), 'price': (500, 2500), 'legPrice': (-600, 250),
+            'word': 'fun ticket', 'slug': 'fun'},
+    # Two favorites near even money. Stored NBA prices are main lines only, so the
+    # window is a little wider than the old reviewed -115..+115.
+    'daily-double': {'parlayStyle': 'daily-double', 'legs': (2, 3), 'price': (-140, 140), 'legPrice': (-600, 150),
+                     'word': 'Daily Double', 'slug': 'dd'},
+    # "Full slate lottos on Sat/Sun for CFB and NFL. All games or 8+ legs."
+    'lotto': {'parlayStyle': 'stored-lotto', 'legs': (8, 16), 'price': (1500, 1000000), 'legPrice': (-600, 400),
+              'word': 'weekend lotto', 'slug': 'lotto'},
+}
+BY_PARLAY_STYLE = {value['parlayStyle']: key for key, value in STYLES.items()}
+LEGS = STYLES['fun']['legs']
+PRICE_RANGE = STYLES['fun']['price']
+LEG_PRICE_RANGE = STYLES['fun']['legPrice']
 CAPTURE_AGE = timedelta(hours=6)
 HOLD = timedelta(hours=2)
 RELEASE_MARGIN = timedelta(minutes=15)
@@ -207,6 +227,10 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         return 'Stored-price fun tickets are not effective at this clock'
     climb = pick.get('parlayType') == 'ladder'
     legs = pick.get('legs') or []
+    style = None if climb else BY_PARLAY_STYLE.get(pick.get('parlayStyle'))
+    if not climb and style is None:
+        return 'Unknown stored ticket style'
+    shape = None if climb else STYLES[style]
     if climb:
         import ladder
         shape = ladder.shape_refusal(pick, now)
@@ -214,14 +238,17 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
             return shape
         if any((ctx.games.get(leg.get('gameId')) or {}).get('league') not in LEAGUES for leg in legs):
             return 'Climb legs are NFL or CFB'
-    elif not LEGS[0] <= len(legs) <= LEGS[1]:
-        return 'A fun ticket has two to four legs'
+    elif not shape['legs'][0] <= len(legs) <= shape['legs'][1]:
+        return f"A {shape['word']} has {shape['legs'][0]} to {shape['legs'][1]} legs"
+    elif style == 'lotto' and any((ctx.games.get(leg.get('gameId')) or {}).get('league') not in LEAGUES
+                                  for leg in legs):
+        return 'The weekend lotto is NFL or CFB'
     if len({leg.get('gameId') for leg in legs}) != len(legs):
         return 'Every leg must come from a different game'
     if pick.get('book') not in BOOKS or any(leg.get('book') != pick['book'] for leg in legs):
         return 'One book, DraftKings or FanDuel, for every leg'
     if not climb and (pick.get('riskUnits') != STAKE or pick.get('parlayType') != 'longshot'):
-        return 'A fun ticket is a 0.25u longshot'
+        return f"A {shape['word']} is a 0.25u ticket"
     if not text(pick.get('why')) or not text(pick.get('risk')):
         return 'A specific ticket reason and countercase are required'
     starts = []
@@ -235,8 +262,10 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
             return 'A leg has started or is inside its release cutoff'
         starts.append(kickoff)
     if not send_recheck and gates.eastern_date(min(starts)) != gates.eastern_date(now):
-        return 'Fun tickets are admitted on game day'
-    leg_range = climb_leg_range() if climb else LEG_PRICE_RANGE
+        return 'Tickets are admitted on game day'
+    if style == 'lotto' and gates.eastern_date(min(starts)).weekday() not in (5, 6):
+        return 'The full-slate lotto is a Saturday or Sunday ticket'
+    leg_range = climb_leg_range() if climb else shape['legPrice']
     current, held = price_legs([dict(leg, odds=None) for leg in legs], pick['book'], ctx, now, leg_range)
     if held:
         return held
@@ -245,8 +274,10 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
             return f"{leg['title']} moved from {leg['odds']:+d} to {now_leg['odds']:+d}; the ticket price no longer holds"
     if combined([leg['odds'] for leg in legs]) != pick.get('odds'):
         return 'Ticket price must be the product of its leg prices'
-    if not climb and not PRICE_RANGE[0] <= pick['odds'] <= PRICE_RANGE[1]:
-        return f'A fun ticket prices +{PRICE_RANGE[0]} to +{PRICE_RANGE[1]}'
+    if not climb and not shape['price'][0] <= pick['odds'] <= shape['price'][1]:
+        low, high = shape['price']
+        return (f"A {shape['word']} prices {low:+d} to {high:+d}; this one multiplies to {pick['odds']:+d}"
+                if style != 'lotto' else f"A weekend lotto prices {low:+d} or longer")
     return None
 
 
@@ -260,12 +291,15 @@ def rule(candidate, ctx):
     return gates.Decision(held is None, 'stored_price_ticket', held or 'stored leg prices and timing clear')
 
 
-def build(spec, ctx, now):
+def build(spec, ctx, now, style='fun'):
     """(pick, None) when the route and every shared ticket gate clear, else (None, reason)."""
+    if style not in STYLES:
+        return None, f"Style is one of {', '.join(STYLES)}"
+    shape = STYLES[style]
     book = spec.get('book')
     if book not in BOOKS:
         return None, 'Book must be DraftKings or FanDuel'
-    legs, held = price_legs(spec.get('legs') or [], book, ctx, now)
+    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, shape['legPrice'])
     if held:
         return None, held
     legs.sort(key=lambda leg: (leg['kickoff'], leg['title']))
@@ -277,8 +311,10 @@ def build(spec, ctx, now):
     first_kickoff = min(gates.when(leg['kickoff']) for leg in legs)
     digest = hashlib.sha256(json.dumps([[l['id'], l['odds']] for l in legs]).encode()).hexdigest()[:12]
     day = gates.eastern_date(first_kickoff).isoformat()
-    pick = {'id': f'{league}-{day}-fun-{digest}', 'title': f'{len(legs)}-leg fun ticket at {book}',
-            'status': 'active', 'favorite': False, 'parlayType': 'longshot', 'parlayStyle': 'stored-fun',
+    heading = {'fun': f'{len(legs)}-leg fun ticket at {book}', 'daily-double': f'Daily Double at {book}',
+               'lotto': f'{len(legs)}-leg weekend lotto at {book}'}[style]
+    pick = {'id': f"{league}-{day}-{shape['slug']}-{digest}", 'title': heading,
+            'status': 'active', 'favorite': False, 'parlayType': 'longshot', 'parlayStyle': shape['parlayStyle'],
             'selectionMethod': METHOD, 'riskUnits': STAKE, 'legs': legs, 'book': book, 'odds': odds,
             'gameIds': [leg['gameId'] for leg in legs], 'firstKickoff': gates.stamp(first_kickoff),
             'quotedAt': min(leg['observedAt'] for leg in legs), 'admittedAt': gates.stamp(now),
@@ -286,8 +322,9 @@ def build(spec, ctx, now):
             'expiresAt': gates.stamp(min(now + HOLD, first_kickoff - RELEASE_MARGIN)),
             'confidence': 1, 'why': spec.get('why', '').strip(), 'risk': spec.get('risk', '').strip(),
             'correlation': 'One leg per game; the price multiplies the stored leg prices.',
-            'edge': (f'For fun: {len(legs)} legs from different games at {book}, priced from the stored '
-                     f'leg prices and multiplied to {odds:+d}. A 0.25u ticket, tracked apart from the straights.'),
+            'edge': (f"{'For fun: ' if style != 'daily-double' else ''}{len(legs)} legs from different games at {book}, "
+                     f'priced from the stored leg prices and multiplied to {odds:+d}. A 0.25u ticket, tracked apart '
+                     f'from the straights.'),
             'cutoff': 'Each leg is checked against the latest capture before it posts.',
             'sources': sorted({f"https://www.espn.com/{ESPN[league]}/game/_/gameId/"
                                f"{leg['gameId'].split('-')[-1]}" for leg in legs})}
@@ -395,6 +432,8 @@ def main():
     parser.add_argument('--spec', required=True, type=Path)
     parser.add_argument('--queue', action='store_true', help='admit to the private release queue; never a wager')
     parser.add_argument('--climb', action='store_true', help='build the next Climb step instead of the fun ticket')
+    parser.add_argument('--style', choices=sorted(STYLES), default='fun',
+                        help='fun (daily parlay), daily-double or lotto (weekend full slate)')
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 
@@ -404,7 +443,7 @@ def main():
         release_queue.merge_context(ctx, run.CONF)
         import prop_ticket_review
         ctx.games.update(prop_ticket_review.nba_fixtures(ctx.root))
-        pick, held = (build_climb if args.climb else build)(spec, ctx, now)
+        pick, held = build_climb(spec, ctx, now) if args.climb else build(spec, ctx, now, args.style)
         if pick and args.queue:
             pick, held = enqueue(pick, ctx, now, run.CONF)
         return pick, held

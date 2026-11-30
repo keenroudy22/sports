@@ -1527,6 +1527,7 @@ def longshot_one_per_day(candidate, ctx):
              if (p.get('parlayStyle') or p.get('parlayType') or ('longshot' if p.get('legs') else None)) == style
              and (style == 'daily-double' or not pulled_before_post(k, ctx))]
     word = {'easyProps': 'easy parlay', 'short': 'short parlay', 'lotto': 'lotto', 'daily-double': 'Daily Double',
+            'stored-fun': 'fun ticket', 'stored-lotto': 'weekend lotto',
             'first-quarter': 'first-quarter parlay'}.get(style, 'longshot')
     window = sunday_nfl_short_window(candidate)
     if window:
@@ -1543,7 +1544,17 @@ def longshot_shape(candidate, ctx):
         return Decision(True, 'longshot_shape', 'historical or separate ticket category')
     legs, odds = candidate.get('legs') or [], candidate.get('odds')
     style = candidate.get('parlayStyle')
-    if style == 'daily-double':
+    import stored_ticket
+    stored = stored_ticket.BY_PARLAY_STYLE.get(style) if candidate.get('selectionMethod') == stored_ticket.METHOD else None
+    if stored:
+        # Owner standard, Nov 30: a stored-price fun parlay, Daily Double or weekend lotto.
+        shape = stored_ticket.STYLES[stored]
+        (low_legs, high_legs), (low, high) = shape['legs'], shape['price']
+        ok = (low_legs <= len(legs) <= high_legs and type(odds) in (int, float)
+              and low <= odds <= high and int(odds) == odds)
+        reason = (f"{shape['word']} needs {low_legs}-{high_legs} legs priced {low:+d} to {high:+d}"
+                  if stored != 'lotto' else f'weekend lotto needs {low_legs}+ legs priced {low:+d} or longer')
+    elif style == 'daily-double':
         reviewed = candidate.get('selectionMethod') in ('sourced-prop-ticket-v1', 'sourced-fun-ticket-review-v1')
         ticket_day = eastern_date(when(candidate['publishedAt']) if candidate.get('publishedAt') else ctx.now)
         three_game_ticket = (ticket_day.isoformat() >= '2026-11-27' and len(legs) == 3
@@ -1559,14 +1570,8 @@ def longshot_shape(candidate, ctx):
               and all(isinstance(leg, dict) and leg.get('period') == 'first_quarter' for leg in legs)
               and type(odds) in (int, float) and 500 <= odds <= 20000 and int(odds) == odds)
         reason = 'First-quarter parlay needs two to four reviewed MNF/TNF legs and exact unboosted odds of +500 or better'
-    elif style == 'stored-fun':
-        # Owner rulebook, Nov 29: one fun ticket a day, 2-4 legs, about +300 to +1000.
-        import stored_ticket
-        low, high = stored_ticket.PRICE_RANGE
-        ok = (candidate.get('selectionMethod') == stored_ticket.METHOD
-              and stored_ticket.LEGS[0] <= len(legs) <= stored_ticket.LEGS[1]
-              and type(odds) in (int, float) and low <= odds <= high and int(odds) == odds)
-        reason = f'fun ticket needs 2-4 legs priced +{low} to +{high}; no forced ticket'
+    elif style in ('stored-fun', 'stored-lotto'):
+        ok, reason = False, 'stored-price tickets use the stored-price route'
     elif style == 'short':
         ok = 3 <= len(legs) <= 4 and isinstance(odds, (int, float)) and 200 <= odds <= 1500
         reason = 'short parlay needs 3–4 legs and +200 to +1500; no forced ticket'

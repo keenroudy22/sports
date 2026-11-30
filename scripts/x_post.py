@@ -411,6 +411,8 @@ def parlay_head(pick, league):
         return f"Daily Double {odds:+d} ({public_book(pick.get('book'))})"
     if pick.get('parlayStyle') == 'first-quarter':
         return f"{pick['family']} 1Q parlay {odds:+d} ({public_book(pick.get('book'))})"
+    if pick.get('parlayStyle') == 'stored-lotto':
+        return f"🎰 {odds:+d} {league} full-slate lotto ({public_book(pick.get('book'))})"
     return f"🎰 {odds:+d} Chef's Special ({public_book(pick.get('book'))})"
 
 
