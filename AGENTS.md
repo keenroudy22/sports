@@ -13,8 +13,9 @@ posted play is a failed day.
 **Products.**
 - Best Bets: player props only (NFL, CFB, NBA). Three a day normally, up to five on NFL Sunday and CFB
   Saturday, and at least one whenever games are on. 1u each.
-- Chef's Pick: the top-ranked Best Bet, labeled at its ordinary stake, named before its first send with
-  `scripts/daily_chef_review.py --pick ID`. (A 2u Chef stake needs its own change; until then the label is 1u.)
+- Chef's Pick: the day's top-ranked Best Bet, 2u, one per day. Add `"chef": true` to its football or NBA spec
+  so it is admitted at 2u and named before it can post. `scripts/daily_chef_review.py --pick ID` upgrades an
+  unsent queued football play instead.
 - One fun ticket a day: two to four player legs from different games, all NFL/CFB or all NBA, one book, lower
   alternate lines welcome (football), about +300 to +1000, 0.25u. NBA tickets use DraftKings main lines.
 - The Climb: one open step at a time, one per day, NFL/CFB alternate-line legs from different games, priced

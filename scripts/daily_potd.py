@@ -60,6 +60,30 @@ def reserve(report, decision, root, now):
     tmp.replace(path)
 
 
+def play_day(play):
+    clock = play.get('kickoff') or (play.get('game') or {}).get('kickoff') or play.get('publishedAt')
+    return datetime.fromisoformat(str(clock).replace('Z', '+00:00')).astimezone(EASTERN).date().isoformat()
+
+
+def reserve_play(play, root, now):
+    """Owner, Nov 29: name the day's Chef's Pick at admission, at its 2u terms. Returns the Eastern day."""
+    digest = fingerprint(play)
+    if not digest:
+        raise ValueError('Original book, price and stake required')
+    on = play_day(play)
+    existing = entries(root)
+    if on in existing:
+        if existing[on]['termsHash'] != digest:
+            raise ValueError(f"{on} already has its Chef's Pick")
+        return on
+    existing[on] = dict(termsHash=digest, designatedAt=now.isoformat())
+    path = Path(root) / 'data/daily-chef-designations.json'
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(existing, indent=2, sort_keys=True)+'\n')
+    tmp.replace(path)
+    return on
+
+
 def mark_delivered(plays, posts, root, now):
     import receipts
     by_id = {}

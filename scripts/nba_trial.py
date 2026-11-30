@@ -136,7 +136,7 @@ def record_publish(offer,now,root=STORE,preview_sent=None,calibration_verified=F
     row={key:offer[key] for key in required}
     for key in ('eventId','game','reasons','projection','model','direction','stakingPolicy','modelSnapshot',
                 'athleteId','team','player','stat','period','chance','calibrated','propEvidence','roleReview','availabilitySource',
-                'selectionMethod','sourceReview'):
+                'selectionMethod','sourceReview','dailyChef'):
         if key in offer:row[key]=offer[key]
     row.update(type='publish',series=nba_pick_policy.label(now),publishedAt=boxscores.stamp(now))
     return nba_capture.append_changed([row],root,lambda r:(r['type'],r['id']))

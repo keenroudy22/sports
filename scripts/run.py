@@ -5350,7 +5350,8 @@ def commit_log(now, push=True, runner=git, cwd=ROOT, *, paths=None):
     """Commit delivery evidence and the optional local homepage notes after scheduling."""
     if paths is None:
         paths = ('data/x-posted.json', 'site/data/desk-notes.json', 'data/nba-capture/', 'data/sport-box/',
-                 'data/nba-trial/', 'data/cbb-picks/', 'data/community-settlements.jsonl', 'data/nba-fun/', 'data/release-cards/')
+                 'data/nba-trial/', 'data/cbb-picks/', 'data/community-settlements.jsonl', 'data/nba-fun/', 'data/release-cards/',
+                 'data/daily-chef-designations.json')
     changed = [p for p in paths if runner('status', '--porcelain', '--', p, cwd=cwd).stdout.strip()]
     if not changed:
         return {'committed': False, 'pushed': False}

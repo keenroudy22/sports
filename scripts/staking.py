@@ -67,6 +67,9 @@ def prop_research_copy(offer, now):
 def expected(pick):
     if pick.get('stakingPolicy') == VERSION:
         return 1 if pick.get('lane') == 'chef_pick' else .5
+    # Owner, Nov 29: the day's named Chef's Pick (a reviewed straight) is 2u.
+    if pick.get('dailyChef') is True and not (pick.get('legs') or pick.get('parlayType')):
+        return 2
     return 2 if pick.get('lane') == 'chef_pick' else 1
 
 

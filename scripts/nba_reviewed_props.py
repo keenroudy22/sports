@@ -259,7 +259,7 @@ def audit_original(play):
         return False
 
 
-def proposal(row, game, review, now):
+def proposal(row, game, review, now, chef=False):
     """Build exact terms from a stored row, never from a model-written price."""
     import staking
     side = review['quote']['direction']
@@ -271,6 +271,8 @@ def proposal(row, game, review, now):
         book=row['book'], retrievedAt=row['sourceAt'], rawChance=None, chance=None, calibrated=False,
         roleChecked=True, sideVerified=True, exactLineVerified=True, source=review['sources'][0]['url'],
         reasons=[review['why']], projection=None, sourceReview=review)
+    if chef:
+        play['dailyChef'] = True      # owner, Nov 29: the day's Chef's Pick is 2u
     staking.apply(play,now)
     return play
 
@@ -294,7 +296,7 @@ def offer_from(spec, now, root=nba_capture.STORE):
     review = dict(spec['review'], approved=True)
     review.setdefault('checkedAt', now.strftime('%Y-%m-%dT%H:%M:%SZ'))
     review['quote'] = dict(review.get('quote') or {}, direction=spec['direction'])
-    return proposal(row, game, review, now)
+    return proposal(row, game, review, now, chef=spec.get('chef') is True)
 
 
 def main():
@@ -315,9 +317,17 @@ def main():
         held = refusal(offer, now)
         if held:
             raise ValueError(held)
+        if offer.get('dailyChef'):
+            import daily_potd
+            if daily_potd.play_day(offer) in daily_potd.entries(run.ROOT):
+                raise ValueError("Today already has its Chef's Pick")
         if args.admit:
             nba_trial.record_publish(offer, now)
-            print(json.dumps({'state': 'admitted', 'id': offer['id'], 'commit': run.commit_log(now)}))
+            if offer.get('dailyChef'):
+                import daily_potd
+                daily_potd.reserve_play(offer, run.ROOT, now)
+            print(json.dumps({'state': 'admitted', 'id': offer['id'], 'riskUnits': offer['riskUnits'],
+                              'commit': run.commit_log(now)}))
         else:
             print(json.dumps({'state': 'reviewed-preview', 'id': offer['id']}))
 

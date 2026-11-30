@@ -260,9 +260,46 @@ def designate_pick(key):
         ctx = gates.Stores().as_of(now)
         report = snapshot(ctx, now, posts=x_post.load_log()['posts'], pending=release_queue.load(run.CONF)['plays'])
         decision = direct_decision(report, key)
-        save_designation(report, decision, ctx, now, run, release_queue)
-    print(json.dumps({'reservedId': key, 'day': report['day']}))
+        pending = next((row for row in release_queue.load(run.CONF)['plays'] if row.get('id') == key), None)
+        if pending:
+            # Owner, Nov 29: the Chef's Pick is 2u. An unsent queued play takes the
+            # stake before its first send; exposure is checked at the new size.
+            exposure = gates.Stores().as_of(now)
+            release_queue.merge_context(exposure, run.CONF)
+            pick = upgrade_to_chef(pending, exposure)
+            release_queue.update(run.CONF, key, pick=pick)
+            import daily_potd
+            game = ctx.games.get((pick.get('gameIds') or [None])[0]) or {}
+            daily_potd.reserve_play(dict(pick, kickoff=game.get('kickoff') or pick.get('kickoff')), ctx.root, now)
+            release_queue.update(run.CONF, key, caption=None,
+                card=str(release_queue.cards(run.CONF) / (key+'-potd.png')))
+            commit_designation(ctx, run)
+        else:
+            row = next(r for r in report['rows'] if r['terms']['id'] == key)
+            if row['terms'].get('riskUnits') != 2:
+                raise ValueError("An NBA Chef's Pick is admitted at 2u with \"chef\": true in its spec")
+            save_designation(report, decision, ctx, now, run, release_queue)
+    print(json.dumps({'reservedId': key, 'day': report['day'], 'riskUnits': 2}))
     return 0
+
+
+def upgrade_to_chef(row, ctx):
+    pick = dict(row['pick'], dailyChef=True)
+    staking.apply(pick, ctx.now)
+    if pick.get('riskUnits') != 2:
+        raise ValueError("This play cannot take the 2u Chef's Pick stake")
+    held = staking.check(dict(pick, league=row.get('league')), ctx)
+    if held:
+        raise ValueError(held)
+    return pick
+
+
+def commit_designation(ctx, run):
+    target = 'data/daily-chef-designations.json'
+    if run.git('status','--porcelain','--',target,cwd=ctx.root).stdout.strip():
+        run.git('add','--',target,cwd=ctx.root)
+        run.git('commit','--only','-m','Reserve daily Chef selection before original delivery','--',target,cwd=ctx.root)
+    run.push_with_retry(cwd=ctx.root)
 
 
 def main():

@@ -11,7 +11,7 @@ Usage (through the standard wrapper, from the production checkout):
     scripts/football_reviewed_props.py --spec PATH --queue    # admit to the private release queue
 
 Spec JSON: gameId, athleteId, player, market, line, direction, book, optional
-odds and position, and review {reviewer: "kookn-desk", reviewedAt, why, risk,
+odds, position and chef (true for the day's 2u Chef's Pick), and review {reviewer: "kookn-desk", reviewedAt, why, risk,
 role, sources: [{kind, url, fact, checkedAt}]}.
 """
 import copy
@@ -200,6 +200,12 @@ def build(spec, ctx, now, records, context_file):
                               for index, fact in enumerate(review.get('sources') or [])
                               if isinstance(fact, dict) and fact.get('url') and fact.get('fact')]
     candidate.update(selectionMethod=METHOD, sourceReview=review, lane='best_bet', riskUnits=1)
+    if spec.get('chef') is True:
+        # Owner, Nov 29: the day's Chef's Pick is 2u and named before it can post.
+        import daily_potd
+        if gates.eastern_date(gates.when(game['kickoff'])).isoformat() in daily_potd.entries(ctx.root):
+            return None, "Today already has its Chef's Pick"
+        candidate['dailyChef'] = True
     run.write_prose(candidate, ctx, records)
     candidate['sources'] = list(dict.fromkeys([*(candidate.get('sources') or []),
                                                *(fact['source'] for fact in candidate['_research'])]))
@@ -243,7 +249,25 @@ def enqueue(candidate, ctx, now, conf):
                                   folder, now, games=ctx.games)
     if not added:
         return None, 'Already queued or public; no duplicate admission'
+    if candidate.get('dailyChef'):
+        name_chef(candidate, ctx, now, conf)
     return candidate, None
+
+
+def name_chef(candidate, ctx, now, conf):
+    """Reserve the Chef's Pick label before the first send and have its card and caption redrawn."""
+    import daily_potd
+    import release_queue
+    import run
+    game = ctx.games[candidate['gameIds'][0]]
+    daily_potd.reserve_play(dict(candidate, kickoff=game['kickoff']), ctx.root, now)
+    key = candidate['id']
+    release_queue.update(conf, key, caption=None, card=str(release_queue.cards(conf) / (key + '-potd.png')))
+    target = 'data/daily-chef-designations.json'
+    if run.git('status', '--porcelain', '--', target, cwd=ctx.root).stdout.strip():
+        run.git('add', '--', target, cwd=ctx.root)
+        run.git('commit', '--only', '-m', "Name the day's Chef's Pick before its first send", '--', target, cwd=ctx.root)
+        run.push_with_retry(cwd=ctx.root)
 
 
 def main():
