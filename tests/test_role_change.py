@@ -90,4 +90,28 @@ class OwnerWithdrawn(unittest.TestCase):
             (root / 'nba-2027.jsonl').write_text(''.join(_json.dumps(r) + '\n' for r in rows))
             kept = nba_trial_runtime.rows(root)
             self.assertEqual([r['id'] for r in kept], ['NBA-reviewed-401910066-5082206-pts-over-dk'])
-        self.assertEqual(len(nba_pick_policy.OWNER_WITHDRAWN), 3)
+        self.assertEqual(len(nba_pick_policy.OWNER_WITHDRAWN), 4)
+
+
+class NoWhyOnCards(unittest.TestCase):
+    def test_new_cards_drop_the_reason_and_old_cards_keep_it(self):
+        from unittest import mock
+        import ticket_cards
+        seen = []
+        real = ticket_cards.reason_lines
+        with mock.patch.object(ticket_cards, 'reason_lines', side_effect=lambda r, w: seen.append(r) or real(r, w)):
+            base = {'kind': 'player', 'featured': False, 'seriesLabel': 'BEST BET', 'player': 'Ann Able', 'team': 'MIL',
+                    'away': 'SA', 'home': 'MIL', 'team_colors': {'SA': ('#000', '#fff'), 'MIL': ('#000', '#fff')},
+                    'when': 'Nov 30 · 8:00 PM', 'side': 'OVER', 'line': '12.5', 'market': 'pts', 'odds': 100,
+                    'book': 'DraftKings', 'units': 1, 'reason': 'He has gone over in seven of his last ten.',
+                    'photo': None, 'team_logo': None, 'away_logo': None, 'home_logo': None, 'chance': None, 'needs': None}
+            for published in ('2026-11-30T17:00:00Z', '2026-12-01T15:00:00Z'):
+                try:
+                    ticket_cards.play_card(dict(base, published=published))
+                except Exception:
+                    pass
+        self.assertEqual(seen, ['He has gone over in seven of his last ten.'])
+
+    def test_the_morning_lotto_left_the_ticket_record(self):
+        import nba_pick_policy
+        self.assertIn('NBA-2026-11-30-fun-27551e4debec', nba_pick_policy.OWNER_WITHDRAWN)

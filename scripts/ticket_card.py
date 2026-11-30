@@ -1,7 +1,7 @@
 """Map immutable published plays into the reviewed Kitchen Ticket artwork."""
 import base64
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -114,6 +114,7 @@ def straight_data(pick, game, *, featured=False, player_side=None, art=None, fet
         'chance': chance_row.get('chance') if calibrated else None,
         'needs': chance_row.get('breakEven') if calibrated else None,
         'calibrated': calibrated, 'reason': reason,
+        'published': pick.get('publishedAt') or pick.get('admittedAt') or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'units': float(units), 'photo': (art or {}).get('uri') if (art or {}).get('kind') == 'photo' else None,
         'team_logo': (art or {}).get('uris', [None])[0] if prop and (art or {}).get('kind') == 'logos' else _logo(team, league, fetch),
         'team_colors': {away_code: _colors(away), home_code: _colors(home), team_code: _colors(team)},

@@ -111,8 +111,13 @@ def meta_block(card, p, cy):
 
 
 # ---------------------------------------------------------------------------- straight plays
+NO_WHY_FROM = '2026-11-30T19:20:00Z'   # owner: keep the why in the caption, never on the card (it got cut off)
+
+
 def play_card(p):
     """Hot Plate (POTD) or best bet: player prop with photo, player prop without photo, or game line."""
+    if p.get('published') and str(p['published']) >= NO_WHY_FROM:
+        p = dict(p, reason=None)
     card = kit.Card()
     # Moneylines do not have a book line to compare with the projected score
     # margin.  Treating their sentinel line=0 as a real number printed the

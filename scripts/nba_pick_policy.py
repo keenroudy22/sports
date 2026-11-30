@@ -16,7 +16,9 @@ def label(now=None):
 # ledger rows stay (append-only); every reader skips them, so they are never graded, counted or shown.
 OWNER_WITHDRAWN = frozenset({'NBA-reviewed-401910066-5105623-pts-under-dk',
                              'NBA-reviewed-401910064-3202-reb-under-dk',
-                             'NBA-reviewed-401910065-4873153-pts-under-dk'})
+                             'NBA-reviewed-401910065-4873153-pts-under-dk',
+                             # The morning lotto built from the day's straights; replaced by the +402 parlay.
+                             'NBA-2026-11-30-fun-27551e4debec'})
 
 # Owner, Nov 30: posted plays that failed the new pick checks. They stay public and graded as posted, and
 # each may be replaced the same day, in its own game, over the ordinary NBA cap.

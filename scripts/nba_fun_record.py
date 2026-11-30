@@ -48,9 +48,12 @@ def delivery(ticket, posts, now):
 
 def rows(root, now):
     """Project original and latest as-of result without rewriting the original."""
+    import nba_pick_policy
     originals, grades = {}, {}
     for entry in boxscores.read_store(Path(root) / PATH):
         key = entry['id']
+        if key in nba_pick_policy.OWNER_WITHDRAWN:
+            continue                  # the owner removed it from the record; the ledger row stays
         if entry['type'] == 'publish':
             if key in originals:
                 raise ValueError(f'Duplicate NBA fun ticket: {key}')

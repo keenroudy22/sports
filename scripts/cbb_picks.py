@@ -305,7 +305,8 @@ def render(folder,root=STORE, *, posted_keys=()):
                                             abbreviation=team_label(team)) for side,team in teams.items()})
         svg=nba_trial.preview_svg(game,dict(book='DraftKings',retrievedAt=q['checkedAt'],current=current),
             preview=False,direction=side,market=market,line=p['line'],odds=p['odds'],units=1,
-            reason=p['review']['why'],series_label=daily_potd.LABEL if daily_potd.designation(p) else 'CBB PICK')
+            reason=p['review']['why'],series_label=daily_potd.LABEL if daily_potd.designation(p) else 'CBB PICK',
+            published=p.get('publishedAt'))
         pick_card.render(svg,target)
         if p.get('result'):render_result(p,folder)
 

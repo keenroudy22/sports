@@ -143,7 +143,7 @@ def record_publish(offer,now,root=STORE,preview_sent=None,calibration_verified=F
     return nba_capture.append_changed([row],root,lambda r:(r['type'],r['id']))
 
 
-def preview_svg(game, quote, *, preview=True, direction='under', reason=None, market='total', line=None, odds=None, units=1, series_label=None):
+def preview_svg(game, quote, *, preview=True, direction='under', reason=None, market='total', line=None, odds=None, units=1, series_label=None, published=None):
     """Real stored total quote, clearly labeled layout preview; no admission or invented chance."""
     import ticket_cards
     import ticket_kit
@@ -173,7 +173,7 @@ def preview_svg(game, quote, *, preview=True, direction='under', reason=None, ma
           'reason':('Layout preview only. No play posted. Price seen '+quote['retrievedAt'][:10]+'.') if preview else reason,
           'units':units,'photo':None,'team_logo':None,
           'team_colors':{home['abbreviation']:('#17241f','#eef4ec'),away['abbreviation']:('#17241f','#eef4ec')},
-          'side':side}
+          'side':side,'published':published}
     card=ticket_cards.play_card(data)
     problems=ticket_kit.qa(card,'NBA Trial preview')
     if problems:raise ValueError('; '.join(problems))
