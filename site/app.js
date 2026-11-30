@@ -1066,6 +1066,61 @@
     const body = `<a class="kt-slip${p.community ? ' is-community' : ''}" href="${esc(vm.href)}" aria-label="${esc(`${p.result ? `${RESULT_WORD[p.result]}: ` : ''}${vm.title}, ${oddsText(p.odds)}${vm.book ? ` at ${vm.book}` : ''}`)}"><p class="kt-slip-k">${esc(kicker)}</p><p class="kt-slip-t">${slipTitle(p, g)}</p><p class="kt-slip-d">${esc(detail.trim())}</p>${personal}${withdrawalNotice(p) ? `<p class="kt-slip-personal">${esc(withdrawalNotice(p))}</p>` : ''}${opts.waiting ? '<span class="kt-waiting">WAITING ON THE FINAL</span>' : ''}</a>`;
     return opts.spike ? `<div class="kt-spiked"><span class="kt-spike" aria-hidden="true"></span>${body}${stampFor(p.result)}</div>` : body;
   };
+  /* Live progress on Today's posted NBA props (owner, Nov 30): the player's box score while the game is on, from
+     ESPN's free game summary, read at most every three minutes and only while Today is open. Facts only: grading
+     still waits for the official final. */
+  const LIVE_STAT = { pts: ['points'], reb: ['rebounds'], ast: ['assists'], fg3m: ['threes'], pra: ['points', 'rebounds', 'assists'],
+    pa: ['points', 'assists'], pr: ['points', 'rebounds'], ra: ['rebounds', 'assists'] };
+  const LIVE_WORD = { pts: 'points', reb: 'rebounds', ast: 'assists', fg3m: 'threes', pra: 'pts + reb + ast', pa: 'pts + ast', pr: 'pts + reb', ra: 'reb + ast' };
+  const liveBoxes = new Map();
+  const readBox = data => {
+    const comp = (((data || {}).header || {}).competitions || [])[0] || {};
+    const type = (comp.status || {}).type || {};
+    const players = new Map();
+    for (const team of ((data || {}).boxscore || {}).players || []) for (const group of team.statistics || []) {
+      const keys = group.keys || [];
+      for (const row of group.athletes || []) {
+        const id = String((row.athlete || {}).id || '');
+        if (!id || !Array.isArray(row.stats)) continue;
+        const num = key => { const i = keys.indexOf(key); const v = i < 0 ? NaN : Number(String(row.stats[i]).split('-')[0]); return Number.isFinite(v) ? v : null; };
+        players.set(id, { points: num('points'), rebounds: num('rebounds'), assists: num('assists'), threes: num('threePointFieldGoalsMade-threePointFieldGoalsAttempted') });
+      }
+    }
+    return { state: type.state || null, detail: type.shortDetail || '', players };
+  };
+  const liveBoxFetch = id => {
+    const prior = liveBoxes.get(id);
+    if (prior && (prior.pending || Date.now() - prior.checkedAt < 180000)) return;
+    liveBoxes.set(id, { ...(prior || {}), pending: true, checkedAt: Date.now() });
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 6500) : null;
+    fetch(`https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${encodeURIComponent(id)}`, { cache: 'no-store', ...(controller ? { signal: controller.signal } : {}) })
+      .then(r => r.ok ? r.json() : Promise.reject(Error('unavailable')))
+      .then(data => { liveBoxes.set(id, { ...readBox(data), checkedAt: Date.now() }); })
+      .catch(() => { liveBoxes.set(id, { ...(prior || {}), checkedAt: Date.now(), failed: true }); })
+      .finally(() => {
+        if (timer) clearTimeout(timer);
+        const entry = liveBoxes.get(id); if (entry) entry.pending = false;
+        if (C.parseRoute(location.hash).view === 'today') render(true);
+      });
+  };
+  /* Started, unsettled NBA props on Today name the games whose box scores to read. */
+  const queueLiveBoxes = (plays, now = Date.now()) => {
+    if (typeof document === 'undefined' || document.hidden) return;
+    new Set(plays.filter(p => p.league === 'NBA' && !p.result && LIVE_STAT[p.market] && Date.parse(p.kickoff) <= now
+      && now - Date.parse(p.kickoff) < 5 * 3600000).map(p => String(p.gameId || '').replace(/^NBA-/, '')).filter(Boolean)).forEach(liveBoxFetch);
+  };
+  const liveLine = p => {
+    if (p.result || p.league !== 'NBA' || !LIVE_STAT[p.market]) return '';
+    const box = liveBoxes.get(String(p.gameId || '').replace(/^NBA-/, ''));
+    if (!box || !box.players || !['in', 'post'].includes(box.state)) return '';
+    const stats = box.players.get(String(p.athleteId)), parts = LIVE_STAT[p.market].map(key => stats && stats[key]);
+    const value = parts.every(isNum) ? parts.reduce((sum, v) => sum + v, 0) : null;
+    const when = box.state === 'post' ? 'Final' : `Live · ${box.detail}`;
+    const text = value == null ? `${when} · not in the box score yet`
+      : `${when} · ${value} ${value === 1 ? LIVE_WORD[p.market].replace(/s$/, '') : LIVE_WORD[p.market]} vs ${p.line}${box.state === 'post' ? ' · grading soon' : ' so far'}`;
+    return `<p class="order-slip-live" role="status">${esc(text)}</p>`;
+  };
   const orderSlip = (pick, now = Date.now()) => {
     const vm = pickVM(pick, now), info = pick.ladder || {};
     const title = vm.kind === 'climb' ? `Step ${info.step}` : vm.kind === 'fun' ? `${vm.legs.length}-leg ${vm.lotto ? 'lotto' : 'parlay'}` : vm.title;
@@ -1078,7 +1133,7 @@
       <span><strong>${esc(title)}</strong><small>${esc(meta)}</small></span>
       <span class="order-slip-price"><b class="num">${esc(odd(pick.odds))}</b><small>${esc([vm.book, stake].filter(Boolean).join(' · '))}</small></span></a>
       ${vm.legs.length ? `<ul class="order-slip-legs">${vm.legs.map(leg => `<li>${esc(leg)}</li>`).join('')}</ul>` : ''}
-      ${action ? `<div class="order-slip-action">${action}</div>` : ''}</article>`;
+      ${liveLine(pick)}${action ? `<div class="order-slip-action">${action}</div>` : ''}</article>`;
   };
   /* Full posted-day recap. Compact rows include every ticket, win or loss; Climb dollars stay separate. */
   const leftovers = (settled, waiting, last) => {
@@ -1396,6 +1451,7 @@
     const shownStraights = posted.filter(p => p.result || !isChefPick(p) || !rows.some(row => row.id === p.id));
     const activeStraights = shownStraights.filter(p => !p.result && !pulled(p) && !offCard(p));
     const earlierStraights = shownStraights.filter(p => p.result || pulled(p) || offCard(p));
+    queueLiveBoxes(posted, now);
     const postedSummary = posted.some(p => ['NBA', 'CBB'].includes(p.league)) ? `<section class="kitchen-group" id="today-posted-straights" aria-labelledby="posted-straights-heading">
       <div class="kt-focus-head"><h2 id="posted-straights-heading">Best Bets</h2><a href="#record">Track record ›</a></div>
       <p class="small muted kitchen-straight-count">${posted.length} posted straight${posted.length === 1 ? '' : 's'} today</p>

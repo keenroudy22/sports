@@ -352,6 +352,31 @@ test('today\'s games list every matchup by league once, and a later best bet sta
   assert.match(cfb, /href="#game\/CFB-2"/);
 });
 
+test('a posted NBA prop shows its live box score on Today, then the final while grading waits', async () => {
+  const live = { id: 'nba-live', league: 'NBA', kickoff: '2026-10-10T13:30:00Z', displayTitle: 'Live Guard under 2.5 rebounds', odds: -150, book: 'DraftKings',
+    riskUnits: 1, posted: true, market: 'reb', direction: 'under', line: 2.5, athleteId: '77', gameId: 'NBA-555', delivery: { discordAt: '2026-10-10T12:00:00Z' } };
+  const box = (state, detail, reb) => ({ header: { competitions: [{ status: { type: { state, shortDetail: detail } } }] },
+    boxscore: { players: [{ statistics: [{ keys: ['minutes', 'points', 'rebounds', 'assists'], athletes: [{ athlete: { id: '77' }, stats: ['20', '9', String(reb), '2'] }] }] }] } });
+  const render = async summary => {
+    const app = loadApp('#record', {}, { today: { ...TODAY, historyFile: 'record.json', picks: [prop] },
+      extra: { 'data/app/record.json': { picks: [prop], nbaPicks: [live], cbbPicks: [] } } });
+    const asked = [], fetch = app.sandbox.fetch;
+    app.sandbox.fetch = async url => /espn\.com.*\/summary\?/.test(url) ? (asked.push(url), { ok: true, json: async () => summary }) : fetch(url);
+    app.sandbox.document.hidden = false;
+    await app.api.views.today({ view: 'today' }); await settle();
+    await app.api.views.today({ view: 'today' }); await settle();
+    const page = await app.api.views.today({ view: 'today' });
+    return { page, asked };
+  };
+  const during = await render(box('in', 'Q3 5:32', 1));
+  assert.match(during.asked[0] || '', /basketball\/nba\/summary\?event=555$/);
+  assert.equal(during.asked.length, 1, 'one read per game, at most every three minutes');
+  assert.match(during.page, /<p class="order-slip-live" role="status">Live · Q3 5:32 · 1 rebound vs 2\.5 so far<\/p>/);
+  const after = await render(box('post', 'Final', 3));
+  assert.match(after.page, /Final · 3 rebounds vs 2\.5 · grading soon/);
+  assert.doesNotMatch(after.page, /class="r-mark (?:hit|miss)"[^]*Live Guard/, 'the box score never grades the play');
+});
+
 test('the retired Prep List never returns to Today', async () => {
   const { api } = loadApp('#record');
   const page = await api.views.today({ view: 'today' });
