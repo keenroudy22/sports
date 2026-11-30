@@ -1,0 +1,125 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-11-30T19:33:50Z",
+  "summary": "Released 1: Climb step 1 at DraftKings -203 at DraftKings.",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "NFL-2026-W12-ladder-1130-c6s1-dk",
+      "title": "Climb step 1 at DraftKings",
+      "status": "active",
+      "favorite": false,
+      "parlayType": "ladder",
+      "riskUnits": 0.25,
+      "ladder": {
+        "run": 6,
+        "step": 1,
+        "stake": 50,
+        "payout": 74.63,
+        "banked": 0,
+        "bankThisWin": 0,
+        "bankedAfter": 0,
+        "nextStake": 74.63,
+        "totalAfter": 74.63,
+        "bankPercent": 0,
+        "ridePercent": 100,
+        "start": 50,
+        "goal": 1000,
+        "fullRollover": true
+      },
+      "legs": [
+        {
+          "id": "stored-NFL-401873094-4685720-passYds-209.5-over",
+          "title": "Bryce Young 210+ passing yards",
+          "gameId": "NFL-401873094",
+          "athleteId": "4685720",
+          "player": "Bryce Young",
+          "market": "passYds",
+          "direction": "over",
+          "line": 209.5,
+          "odds": -203,
+          "book": "DraftKings",
+          "kickoff": "2026-12-01T01:15Z",
+          "observedAt": "2026-11-30T16:29:19Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "This lower passing threshold sits 24 yards below his stored main line."
+        }
+      ],
+      "correlation": "One leg per game, so the book prices the ticket as the legs multiplied.",
+      "gameIds": [
+        "NFL-401873094"
+      ],
+      "book": "DraftKings",
+      "odds": -203,
+      "quotedAt": "2026-11-30T16:29:19Z",
+      "priceEstimated": true,
+      "expiresAt": "2026-11-30T21:32:23Z",
+      "quoteType": "capture",
+      "confidence": 1,
+      "edge": "Climb step 1: 1 legs at DraftKings, priced from the stored leg prices and multiplied to -203. $50 rides; a win returns $74.63.",
+      "cutoff": "A Climb step is not re-entered. It stands or falls as posted.",
+      "sources": [
+        "https://sharpapi.io/",
+        "https://www.espn.com/nfl/game/_/gameId/401873094"
+      ],
+      "selectionMethod": "stored-price-ticket-v1",
+      "admittedAt": "2026-11-30T19:32:23Z",
+      "why": "I'm lowering Bryce Young to 210 passing yards instead of his 233.5 main line.",
+      "risk": "A run-heavy plan or an early exit can still sink this lower passing threshold.",
+      "jurisdictionVerified": false,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm lowering Bryce Young to 210 passing yards instead of his 233.5 main line.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-11-30T19:32:23Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "A run-heavy plan or an early exit can still sink this lower passing threshold.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-11-30T19:32:23Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "NFL-401873094",
+              "title": "Bryce Young 210+ passing yards",
+              "line": 209.5,
+              "price": -203,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": -203,
+            "time": "2026-11-30T16:29:19Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://sharpapi.io/",
+            "time": "2026-11-30T19:32:23Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873094",
+            "time": "2026-11-30T19:32:23Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-11-30T19:33:50Z"
+    }
+  ]
+}
