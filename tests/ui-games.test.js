@@ -369,7 +369,7 @@ test('the game page prints every driver under #why, a note only when a flag fire
   assert.match(blowout, /My number vs Vegas/);
   assert.match(blowout, /Kook’n Prediction/);
   assert.match(blowout, /Kook’n line/);
-  assert.match(blowout, /Research lean only — not a bet/);
+  assert.match(blowout, /Research only · not a pick/);
   assert.match(blowout, /My chance <b>51\.8%<\/b>/);
   assert.match(blowout, /Price needs <b>53\.3%<\/b>/);
   assert.ok(blowout.indexOf('My number vs Vegas') < blowout.indexOf('Why my number differs'), 'the plain comparison comes before the deeper explanation');
@@ -552,7 +552,9 @@ test('a current RB receptions lean is highlighted in the featured player table',
       pos: 'RB', rushYds: [68.8, 20, 118], carries: [16.5, 8, 25], receptions: [3.6, .8, 6.3] }] } } } };
   const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [] } : detail });
   const featured = async () => (await factory(ctx).game({ id: g.id })).split('RB · featured')[1].split('</table>')[0];
-  assert.match(await featured(), /Chuba Hubbard[\s\S]*data-stat="Rec"><a class="prop-cell liked"[^>]*stat=rec&amp;line=3\.5&amp;direction=over&amp;book=DraftKings[\s\S]*O \+113 · DraftKings[\s\S]*Research lean/);
+  const current = await featured();
+  assert.match(current, /Chuba Hubbard[\s\S]*data-stat="Rec"><a class="prop-cell liked"[^>]*stat=rec&amp;line=3\.5&amp;direction=over&amp;book=DraftKings[\s\S]*O \+113 · DraftKings/);
+  assert.doesNotMatch(current, /Research lean|lean-tag/, 'a model lean is never labeled as one (owner, Nov 30)');
   quote.observedAt = new Date(Date.now() - 5 * 3600000).toISOString();
   assert.doesNotMatch(await featured(), /data-stat="Rec"|Research lean/);
 });

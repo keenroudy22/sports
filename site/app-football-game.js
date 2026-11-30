@@ -7,7 +7,7 @@
     defGames, defenseVerdict, projCard, headshot, whenShort, bookLabel, ago, niceTitle, oddsText, isNum,
     watchButton, liveStamp, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican, boardRow,
     matchupSignals, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText,
-    opponentTrendText, historyChart, ticket, pickVM, resultLine, odd } = ctx;
+    opponentTrendText, historyChart, ticket, pickVM, resultLine, odd, modelRecord } = ctx;
   const FOOTBALL_GAME_CSS = `.kt-why .vs { grid-template-columns: auto 1fr 1fr auto; font-size: 15px; }
 .kt-why .vs .num { font-variant-numeric: tabular-nums; }
 .kt-drivers { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
@@ -156,7 +156,7 @@
     return `<section class="section kt-why" id="why" aria-labelledby="why-h"><div class="section-head"><h2 id="why-h">Why my number differs</h2>${kind}</div>
       <div class="card">${table}${list ? `<ul class="kt-drivers">${list}</ul>` : '<p class="small muted" style="margin-top:10px">No stored driver explains this gap yet.</p>'}
       ${flagged ? `<p class="kt-why-note">${esc(flagged.text)}</p>` : ''}
-      <p class="kt-why-foot">This is my projection against the book's line. It is research; best bets go through separate price checks. <a href="#game/${esc(g.id)}#model-vs">Model vs market ›</a> · <a href="#game/${esc(g.id)}#lines-we-like">Lines we like ›</a></p></div></section>`;
+      <p class="kt-why-foot">This is my projection against the book's line. It is research; best bets go through separate price checks. <a href="#game/${esc(g.id)}#model-vs">Model vs market ›</a> · <a href="#game/${esc(g.id)}#lines-we-like">My number vs the book ›</a></p></div></section>`;
   };
   const numberQuick = (g, why, value, final) => {
     if (!why || why.stale || final) return '';
@@ -168,7 +168,7 @@
     const vegas = key === 'spread' ? favSpread(g.home.abbr, g.away.abbr, -block.book) : C.fixed(block.book, 1);
     const priced = (value || {})[key] || null;
     const clears = priced && isNum(priced.chance) && isNum(priced.needs) && priced.chance > priced.needs;
-    const status = priced ? (clears ? 'Price clears the betting bar' : 'Research lean only — not a bet') : 'Research lean — no current price check';
+    const status = priced ? (clears ? 'My chance is above what the price needs · research, not a pick' : 'Research only · not a pick') : 'Research only · no current price check';
     const chance = priced && isNum(priced.chance) && isNum(priced.needs)
       ? `<span>My chance <b>${esc(C.fixed(priced.chance * 100, 1))}%</b></span><span>Price needs <b>${esc(C.fixed(priced.needs * 100, 1))}%</b></span>` : '';
     return `<section class="section kt-number-quick" aria-labelledby="number-quick-h"><div class="section-head"><h2 id="number-quick-h">My number vs Vegas</h2><span class="kt-kind">Research</span></div>
@@ -476,7 +476,7 @@
         const price = line == null ? '' : [isNum(read?.odds) ? `${direction === 'under' ? 'U' : 'O'} ${oddsText(read.odds)}`
           : player.unavailable && !player.lineOnly ? 'Reference line · no active projection' : 'Odds unavailable', book].filter(Boolean).join(' · ');
         const earlier = read && !hasCurrentPrice(read);
-        return `<a class="prop-cell${v ? '' : ' prop-held'}${liked ? ' liked' : ''}${official ? ' official' : ''}" href="${href}" title="Open recent-game chart"><span class="prop-vs"><span><span class="prop-vs-label">${earlier ? 'Earlier line' : 'Book'}</span><b>${line == null ? '—' : esc(line)}</b></span><span class="prop-vs-mark">vs</span><span><span class="prop-vs-label">Kook’n</span><b>${v ? esc(C.fixed(v[0])) : 'Held'}</b></span></span>${gap == null ? '' : `<span class="prop-gap">Projection gap <b>${gap > 0 ? '+' : ''}${esc(C.fixed(gap))}</b></span>`}<span class="prop-price${line == null ? ' is-missing' : ''}">${esc(price)}</span>${v ? `<span class="prop-range">Kook’n range ${esc(C.fixed(v[1],0))}–${esc(C.fixed(v[2],0))}</span>` : `<span>${esc(player.reviewReasons?.[key] ? 'Projection under review' : player.status || 'Projection unavailable')}${player.unavailable ? ' · no edge' : ''}</span>`}${checked ? `<span class="prop-checked">${earlier ? 'Earlier quote · checked' : 'Checked'} ${esc(ago(checked))}</span>` : ''}${official ? '<span class="pick-tag">Official pick</span>' : liked ? '<span class="lean-tag">Research lean</span>' : ''}</a>`;
+        return `<a class="prop-cell${v ? '' : ' prop-held'}${liked ? ' liked' : ''}${official ? ' official' : ''}" href="${href}" title="Open recent-game chart"><span class="prop-vs"><span><span class="prop-vs-label">${earlier ? 'Earlier line' : 'Book'}</span><b>${line == null ? '—' : esc(line)}</b></span><span class="prop-vs-mark">vs</span><span><span class="prop-vs-label">Kook’n</span><b>${v ? esc(C.fixed(v[0])) : 'Held'}</b></span></span>${gap == null ? '' : `<span class="prop-gap">Projection gap <b>${gap > 0 ? '+' : ''}${esc(C.fixed(gap))}</b></span>`}<span class="prop-price${line == null ? ' is-missing' : ''}">${esc(price)}</span>${v ? `<span class="prop-range">Kook’n range ${esc(C.fixed(v[1],0))}–${esc(C.fixed(v[2],0))}</span>` : `<span>${esc(player.reviewReasons?.[key] ? 'Projection under review' : player.status || 'Projection unavailable')}${player.unavailable ? ' · no edge' : ''}</span>`}${checked ? `<span class="prop-checked">${earlier ? 'Earlier quote · checked' : 'Checked'} ${esc(ago(checked))}</span>` : ''}${official ? '<span class="pick-tag">Official pick</span>' : ''}</a>`;
       };
       const table = (pos, players) => {
         if (!players.length) return '';
@@ -520,7 +520,7 @@
       };
       return `<p class="small muted">${esc(g[side].abbr)}${isNum(vol.plays) ? ` · ${C.fixed(vol.plays,0)} projected plays · ${Math.round(100*(vol.passRate || 0))}% pass` : ''} · featured players and popular markets first</p>${['QB','RB','WR','TE'].map(pos => table(pos,group(pos))).join('')}`;
     };
-    const projHtml = ['away', 'home'].some(side => displayedPlayers(side).length) ? section('Player props & projections', `<p class="small"><b>Book line vs Kook’n projection.</b> Featured players and popular markets first. Tap a stat for its chart.</p><div class="prop-legend"><span>Gap = Kook’n minus the book</span><span class="lean-key"><b>Green</b> research lean · not a pick</span></div><div style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr)">${['away', 'home'].map(side => displayedPlayers(side).length ? `<details class="more-box" style="min-width:0" data-box="proj:${side}"${typeof matchMedia === 'function' && matchMedia('(min-width: 760px)').matches ? ' open' : ''}><summary>${esc(g[side].abbr)} player props · ${displayedPlayers(side).length}</summary>${projTable(side)}</details>` : '').join('')}</div>`, '', `Research only. Range means model uncertainty. ${detail.props && detail.props.capturedAt ? `Lines checked ${esc(ago(detail.props.capturedAt))}.` : 'No comparison lines recorded yet.'} Green is a research lean, not an official pick.${g.garbageTime ? ` <b class="red">${GARBAGE}</b> Starters may sit early.` : ''}`)
+    const projHtml = ['away', 'home'].some(side => displayedPlayers(side).length) ? section('Player props & projections', `<p class="small"><b>Book line vs Kook’n projection.</b> Featured players and popular markets first. Tap a stat for its chart.</p><div class="prop-legend"><span>Gap = Kook’n minus the book</span></div><div style="display:grid;gap:16px;grid-template-columns:minmax(0,1fr)">${['away', 'home'].map(side => displayedPlayers(side).length ? `<details class="more-box" style="min-width:0" data-box="proj:${side}"${typeof matchMedia === 'function' && matchMedia('(min-width: 760px)').matches ? ' open' : ''}><summary>${esc(g[side].abbr)} player props · ${displayedPlayers(side).length}</summary>${projTable(side)}</details>` : '').join('')}</div>`, '', `Research only. Range means model uncertainty. ${detail.props && detail.props.capturedAt ? `Lines checked ${esc(ago(detail.props.capturedAt))}.` : 'No comparison lines recorded yet.'} My number is research, not a pick: in graded NFL props the book’s line has been closer.${g.garbageTime ? ` <b class="red">${GARBAGE}</b> Starters may sit early.` : ''}`)
       : '';
 
     const alternateRows = pregame ? (detail.alternateLines || []).filter(r => C.quoteStatus({ ...r, state: 'open' }, g.kickoff, now).current) : [];
@@ -589,7 +589,7 @@
     return `${back}${head(g.league === 'CFB' ? 'College football' : 'NFL', title, '')}${header}${postedHtml}${linePreview}${g.league === 'NFL' && detail.firstQuarterPlayers?.length ? `<p><a href="#game/${esc(g.id)}#first-quarter">1Q player stats ↓</a></p>` : ''}${contractBonuses(g, detail.contractBonuses)}${quickNumber}${sheet}${tdHtml}${actions}${liveStamp(liveNow.refreshed)}
       ${finalHtml}
       ${whySection(g, why, final)}
-      ${pregame ? anchored('lines-we-like', section('Lines we like', favHtml, why && !final ? `<a class="more" href="#game/${esc(g.id)}#why">Why my number differs →</a>` : '', fav.length ? 'Current prices where my estimated chance is above what the price needs. Research, not extra best bets.' : 'Research held until the stated check clears. Not an official play.')) : ''}
+      ${pregame ? anchored('lines-we-like', section('My number vs the book', modelRecord(g.league, { today }, { byTime: 'game', voice: 'my' }) + favHtml, why && !final ? `<a class="more" href="#game/${esc(g.id)}#why">Why my number differs →</a>` : '', fav.length ? 'Current prices where my estimated chance is above what the price needs. Research, not extra best bets.' : 'Research held until the stated check clears. Not an official play.')) : ''}
       ${edgesHtml ? section('Matchup lines', edgesHtml, '<span class="small muted">Research, not posted plays</span>', 'Our projection, this-season hit rate at the exact line, and the opponent defense in one view. College game-script cautions rank lower.') : ''}
       ${othersHtml ? `<section class="section">${othersHtml}</section>` : ''}
       ${pregame || (final && detail.final) ? '' : anchored('model-vs', section('Model vs market', modelBlock))}

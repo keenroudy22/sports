@@ -1499,7 +1499,7 @@
     const projection = isNum(vm.projection) ? C.fixed(vm.projection) : null;
     const comparable = projection !== null && isNum(vm.line) && (vm.isProp || /total/i.test(vm.market));
     const difference = comparable ? round1(vm.projection - vm.line) : null;
-    const verdict = clears ? 'Kook’n edge · Research lean' : current && projection !== null ? 'Projection lean · Research only' : 'No current edge';
+    const verdict = clears ? 'Our chance above the price · research, not a pick' : current && projection !== null ? 'Our number vs the line · research only' : 'No current comparison';
     const badge = vm.official ? `<span class="badge best">Best bet</span>`
       : vm.onCard ? `<span class="badge research" title="Posted ${esc(oddsText(vm.onCard.odds))} at ${esc(bookLabel(vm.onCard.book))}${vm.onCard.line != null ? `, line ${esc(vm.onCard.line)}` : ''} and graded there">On the card${vm.onCard.line != null && Number(vm.onCard.line) !== Number(vm.line) ? ` at ${esc(vm.onCard.line)}` : ''}</span>` : '';
     const summary = `<div class="row-main">
@@ -1556,7 +1556,7 @@
     milestones: ['Popular thresholds', 'Common player milestones grouped by matchup, with exact L5, L10 and season results. History, not a probability.'],
     news: ['Injuries and news', 'ESPN injury list and status changes, newest first.'] };
   const researchHead = (mode, edges = false) => {
-    const playerHeads = { matchup: ['Player prop board', "Book line, Kook’n, L5/L10 and defense at a glance."], search: ['Player stats', 'Logs, averages & splits.'], defense: ['Position vs. defense', 'What defenses allow by position and stat.'] };
+    const playerHeads = { matchup: ['Player prop board', 'The book’s line and fair chance, recent hit rates at that number and the defense, at a glance.'], search: ['Player stats', 'Logs, averages & splits.'], defense: ['Position vs. defense', 'What defenses allow by position and stat.'] };
     const [title, sub] = edges ? ['Kook’n Edges', 'Current book prices alongside Kook’n numbers. Green marks a research lean.']
       : mode === 'players' ? (playerHeads[state.players.sub] || playerHeads.matchup) : RESEARCH_HEAD[mode] || ['Kook’n vs. the Book', 'Compare our projection and win chance with the book’s line and price.'];
     const active = edges ? 'edges' : mode === 'players' ? state.players.sub === 'search' ? 'players' : state.players.sub === 'defense' || state.players.sub === 'teams' ? 'defense' : 'props' : mode === 'trends' && state.trends.period === '1Q' ? 'first' : mode;
@@ -1664,7 +1664,7 @@
       <label class="sr" for="sort">Sort football lines</label><select id="sort" class="select" data-select="sort"><option value="edge"${b.sort === 'edge' ? ' selected' : ''}>Sort: biggest chance gap</option><option value="chance"${b.sort === 'chance' ? ' selected' : ''}>Sort: most likely</option><option value="kickoff"${b.sort === 'kickoff' ? ' selected' : ''}>Sort: kickoff</option></select></div>`;
     return `${top}${researchStart}${marketToolbar}
       ${await basketballEdges()}
-      ${basketballEdgeView ? '<h2>Football</h2>' : ''}${footballFilters}
+      ${basketballEdgeView ? '<h2>Football</h2>' : ''}${['NFL', 'CFB'].filter(l => state.league === 'ALL' || state.league === l).map(l => modelRecord(l, { today }, { byTime: false })).join('')}${footballFilters}
       <p class="small muted" style="margin-bottom:10px">${shown.length} of ${rows.length} lines${older ? ` · ${older} older prices hidden` : ''} · ${shareLink('lines', route)}</p>
       ${spreadResearch}${list}
       ${b.show === 'value' && rows.length < 5 && nAll > rows.length ? `<p class="small" style="margin-top:10px"><button type="button" class="linkish" data-set="show:all">See all ${nAll} current lines →</button></p>` : ''}
@@ -1880,15 +1880,13 @@
       const tone = window.pct == null ? 'neutral' : window.pct >= 70 ? 'hot' : window.pct <= 40 ? 'cold' : 'neutral';
       return `<span class="prop-rate ${tone}"><small>${esc(label)}</small><b>${window.pct == null ? '–' : `${window.pct}%`}</b><em>${window.hits == null ? `${window.games} games` : `${window.hits}/${window.games}`}</em>${window.pct == null ? '' : `<i class="prop-rate-bar" style="--rate:${esc(window.pct)}%" aria-hidden="true"></i>`}</span>`;
     };
+    /* Players (owner, Nov 30: real, accurate data). The market leads: the book's line with both prices and its fair
+       (no-vig) chance, then the player's own record at that number. Rows run by role (this season's average), never
+       by our projection's gap: the book's line has been the better forecast. Our number is a reference in the fold. */
+    const seasonAvg = pl => avg(C.chartHistory(pl.rows, key, { chartWindow: 'season' }).map(r => r.stats[key]).filter(isNum));
     const boardFor = g => {
       const list = (data.players || []).filter(pl => pl.gameId === g.id && chartHas(pl, key) && inPos(pl) && nameMatch(pl));
-      list.sort((a, b) => {
-        const aLine = ((a.lines || {})[key] || {}).line, bLine = ((b.lines || {})[key] || {}).line;
-        const aProj = (a.projection || {})[key], bProj = (b.projection || {})[key];
-        const aGap = isNum(aLine) && isNum(aProj) ? Math.abs(aProj - aLine) : -1;
-        const bGap = isNum(bLine) && isNum(bProj) ? Math.abs(bProj - bLine) : -1;
-        return bGap - aGap || String(a.name).localeCompare(String(b.name));
-      });
+      list.sort((a, b) => (seasonAvg(b) ?? -1) - (seasonAvg(a) ?? -1) || String(a.name).localeCompare(String(b.name)));
       const top = anyLine ? list.filter(hasLine) : list, rest = anyLine ? list.filter(pl => !hasLine(pl)) : [];
       const row = pl => {
         const rows = C.chartHistory(pl.rows, key, { chartWindow: p.chartWindow });
@@ -1896,7 +1894,10 @@
         const values = rows.map(r => r.stats[key]);
         const cur = (pl.lines || {})[key];
         const line = cur && isNum(cur.line) ? cur.line : null;
-        const dir = cur && cur.direction === 'under' ? 'under' : 'over';
+        const pair = cur && cur.pair && isNum(cur.pair.over) && isNum(cur.pair.under) ? cur.pair : null;
+        /* With both prices the board reads the over, whichever side our model liked; one price reads as captured. */
+        const dir = pair ? 'over' : cur && cur.direction === 'under' ? 'under' : 'over';
+        const fair = pair ? breakEven(pair.over) / (breakEven(pair.over) + breakEven(pair.under)) : null;
         const status = C.quoteStatus(cur, g.kickoff);
         const review = (pl.underReview || []).includes(key), proj = review ? null : (pl.projection || {})[key];
         const matched = priceMatch({ gameId: g.id, athleteId: pl.id, stat: key, direction: dir, line, odds: cur?.odds, book: cur?.book }, catalog?.lines);
@@ -1907,12 +1908,14 @@
         const lineWords = line == null ? '–' : `${dir === 'under' ? 'U' : 'O'} ${C.statValue(line, key)}`;
         return `<details class="prop-explorer-row" data-box="prop:${esc(g.id)}:${esc(pl.id)}:${esc(key)}"><summary class="prop-explorer-main">
           <span class="prop-player">${headshot(league, pl.id, 'sm', null, pl.pos)}<span><b>${esc(pl.name)}</b><small>${esc((g[pl.side] || {}).abbreviation || '')} · ${esc(pl.pos || '')} · tap for chart</small></span></span>
-          <span class="prop-number"><small>Book line</small><b>${esc(lineWords)}</b><em>${cur?.book ? esc(bookLabel(cur.book) || cur.book) : ''}${cur && isNum(cur.odds) ? ` ${esc(oddsText(cur.odds))}` : ''}</em></span>
-          <span class="prop-number"><small>Kook’n</small><b>${isNum(proj) ? esc(C.statValue(proj, key)) : '–'}</b><em>${delta == null ? 'No comparison' : `${delta > 0 ? '+' : ''}${esc(C.fixed(delta))} vs line`}</em></span>
+          <span class="prop-number"><small>Book line</small><b>${esc(lineWords)}</b><em>${pair ? `O ${esc(oddsText(pair.over))} · U ${esc(oddsText(pair.under))} ` : cur && isNum(cur.odds) ? `${esc(oddsText(cur.odds))} ` : ''}${cur?.book ? esc(bookLabel(cur.book) || cur.book) : ''}</em></span>
+          <span class="prop-number"><small>Fair chance</small><b>${fair == null ? '–' : esc(pctText(fair))}</b><em>${fair == null ? (line == null ? 'No line' : 'One price only') : 'Over, vig removed'}</em></span>
           ${rateCell(l5, line, 'L5')}${rateCell(l10, line, 'L10')}${rateCell(season, line, 'Season')}
           <span class="prop-matchup ${esc(dvp?.tone || 'neutral')}"><small>Vs defense</small><b>${dvp ? `${esc(opponent.abbreviation)} #${esc(C.rankOf(defenseRows(teams, league), String(opponent.id), C.POS_GROUP[pl.pos], key)?.rank || '–')}` : `${esc(opponent.abbreviation)} –`}</b><em>${dvp ? esc(dvp.tone === 'soft' ? 'Soft matchup' : dvp.tone === 'tough' ? 'Tough matchup' : 'Middle matchup') : 'Not ranked'}</em></span>
         </summary><div class="prop-explorer-detail"><div>${historyChart(values, rows.map(r => String(r.date).slice(5)), line, dir, { legend: false })}</div><div>
           <p><b>${esc(status.label)}</b>${cur && cur.observedAt ? ` · checked ${esc(ago(cur.observedAt))}` : ''}</p>
+          ${fair == null ? '' : `<p class="small" style="margin-top:6px">The book’s two prices, with its margin taken out, put the over at ${esc(pctText(fair))} and the under at ${esc(pctText(1 - fair))}.</p>`}
+          ${isNum(proj) ? `<p class="small muted" style="margin-top:6px">Our number: ${esc(C.statValue(proj, key))}${delta == null ? '' : ` (${delta > 0 ? '+' : ''}${esc(C.fixed(delta))} vs the line)`}. Reference only, not a pick: in our graded NFL props the book’s line has been closer than our number in every market.</p>` : ''}
           ${dvp ? `<p class="small ${esc(dvp.cls)}" style="margin-top:6px">${esc(dvp.text)}</p>` : ''}
           <p class="small" style="margin-top:6px">${esc(researchPrice(matched || {}))}</p>
           ${matched?.qbNews ? `<p class="caution">QB news: ${esc(matched.qbNews)}</p>` : ''}
@@ -1920,7 +1923,7 @@
         </div></div></details>`;
       };
       if (!list.length) return '';
-      const board = `<div class="prop-explorer"><div class="prop-explorer-head"><span>Player</span><span>Book line</span><span>Kook’n</span><span>L5</span><span>L10</span><span>Season</span><span>Vs defense</span></div>${top.map(row).join('')}</div>`;
+      const board = `<div class="prop-explorer"><div class="prop-explorer-head"><span>Player</span><span>Book line</span><span>Fair chance</span><span>L5</span><span>L10</span><span>Season</span><span>Vs defense</span></div>${top.map(row).join('')}</div>`;
       return `${board}${rest.length ? `<details class="plain-fold" data-box="nl:${esc(g.id)}:${esc(key)}"><summary>${rest.length} more players without a current line</summary><div class="prop-explorer">${rest.map(row).join('')}</div></details>` : ''}`;
     };
     const blocks = chosen.map(g => [g, boardFor(g)]).filter(([, h]) => h);
@@ -1929,7 +1932,7 @@
         <label class="sr" for="cstat">Stat</label><select id="cstat" class="select" data-select="chartStat">${(stats.length ? stats : CHART_STATS).map(([k, l]) => `<option value="${k}"${k === key ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
         <label class="sr" for="cgame">Games</label><select id="cgame" class="select" data-select="chartGame">${gameOptions}</select>
 </div>${filtersFold('players', `${pos === 'all' ? 'All positions' : pos === 'PK' ? 'K' : pos} · chart: ${{ last5: 'Last 5', last10: 'Last 10', season: 'Season' }[p.chartWindow]}`, seg('cpos', [['all', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE'], ['PK', 'K']], pos) + seg('cwin', [['season', 'Season chart'], ['last10', 'Last 10 chart'], ['last5', 'Last 5 chart']], p.chartWindow))}
-      ${note ? `<p class="small" style="margin-bottom:6px">${esc(note)}</p>` : ''}<p class="small muted prop-board-note">${anyLine ? 'Tap a player for the chart. L5/L10 use recorded games. ' : `No recorded lines for ${esc((CHART_STATS.find(([k]) => k === key) || [, key])[1])}; averages shown. `}Defense rank 1 allows the least. History ≠ probability. ${shareLink('players')}</p>
+      ${note ? `<p class="small" style="margin-bottom:6px">${esc(note)}</p>` : ''}<p class="small muted prop-board-note">${anyLine ? 'Rows run by this season’s average. Fair chance is the book’s own price with its margin removed. L5/L10 use recorded games. ' : `No recorded lines for ${esc((CHART_STATS.find(([k]) => k === key) || [, key])[1])}; averages shown. `}Defense rank 1 allows the least. History ≠ probability. ${shareLink('players')}</p>
       ${blocks.length ? blocks.map(([g, h]) => `<section class="section" style="margin:14px 0"><div class="section-head"><h2>${esc(g.away.abbreviation)} at ${esc(g.home.abbreviation)}</h2><a class="more" href="#game/${esc(g.id)}">Game page →</a></div><p class="section-note">${esc(when(g.kickoff))}</p>${h}</section>`).join('') : empty('No players match', 'Try another name, team, stat or position.', 'research')}`;
   };
 
@@ -2146,20 +2149,44 @@
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-759045b6a362';
-  const PLAYER_ASSET = 'app-player.js?v=sha256-16cba856bcbb';
-  const GAMES_ASSET = 'app-games.js?v=sha256-c8db60ef303f';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-f3caf1cdf15d';
+  const PLAYER_ASSET = 'app-player.js?v=sha256-da39f3402b65';
+  const GAMES_ASSET = 'app-games.js?v=sha256-89d558873ea9';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-16610220fb7a';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
-  const RESEARCH_CSS = 'research.css?v=sha256-1964ee545b39';
+  const RESEARCH_CSS = 'research.css?v=sha256-ca7bb23525a8';
   let researchCssLoading = null;
   const ensureResearchCss = () => researchCssLoading || (researchCssLoading = new Promise((ok, fail) => {
       const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = RESEARCH_CSS; link.onload = ok;
       link.onerror = () => { researchCssLoading = null; link.remove(); fail(Error('Research styles unavailable')); }; document.head.appendChild(link);
     }));
+  /* The model's real record against the closing line, beside its numbers (owner, Nov 30: real, accurate data).
+     Football: forecasts published before kickoff this season by the current model (today.json model.live).
+     Basketball: the same model replayed over past seasons (modelCheck in nba.json / cbb.json). Counts, never a chance. */
+  const pctOf = ([won, lost]) => `${won.toLocaleString('en-US')} of ${(won + lost).toLocaleString('en-US')} (${(100 * won / (won + lost)).toFixed(1)}%)`;
+  const modelRecord = (league, { today, nba, cbb } = {}, { byTime = true, voice = 'our' } = {}) => {
+    let where = '', side = null, total = null;
+    if (FOOTBALL.includes(league)) {
+      const live = (today?.model?.live || []).filter(r => r.league === league && r.summary);
+      const season = Math.max(...live.map(r => Number(r.season) || 0));
+      const current = live.filter(r => Number(r.season) === season).sort((a, b) => String(b.model).localeCompare(String(a.model), 'en', { numeric: true }))[0];
+      if (!current) return '';
+      side = (current.summary.side || []).slice(0, 2); total = (current.summary.ou || []).slice(0, 2);
+      where = `This season, before kickoff, ${voice} number (model ${current.model})`;
+    } else if (['NBA', 'CBB'].includes(league)) {
+      const check = (league === 'NBA' ? nba : cbb)?.modelCheck;
+      if (!check) return '';
+      side = check.side; total = league === 'NBA' ? check.total : null;
+      const seasons = check.seasons || [];
+      where = `Replayed over ${seasons.length > 1 ? `the ${seasons[0]}–${String(seasons.at(-1)).slice(-2)} seasons` : `the ${seasons[0]} season`}, ${voice} number`;
+    }
+    const good = pair => Array.isArray(pair) && pair.length === 2 && pair.every(isNum) && pair[0] + pair[1] > 0;
+    if (!good(side)) return '';
+    return `<p class="small model-record">${esc(where)} picked the right side of the closing spread ${esc(pctOf(side))}${good(total) ? ` and the total ${esc(pctOf(total))}` : ''}. A bet at −110 needs 52.4%${byTime === 'game' ? ', so these are research, not picks' : byTime ? ', so these lines are listed by start time, not ranked' : '; a bigger gap has not meant a better line'}.</p>`;
+  };
   const moreContext = (overrides = {}) => ({ C, P, L, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME,
     teamDirectory, maybe, get, indexGames, withLive, defenseRows, projCard, teamMark, headshot, when, whenShort,
     dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, roiOf, rate, receipt, climbRow, cumulativeUnits, OWNER_FLAGS, kpiStrip, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
-    GAMES, HEADSHOT, MARK, STAT_UNITS, clock, defGames, defenseVerdict, disc, favoriteHold, favoriteLook, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, ...overrides });
+    GAMES, HEADSHOT, MARK, STAT_UNITS, clock, defGames, defenseVerdict, disc, favoriteHold, favoriteLook, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
   const gamesContext = (overrides = {}) => moreContext({ setLeague, favoritePath, liveStamp, liveFor, LIVE, gapScore, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican,
     boardRow, matchupSignals, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, ...overrides });
   const BUNDLES = { more: { asset: MORE_ASSET, global: 'KRMore', context: moreContext, word: 'More pages' },

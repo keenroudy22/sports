@@ -1302,7 +1302,8 @@ def build_player_charts(league, games, forecasts, player_logs, season, lines, no
                 for key in LOG_KEYS:
                     row = current_lines.get((game['id'], pid, key))
                     if row:
-                        player_lines[key] = {k: row.get(k) for k in ('line', 'odds', 'book', 'direction', 'state', 'observedAt')}
+                        player_lines[key] = {k: row.get(k) for k in ('line', 'odds', 'book', 'direction', 'state', 'observedAt', 'pair')
+                                             if k != 'pair' or row.get('pair')}
                 if not history and not projections and not player_lines:
                     continue
                 quote = next((current_lines.get((game['id'], pid, key)) for key in LOG_KEYS
@@ -2438,6 +2439,10 @@ def build(now=None):
         if game and row.get('grade') and row.get('books'):
             snapshot = (pregame(forecasts.get(game['id'], []), game['kickoff']) or [None])[-1]
             review_book_quotes(row, snapshot, game_calibration, prop_calibration, prop_prices.get(game['id']))
+        if row.get('athleteId') and row.get('state') == 'open':
+            pair = prop_pair(row, prop_prices.get(row.get('gameId')))
+            if pair:
+                row['pair'] = pair
     lines = public_lines(lines, now)
     for row in lines:
         if row.get('athleteId'):
@@ -3331,6 +3336,21 @@ def person(name):
     text = re.sub(r"[^a-z ]", ' ', str(name or '').lower())
     words = [w for w in text.split() if w not in ('jr', 'sr', 'ii', 'iii', 'iv', 'v')]
     return ' '.join(words)
+
+
+def prop_pair(row, capture):
+    """Both sides' prices at the row's own book and exact line, from the stored capture, or None.
+
+    The public board shows the market's fair (no-vig) chance from this pair, so a one-sided quote never
+    pretends to be one: a missing, mismatched or implausible side leaves the pair out."""
+    if not row.get('athleteId') or not capture or not isinstance(row.get('line'), (int, float)):
+        return None
+    book = provider_book(row.get('book'))
+    for name, line, over, under in price_quotes(capture, row.get('stat'), row.get('player'), row['line']):
+        if provider_book(name) == book and line == row['line'] and all(
+                type(odds) is int and 100 <= abs(odds) < 1000 for odds in (over, under)):
+            return {'over': over, 'under': under}
+    return None
 
 
 def price_quotes(record, market, name, anchor=None):

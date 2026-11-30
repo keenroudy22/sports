@@ -364,12 +364,14 @@ test('basketball prop finder links short histories and exact saved prices withou
  assert.match(html, /#player\/CBB\/1\?stat=pts[\s\S]*1 recorded game[\s\S]*Game log/);
  assert.doesNotMatch(html, /Bench Guard|No recorded player/);
  html = await views.basketballPlayers({ league:'NBA' });
- assert.match(html, /stat=pts&amp;line=15\.5&amp;direction=under&amp;book=DraftKings&amp;game=NBA-77/);
- assert.match(html, /Under -120 · DraftKings · Earlier quote/);
+ assert.match(html, /stat=pts&amp;line=15\.5&amp;direction=over&amp;book=DraftKings&amp;game=NBA-77/, 'with both prices the finder reads the over');
+ assert.match(html, /Over \+102 · Under -120 · DraftKings · Earlier quote/);
  assert.match(html, /Saved line/);
- assert.doesNotMatch(html, /Research lean/);
+ assert.match(html, /<b class="num">48%<\/b><span>Fair chance, over<\/span>/, 'the book\'s own prices with the margin removed');
+ assert.match(html, /Our number 13\.2 · reference, not a pick/);
+ assert.doesNotMatch(html, /Research lean|vs line/);
  row.sourceAt = new Date(now).toISOString();
- assert.match(await views.basketballPlayers({ league:'NBA' }), /Research lean/);
+ assert.doesNotMatch(await views.basketballPlayers({ league:'NBA' }), /Research lean/, 'a fresh favorite is still not styled as a lean');
  props.rows.push({ ...row, stat:'ast', hold:'Availability: Questionable', projection:null });
  html = await views.basketballPlayers({ league:'NBA' });
  assert.match(html, /Player directory/);

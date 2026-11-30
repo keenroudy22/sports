@@ -215,3 +215,11 @@
 .pc-why a { white-space: nowrap; font-weight: 700; display: inline-flex; align-items: center; min-height: var(--tap); }
 .pc-why.muted { color: var(--dim); }
 @media (max-width:359px) { .pc-bet { grid-template-columns:1fr 1fr; } }
+
+/* Model leans are research, not picks (owner, Nov 30: real, accurate data): no green emphasis on a model gap. */
+.edge-comparison.is-lean { box-shadow: none; }
+.edge-comparison.is-lean > span:first-child small { color: var(--dim); }
+.prop-cell .lean-tag { color: var(--dim); background: transparent; border: 1px solid var(--line); }
+.prop-cell.liked { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.prop-legend .lean-key { display: none; }
+.model-record { margin: 0 0 10px; }

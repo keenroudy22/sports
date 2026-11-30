@@ -776,26 +776,44 @@
     const playerGameKey = row => `${row.eventId}|${row.athleteId}`;
     const holds = new Set(available.filter(C.basketballAvailabilityHold).map(playerGameKey));
     const common = new Set(['pts','reb','ast','fg3m','pra','pa','pr','ra']);
+    /* The market leads (owner, Nov 30: real, accurate data): the over at the book's line with both prices and its fair
+       (no-vig) chance, then the player's record at that number. Rows run by start time and minutes, never by our
+       projection's gap; our number stays a small reference. */
+    const implied = odds => isNum(odds) && Math.abs(odds) >= 100 ? (odds < 0 ? -odds / (100 - odds) : 100 / (odds + 100)) : null;
+    /* How often the over cleared this exact line: the last ten recorded games, and the season count read from the
+       stored side (a stored under count flips to the over, pushes left out). */
+    const overHistory = row => {
+      const values = (Array.isArray(row.last10?.values) ? row.last10.values : []).filter(isNum);
+      const count = sample => `${sample.filter(v => v > row.line).length}/${sample.length}`;
+      const parts = [values.length >= 5 ? `L5 ${count(values.slice(-5))}` : '', values.length ? `L10 ${count(values)}` : ''];
+      const s = row.seasonHistory;
+      if (['over', 'under'].includes(row.side) && Number.isInteger(s?.games) && Number.isInteger(s?.hits) && s.games > 0) {
+        parts.push(`season ${row.side === 'over' ? s.hits : s.games - s.hits - (Number(s.push) || 0)}/${s.games}`);
+      }
+      const text = parts.filter(Boolean).join(' · ');
+      return text ? `over ${text}` : '';
+    };
     const comparisons = available.filter(row => common.has(row.stat) && isNum(row.line)
       && C.researchMatches(query, row.name, row.teamAbbr, row.teamName, statName(row.stat))).map(row => {
       const held = Boolean(row.hold || holds.has(playerGameKey(row)));
       const projection = held ? null : row.projection?.value;
-      const direction = row.side === 'under' ? 'under' : 'over';
+      const paired = isNum(implied(row.over)) && isNum(implied(row.under));
+      const direction = paired ? 'over' : row.side === 'under' ? 'under' : 'over';
+      const fair = paired ? implied(row.over) / (implied(row.over) + implied(row.under)) : null;
       const quote = C.quoteStatus({ ...row, observedAt: row.sourceAt, odds: row[direction], state: 'open' }, row.kickoff, now);
       const gap = isNum(projection) ? projection - row.line : null;
-      return { row, held, projection, gap, direction, quote, lean: Boolean(row.favorite && !held && quote.current && gap != null) };
-    }).sort((a, b) => Number(b.lean) - Number(a.lean) || Number(b.quote.current) - Number(a.quote.current)
-      || Number(b.gap != null) - Number(a.gap != null) || Math.abs(b.gap ?? 0) - Math.abs(a.gap ?? 0)
-      || String(a.row.kickoff).localeCompare(String(b.row.kickoff))).slice(0, 18);
+      return { row, held, projection, gap, direction, quote, fair, minutes: row.currentRole?.medianMinutes };
+    }).sort((a, b) => Number(b.quote.current) - Number(a.quote.current) || String(a.row.kickoff).localeCompare(String(b.row.kickoff))
+      || (isNum(b.minutes) ? b.minutes : -1) - (isNum(a.minutes) ? a.minutes : -1) || String(a.row.name).localeCompare(String(b.row.name))).slice(0, 18);
     const photo = (id, label) => `<span class="ava sm" aria-hidden="true"><img src="https://a.espncdn.com/i/headshots/${league === 'NBA' ? 'nba' : 'mens-college-basketball'}/players/full/${encodeURIComponent(id)}.png" loading="lazy" alt=""><em>${esc(label || '')}</em></span>`;
-    const board = comparisons.map(({ row, held, projection, gap, direction, quote, lean }) => {
+    const board = comparisons.map(({ row, held, projection, gap, direction, quote, fair }) => {
       const odds = row[direction];
-      const price = [isNum(odds) ? `${direction === 'under' ? 'Under' : 'Over'} ${oddsText(odds)}` : 'Odds unavailable', bookLabel(row.book)].filter(Boolean).join(' · ');
+      const price = [fair != null ? `Over ${oddsText(row.over)} · Under ${oddsText(row.under)}` : isNum(odds) ? `${direction === 'under' ? 'Under' : 'Over'} ${oddsText(odds)}` : 'Odds unavailable', bookLabel(row.book)].filter(Boolean).join(' · ');
       const checked = quote.current ? `Checked ${ago(row.sourceAt)}` : quote.label;
-      const history = held ? '' : C.nbaPropHistory(row, direction);
+      const history = held ? '' : fair != null ? overHistory(row) : C.nbaPropHistory(row, direction);
       const href = esc(C.playerLineHref({ league, athleteId: row.athleteId, stat: row.stat, line: row.line, direction,
         book: bookLabel(row.book), gameId: row.eventId ? `NBA-${row.eventId}` : null }));
-      return `<a class="receipt plain-link" style="grid-template-columns:42px minmax(0,1fr) auto" href="${href}">${photo(row.athleteId, row.teamAbbr)}<div><b>${esc(row.name)} · ${esc(statName(row.stat))}</b><span>${esc(row.teamAbbr || '')} · ${esc(whenShort(row.kickoff))}</span><span>${esc(price)} · ${esc(checked)}</span>${history ? `<span>History · ${esc(history)}</span>` : ''}${held ? `<span>${esc(row.hold || 'Availability review')}</span>` : ''}${lean ? '<span class="green">Research lean</span>' : ''}</div><div class="n"><b class="num">${esc(row.line)}</b><span>${quote.current ? 'Book' : 'Saved line'}</span><b class="num">${isNum(projection) ? esc(C.statValue(projection, row.stat)) : 'Held'}</b><span>${gap == null ? 'Kook’n' : `${gap > 0 ? '+' : ''}${C.fixed(gap)} vs line`}</span></div></a>`;
+      return `<a class="receipt plain-link" style="grid-template-columns:42px minmax(0,1fr) auto" href="${href}">${photo(row.athleteId, row.teamAbbr)}<div><b>${esc(row.name)} · ${esc(statName(row.stat))}</b><span>${esc(row.teamAbbr || '')} · ${esc(whenShort(row.kickoff))}</span><span>${esc(price)} · ${esc(checked)}</span>${history ? `<span>History · ${esc(history)}</span>` : ''}${held ? `<span>${esc(row.hold || 'Availability review')}</span>` : ''}${isNum(projection) ? `<span class="muted">Our number ${esc(C.statValue(projection, row.stat))} · reference, not a pick</span>` : ''}</div><div class="n"><b class="num">${esc(row.line)}</b><span>${quote.current ? 'Book line' : 'Saved line'}</span><b class="num">${fair == null ? '–' : `${Math.round(100 * fair)}%`}</b><span>${fair == null ? 'One price only' : 'Fair chance, over'}</span></div></a>`;
     }).join('');
     const directory = players.slice().sort((a, b) => String(b[5]).localeCompare(String(a[5]))
       || String(a[1]).localeCompare(String(b[1]))).slice(0, 24);
