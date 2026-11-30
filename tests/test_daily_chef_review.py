@@ -193,3 +193,23 @@ class ScheduledReviewTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+class DirectChefPick(unittest.TestCase):
+    """Owner rulebook, Nov 29: the desk names the Chef's Pick with one command."""
+
+    def report(self, state='reviewable', hold=None):
+        return {'day': '2026-11-30', 'rows': [{'terms': {'id': 'NBA-reviewed-1'}, 'state': state, 'hold': hold}]}
+
+    def test_names_an_unsent_admitted_play(self):
+        import daily_chef_review
+        self.assertEqual(daily_chef_review.direct_decision(self.report(), 'NBA-reviewed-1'),
+                         {'state': 'reviewed', 'selectedId': 'NBA-reviewed-1'})
+
+    def test_refuses_a_public_or_missing_play(self):
+        import daily_chef_review
+        with self.assertRaisesRegex(ValueError, 'original designation frozen'):
+            daily_chef_review.direct_decision(self.report('public', 'public; original designation frozen'),
+                                              'NBA-reviewed-1')
+        with self.assertRaisesRegex(ValueError, 'not an admitted straight'):
+            daily_chef_review.direct_decision(self.report(), 'NBA-other')

@@ -223,13 +223,58 @@ def comparison(current, now, conf):
         return {'state': 'held', 'selectedId': None, 'hold': str(error)}
 
 
+def direct_decision(report, key):
+    """Owner rulebook, Nov 29: the desk names the Chef's Pick from its own ranking.
+
+    The full comparison packet is no longer required. The play must still be an
+    admitted, unsent, current-day straight that passes its own current checks.
+    """
+    row = next((r for r in report['rows'] if r['terms']['id'] == key), None)
+    if not row:
+        raise ValueError(f'{key} is not an admitted straight for {report["day"]}')
+    if row['state'] != 'reviewable':
+        raise ValueError(f'{key} cannot be named: {row.get("hold") or row["state"]}')
+    return {'state': 'reviewed', 'selectedId': key}
+
+
+def save_designation(report, decision, ctx, now, run, release_queue):
+    import daily_potd
+    daily_potd.reserve(report, decision, ctx.root, now)
+    key = decision['selectedId']
+    pending = next((p for p in release_queue.load(run.CONF)['plays'] if p['id'] == key), None)
+    if pending:
+        release_queue.update(run.CONF, key, caption=None,
+            card=str(release_queue.cards(run.CONF) / (key+'-potd.png')))
+    target = 'data/daily-chef-designations.json'
+    if run.git('status','--porcelain','--',target,cwd=ctx.root).stdout.strip():
+        run.git('add','--',target,cwd=ctx.root)
+        run.git('commit','--only','-m','Reserve daily Chef selection before original delivery','--',target,cwd=ctx.root)
+    run.push_with_retry(cwd=ctx.root)
+
+
+def designate_pick(key):
+    import run, release_queue, x_post
+    with run.Lock(run.CONF/'run.lock', wait=run.RUN_LOCK_WAIT):
+        run.sync()
+        now = datetime.now(timezone.utc)
+        ctx = gates.Stores().as_of(now)
+        report = snapshot(ctx, now, posts=x_post.load_log()['posts'], pending=release_queue.load(run.CONF)['plays'])
+        decision = direct_decision(report, key)
+        save_designation(report, decision, ctx, now, run, release_queue)
+    print(json.dumps({'reservedId': key, 'day': report['day']}))
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--review', type=Path, help='Validate a private comparative review; never publishes')
     parser.add_argument('--designate', action='store_true', help='Reserve the reviewed favorite before its first send')
+    parser.add_argument('--pick', help="Owner rulebook, Nov 29: name today's Chef's Pick by its admitted id, before its first send")
     args = parser.parse_args()
     if args.designate and not args.review:
         parser.error('--designate requires the current --review packet')
+    if args.pick:
+        return designate_pick(args.pick)
     import run, release_queue, x_post
     with run.Lock(run.CONF/'run.lock', wait=run.RUN_LOCK_WAIT):
         if args.designate:
@@ -241,18 +286,7 @@ def main():
             packet = json.loads(args.review.read_text())
             decision = validate_review(packet, report, now)
             if args.designate:
-                import daily_potd
-                daily_potd.reserve(report, decision, ctx.root, now)
-                key = decision['selectedId']
-                pending = next((p for p in release_queue.load(run.CONF)['plays'] if p['id'] == key), None)
-                if pending:
-                    release_queue.update(run.CONF, key, caption=None,
-                        card=str(release_queue.cards(run.CONF) / (key+'-potd.png')))
-                target = 'data/daily-chef-designations.json'
-                if run.git('status','--porcelain','--',target,cwd=ctx.root).stdout.strip():
-                    run.git('add','--',target,cwd=ctx.root)
-                    run.git('commit','--only','-m','Reserve daily Chef selection before original delivery','--',target,cwd=ctx.root)
-                run.push_with_retry(cwd=ctx.root)
+                save_designation(report, decision, ctx, now, run, release_queue)
             save_private(packet, run.CONF/'pending/daily-chef-comparison.json')
         report['comparison'] = comparison(report, now, run.CONF)
         path = save_snapshot(report, run.CONF)
