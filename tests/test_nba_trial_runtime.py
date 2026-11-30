@@ -237,6 +237,25 @@ class TrialRuntimeTests(unittest.TestCase):
   self.assertEqual((good['trial']['record']['graded'],good['trial']['record']['units']),(0,0))
   with patch.object(rt,'rows',return_value=[plays[0],dict(plays[1],eventId=plays[0]['eventId'])]):
    self.assertIn('more than one NBA pick per game',nba_trial_audit.audit(good,self.root,delivered=plays)['issues'])
+ def test_nba_audit_allows_only_the_owner_approved_replacements(self):
+  import nba_trial_audit
+  plays=[dict(offer(),id=f'NBA-pick-{i}',eventId=f'NBA-{i}',type='publish',series='NBA Picks',
+              publishedAt='2026-10-28T19:00:00Z',kickoff='2026-10-28T23:00:00Z',
+              riskUnits=.5,stakingPolicy=nt.staking.VERSION,game={'teams':{}}) for i in range(6)]
+  plays.append(dict(plays[0],id='NBA-pick-replacement',publishedAt='2026-10-28T20:00:00Z'))
+  nba_capture.append_changed(plays,self.root,lambda r:(r['type'],r['id']))
+  good={'trial':{'record':nt.snapshot(plays),'plays':plays}}
+  with patch.object(rt,'rows',return_value=plays):
+   issues=nba_trial_audit.audit(good,self.root,delivered=plays)['issues']
+   self.assertIn('more than one NBA pick per game',issues)
+   self.assertIn('NBA daily pick cap exceeded',issues)
+   with patch.dict(nt.nba_pick_policy.REPLACED,{'2026-10-28':frozenset({'NBA-pick-0','NBA-pick-1'})}):
+    issues=nba_trial_audit.audit(good,self.root,delivered=plays)['issues']
+    self.assertNotIn('more than one NBA pick per game',issues)
+    self.assertNotIn('NBA daily pick cap exceeded',issues)
+   with patch.dict(nt.nba_pick_policy.REPLACED,{'2026-10-28':frozenset({'NBA-pick-1'})}):
+    self.assertIn('more than one NBA pick per game',nba_trial_audit.audit(good,self.root,delivered=plays)['issues'],
+                  'only a replaced play opens its own game')
  def test_no_network_or_admission_before_opening(self):
   with patch.object(nba_capture,'step',side_effect=AssertionError('no call')):
    self.assertEqual(rt.admission(NOW-timedelta(days=11),root=self.root,review=self.review())['state'],'held')

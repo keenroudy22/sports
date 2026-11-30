@@ -8,14 +8,17 @@ import nba_trial_runtime as runtime
 
 def audit(payload,root=nba_trial.STORE, *, delivered):
  issues=list(boxscores.verify(root));saved=runtime.rows(root)
- pub=[r for r in saved if r.get('type')=='publish'];ids=set();days={};events=set()
+ pub=[r for r in saved if r.get('type')=='publish'];ids=set();days={};events={}
  for p in pub:
   day=boxscores.instant(p['kickoff']).astimezone(nba_trial.EASTERN).date()
   if p['id'] in ids:issues.append('published ID rewritten')
   published=boxscores.instant(p['publishedAt'])
   ordinary=nba_trial.nba_pick_policy.active(published)
   days.setdefault(day,[]).append(p)
-  if ordinary and (day,p.get('eventId')) in events:issues.append('more than one NBA pick per game')
+  # The same owner-approved replacements admission allows (nba_pick_policy.REPLACED): a failed posted play stays
+  # graded, and one replacement may share its game and sit over the ordinary daily cap.
+  replaced=nba_trial.nba_pick_policy.REPLACED.get(day.isoformat(),frozenset())
+  if ordinary and any(other not in replaced for other in events.get((day,p.get('eventId')),[])):issues.append('more than one NBA pick per game')
   if ordinary and p.get('series')!='NBA Picks':issues.append('new NBA pick category mismatch')
   if p.get('riskUnits')!=nba_trial.staking.expected(p) or p.get('league')!='NBA':issues.append('stake/league mismatch')
   if p.get('marketType')=='player':
@@ -31,9 +34,10 @@ def audit(payload,root=nba_trial.STORE, *, delivered):
        or not nba_prop_probability.numeric(proof.get('bookReturnLower95')) or proof['bookReturnLower95']<=0
        or proof.get('evidenceHash')!=nba_prop_probability.digest({k:v for k,v in proof.items() if k!='evidenceHash'})):
     issues.append('NBA prop frozen admission evidence missing or invalid')
-  ids.add(p['id']);events.add((day,p.get('eventId')))
+  ids.add(p['id']);events.setdefault((day,p.get('eventId')),[]).append(p['id'])
  for day,plays in days.items():
   limit=max(nba_trial.nba_pick_policy.daily_cap(boxscores.instant(p['publishedAt'])) for p in plays)
+  limit+=len(nba_trial.nba_pick_policy.REPLACED.get(day.isoformat(),frozenset()))
   if len(plays)>limit:issues.append('NBA daily pick cap exceeded')
  receipts={row['id']:row for row in delivered}
  focus=runtime.current_plays(plays=[p for p in pub if p['id'] in receipts]);focusids={p['id'] for p in focus}
