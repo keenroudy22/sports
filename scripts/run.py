@@ -4031,6 +4031,11 @@ def private_release_refusal(row, ctx, now):
             held = fun_ticket_review.refusal(pick, ctx)
             if held:
                 return held
+        if pick.get('selectionMethod') == 'stored-price-ticket-v1':
+            import stored_ticket
+            held = stored_ticket.refusal(pick, ctx, now, send_recheck=True)
+            if held:
+                return held
     if pick.get('parlayType') == 'ladder':
         rules = (gates.ladder_selective, gates.ladder_supported)
         if (pick.get('ladder') or {}).get('fullRollover'):

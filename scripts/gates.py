@@ -618,6 +618,10 @@ def expiry_ok(candidate, ctx):
         # A desk-reviewed prop lasts two hours from admission or until 15
         # minutes before kickoff; a desk run boundary must not expire it.
         limit = min([quoted + timedelta(hours=2)] + [start - timedelta(minutes=15) for start in starts])
+    if candidate.get('selectionMethod') == 'stored-price-ticket-v1' and candidate.get('admittedAt'):
+        # The fun ticket holds two hours from admission; every leg is repriced at release.
+        limit = min([when(candidate['admittedAt']) + timedelta(hours=2)]
+                    + [start - timedelta(minutes=15) for start in starts])
     if expires > limit + timedelta(minutes=1):
         return Decision(False, 'expiry_ok', f"expiresAt {candidate['expiresAt']} is past the next run or kickoff "
                                             f'{stamp(limit)}', {'limit': stamp(limit)})
@@ -1404,6 +1408,8 @@ def alternate_parlay_frequency(candidate, ctx):
     if candidate.get('parlayType') == 'ladder' or not (candidate.get('parlayType') == 'easyProps' or
             any(isinstance(l, dict) and l.get('alternate') for l in candidate.get('legs') or [])):
         return Decision(True, 'alternate_parlay_frequency', 'main-line ticket or separate ladder')
+    if candidate.get('selectionMethod') == 'stored-price-ticket-v1':
+        return Decision(True, 'alternate_parlay_frequency', 'the daily fun ticket uses its own one-a-day limit')
     import prop_ticket_review
     family = candidate.get('family')
     expected_league = prop_ticket_review.FAMILIES.get(family, (None, None))[0]
@@ -1553,6 +1559,14 @@ def longshot_shape(candidate, ctx):
               and all(isinstance(leg, dict) and leg.get('period') == 'first_quarter' for leg in legs)
               and type(odds) in (int, float) and 500 <= odds <= 20000 and int(odds) == odds)
         reason = 'First-quarter parlay needs two to four reviewed MNF/TNF legs and exact unboosted odds of +500 or better'
+    elif style == 'stored-fun':
+        # Owner rulebook, Nov 29: one fun ticket a day, 2-4 legs, about +300 to +1000.
+        import stored_ticket
+        low, high = stored_ticket.PRICE_RANGE
+        ok = (candidate.get('selectionMethod') == stored_ticket.METHOD
+              and stored_ticket.LEGS[0] <= len(legs) <= stored_ticket.LEGS[1]
+              and type(odds) in (int, float) and low <= odds <= high and int(odds) == odds)
+        reason = f'fun ticket needs 2-4 legs priced +{low} to +{high}; no forced ticket'
     elif style == 'short':
         ok = 3 <= len(legs) <= 4 and isinstance(odds, (int, float)) and 200 <= odds <= 1500
         reason = 'short parlay needs 3–4 legs and +200 to +1500; no forced ticket'
@@ -1580,6 +1594,11 @@ def longshot_exact_ticket(candidate, ctx):
     """A multiplied leg estimate may prepare a lotto, but may not become a public sportsbook ticket."""
     if ctx.now.date().isoformat() < '2026-11-13' or candidate.get('publishedAt'):
         return Decision(True, 'longshot_exact_ticket', 'historical ticket or publication replay')
+    if (candidate.get('selectionMethod') == 'stored-price-ticket-v1' and candidate.get('priceEstimated') is True
+            and candidate.get('quoteType') == 'capture'):
+        # Owner rulebook, Nov 29: a cross-game ticket is priced from its stored
+        # leg prices, labeled "Combined from leg prices"; each leg is rechecked.
+        return Decision(True, 'longshot_exact_ticket', 'combined from stored leg prices, labeled as such')
     exact = (candidate.get('priceEstimated') is False and candidate.get('quoteType') == 'sportsbook'
              and bool(candidate.get('ticketReceipt') or candidate.get('receipt')))
     return Decision(exact, 'longshot_exact_ticket',
