@@ -2584,10 +2584,6 @@ def build(now=None):
     import hoops_store
     nba_finals = hoops_store.load('NBA')
     nba_public = nba_record_picks(now, team_finals=nba_finals)
-    nba_quotes = nba_quote_index({str(p.get('gameId') or '').removeprefix('NBA-') for p in nba_public})
-    for pick in nba_public:
-        if move := market_move(pick, nba_quotes, now):
-            pick['marketMove'] = move
     nba_fun = nba_fun_picks(now)
     posted_records = list({p['id']: p for p in picks + cbb_public + nba_public + community_records + nba_fun}.values())
     import daily_potd
@@ -3016,6 +3012,12 @@ def nba_record_picks(now=None, root=ROOT, *, team_finals=()):
                          'restoredAt': None, 'cancelled': False, 'failed': False},
             'card': None,
         }, now=now))
+    # Whether the market moved toward each started play before tip (market_move): derived from stored quotes, so
+    # the record audit recomputes the same rows exactly.
+    quotes = nba_quote_index({str(row.get('gameId') or '').removeprefix('NBA-') for row in rows}, root)
+    for row in rows:
+        if move := market_move(row, quotes, now):
+            row['marketMove'] = move
     return sorted(rows, key=lambda row: (str(row.get('kickoff') or ''), row['id']))
 
 
