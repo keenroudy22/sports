@@ -235,21 +235,22 @@ def _game_panel(card, p, panel_bottom, left, right):
 # ---------------------------------------------------------------------------- tickets (Chef's Special)
 def leg_rows(card, legs, top, row, compact=False, settled=None):
     """One receipt line per leg: checkbox, art, subject (soft ink) + selection (ink) as one fitted set, price."""
-    psize = 40 if compact else 44
+    big = not compact and row >= 120                  # a short ticket: bigger faces, names and prices
+    psize = 40 if compact else (50 if big else 44)
     pw = max(width(kit.price(l['odds']), psize) for l in legs) if all('odds' in l for l in legs) else 0
     tx = 252 if not compact else 238
     sel_right = X2 - (pw + 22 if pw else 0)
     parts = [kit.leg_parts(l['title']) for l in legs]
     room = sel_right - tx
-    size = 48 if not compact else 44
+    size = 44 if compact else (54 if big else 48)
     def need(sz, subj, sel):
         return width(subj, sz) + (18 + width(sel, sz) if sel else 0)
     while size > 40 and any(need(size, a, b) > room for a, b in parts):
         size -= 2
     out = ''
-    r = 30 if not compact else 24          # single thumb radius
+    r = 24 if compact else (42 if big else 37 if row >= 100 else 30)   # single thumb radius
     pr = 21 if not compact else 18         # each disc of a game leg's logo pair
-    ax = 198 if not compact else 192       # art zone centre: x 160..236 (compact 160..224)
+    ax = 192 if compact else (204 if big else 198)   # art zone centre: x 160..236 (compact 160..224)
     for i, (leg, (subj, sel)) in enumerate(zip(legs, parts)):
         cy = top + row * i + row / 2
         if i:
@@ -279,21 +280,327 @@ def leg_rows(card, legs, top, row, compact=False, settled=None):
     return out, size
 
 
+def tall_rows(card, legs, top, row):
+    """A one- or two-leg ticket (the Daily Double): each leg on two lines like a straight card, the player's
+    name over the bet in big type, a large face and the leg price, so the slip is full rather than half empty."""
+    out = ''
+    r, ax, tx = 56, 222, 306
+    for i, leg in enumerate(legs):
+        cy = top + row * i + row / 2
+        if i:
+            out += f'<line x1="{X1}" y1="{top + row * i:.0f}" x2="{X2}" y2="{top + row * i:.0f}" stroke="{RULE}" stroke-width="2"/>'
+        subj, sel = kit.leg_parts(leg['title'])
+        out += kit.checkbox(X1, cy - 19, 38, None)
+        art = leg.get('art') or ()
+        if art and art[0] == 'photo':
+            out += kit.face_thumb(card, art[1], ax, cy, r)
+        elif art and art[0] in ('logo', 'logos'):
+            out += kit.logo_disc(card, art[1], ax, cy, r - 4, ring=kit.LINE)
+        else:
+            out += kit.initials_badge(card, ax, cy, r, kit.initials(subj), leg.get('team_color', CHARCOAL[0]))
+        price = kit.price(leg['odds']) if 'odds' in leg else ''
+        pw = width(price, 56) + 24 if price else 0
+        out += card.text(tx, cy - 16, subj, kit.fit(subj, 48, X2 - tx), INK_SOFT)
+        bet = sel or subj
+        out += card.text(tx, cy + 52, bet, kit.fit(bet, 68, X2 - tx - pw), INK)
+        if price:
+            out += card.text(X2, cy + 52, price, 56, INK_SOFT, anchor='end')
+    return out
+
+
+def group_photo(card, photos, panel_top, panel_bottom, x_min):
+    """The ticket's players standing together like a team poster (owner, Nov 30: "merge the player photos all
+    together"). Cutouts share the room right of the odds, shoulders overlapping, the middle player in front,
+    heads rising past the rail like the straight card's hero. Returns (in_panel, breakout)."""
+    photos = photos[:5]
+    count = len(photos)
+    x_max = PANEL_X2 - 10
+    spacing = max(84, (x_max - x_min) / count)
+    left = x_max - spacing * count
+    inside, outside = card.uid('grpIn'), card.uid('grpOut')
+    # Clipped at x_min: a shoulder can never cross into the odds or the book line.
+    card.defs.append(f'<clipPath id="{inside}"><rect x="{x_min:.0f}" y="{panel_top}" width="{PANEL_X2 - x_min:.0f}" height="{panel_bottom - panel_top}" rx="14"/></clipPath>'
+                     f'<clipPath id="{outside}"><rect x="{x_min:.0f}" y="-400" width="{PANEL_X2 - x_min:.0f}" height="{panel_top + 400 + 16}"/></clipPath>')
+    mid = (count - 1) / 2
+    order = sorted(range(count), key=lambda i: -abs(i - mid))          # the middle player lands in front
+    pics = ''
+    for i in order:
+        name = photos[i]
+        _, sw, sh = card.image(name)
+        grow = 1.1 if abs(i - mid) < 0.6 else 1.0
+        # heads just touch at spacing * 2.15; a pair stays near the panel instead of swallowing the rail
+        height = min((panel_bottom - panel_top) * (1.32 if count >= 3 else 1.08), spacing * 2.15) * grow
+        scale = height / sh
+        fx, _ = kit.face_of(name)
+        face_x = left + spacing * (i + 0.5)
+        pics += card.use(name, face_x - fx * scale, panel_bottom - height, sw * scale, height)
+    return (f'<g clip-path="url(#{inside})"><g filter="url(#rim)">{pics}</g></g>',
+            f'<g clip-path="url(#{outside})"><g filter="url(#rim)">{pics}</g></g>')
+
+
+import re as _re
+
+RAIL_TILTS = (-2.4, 1.6, -1.2, 2.2, -1.8)
+
+
+def _order_rail(y):
+    """A steel order rail across the card at height y (the kitchen's ticket rail)."""
+    return (f'<rect x="40" y="{y + 26}" width="{W - 80}" height="18" fill="url(#railShade)"/>'
+            f'<rect x="40" y="{y}" width="{W - 80}" height="32" rx="8" fill="url(#rail)"/>'
+            f'<rect x="52" y="{y + 4}" width="{W - 104}" height="3" rx="1.5" fill="#FFFFFF" opacity="0.55"/>'
+            + ''.join(f'<circle cx="{cx}" cy="{y + 16}" r="5" fill="#5C6862"/><circle cx="{cx}" cy="{y + 14.5}" r="3" fill="#D4DDD8"/>'
+                      for cx in (62, W - 62)))
+
+
+def _split_bet(sel):
+    """'10+ REBOUNDS' -> ('10+', 'REBOUNDS'); 'UNDER 4.5 REBOUNDS' -> ('UNDER 4.5', 'REBOUNDS'); '+3.5' -> ('+3.5', '')."""
+    m = _re.match(r'^((?:OVER|UNDER)\s+[\d.]+|[\d.]+\+|[+\-−][\d.]+)\s*(.*)$', sel or '')
+    return (m.group(1), m.group(2)) if m else (sel or '', '')
+
+
+STAT_SHORT = {'REBOUNDS': 'REB', 'ASSISTS': 'AST', 'POINTS': 'PTS', 'RECEIVING YARDS': 'REC YDS', 'REC YARDS': 'REC YDS',
+              'RUSHING YARDS': 'RUSH YDS', 'RUSH YARDS': 'RUSH YDS', 'PASSING YARDS': 'PASS YDS', 'PASS YARDS': 'PASS YDS',
+              'RECEPTIONS': 'REC', 'MADE THREES': '3PM', 'THREES': '3PM', 'PTS + REB + AST': 'PRA'}
+TICKET_PAD = 30          # every word stays this far inside its own ticket, on both sides
+
+
+def _display_name(subj, room, size=40):
+    """The full name when it fits at a readable size, else the last name (suffixes dropped)."""
+    if width(subj, size) <= room:
+        return subj
+    words = [x for x in subj.split() if x.rstrip('.').lower() not in ('jr', 'sr', 'ii', 'iii', 'iv')]
+    return words[-1] if words else subj
+
+
+def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
+    """One leg as its own order ticket clipped to the rail: the player up top like a trading card, the name,
+    the bet in big type, and the leg's price on the stub below the perforation. Compact tickets (two rails)
+    put the bet on one line ('10+ REB')."""
+    w = x2 - x1
+    cx = (x1 + x2) / 2
+    room = w - 2 * TICKET_PAD
+    path = kit.ticket_path(x1, x2, top, perf, bottom, tooth=18, depth=10, notch=14)
+    s = (f'<g transform="translate(8 14)"><path d="{path}" fill="#000" opacity="0.5" filter="url(#soft)"/></g>'
+         f'<path d="{path}" fill="url(#paper)"/>')
+    # the words first: their sizes decide how tall the photo window can be
+    subj, sel = kit.leg_parts(leg['title'])
+    name_lines = [subj]
+    if width(subj, 40) > room:
+        parts = subj.split()
+        halves = [(' '.join(parts[:k]), ' '.join(parts[k:])) for k in range(1, len(parts))]
+        roomy = [h for h in halves if max(width(h[0], 40), width(h[1], 40)) <= room] if not compact else []
+        name_lines = list(min(roomy, key=lambda h: abs(width(h[0], 40) - width(h[1], 40)))) if roomy \
+            else [_display_name(subj, room)]
+    name_size = min(fit(line, 46 if not compact else 42, room, floor=40) for line in name_lines)
+    big, stat = _split_bet(sel)
+    if compact:
+        lines = [(f"{big} {STAT_SHORT.get(stat, stat)}".strip(), fit(f"{big} {STAT_SHORT.get(stat, stat)}".strip(), 72, room, floor=40), 0)]
+    else:
+        lines = [(big, fit(big, 104 if w > 300 else 92, room, floor=40), 0)]
+        if stat:
+            lines.append((stat, fit(stat, 46, room, floor=40, tracking=1), 1))
+    words_h = (len(name_lines) * (18 + round(name_size * CAP)) + sum(18 + round(size * CAP) for _, size, _ in lines)
+               + 22)
+    # the photo window
+    px1, px2, ptop = x1 + 12, x2 - 12, top + 14
+    tallest = 300 if not compact else 170
+    pbottom = ptop + max(110, min(tallest, round(w * 0.86), perf - words_h - ptop))
+    win = card.uid('legWin')
+    card.defs.append(f'<clipPath id="{win}"><rect x="{px1}" y="{ptop}" width="{px2 - px1}" height="{pbottom - ptop}" rx="10"/></clipPath>')
+    s += (f'<rect x="{px1}" y="{ptop}" width="{px2 - px1}" height="{pbottom - ptop}" rx="10" fill="url(#panel)"/>'
+          f'<rect x="{px1}" y="{ptop}" width="{px2 - px1}" height="{pbottom - ptop}" rx="10" fill="url(#speed)"/>')
+    art = leg.get('art') or ()
+    if art and art[0] == 'photo':
+        _, sw, sh = card.image(art[1])
+        height = (pbottom - ptop) * (1.42 if compact else 1.12)   # compact windows zoom on the head
+        scale = height / sh
+        fx, head_top = kit.face_of(art[1])
+        # the crown of the head sits just inside the window; anything lower than the window is cropped
+        y = min(pbottom - height, ptop + 10 - head_top * scale) if compact else pbottom - height
+        y = max(y, ptop + 10 - head_top * scale)
+        s += f'<g clip-path="url(#{win})"><g filter="url(#rim)">{card.use(art[1], cx - fx * scale, y, sw * scale, height)}</g></g>'
+    elif art and art[0] in ('logo', 'logos'):
+        s += kit.logo_disc(card, art[1], cx, (ptop + pbottom) / 2, min(90, (pbottom - ptop) * 0.34), ring=kit.LINE)
+    else:
+        s += kit.initials_badge(card, cx, (ptop + pbottom) / 2, min(70, w * 0.28, (pbottom - ptop) * 0.4),
+                                kit.initials(subj), CHARCOAL[0])
+    # name, then the bet
+    y = pbottom
+    for line in name_lines:
+        y += 18 + round(name_size * CAP)
+        s += card.text(cx, y, line, name_size, INK_SOFT, anchor='middle')
+    for text, size, tracked in lines:
+        y += 18 + round(size * CAP)
+        s += card.text(cx, y, text, size, INK, anchor='middle', tracking=1 if tracked else 0)
+    # stub: the leg's own price
+    s += f'<line x1="{x1 + 18}" y1="{perf}" x2="{x2 - 18}" y2="{perf}" stroke="{INK_SOFT}" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>'
+    if 'odds' in leg:
+        ps = 50 if not compact else 42
+        s += card.text(cx, perf + (bottom - perf) / 2 + ps * CAP / 2 - 4, kit.price(leg['odds']), ps, INK_SOFT, anchor='middle')
+    # the clip that holds it on the rail
+    s += (f'<rect x="{cx - 26}" y="{top - 22}" width="52" height="36" rx="6" fill="#2A332F"/>'
+          f'<rect x="{cx - 20}" y="{top - 18}" width="40" height="6" rx="3" fill="#8D9A93"/>')
+    return f'<g transform="rotate({angle} {cx} {top - 4})">{s}</g>'
+
+
+def rail_rows(n):
+    """How the legs hang: one rail up to three, two rails for four to six (top row the larger)."""
+    if n <= 3:
+        return [n]
+    return [(n + 1) // 2, n // 2]
+
+
+def rail_fits(legs):
+    """Every leg's name and bet fit its ticket at a readable size; otherwise the card uses the slip list."""
+    n = len(legs)
+    if not 2 <= n <= 6:
+        return False
+    per_row = max(rail_rows(n))
+    w = (W - 2 * 100 - 20 * (per_row - 1)) / per_row
+    room = w - 2 * TICKET_PAD
+    for leg in legs:
+        subj, sel = kit.leg_parts(leg['title'])
+        big, stat = _split_bet(sel)
+        bet = f"{big} {STAT_SHORT.get(stat, stat)}".strip() if n > 3 else big
+        if width(_display_name(subj, room), 40) > room or width(bet, 40) > room or (n <= 3 and stat and width(stat, 40, tracking=1) > room):
+            return False
+    return True
+
+
+def rail_card(p):
+    """Chef's Special as the kitchen's order rail (owner, Nov 30: "get creative"): the ticket price on top,
+    each leg its own order ticket hanging from a steel rail with its player, bet and price, and what $50 pays.
+    Props and prices only: no units. Four to six legs hang on two rails."""
+    legs, n = p['legs'], len(p['legs'])
+    rows = rail_rows(n)
+    two = len(rows) == 2
+    card = kit.Card(kit.H)
+    kit.base_defs(card, HOUSE, CHALK)
+    kit.felt(card, open_table=True)
+    season = kit.holiday(p.get('published'))
+    if season == 'christmas':
+        kit.snow(card)
+    kit.brand(card, 218)
+    series = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY'}.get(p.get('parlayStyle'), 'CHEF’S SPECIAL')
+    chip_w = width(series, 40, tracking=1.5) + 44
+    chip, _ = kit.series_chip(card, round(W / 2 - chip_w / 2), 180 if two else 186, series)
+    card.add(chip)
+    odds = kit.price(p['odds'])
+    sub = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS', p.get('date'),
+                                 'PRICE FROM LEGS' if p.get('price_estimated') else None) if x)
+    personal = p.get('units') is None and p.get('social_units')
+    pay_lead, pay = '$50 PAYS', kit.money(round(50 * kit.decimal(p['odds'])))
+
+    def payout(y, lead_size, pay_size):
+        if personal:
+            card.add(card.text(W / 2, y, 'MY CARD', lead_size + 8, CHALK, anchor='middle', tracking=2))
+            return
+        lw, pw = width(pay_lead, lead_size, tracking=1), width(pay, pay_size)
+        x = W / 2 - (lw + 20 + pw) / 2
+        card.add(card.text(x, y - 4, pay_lead, lead_size, DIM, tracking=1), card.text(x + lw + 20, y, pay, pay_size, CHALK))
+
+    margin, gap = 100, 20
+    if not two:
+        card.add(card.text(W / 2, 392, odds, fit(odds, 200, W - 260), CHALK, anchor='middle'))
+        card.add(card.text(W / 2, 452, sub, fit(sub, 40, W - 200, tracking=1), DIM, anchor='middle', tracking=1))
+        rails = [(490, 530, 1096)]
+        payout(1206, 48, 92)
+    else:
+        card.add(card.text(W / 2, 346, odds, fit(odds, 140, W - 260), CHALK, anchor='middle'))
+        card.add(card.text(W / 2, 396, sub, fit(sub, 40, W - 200, tracking=1), DIM, anchor='middle', tracking=1))
+        payout(450, 40, 58)
+        rails = [(476, 514, 822), (852, 890, 1198)]
+    start = 0
+    for (rail_y, top, bottom), count in zip(rails, rows):
+        card.add(_order_rail(rail_y))
+        w = (W - 2 * margin - gap * (count - 1)) / count if count > 1 or not two else (W - 2 * margin - gap) / 2
+        span = count * w + gap * (count - 1)
+        left = (W - span) / 2
+        perf = bottom - (90 if not two else 58)
+        for j in range(count):
+            leg = legs[start + j]
+            x1 = left + j * (w + gap)
+            card.add(_hanging_ticket(card, leg, round(x1), round(x1 + w), top, perf, bottom,
+                                     RAIL_TILTS[(start + j) % len(RAIL_TILTS)], compact=two))
+        start += count
+    kit.chef_clip(card, hat=season == 'christmas')
+    kit.footer(card)
+    return card
+
+
+def face_fan(card, arts, n, panel_top, panel_bottom, x_min=600):
+    """The ticket's players fanned like a hand of cards on the right of the panel (owner, Nov 30: the big chef
+    face said nothing about the ticket). Faces fill the room right of the odds (x_min) without touching them:
+    up to four, and when that would make them too small, fewer faces and a "+k" chip. A game leg shows its
+    first team logo."""
+    arts = [a for a in arts if a]
+    x_max = PANEL_X2 - 22
+    cap = 118 if panel_bottom - panel_top >= 330 else 96
+
+    def size(count):
+        return min(cap, {1: 118, 2: 100, 3: 84}.get(count, 70), (x_max - x_min) / (2 + 1.28 * (count - 1)))
+
+    shown = arts[:4]
+    while len(shown) > 1 and size(len(shown) + (1 if n > len(shown) else 0)) < 52:
+        shown = shown[:-1]
+    more = n - len(shown)
+    count = len(shown) + (1 if more > 0 else 0)
+    r = round(size(count))
+    step = r * 1.28
+    cx0 = x_max - r - step * (count - 1) / 2                       # right-aligned, inside the panel
+    left = cx0 - step * (count - 1) / 2
+    mid = (panel_top + panel_bottom) / 2 + 6
+    spots = [(left + i * step, mid + 12 * abs(i - (count - 1) / 2) - 6) for i in range(count)]
+    order = sorted(range(count), key=lambda i: -abs(i - (count - 1) / 2))   # the middle face lands on top
+    out = ''
+    for i in order:
+        x, y = spots[i]
+        out += f'<circle cx="{x:.1f}" cy="{y + 6:.1f}" r="{r + 7}" fill="#000000" opacity="0.28"/>'
+        if i < len(shown):
+            art = shown[i]
+            if art[0] == 'photo':
+                out += kit.face_thumb(card, art[1], round(x, 1), round(y, 1), r, ring=CHALK)
+            else:
+                out += kit.logo_disc(card, art[1], round(x, 1), round(y, 1), r - 3, ring=CHALK)
+        else:
+            out += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r + 3}" fill="{CHALK}"/>'
+                    f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{kit.NIGHT}"/>'
+                    + card.text(round(x, 1), round(y + r * 0.62 * CAP / 2 * 1.1, 1), f'+{more}', round(r * 0.66), CHALK, anchor='middle'))
+    return out
+
+
 def ticket_card(p):
-    """Chef's Special: odds hook, one dominant player, the stake chip and payout, and the actual slip."""
+    """Chef's Special. Two to six legs hang on the order rail (two rails from four); longer tickets, or names
+    too long for a ticket, stand together on the poster slip."""
     n = len(p['legs'])
+    if rail_fits(p['legs']):
+        return rail_card(p)
     compact = n >= 7
     extra = max(0, n - 8) * 60                # nine or more legs: the canvas grows, a leg is never dropped
     card = kit.Card(kit.H + extra)
     top, bottom, glow = kit.team_panel(*p['hero_team'])
-    hero_size, sub_size = (160, 42) if compact else (232, 46)
+    photos = [a[1] for a in p.get('faces') or [] if a[0] == 'photo']
+    group = len(photos) >= 2
+    hero_size, sub_size = (150, 40) if compact and group else (160, 42) if compact else (196, 42) if group else (232, 46)
     hero_base = 260 + (14 if compact else 20) + round(hero_size * CAP)
     sub_base = hero_base + (50 if compact else 58)
-    panel_bottom = sub_base + (22 if compact else 26)
+    # With the players in the panel the book line takes two short lines, so the photos get the room to the right
+    # of every word and the odds (owner: "don't block out the verbiage or odds").
+    book_line = f"{p['book'].upper()} · {n} LEGS"
+    sub_lines = [book_line, p['date']] if group and p.get('date') else [f"{book_line} · {p['date']}" if p.get('date') else book_line]
+    sub_gap = sub_size + 10
+    panel_bottom = sub_base + sub_gap * (len(sub_lines) - 1) + (22 if compact else 26)
     inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(790, 300))
     height = min(560, (panel_bottom - PANEL_TOP) * (1.6 if compact else 1.42))
     breakout = ''
-    if p.get('photo'):
+    odds_right = COL_X - 6 + width(kit.price(p['odds']), hero_size)
+    text_right = max([odds_right] + [COL_X + width(line, sub_size, tracking=1) for line in sub_lines])
+    if group:
+        in_panel, breakout = group_photo(card, photos, PANEL_TOP, panel_bottom, text_right + 22)
+        inner += in_panel
+    elif p.get('faces'):
+        inner += face_fan(card, p['faces'], n, PANEL_TOP, panel_bottom, odds_right + 28)
+    elif p.get('photo'):
         in_panel, breakout = kit.hero_photo(card, p['photo'], PANEL_TOP, panel_bottom, face_x=830, height=height)
         inner += in_panel + f'<rect x="{PANEL_X1}" y="{PANEL_TOP}" width="{PANEL_X2 - PANEL_X1}" height="{panel_bottom - PANEL_TOP}" rx="14" fill="url(#scrim)"/>'
     elif p.get('hero_logo'):
@@ -306,36 +613,38 @@ def ticket_card(p):
     chip, _ = kit.series_chip(card, COL_X, 204, series)
     inner += chip
     inner += card.text(COL_X - 6, hero_base, kit.price(p['odds']), hero_size, CHALK)
-    sub = f"{p['book'].upper()} · {n} LEGS · {p['date']}"
-    inner += card.text(COL_X, sub_base, sub, kit.fit(sub, sub_size, COL_MAX + 20 - COL_X, tracking=1), CHALK, tracking=1)
+    for i, line in enumerate(sub_lines):
+        limit = COL_MAX + 20 - COL_X if not group else text_right - COL_X
+        inner += card.text(COL_X, sub_base + sub_gap * i, line, kit.fit(line, sub_size, limit, tracking=1), CHALK, tracking=1)
 
-    # stake chip, payout, estimated-price note
-    r = 44 if compact else 54
-    cy = panel_bottom + 18 + r
-    import social_units
-    units = p.get('units')
-    private = p.get('social_units')
-    pay = (social_units.label(units * kit.decimal(p['odds'])) if units is not None else '') if private else kit.money(p['stake'] * kit.decimal(p['odds']))
-    psize = 84 if compact else 104
-    inner += kit.poker_chip(card, X1 + r, cy, r, (social_units.label(units) if units is not None else 'MY') if private else kit.money(p['stake']))
-    lx = X1 + 2 * r + 20
-    inner += card.text(lx, cy + 14, ('pays' if units is not None else 'My card'), 42, INK_SOFT, 'd', 600)
-    inner += card.text(lx, cy + 58, (f"{float(units):g}u" if units is not None else ''), 40, INK_SOFT)
-    inner += kit.dots(lx + width('pays', 42, 'd', 600) + 16, X2 - width(pay, psize) - 18, cy + 8)
-    inner += card.text(X2, cy + psize * CAP / 2, pay, psize, INK, anchor='end')
-    y = cy + r
-    if p.get('price_estimated'):
-        y += 40
-        inner += card.text(X2, y, 'Combined from leg prices', 40, INK_SOFT, 'd', 500, anchor='end')
-    y += 18 if compact else 22
-    inner += kit.dashed(X1, X2, y)
-    legs_top = y + 8
+    # Owner, Nov 30: no units or payout on the ticket, just the props and the odds. The legs take the slip,
+    # spread over it rather than leaving a blank stretch above the stub.
+    legs_top = panel_bottom + (14 if compact else 20)
     perf = (1116 if compact else 1104) + extra
-    row = max(60, min(82, (perf - 16 - legs_top) / n))
-    rows, _ = leg_rows(card, p['legs'], legs_top, row, compact)
-    inner += rows
-    label = 'FUN TICKET · TRACKED APART FROM BEST BETS'
-    inner += card.text(X1, perf + 58 if not compact else perf + 54, label, kit.fit(label, 40, X2 - X1, tracking=1), INK_SOFT, tracking=1)
+    room = perf - 16 - legs_top
+    if n <= 2:
+        row = min(220, room / n)
+        legs_top += max(0, (room - row * n) / 2)
+        inner += tall_rows(card, p['legs'], legs_top, row)
+    else:
+        row = max(60, min(82 if n > 4 else 136, room / n))
+        legs_top += max(0, (room - row * n) / 2)      # a short ticket sits in the middle of the slip
+        rows, _ = leg_rows(card, p['legs'], legs_top, row, compact)
+        inner += rows
+    # The stub: what an example $50 pays at the posted price (owner: "just put like 50 pays x").
+    stub_y = perf + 66 if not compact else perf + 60
+    personal = p.get('units') is None and p.get('social_units')
+    if personal:
+        inner += card.text(X1, stub_y - 4, 'MY CARD', 44, INK_SOFT, tracking=1)
+    else:
+        lead = '$50 PAYS'
+        lw = width(lead, 44, tracking=1)
+        inner += card.text(X1, stub_y - 4, lead, 44, INK_SOFT, tracking=1)
+        inner += card.text(X1 + lw + 20, stub_y, kit.money(round(50 * kit.decimal(p['odds']))), 72, INK)
+    if p.get('price_estimated'):
+        inner += card.text(X1, stub_y + 34, 'Price combined from the leg prices', 30, INK_SOFT, 'd', 500)
+    if ORDER_UP:
+        inner += kit.order_up(card, X2, perf + 48)
     frame(card, (top, bottom), glow, perf, 1196 + extra, inner, breakout, season=kit.holiday(p.get('published')))
     return card
 

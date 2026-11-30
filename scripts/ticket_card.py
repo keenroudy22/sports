@@ -178,16 +178,17 @@ def fun_data(pick, games, player_team=None, *, fetch=None, art=None):
         athlete_team = str((player_team or {}).get(pick_card.leg_athlete_id(leg)) or '')
         hero_team = next((team for team in (game.get('away'), game.get('home'))
                           if team and str(team.get('id')) == athlete_team), None)
-    # A personal lotto spans unrelated teams. Promoting whichever team happens
-    # to sort last makes the card look like that team's ticket. Use the owner's
-    # Kook'n profile mark as the stable hero instead; leg rows keep their real art.
+    # A multi-leg ticket spans unrelated teams, so no one team is its hero. Fan the ticket's own players
+    # across the panel instead (owner, Nov 30: the big chef face said nothing about the ticket); the chef
+    # mark stays only for a ticket with no leg art at all.
+    faces = [leg['art'] for leg in legs if leg['art']] if len(legs) > 1 else []
     if len(legs) > 1:
-        hero_photo, hero_logo, hero_team = _chef_profile(), None, None
+        hero_photo, hero_logo, hero_team = (None if faces else _chef_profile()), None, None
     return {'odds': int(pick['odds']), 'book': pick['book'], 'date': date, 'stake': 10,
             'social_units': social_units.active(pick), 'parlayStyle': pick.get('parlayStyle'),
             'units': (None if pick.get('personalTicket') and pick.get('riskUnits') is None else float(pick.get('riskUnits', .25))), 'price_estimated': bool(pick.get('priceEstimated')),
             'photo': hero_photo, 'hero_logo': hero_logo, 'hero_team': _colors(hero_team or {}),
-            'hero_team_name': (hero_team or {}).get('abbreviation') or 'K', 'legs': legs,
+            'hero_team_name': (hero_team or {}).get('abbreviation') or 'K', 'legs': legs, 'faces': faces,
             'published': pick.get('publishedAt') or pick.get('admittedAt')}
 
 

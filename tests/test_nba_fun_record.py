@@ -39,7 +39,7 @@ class NbaFunRecordTests(unittest.TestCase):
                         ET.fromstring(svg).iter('{http://www.w3.org/2000/svg}text'))
         self.assertIn('+425', text)
         self.assertIn('DRAFTKINGS', text)
-        self.assertIn('0.25u', text)
+        self.assertIn('$50 PAYS', text)          # owner, Nov 30: an example payout, no units
         self.assertFalse(social_style.privacy_issues(text))
         for leg in spec['legs']:
             self.assertIn(leg['player'], text)

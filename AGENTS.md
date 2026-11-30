@@ -41,6 +41,11 @@ what today's card has and what is still needed; run it at the start of every ope
 - Holidays and big events (owner, Nov 30): each gets an original Kook'n-kitchen theme, never a copy of another
   account's format. The calendar, ideas and build status live in `docs/SEASONS.md`. December cards wear the
   holiday kitchen (`ticket_kit.holiday`: Santa hat and snow, from the card's own publish time).
+- Graphics (owner, Nov 30): "Always be creative. If you don't like the way something looks switch it up." Parlay
+  cards (Chef's Special, Daily Double) hang each leg as its own order ticket on the kitchen rail
+  (`ticket_cards.rail_card`, two rails for 4–6 legs): the player, the bet and the leg price. Longer tickets use
+  the poster slip. No units or stake on parlay art, only props, prices and "$50 PAYS $X". That exact example is
+  the only dollar phrase the privacy guard allows. Straight player-prop cards keep the big player photo and no why.
 - Exposure: 7u on an ordinary day and 8u on a big slate, so the standard card always fits.
 - One player, one place: never the same player on a straight and a ticket, or on two tickets, the same day.
   The ticket and straight routes refuse it.

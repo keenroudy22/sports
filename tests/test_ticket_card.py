@@ -1,5 +1,6 @@
 """Kitchen Ticket v2 preview: exact pick facts and ESPN art routing."""
 import base64
+import xml.etree.ElementTree as ET
 import sys
 import unittest
 from datetime import datetime, timezone
@@ -204,7 +205,9 @@ class TicketCardTests(unittest.TestCase):
         self.assertIn('HOT PLATE (POTD)', svg)
         self.assertNotIn('>BEST BET<', svg)
 
-    def test_multi_line_ticket_uses_the_chef_profile_instead_of_one_leg_logo(self):
+    def test_multi_line_ticket_shows_every_leg_not_one_hero(self):
+        """Owner, Nov 30: the giant chef face said nothing about the ticket. A multi-leg ticket shows its own legs'
+        art (each on its own ticket); no single leg becomes the hero, and the chef stays only without any art."""
         lotto = {'id': 'community:personal-ticket:test', 'odds': 900,
                  'book': 'FanDuel', 'riskUnits': .25, 'legs': [
                      {'title': 'Wake Forest moneyline', 'odds': -200, 'kickoff': '2026-10-17T16:00:00Z'},
@@ -214,8 +217,27 @@ class TicketCardTests(unittest.TestCase):
                {'kind': 'logos', 'uris': [self.image, self.logo]}]
         data = ticket_card.fun_data(lotto, {}, art=art)
         self.assertIsNone(data['hero_logo'])
-        self.assertTrue(data['photo'].startswith('data:image/png;base64,'))
-        self.assertNotEqual(data['photo'], self.image, 'the first or latest leg never becomes a personal lotto hero')
+        self.assertIsNone(data['photo'])
+        self.assertEqual([face[0] for face in data['faces']], ['logos', 'logos'])
+        bare = ticket_card.fun_data(lotto, {}, art=[None, None])
+        self.assertTrue(bare['photo'].startswith('data:image/png;base64,'))
+        self.assertEqual(bare['faces'], [])
+
+    def test_parlay_cards_show_props_and_prices_and_an_example_payout_not_units(self):
+        """Owner, Nov 30: "We dont need to put units... Just props odds etc." and "maybe just put like 50 pays x"."""
+        ticket = {'id': 'NBA-fun-test', 'odds': 402, 'book': 'DraftKings', 'riskUnits': .25, 'legs': [
+            {'title': 'Anthony Davis 10+ rebounds', 'odds': -124, 'kickoff': '2026-12-01T00:00:00Z'},
+            {'title': 'Isaiah Hartenstein 4+ assists', 'odds': -166, 'kickoff': '2026-12-01T00:30:00Z'},
+            {'title': 'Ryan Rollins 4+ rebounds', 'odds': -136, 'kickoff': '2026-12-01T01:00:00Z'}]}
+        art = [{'kind': 'photo', 'uri': self.image}] * 3
+        svg = ticket_card.fun_svg(ticket, {}, art=art)
+        texts = ' '.join(''.join(node.itertext()) for node in ET.fromstring(svg).iter('{http://www.w3.org/2000/svg}text'))
+        for word in ('+402', '$50 PAYS', '$251', '10+', 'REBOUNDS', 'ASSISTS', '−124', '−166', '−136'):
+            self.assertIn(word, texts)
+        self.assertNotIn('0.25u', texts)
+        self.assertNotIn('pays 0.25u', texts)
+        self.assertTrue(ticket_cards.rail_fits([{'title': leg['title']} for leg in ticket['legs']]))
+        self.assertFalse(ticket_cards.rail_fits([{'title': f'Player {i} 10+ rebounds'} for i in range(8)]))
 
     def test_fallback_card_uses_confident_full_send_voice_and_half_unit_never_best_bet(self):
         gut = dict(PROP, lane='gut_call', riskUnits=.5)

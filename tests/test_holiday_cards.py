@@ -39,5 +39,14 @@ class HolidayCardTests(unittest.TestCase):
         self.assertEqual(ticket_cards.play_card(play('2026-12-01T16:00:00Z')).svg(), december)   # same card, same art
 
 
+class ExamplePayoutPrivacyTests(unittest.TestCase):
+    def test_only_the_fifty_dollar_example_payout_is_allowed(self):
+        import social_style
+        self.assertEqual(social_style.privacy_issues('+402\n$50 PAYS\n$251\nORDER UP'), [])
+        self.assertEqual(social_style.privacy_issues('$50 pays $1,250'), [])
+        for private in ('I put $100 on it', '$50 PAYS $251 and I bet $20', '$40 PAYS $201', 'won 300 dollars'):
+            self.assertTrue(social_style.privacy_issues(private), private)
+
+
 if __name__ == '__main__':
     unittest.main()

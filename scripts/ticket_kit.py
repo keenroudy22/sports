@@ -269,7 +269,8 @@ def base_defs(card, panel=None, glow=CHALK, sweep=None):
 
 
 # ------------------------------------------------------------------ felt, brand, rail, paper, footer
-def felt(card, sweep=True, bokeh=True):
+def felt(card, sweep=True, bokeh=True, open_table=False):
+    """open_table: no big paper covers the middle (the order-rail ticket), so the grain covers the whole felt."""
     h = card.h
     parts = [f'<rect width="{W}" height="{h}" fill="{NIGHT}"/>', f'<rect width="{W}" height="{h}" fill="url(#feltLight)"/>']
     if sweep:
@@ -286,8 +287,10 @@ def felt(card, sweep=True, bokeh=True):
             parts.append(f'<circle cx="{cx}" cy="{cy}" r="150" fill="url(#bokeh)" opacity="0.16" filter="url(#blur18)"/>'
                          f'<g filter="url(#blur18)" opacity="0.25">{dots}</g>')
     # grain only where felt shows: the top band, the side margins and the band under the paper
-    for x, y, w, hh in ((0, 0, W, PANEL_TOP), (0, PANEL_TOP, PAPER_X1, h - PANEL_TOP), (PAPER_X2, PANEL_TOP, W - PAPER_X2, h - PANEL_TOP),
-                        (PAPER_X1, h - 150, PAPER_X2 - PAPER_X1, 150)):
+    bands = (((0, 0, W, h),) if open_table else
+             ((0, 0, W, PANEL_TOP), (0, PANEL_TOP, PAPER_X1, h - PANEL_TOP), (PAPER_X2, PANEL_TOP, W - PAPER_X2, h - PANEL_TOP),
+              (PAPER_X1, h - 150, PAPER_X2 - PAPER_X1, 150)))
+    for x, y, w, hh in bands:
         parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" filter="url(#grain)"/>')
     card.add(*parts)
 

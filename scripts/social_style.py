@@ -50,8 +50,13 @@ def challenge_amounts(pick):
     return tuple(sorted({'$0', *(money(value) for value in values if type(value) in (int, float))}))
 
 
+# Owner, Nov 30: a parlay card shows what an example $50 pays at the posted price ("just put like 50 pays x").
+# That exact phrase is a hypothetical, not anyone's stake; every other dollar amount is still refused.
+EXAMPLE_PAYOUT = re.compile(r'\$50\s+PAYS\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])', re.I)
+
+
 def privacy_issues(text, *, challenge=()):
-    text = str(text)
+    text = EXAMPLE_PAYOUT.sub('', str(text))
     found = []
     if challenge:
         if re.search(r'(?<![\w.])\d+(?:\.\d+)?\s*u\b', text, re.I):
