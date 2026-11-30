@@ -174,8 +174,8 @@ def plans(now,log_book,root=STORE,reserved=(), *, for_discord=False):
         if not current_match(p,now) or delivery_pending(p['id'],root):continue
         text=caption(p)
         if x_post.x_style(text) or x_post.tweet_length(text)>x_post.LIMIT:continue
-        due=buffer_post.free_slot(post_windows.play_due(now,now),busy)
         expires=min(boxscores.instant(p['game']['kickoff'])-timedelta(minutes=15),boxscores.instant(p['quote']['checkedAt'])+timedelta(hours=1))
+        due=buffer_post.play_slot(post_windows.play_due(now,now),busy,expires)
         if due >= expires:
             if not for_discord or now >= expires:
                 continue

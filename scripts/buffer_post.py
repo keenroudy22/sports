@@ -52,6 +52,9 @@ CARDS = x_post.SITE + 'data/cards/'
 POST_AT = (9, 30)                    # Eastern game-day target; early international games retain 8:30
 SPACING = timedelta(minutes=20)      # owner plan: plays go out about twenty minutes apart
 RESULT_SPACING = timedelta(minutes=10)  # settled reactions keep the approved faster cadence
+# Owner rulebook, Nov 29: a second play in one start window may follow ten
+# minutes after the first rather than miss X entirely (Paul Reed, Nov 29).
+PLAY_TIGHT_SPACING = timedelta(minutes=10)
 SOON = timedelta(minutes=2)          # a post scheduled "now" goes out this far ahead
 ORDER = {'player': 0, 'team': 1, 'ladder': 2, 'parlay': 3}   # inside one kickoff: player props, game lines, the ladder, the parlay
 MAX_PER_DAY = 20                     # our ceiling; Buffer's free queue holds only 10 scheduled posts at once
@@ -385,6 +388,14 @@ def free_slot(due, busy, spacing=SPACING):
     return due
 
 
+def play_slot(due, busy, deadline, spacing=SPACING):
+    """A play's X slot: normal spacing first, ten minutes when that would miss its deadline."""
+    slot = free_slot(due, busy, spacing=spacing)
+    if slot >= deadline and spacing > PLAY_TIGHT_SPACING:
+        slot = free_slot(due, busy, spacing=PLAY_TIGHT_SPACING)
+    return slot
+
+
 def day_count(log_book, day):
     """Posts scheduled or sent for an Eastern day, not counting any taken back."""
     return sum(1 for entry in log_book.get('posts', []) if entry.get('dueAt') and not entry.get('cancelledAt')
@@ -621,9 +632,13 @@ def plan(first, latest, games, now, log_book, player_team=None, soon=None, quote
         due = max(target, now + soon)
         if kind == 'play':
             due = max(due, post_windows.late_card_due(now) if key in late_card_recoveries else discord_first_due(now))
+        earliest = due
         if last is not None:
             due = max(due, last + spacing)
         due = free_slot(due, busy, spacing=spacing)
+        if due > deadline and kind == 'play' and spacing > PLAY_TIGHT_SPACING:
+            tight = earliest if last is None else max(earliest, last + PLAY_TIGHT_SPACING)
+            due = free_slot(tight, busy, spacing=PLAY_TIGHT_SPACING)
         if due > deadline:
             if kind == 'play' and refused is not None:
                 refused.append((key, ['has no X window']))
