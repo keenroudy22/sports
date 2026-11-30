@@ -15,8 +15,8 @@ posted play is a failed day.
   Saturday, and at least one whenever games are on. 1u each.
 - Chef's Pick: the top-ranked Best Bet, labeled at its ordinary stake, named before its first send with
   `scripts/daily_chef_review.py --pick ID`. (A 2u Chef stake needs its own change; until then the label is 1u.)
-- One fun ticket a day: two to four NFL/CFB player legs from different games, one book, lower alternate lines
-  welcome, about +300 to +1000, 0.25u. NBA tickets are not supported yet.
+- One fun ticket a day: two to four player legs from different games, all NFL/CFB or all NBA, one book, lower
+  alternate lines welcome (football), about +300 to +1000, 0.25u. NBA tickets use DraftKings main lines.
 - The Climb: one open step, two legs from different games, about −150 to −200 combined, existing 80/20
   banking. Not running yet: its route still needs a priced-from-stored-legs path like the fun ticket.
 - Paused for new picks: moneylines, spreads, totals, CBB sides, first-quarter parlays and the Daily Double.

@@ -1,9 +1,10 @@
 """The daily fun ticket from the desk's own stored leg prices (owner rulebook, Nov 29).
 
-The desk names two to four NFL/CFB player legs from different games at one
-book. Every leg is priced from the latest stored DraftKings or FanDuel capture
-at that exact line and side, main line or alternate; the spec never supplies a
-price. The ticket price is the cross-game parlay arithmetic (decimal odds
+The desk names two to four player legs from different games at one book, all
+NFL/CFB or all NBA. Football legs are priced from the latest stored DraftKings
+or FanDuel capture at that exact line and side, main line or alternate. NBA
+legs use the stored DraftKings main line (the book whose settlement rules are on
+file) and keep the NBA hard holds. The spec never supplies a price. The ticket price is the cross-game parlay arithmetic (decimal odds
 multiplied) and the card says so ("Combined from leg prices"). The ordinary
 release worker rechecks every leg against the latest capture before each send,
 and legs grade automatically from the official box score. Never a wager.
@@ -17,6 +18,8 @@ Spec JSON:
      "why": "one sentence for the ticket", "risk": "the strongest way it loses",
      "legs": [{"gameId": "NFL-...", "athleteId": "...", "market": "rec",
                "line": 1.5, "direction": "over", "reason": "why this leg"}, ...]}
+NBA legs: gameId "NBA-<event>", athleteId, market pts|reb|ast, direction, reason;
+line is optional and must match the current DraftKings main line.
 """
 import hashlib
 import json
@@ -29,6 +32,9 @@ import pricing
 METHOD = 'stored-price-ticket-v1'
 EFFECTIVE = datetime(2026, 11, 30, 4, 0, tzinfo=timezone.utc)
 LEAGUES = ('NFL', 'CFB')
+NBA_MARKETS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}
+NBA_HARD_HOLDS = ('Availability: ', 'Availability sources disagree', 'Current roster verification needed',
+                  'Schedule update needed', 'Books disagree sharply')
 BOOKS = {'DraftKings': 'draftkings', 'FanDuel': 'fanduel'}
 MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
 LEGS = (2, 4)
@@ -39,6 +45,7 @@ HOLD = timedelta(hours=2)
 RELEASE_MARGIN = timedelta(minutes=15)
 STAKE = .25
 MIN_TEXT = 20
+ESPN = {'NFL': 'nfl', 'CFB': 'college-football', 'NBA': 'nba'}
 
 
 def decimal(odds):
@@ -76,10 +83,52 @@ def leg_quote(record, book, name, market, line, direction):
 
 
 def title(name, market, line, direction):
-    words = pricing.WORDS.get(market, market)
+    words = NBA_MARKETS.get(market) or pricing.WORDS.get(market, market)
     if direction == 'over' and float(line) == int(line) + 0.5:
         return f'{name} {int(line + 0.5)}+ {words}'
     return f'{name} {direction} {float(line):g} {words}'
+
+
+def nba_rows(ctx, now):
+    """The stored NBA price rows, read once per context."""
+    rows = getattr(ctx, 'nba_rows', None)
+    if rows is None:
+        import nba_capture
+        import nba_player_props
+        rows = nba_player_props.build(now, nba_capture.STORE, limit=None)['rows']
+        ctx.nba_rows = rows
+    return rows
+
+
+def price_nba_leg(index, leg, book, game, ctx, now):
+    """One NBA leg at the stored DraftKings main line, with the NBA hard holds."""
+    import nba_player_props
+    if book != 'DraftKings':
+        return None, 'NBA tickets use DraftKings, the book whose settlement rules are on file'
+    if leg.get('market') not in NBA_MARKETS or leg.get('direction') not in ('over', 'under'):
+        return None, f'Leg {index}: NBA legs are points, rebounds or assists, over or under'
+    event, athlete = str(game['id']).removeprefix('NBA-'), str(leg.get('athleteId') or '')
+    row = next((r for r in nba_rows(ctx, now) if str(r.get('eventId')).removeprefix('NBA-') == event
+                and str(r.get('athleteId')) == athlete and r.get('stat') == leg['market']
+                and r.get('book') == 'DraftKings'), None)
+    if not row:
+        return None, f'Leg {index}: no stored DraftKings line for that player and stat'
+    if leg.get('player') and nba_player_props.normal(leg['player']) != nba_player_props.normal(row.get('name') or ''):
+        return None, f"Leg {index}: player identity does not match the stored line ({row.get('name')})"
+    if leg.get('line') is not None and float(leg['line']) != row.get('line'):
+        return None, f"Leg {index}: current line is {row.get('line')}, not {leg['line']}; re-rank"
+    if row.get('hold') and str(row['hold']).startswith(NBA_HARD_HOLDS):
+        return None, f"Leg {index}: hard hold: {row['hold']}"
+    role = row.get('currentRole') or {}
+    if role.get('games', 0) < 3 or type(role.get('medianMinutes')) not in (int, float) or role['medianMinutes'] < 15:
+        return None, f'Leg {index}: three current role observations and meaningful minutes required'
+    if not nba_player_props.fresh(row.get('sourceAt'), now, 4):
+        return None, f'Leg {index}: stored DraftKings price needs renewal'
+    side, other = leg['direction'], 'under' if leg['direction'] == 'over' else 'over'
+    if not all(type(row.get(key)) in (int, float) for key in (side, other)):
+        return None, f'Leg {index}: no two-sided DraftKings price at this line'
+    return {'line': float(row['line']), 'odds': int(row[side]), 'player': row['name'], 'team': row.get('team'),
+            'observedAt': row['sourceAt'], 'alternate': False}, None
 
 
 def price_legs(legs, book, ctx, now):
@@ -87,8 +136,27 @@ def price_legs(legs, book, ctx, now):
     priced = []
     for index, leg in enumerate(legs, 1):
         game = ctx.games.get(leg.get('gameId')) or {}
+        if game.get('league') == 'NBA':
+            quote, held = price_nba_leg(index, leg, book, game, ctx, now)
+            if held:
+                return None, held
+            if not LEG_PRICE_RANGE[0] <= quote['odds'] <= LEG_PRICE_RANGE[1]:
+                return None, f"Leg {index}: {quote['odds']:+d} is outside the leg range"
+            if leg.get('odds') is not None and int(leg['odds']) != quote['odds']:
+                return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {quote['odds']:+d}; re-rank"
+            if not text(leg.get('reason')):
+                return None, f'Leg {index}: a specific reason (role, opponent or price) is required'
+            line = quote['line']
+            priced.append({'id': f"stored-{game['id']}-{leg['athleteId']}-{leg['market']}-{line:g}-{leg['direction']}",
+                           'title': title(quote['player'], leg['market'], line, leg['direction']),
+                           'gameId': game['id'], 'athleteId': str(leg['athleteId']), 'player': quote['player'],
+                           'market': leg['market'], 'direction': leg['direction'], 'line': line,
+                           'odds': quote['odds'], 'book': book, 'kickoff': game['kickoff'],
+                           'observedAt': quote['observedAt'], 'marketWindow': 'Full game', 'period': 'full_game',
+                           'alternate': False, 'reason': leg['reason'].strip()})
+            continue
         if game.get('league') not in LEAGUES:
-            return None, f'Leg {index}: unknown NFL or CFB game'
+            return None, f'Leg {index}: unknown NFL, CFB or NBA game'
         athlete = str(leg.get('athleteId') or '')
         name = ctx.names.get(athlete) or leg.get('player')
         if not name or (leg.get('player') and leg['player'] != name):
@@ -202,8 +270,11 @@ def build(spec, ctx, now):
             'edge': (f'For fun: {len(legs)} legs from different games at {book}, priced from the stored '
                      f'leg prices and multiplied to {odds:+d}. A 0.25u ticket, tracked apart from the straights.'),
             'cutoff': 'Each leg is checked against the latest capture before it posts.',
-            'sources': sorted({f"https://www.espn.com/{'nfl' if league == 'NFL' else 'college-football'}/game/_/gameId/"
+            'sources': sorted({f"https://www.espn.com/{ESPN[league]}/game/_/gameId/"
                                f"{leg['gameId'].split('-')[-1]}" for leg in legs})}
+    if league == 'NBA':
+        # The NBA ticket ledger (data/nba-fun) records these terms; its grader settles them.
+        pick.update(league='NBA', kind='parlays', family='NBA-alts', propTicketFingerprint=None)
     held = refusal(pick, ctx, now)
     if held:
         return None, held
@@ -222,8 +293,10 @@ def enqueue(pick, ctx, now, conf):
     import run
     import x_post
     league = ctx.games[pick['gameIds'][0]]['league']
-    run.write_prose(pick, ctx, [])
-    pick['dossier'] = dossier.ticket(pick, now)
+    if league != 'NBA':
+        # The NBA ticket ledger keeps the reviewed terms; football tickets keep the report prose.
+        run.write_prose(pick, ctx, [])
+        pick['dossier'] = dossier.ticket(pick, now)
     folder = Path(conf) / 'x-drafts'
     folder.mkdir(parents=True, exist_ok=True)
     first = dict(ctx.first, **{pick['id']: dict(pick, league=league, publishedAt=gates.stamp(now), kind='parlays')})
@@ -255,6 +328,8 @@ def main():
         now = datetime.now(timezone.utc)
         ctx = gates.Stores().as_of(now)
         release_queue.merge_context(ctx, run.CONF)
+        import prop_ticket_review
+        ctx.games.update(prop_ticket_review.nba_fixtures(ctx.root))
         pick, held = build(spec, ctx, now)
         if pick and args.queue:
             pick, held = enqueue(pick, ctx, now, run.CONF)

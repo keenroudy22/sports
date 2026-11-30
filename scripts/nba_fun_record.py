@@ -101,18 +101,23 @@ def risk_rows(root, posts, now):
             if row.get('result') or key not in cancelled or key in sent}
 
 
+STORED = 'stored-price-ticket-v1'
+
+
 def original_row(pick):
     """Validate and project the exact public fields before an external send."""
+    stored = pick.get('selectionMethod') == STORED
     if (pick.get('league') != 'NBA' or pick.get('family') != 'NBA-alts'
-            or pick.get('selectionMethod') != release.METHOD or pick.get('riskUnits') != .25
+            or pick.get('selectionMethod') not in (release.METHOD, STORED) or pick.get('riskUnits') != .25
             or pick.get('kind') != 'parlays' or pick.get('parlayType') != 'longshot'
             or not review.price(pick.get('odds')) or pick.get('book') not in ('DraftKings', 'FanDuel')
-            or review.fingerprint(pick) != pick.get('propTicketFingerprint')):
+            or (stored and pick.get('book') != 'DraftKings')
+            or (not stored and review.fingerprint(pick) != pick.get('propTicketFingerprint'))):
         raise ValueError('Reviewed NBA alternate ticket with exact original terms required')
     legs = pick['legs']
     if (not legs or pick['gameIds'] != list(dict.fromkeys(leg['gameId'] for leg in legs))
             or gates.when(pick['firstKickoff']) != min(gates.when(leg['kickoff']) for leg in legs)
-            or any(leg.get('alternate') is not True or leg.get('period') != 'full_game'
+            or any((leg.get('alternate') is not True and not stored) or leg.get('period') != 'full_game'
                    or leg.get('market') not in review.STATS['NBA'] for leg in legs)):
         raise ValueError('NBA alternate ticket requires its original full-game fixtures and markets')
     row = {k: pick[k] for k in ORIGINAL_FIELDS}
@@ -154,3 +159,89 @@ def settle(root, key, posts, packet, now):
         row['correctedAt'] = row['settledAt']
     boxscores.append(Path(root) / PATH, [dict(row, type='settle', id=key)])
     return True
+
+
+def decimal(odds):
+    return 1 + odds / 100 if odds > 0 else 1 + 100 / abs(odds)
+
+
+def american(value):
+    return int(round((value - 1) * 100)) if value >= 2 else -int(round(100 / (value - 1)))
+
+
+def stored_revision(ticket, finals, now, grade=None):
+    """Grade a stored-price ticket leg by leg from official finals; None while any result is open.
+
+    Each leg uses the same DraftKings NBA settlement as the straights. A lost leg
+    loses the ticket. A void or pushed leg drops out and the rest reprice from
+    their original leg prices, as the book does.
+    """
+    import nba_reviewed_props
+    if grade is None:
+        import nba_prop_release
+        grade = nba_prop_release.grade
+    results, actuals, sources = [], [], []
+    for index, leg in enumerate(ticket['legs']):
+        final = finals.get(str(leg['gameId']).removeprefix('NBA-'))
+        player = next((p for p in (final or {}).get('players') or []
+                       if str(p.get('id')) == str(leg['athleteId'])), None)
+        row = None
+        if final and player:
+            play = dict(id=f"{ticket['id']}-leg-{index + 1}", league='NBA', season=final.get('season'),
+                        seasonType=2, stat=leg['market'], period='full_game', direction=leg['direction'],
+                        line=leg['line'], odds=leg['odds'], book=leg['book'], player=leg['player'],
+                        retrievedAt=ticket['quotedAt'], kickoff=leg['kickoff'], eventId=leg['gameId'],
+                        athleteId=str(leg['athleteId']), team=str(player.get('team')),
+                        publishedAt=ticket['publishedAt'], selectionMethod=nba_reviewed_props.METHOD,
+                        model=nba_reviewed_props.METHOD, calibrated=False, rawChance=None, chance=None)
+            row = grade(play, final, now)
+        results.append(row['result'] if row else None)
+        actuals.append(row.get('actual') if row else None)
+        if row:
+            sources.append(row['source'])
+    if 'loss' in results:
+        result = 'loss'
+    elif None in results:
+        return None
+    else:
+        live = [leg['odds'] for leg, r in zip(ticket['legs'], results) if r == 'win']
+        result = 'win' if live else 'push'
+    value = 1.0
+    for leg, r in zip(ticket['legs'], results):
+        if r == 'win':
+            value *= decimal(leg['odds'])
+    repriced = len([r for r in results if r == 'win']) != len(results) and result == 'win'
+    if not repriced and type(ticket.get('odds')) in (int, float):
+        value = decimal(ticket['odds'])      # graded at the posted price
+    units = {'win': round(.25 * (value - 1), 3), 'loss': -.25, 'push': 0.0}[result]
+    words = review.STATS['NBA']
+    parts = []
+    for leg, r, a in zip(ticket['legs'], results, actuals):
+        if r is None:
+            parts.append(f"{leg['player']}: not needed (another leg lost)")
+        elif r in ('void', 'push') or a is None:
+            parts.append(f"{leg['player']}: {r}, removed from the ticket")
+        else:
+            parts.append(f"{leg['player']}: {a:g} {words[leg['market']]} ({r})")
+    detail = '; '.join(parts)
+    return {'result': result, 'actual': detail, 'settledAt': gates.stamp(now),
+            'resultSource': sources[0] if sources else None, 'units': units,
+            'settledOdds': american(value) if repriced else None,
+            'settlementLegResults': results, 'settlementLegActuals': actuals,
+            'settlementBasis': 'official-stats-and-rules',
+            'settlementReason': 'Official final stats under the DraftKings NBA rules on file, leg by leg.',
+            'settlementReviewSources': sorted(set(sources))}
+
+
+def settle_stored(root, posts, finals, now, grade=None):
+    """Append grades for delivered stored-price NBA tickets. Returns the count added."""
+    added = 0
+    for key, ticket in rows(root, now).items():
+        if ticket.get('selectionMethod') != STORED or ticket.get('result') or not delivery(ticket, posts, now):
+            continue
+        revision = stored_revision(ticket, finals, now, grade)
+        if revision is None:
+            continue
+        boxscores.append(Path(root) / PATH, [dict(revision, type='settle', id=key)])
+        added += 1
+    return added

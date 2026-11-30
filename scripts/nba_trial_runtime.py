@@ -313,6 +313,12 @@ def grade(now,root=nba_trial.STORE,boxroot=None):
  prop_finals={str(r['eventId']).removeprefix('NBA-'):r for r in nba_roles.available_boxes(
      [r for p in boxroot.glob('*.jsonl') for r in boxscores.read_store(p)],now)}
  added=0
+ # Owner rulebook, Nov 29: the daily NBA fun ticket grades itself leg by leg.
+ try:
+  import nba_fun_record,x_post
+  added+=nba_fun_record.settle_stored(Path(root).parent.parent,x_post.load_log().get('posts',[]),prop_finals,now)
+ except (OSError,KeyError,TypeError,ValueError) as error:
+  print(f'NBA fun ticket grading deferred: {type(error).__name__}: {error}')
  for play in public_rows(root):
   final=(prop_finals.get(str(play['eventId']).removeprefix('NBA-')) if play.get('marketType')=='player' else finals.get(play['eventId']))
   if not final or final['seasonType']!=2 or boxscores.instant(final['kickoff'])!=boxscores.instant(play['kickoff']):continue

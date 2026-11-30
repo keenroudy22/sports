@@ -121,3 +121,87 @@ class StoredTicket(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class StoredNBATicket(unittest.TestCase):
+    def setUp(self):
+        kick = stamp(NOW + timedelta(hours=4))
+        self.games = {f'NBA-40191000{i}': {'id': f'NBA-40191000{i}', 'league': 'NBA', 'state': 'pre',
+                                           'kickoff': kick} for i in (1, 2, 3)}
+        role = {'games': 6, 'medianMinutes': 30}
+        fresh = stamp(NOW - timedelta(minutes=30))
+        self.rows = [dict(eventId=f'NBA-40191000{i}', athleteId=str(i), stat='pts', book='DraftKings',
+                          name=f'Player {i}', team=str(10 + i), line=12.5, over=-110, under=-110,
+                          sourceAt=fresh, currentRole=role, hold=None) for i in (1, 2, 3)]
+        self.ctx = SimpleNamespace(now=NOW, games=self.games, names={}, prop_odds={}, nba_rows=self.rows)
+        reason = 'He has stayed under this number in four of his last six games.'
+        self.legs = [{'gameId': f'NBA-40191000{i}', 'athleteId': str(i), 'market': 'pts',
+                      'direction': 'under', 'reason': reason} for i in (1, 2, 3)]
+
+    def test_prices_the_stored_draftkings_main_line(self):
+        legs, held = t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)
+        self.assertIsNone(held)
+        self.assertEqual([l['odds'] for l in legs], [-110] * 3)
+        self.assertEqual(legs[0]['title'], 'Player 1 under 12.5 points')
+        self.assertEqual(legs[0]['period'], 'full_game')
+        self.assertEqual(t.combined([l['odds'] for l in legs]), 596)
+
+    def test_nba_needs_draftkings_and_keeps_the_hard_holds(self):
+        self.assertIn('DraftKings', t.price_legs(self.legs, 'FanDuel', self.ctx, NOW)[1])
+        self.rows[1]['hold'] = 'Availability: Questionable'
+        self.assertIn('hard hold', t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)[1])
+        self.rows[1]['hold'] = 'Model projection held'
+        self.assertIsNone(t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)[1])
+        self.rows[1]['currentRole'] = {'games': 2, 'medianMinutes': 30}
+        self.assertIn('role observations', t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)[1])
+
+    def test_line_in_the_spec_must_be_current(self):
+        legs = [dict(self.legs[0], line=13.5), *self.legs[1:]]
+        self.assertIn('current line is 12.5', t.price_legs(legs, 'DraftKings', self.ctx, NOW)[1])
+
+    def test_ledger_accepts_the_stored_ticket_terms(self):
+        import nba_fun_record
+        legs, _ = t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)
+        pick = {'id': 'NBA-2026-12-06-fun-abc', 'league': 'NBA', 'kind': 'parlays', 'family': 'NBA-alts',
+                'title': '3-leg fun ticket at DraftKings', 'selectionMethod': t.METHOD, 'parlayType': 'longshot',
+                'parlayStyle': 'stored-fun', 'book': 'DraftKings', 'odds': 596, 'riskUnits': .25,
+                'gameIds': [l['gameId'] for l in legs], 'firstKickoff': legs[0]['kickoff'],
+                'quotedAt': legs[0]['observedAt'], 'expiresAt': stamp(NOW + timedelta(hours=2)),
+                'propTicketFingerprint': None, 'publishedAt': stamp(NOW), 'legs': legs}
+        row = nba_fun_record.original_row(pick)
+        self.assertEqual(row['type'], 'publish')
+        with self.assertRaises(ValueError):
+            nba_fun_record.original_row(dict(pick, book='FanDuel'))
+
+    def ticket(self):
+        legs, _ = t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)
+        return {'id': 'NBA-2026-12-06-fun-abc', 'legs': legs, 'quotedAt': legs[0]['observedAt'],
+                'publishedAt': stamp(NOW), 'odds': 596}
+
+    def finals(self):
+        return {f'40191000{i}': {'season': 2027, 'players': [{'id': str(i), 'team': str(10 + i)}]} for i in (1, 2, 3)}
+
+    def test_grades_leg_by_leg(self):
+        import nba_fun_record
+        outcome = {}
+        grade = lambda play, final, now: ({'result': outcome[play['athleteId']], 'actual': 9,
+                                           'source': 'https://site.api.espn.com/x'}
+                                          if outcome.get(play['athleteId']) else None)
+        later = NOW + timedelta(hours=8)
+        outcome.update({'1': 'win', '2': 'win'})
+        self.assertIsNone(nba_fun_record.stored_revision(self.ticket(), self.finals(), later, grade))
+        outcome['3'] = 'win'
+        won = nba_fun_record.stored_revision(self.ticket(), self.finals(), later, grade)
+        self.assertEqual((won['result'], won['units'], won['settledOdds']), ('win', 1.49, None))
+        outcome.update({'1': 'loss', '3': None})
+        lost = nba_fun_record.stored_revision(self.ticket(), self.finals(), later, grade)
+        self.assertEqual((lost['result'], lost['units']), ('loss', -.25))
+        self.assertIn('not needed', lost['actual'])
+        outcome.update({'1': 'void', '3': 'win'})
+        repriced = nba_fun_record.stored_revision(self.ticket(), self.finals(), later, grade)
+        self.assertEqual((repriced['result'], repriced['settledOdds']), ('win', 264))
+        self.assertIn('removed from the ticket', repriced['actual'])
+
+    def test_nba_grading_pass_settles_tickets(self):
+        source = (Path(__file__).resolve().parents[1] / 'scripts' / 'nba_trial_runtime.py').read_text(encoding='utf-8')
+        self.assertIn('nba_fun_record.settle_stored(', source)
