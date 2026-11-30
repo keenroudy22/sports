@@ -403,7 +403,7 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
                + 22)
     # the photo window
     px1, px2, ptop = x1 + 12, x2 - 12, top + 14
-    tallest = 300 if not compact else 170
+    tallest = 300 if not compact else 240
     pbottom = ptop + max(110, min(tallest, round(w * 0.86), perf - words_h - ptop))
     win = card.uid('legWin')
     card.defs.append(f'<clipPath id="{win}"><rect x="{px1}" y="{ptop}" width="{px2 - px1}" height="{pbottom - ptop}" rx="10"/></clipPath>')
@@ -412,7 +412,7 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     art = leg.get('art') or ()
     if art and art[0] == 'photo':
         _, sw, sh = card.image(art[1])
-        height = (pbottom - ptop) * (1.42 if compact else 1.12)   # compact windows zoom on the head
+        height = (pbottom - ptop) * (1.2 if compact else 1.12)   # compact windows sit a little closer
         scale = height / sh
         fx, head_top = kit.face_of(art[1])
         # the crown of the head sits just inside the window; anything lower than the window is cropped
@@ -483,7 +483,9 @@ def rail_card(p):
     kit.brand(card, 218)
     series = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY'}.get(p.get('parlayStyle'), 'CHEF’S SPECIAL')
     chip_w = width(series, 40, tracking=1.5) + 44
-    chip, _ = kit.series_chip(card, round(W / 2 - chip_w / 2), 180 if two else 186, series)
+    # Two rails need the height: the price block moves up beside the wordmark (owner: "shift the stuff up top
+    # up to the top right to make more room").
+    chip, _ = kit.series_chip(card, round(X2 - chip_w) if two else round(W / 2 - chip_w / 2), 30 if two else 186, series)
     card.add(chip)
     odds = kit.price(p['odds'])
     sub = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS', p.get('date'),
@@ -491,12 +493,13 @@ def rail_card(p):
     personal = p.get('units') is None and p.get('social_units')
     pay_lead, pay = '$50 PAYS', kit.money(round(50 * kit.decimal(p['odds'])))
 
-    def payout(y, lead_size, pay_size):
-        if personal:
-            card.add(card.text(W / 2, y, 'MY CARD', lead_size + 8, CHALK, anchor='middle', tracking=2))
-            return
+    def payout(y, lead_size, pay_size, right=None):
         lw, pw = width(pay_lead, lead_size, tracking=1), width(pay, pay_size)
-        x = W / 2 - (lw + 20 + pw) / 2
+        if personal:
+            card.add(card.text(right if right else W / 2, y, 'MY CARD', lead_size + 8, CHALK,
+                               anchor='end' if right else 'middle', tracking=2))
+            return
+        x = (right - lw - 20 - pw) if right else W / 2 - (lw + 20 + pw) / 2
         card.add(card.text(x, y - 4, pay_lead, lead_size, DIM, tracking=1), card.text(x + lw + 20, y, pay, pay_size, CHALK))
 
     margin, gap = 100, 20
@@ -506,10 +509,15 @@ def rail_card(p):
         rails = [(490, 530, 1096)]
         payout(1206, 48, 92)
     else:
-        card.add(card.text(W / 2, 346, odds, fit(odds, 140, W - 260), CHALK, anchor='middle'))
-        card.add(card.text(W / 2, 396, sub, fit(sub, 40, W - 200, tracking=1), DIM, anchor='middle', tracking=1))
-        payout(450, 40, 58)
-        rails = [(476, 514, 822), (852, 890, 1198)]
+        odds_size = fit(odds, 124, 420)
+        card.add(card.text(X2, 202, odds, odds_size, CHALK, anchor='end'))
+        payout(258, 40, 54, right=X2)
+        # the book, legs and date sit under the wordmark, left of the price
+        room = X2 - width(odds, odds_size) - 40 - 218
+        book_line = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS') if x)
+        for i, line in enumerate([book_line] + [x for x in (p.get('date'), 'PRICE FROM LEGS' if p.get('price_estimated') else None) if x]):
+            card.add(card.text(218, 168 + 48 * i, line, fit(line, 40, room, tracking=1), DIM, tracking=1))
+        rails = [(292, 330, 766), (792, 830, 1244)]
     start = 0
     for (rail_y, top, bottom), count in zip(rails, rows):
         card.add(_order_rail(rail_y))
