@@ -226,9 +226,9 @@ test('every legacy link lands on its new screen', () => {
     '#props': 'research', '#trends': 'research', '#trends/CFB-1': 'research', '#stats': 'research', '#stats/defense': 'research',
     '#charts': 'research', '#players': 'research', '#defense': 'research', '#games': 'games', '#scores': 'games', '#scores/NHL': 'games',
     '#sport/NBA': 'games', '#game/CFB-401871090': 'game', '#player/CFB/5150277': 'player', '#team/NFL/12': 'team', '#record': 'record',
-    '#record/trials': 'record', '#results': 'record', '#model': 'record', '#more': 'more', '#tools': 'more', '#ticket': 'ticket',
-    '#parlays': 'ticket', '#saved': 'saved', '#start': 'start', '#arbs': 'arbs', '#lab': 'lab', '#schedule': 'schedule',
-    '#feedback': 'feedback', '#research': 'research', '#nonsense': 'today',
+    '#record/trials': 'record', '#results': 'record', '#model': 'record', '#more': 'join', '#tools': 'join', '#ticket': 'ticket',
+    '#parlays': 'ticket', '#saved': 'saved', '#start': 'start', '#arbs': 'arbs', '#lab': 'record', '#schedule': 'join',
+    '#feedback': 'feedback', '#research': 'research', '#nonsense': 'today', '#climb': 'climb', '#record/climb': 'climb', '#join': 'join',
   };
   for (const [hash, view] of Object.entries(cases)) assert.equal(M.resolve(hash).view, view, hash);
   assert.equal(M.resolve('#board/props').type, 'props');
@@ -236,7 +236,7 @@ test('every legacy link lands on its new screen', () => {
   assert.equal(M.resolve('#board/favorites').sort, 'edge');
   assert.equal(M.resolve('#trends').mode, 'trends');
   assert.equal(M.resolve('#stats/defense').sub, 'defense');
-  assert.equal(M.resolve('#record/trials').tab, 'trials');
+  assert.equal(M.resolve('#record/trials').tab, 'official', 'the retired Trials tab lands on Results');
   assert.equal(M.resolve('#model').tab, 'model');
   assert.equal(M.resolve('#pick/CFB-2026-W6-a/b').id, 'CFB-2026-W6-a/b');
 });
@@ -246,6 +246,10 @@ test('legacy links rewrite to the new address; deep links never change', () => {
   assert.equal(M.canonical(M.resolve('#trends')), '#research/trends');
   assert.equal(M.canonical(M.resolve('#scores/NHL')), '#games/live?sport=NHL');
   assert.equal(M.canonical(M.resolve('#model')), '#record/model');
+  for (const [hash, next] of [['#more', '#join'], ['#tools', '#join'], ['#record/climb', '#climb'], ['#record/trials', '#record'], ['#lab', '#record']])
+    assert.equal(M.canonical(M.resolve(hash)), next, hash);
+  assert.equal(M.canonical(M.resolve('#climb')), null);
+  assert.equal(M.canonical(M.resolve('#join')), null);
   assert.equal(M.canonical(M.resolve('#pick/x')), null);
   assert.equal(M.canonical(M.resolve('#game/CFB-1')), null);
   assert.equal(M.canonical(M.resolve('#player/NFL/1')), null);

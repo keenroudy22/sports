@@ -788,7 +788,8 @@
     if (view === 'record' && rest[0] === 'trials') return {view:'record',tab:'trials'};
     /* Vegas vs reality: #vegas or #vegas/<league>; an unknown league falls back inside the view. */
     if (view === 'vegas') return rest[0] ? { view: 'vegas', league: rest[0].toUpperCase() } : { view: 'vegas' };
-    const known = ['today', 'games', 'stats', 'model', 'record', 'board', 'ticket', 'research', 'arbs', 'lab', 'schedule', 'more', 'saved', 'digest', 'start', 'feedback'];
+    if (view === 'record' && rest[0] === 'climb') return { view: 'climb' };
+    const known = ['today', 'games', 'stats', 'model', 'record', 'climb', 'join', 'board', 'ticket', 'research', 'arbs', 'lab', 'schedule', 'more', 'saved', 'digest', 'start', 'feedback'];
     if (known.includes(view)) return { view };
     return { view: LEGACY[view] || 'today' };
   };
@@ -1020,7 +1021,9 @@
     const d = pick.delivery || {}, parts = [];
     if (d.discordAt) parts.push('Discord sent');
     if (d.xAt) parts.push(`X sent ${whenShort(d.xAt)}`);
-    else if (!pick.result && !d.cancelled && !d.failed) parts.push('Posted here first · X to follow');
+    else if (!pick.result && !d.cancelled && !d.failed && !d.pulledFromX) parts.push('Posted here first · X to follow');
+    /* Deleted from X by its owner; the play stays published and graded at its posted price. */
+    if (d.pulledFromX) parts.push('Pulled from X · still graded');
     return parts.join(' · ');
   };
 

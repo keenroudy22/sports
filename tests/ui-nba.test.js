@@ -15,7 +15,7 @@ test('NBA games do not fetch player details; player views retain every row and h
  fail=true;const error=await views.nbaToday({data:base,embedded:true,mode:'players'});
  assert.ok(error.includes('Player comparisons could not be loaded'));assert.ok(!error.includes('Player 0'));
 });
-test('NBA Today uses the actual lazy app interface and separates historical research from picks',async()=>{const s=load(),api=s.module.exports;const data={heading:'Opening night · October 20',scheduleFresh:true,games:[{seasonType:'regular-season',status:'scheduled',kickoff:'2026-10-20T23:00:00Z',teams:{home:{abbreviation:'NY'},away:{abbreviation:'SA'}},projection:{home:115,away:110,total:225,sparse:true},totalQuote:{line:221.5,over:-110,under:-110,book:'DraftKings',retrievedAt:'2026-10-09T21:00:00Z'}}],trends:[{window:'Last season · regular season',season:2026,name:'Real player',statName:'points',average:20,games:3,values:[18,20,22],dates:['2026-04-01','2026-04-03','2026-04-05']}],prep:[],prepNote:'Current-season games and fresh prices are required.',readiness:{stage:'log',cleanCaptureDays:1,cleanCaptureDaysRequired:14,paperGraded:0,paperGradesRequired:50},trial:{note:'No NBA play has been posted.'}};const ctx=api.gamesContext({get:async path=>{assert.equal(path,'app/nba.json');return data;}});ctx.state.league='NBA';const views=s.KRGames(ctx);views.gamesLive=async()=>'<h2>NBA live scores</h2>';const html=await views.nbaToday();for(const text of ['NBA Today','October 20','Research projection','Last season','Prep List','NBA picks','No NBA play has been posted','NBA live scores','Saved pregame forecasts and later outcomes are tracked separately from posted picks'])assert.ok(html.includes(text),text);assert.doesNotMatch(html,/moves forward only when both evidence gates clear|NFL|College football|did not load/);});
+test('NBA Today uses the actual lazy app interface and separates historical research from picks',async()=>{const s=load(),api=s.module.exports;const data={heading:'Opening night · October 20',scheduleFresh:true,games:[{seasonType:'regular-season',status:'scheduled',kickoff:'2026-10-20T23:00:00Z',teams:{home:{abbreviation:'NY'},away:{abbreviation:'SA'}},projection:{home:115,away:110,total:225,sparse:true},totalQuote:{line:221.5,over:-110,under:-110,book:'DraftKings',retrievedAt:'2026-10-09T21:00:00Z'}}],trends:[{window:'Last season · regular season',season:2026,name:'Real player',statName:'points',average:20,games:3,values:[18,20,22],dates:['2026-04-01','2026-04-03','2026-04-05']}],prep:[],prepNote:'Current-season games and fresh prices are required.',readiness:{stage:'log',cleanCaptureDays:1,cleanCaptureDaysRequired:14,paperGraded:0,paperGradesRequired:50},trial:{note:'No NBA play has been posted.'}};const ctx=api.gamesContext({get:async path=>{assert.equal(path,'app/nba.json');return data;}});ctx.state.league='NBA';const views=s.KRGames(ctx);views.gamesLive=async()=>'<h2>NBA live scores</h2>';const html=await views.nbaToday();for(const text of ['NBA Today','October 20','Research projection','Last season','NBA picks','No NBA play has been posted','NBA live scores','Saved pregame forecasts and later outcomes are tracked separately from posted picks'])assert.ok(html.includes(text),text);for(const gone of ['Prep List','NBA research cards','Team trends'])assert.ok(!html.includes(gone),gone);assert.doesNotMatch(html,/moves forward only when both evidence gates clear|NFL|College football|did not load/);});
 test('NBA-only renderer is selected before generic other-sport cards without touching NHL or MLB',()=>{const source=fs.readFileSync('site/app.js','utf8');assert.match(source,/if \(state\.league === 'NBA'\) return \(await ensureGames\(\)\)\.nbaToday\(\)/);});
 test('basketball Edges uses exact fresh prices, respects holds and market filters, and keeps historical totals out', async () => {
  const s=load(),api=s.module.exports, now=Date.now();
@@ -287,7 +287,7 @@ test('NBA Research and Games expose stored projections instead of a football-onl
  const source=fs.readFileSync('site/app.js','utf8');
  assert.ok(source.includes("if (state.league === 'NBA') return route.mode === 'players'"));
  assert.ok(source.includes("basketballPlayers({ ...route, league: 'NBA' })"));
- assert.ok(source.includes("(await ensureGames()).nbaToday({ research: true, embedded: true })"));
+ assert.ok(source.includes("(await ensureGames()).nbaToday({ research: true, embedded: true, ...(route.mode === 'trends' ? { mode: 'trends' } : {}) })"));
 });
 test('NBA posted play leads research, while older results stay in the record fold',async()=>{
  const s=load(),api=s.module.exports,stamp=new Date(Date.now()+86400000).toISOString();
@@ -303,15 +303,18 @@ test('NBA posted play leads research, while older results stay in the record fol
  data.trial.plays=[];html=await views.nbaToday();assert.ok(html.indexOf('No NBA play has been posted.')<html.indexOf('Player projections vs lines'));
  assert.doesNotMatch(html,/BEST BET.*220.5/);
 });
-test('NBA team trends and frozen research cards are visible with season labels and escaped captions',async()=>{
+test('NBA team trends live in the research trends view; retired research cards stay off NBA Today',async()=>{
  const s=load(),api=s.module.exports;
  const data={scheduleFresh:true,games:[],trends:[],prep:[],trial:{note:'Separate NBA picks'},
-  teamTrends:[{window:'LAST SEASON',season:2026,team:{name:'Boston Celtics'},points:119.6,allowed:108.4,games:10,first:'2026-03-01T00:00:00Z',last:'2026-04-01T00:00:00Z'}],
+  teamTrends:[{window:'LAST SEASON',season:2026,team:{name:'Boston <b>Celtics</b>'},points:119.6,allowed:108.4,games:10,first:'2026-03-01T00:00:00Z',last:'2026-04-01T00:00:00Z'}],
   editorial:[{title:'NBA PROJECTIONS',day:'2026-10-20',card:'data/cards/nba-projections-2026-10-20.png',text:'Boston Celtics <script>bad</script>'}]};
  const ctx=api.gamesContext({get:async()=>data});ctx.state.league='NBA';
- const views=s.KRGames(ctx);views.gamesLive=async()=>'';const html=await views.nbaToday();
- for(const text of ['Team trends','Boston Celtics','119.6','108.4','Last 10 recorded games','LAST SEASON','NBA research cards','nba-projections-2026-10-20.png'])assert.ok(html.includes(text),text);
- assert.ok(!html.includes('<script>bad</script>'));assert.ok(html.includes('&lt;script&gt;'));
+ const views=s.KRGames(ctx);views.gamesLive=async()=>'';
+ const today=await views.nbaToday();
+ for(const gone of ['Team trends','NBA research cards','nba-projections-2026-10-20.png','<script>bad</script>'])assert.ok(!today.includes(gone),gone);
+ const trends=await views.nbaToday({research:true,embedded:true,mode:'trends'});
+ for(const text of ['Team trends','119.6','108.4','Last 10 recorded games','LAST SEASON'])assert.ok(trends.includes(text),text);
+ assert.ok(trends.includes('Boston &lt;b&gt;Celtics&lt;/b&gt;'));assert.ok(!trends.includes('<b>Celtics</b>'));
 });
 test('NBA prop view shows numeric projection, exact-line samples and holds without fabricated probability',async()=>{
  const s=load(),api=s.module.exports;const stamp=new Date().toISOString(),kickoff=new Date(Date.now()+3600000).toISOString();

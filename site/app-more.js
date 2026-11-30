@@ -235,8 +235,11 @@ button.cal-day { cursor: pointer; }
     const recordLabel = nonDefault ? kLabel : curPhases.length === 1 && curPhases[0] === 'playoffs' ? 'Playoff record' : 'Season record';
     const k = kpiStrip(all, board, rows, recordLabel, { showFeatured: false });
     const recordHref = path => `${path}${state.league === 'ALL' ? '' : `?sport=${encodeURIComponent(state.league)}`}`;
-    const tabs = `<div class="toolbar"><div class="chip-scroll">${segLinks([[recordHref('#record'), 'Best bets', 'official'], [recordHref('#record/fun'), 'Fun', 'fun'], [recordHref('#record/climb'), 'Climb', 'climb'], [recordHref('#record/model'), 'Model', 'model'], [recordHref('#record/trials'), 'Trials', 'trials']], tab)}</div></div>`;
-    const top = head('The record', 'Every play, graded in public', `Win or lose, at the price and book we posted.${state.league !== 'ALL' ? ` Showing ${esc(LEAGUE_NAME[state.league])}.` : ' All posted sports are counted together; use the sport chips for the breakdown.'}`);
+    /* Results has two tabs (owner, Nov 30: simpler). The Climb has its own page; the model scorecard is one link away. */
+    const tabs = route.standalone ? '' : `<div class="toolbar"><div class="chip-scroll">${segLinks([[recordHref('#record'), 'Best bets', 'official'], [recordHref('#record/fun'), 'Tickets', 'fun']], tab)}</div></div>`;
+    const top = route.standalone ? head('The Climb', '$50 to $1,000, one step at a time', 'Each winning step rides into the next. A step posts only when a great one shows up, and every step is graded here in dollars.')
+      : head('Results', 'Every play, graded in public', `Win or lose, at the price and book we posted.${state.league !== 'ALL' ? ` Showing ${esc(LEAGUE_NAME[state.league])}.` : ' All posted sports are counted together.'}`)
+        + (tab === 'model' ? '<a class="back" href="#record">← Best bets</a>' : '');
     const clvById = new Map(((board || {}).picks || {}).rows?.map(r => [r.id, r.clv]) || []);
     const pickers = !showSeason && !hasPlayoffs ? '' : `<div class="toolbar">${showSeason ? `<label class="sr" for="rs">Season</label><select id="rs" class="select" data-select="season">${[['current', curSeasonLabel], ...archive.seasons.filter(v => curSeasons.length !== 1 || String(v) !== String(curSeasons[0])).map(v => [String(v), String(v)]), ['all', 'All seasons']].map(([v, l]) => `<option value="${esc(v)}"${String(archive.selectedSeason) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
       ${hasPlayoffs ? `<label class="sr" for="rp">Stage</label><select id="rp" class="select" data-select="phase">${[['current', curPhaseLabel], ['regular', 'Regular season'], ['playoffs', 'Playoffs'], ['all', 'Full season']].filter(([v]) => curPhases.length !== 1 || v !== curPhases[0]).map(([v, l]) => `<option value="${v}"${archive.selectedPhase === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}</div>
@@ -304,6 +307,7 @@ button.cal-day { cursor: pointer; }
           <p class="eyebrow" style="margin:14px 0 6px">By kind</p>${tableOf('Kind', [['Researched plays', C.summaryOf(st.filter(p => !p.modelLean))], ['Model plays', C.summaryOf(st.filter(p => p.modelLean))], ['Fun tickets', C.summaryOf(counted.filter(p => C.isParlay(p) && !C.isLadder(p)))]])}
           <p class="small muted" style="margin-top:6px">Researched plays are backed by a checked news fact. Model plays go out on our number alone.</p>
           ${byWeek.length ? `<p class="eyebrow" style="margin:14px 0 6px">By week</p>${tableOf('Week', byWeek)}` : ''}</div></details>
+        <p class="small" style="margin-top:14px"><a href="#record/model">How our model did against the closing line ›</a> · <a href="#vegas">Vegas vs reality ›</a></p>
         ${archiveRows.length ? `<details class="more-box" data-box="archive" style="margin-top:12px"><summary>Season archive</summary><div><p class="small muted" style="margin-bottom:8px">Official posted results only. Personal tickets never enter these totals.</p><div class="table-wrap"><table class="t"><thead><tr><th>Season</th><th class="n">Best bets</th><th class="n">Fun tickets</th><th class="n">Climb steps</th></tr></thead><tbody>${archiveRows.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></div></details>` : ''}`;
     }
     if (tab === 'fun') {
@@ -318,11 +322,11 @@ button.cal-day { cursor: pointer; }
         ${section('Every fun ticket', `${search}${settled.length ? weeksOf(settled, p => receipt(p, clvById), 'fun') : '<p class="muted">No fun tickets match.</p>'}`)}`;
     }
     if (tab === 'climb') {
-      if (!FOOTBALL.includes(state.league) && state.league !== 'ALL') return `${top}${tabs}${empty(`No Climb for ${LEAGUE_NAME[state.league]}`, 'Switch to All sports to see the current Climb.', 'research')}`;
       const lad = C.theLadder(every);
       const acc = lad.accounting;
       const money = n => `$${(Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
-      const routeHtml = climbRoute ? `<section id="route" class="climb-route" aria-label="Current Climb route">
+      /* The route art shows posted steps only, so a new run with none yet skips the empty graphic. */
+      const routeHtml = climbRoute && (climbRoute.rows || []).some(row => row.kind === 'cashed' || row.kind === 'open') ? `<section id="route" class="climb-route" aria-label="Current Climb route">
         <img class="climb-route-art" src="${esc(climbRoute.image)}?v=${esc(String((today || {}).generatedAt || '').replace(/\W/g, ''))}" alt="Current Climb: posted steps and actual balances" loading="lazy">
         <h2>${climbRoute.fullRollover ? '$50 to $1K Climb' : 'Climb'} #${esc(climbRoute.run)}</h2>
         <p class="small muted">Posted steps and actual returns.</p>
@@ -335,7 +339,7 @@ button.cal-day { cursor: pointer; }
       return `${top}${tabs}${routeHtml}<div class="kpis"><div class="kpi"><small>Current climb</small><b class="num">#${esc(lad.run)} · step ${esc(lad.step)}</b><span>${money(lad.banked + lad.stake)} of $1,000</span></div><div class="kpi"><small>Steps</small><b class="num">${esc(acc.wins)}–${esc(acc.losses)}</b><span>won–lost</span></div><div class="kpi"><small>Banked so far</small><b class="num">${money(lad.saved)}</b><span>across every climb · stays banked after a miss</span></div><div class="kpi"><small>Best climb</small><b class="num">${money(lad.best)}</b><span>highest bank + ride</span></div>
         <div class="kpi"><small>Wagered</small><b class="num">${money(acc.wagered)}</b><span>returned ${money(acc.returned)}</span></div><div class="kpi"><small>Net</small><b class="num ${acc.net < 0 ? 'red' : 'green'}">${acc.net < 0 ? '−' : '+'}${money(Math.abs(acc.net))}</b><span>lifetime, in dollars</span></div></div>
         <div class="card" style="margin-top:14px"><p>${lad.fullRollover ? 'The full winning return rolls into the next step.' : 'This Climb banks 20% of each winning return and rolls the remaining 80% into the next step.'}</p>${lad.open ? `<p class="small" style="margin-top:6px">A step is open now. <a href="#today">See Today</a>.</p>` : '<p class="small muted" style="margin-top:6px">The next step hasn’t been posted.</p>'}</div>
-        ${section('Past steps', `<div class="receipts">${lad.history.slice().reverse().map(climbRow).join('') || '<p class="muted">No settled steps yet.</p>'}</div>`, '', `The Climb keeps its own run history and spans NFL and college legs, so it is shown whole; changing the season view does not change an active run.${lad.climbs.length ? ` Climbs finished: ${lad.climbs.length}.` : ''}`)}`;
+        ${section('Past steps', `<div class="receipts">${lad.history.slice().reverse().map(climbRow).join('') || '<p class="muted">No settled steps yet.</p>'}</div>`, '', `Every step of every climb, win or lose, in dollars.${lad.climbs.length ? ` Climbs finished: ${lad.climbs.length}.` : ''}`)}`;
     }
     if (tab === 'model') {
       if (!FOOTBALL.includes(state.league) && state.league !== 'ALL') return `${top}${tabs}${empty(`${LEAGUE_NAME[state.league]} is in research, not official picks yet`, `<a href="#record/trials">See its trial →</a> · <a href="#vegas/${esc(state.league)}">Vegas vs reality →</a>`, 'research')}`;
@@ -452,7 +456,7 @@ button.cal-day { cursor: pointer; }
   views.bonuses = async ({ stat } = {}) => {
     const { reports } = await get('app/contract-bonuses.json');
     const top = head('NFL', 'Contract Bonuses', 'Closest first by percentage of the season target reached. Amounts show what the listed milestone would add.',
-      '<a class="back" href="#more">← More</a>');
+      '<a class="back" href="#join">← Join &amp; tools</a>');
     const rows = reports.flatMap(report => report.bonuses.map(bonus => ({ ...bonus, report, progress: bonus.before / bonus.target })));
     if (!rows.length) return top + empty('No bonuses listed yet', 'Sourced NFL bonus snapshots will appear here.');
     const labels = [...new Set(rows.map(row => row.label))].sort();
@@ -478,23 +482,26 @@ button.cal-day { cursor: pointer; }
       }).join('')}</div>`;
   };
 
-  views.more = async () => `${head('More', 'Tools and help', '')}
-    ${moreGroup('New here', `<a href="#start"><span><b>Start here</b><br><span class="small muted">How to read a best bet in 30 seconds, plus the glossary</span></span><small>→</small></a>
-      <a href="https://discord.gg/ZnjubjsBPM" target="_blank" rel="noopener"><span><b>Free Kook'n Discord</b><br><span class="small muted">Picks, results, and slate discussion</span></span><small>↗</small></a>
-      <a href="https://x.com/keenkooks" target="_blank" rel="noopener"><span><b>Follow on X</b></span><small>@keenkooks ↗</small></a>`)}
-    ${moreGroup('Yours', `<a href="#saved"><span><b>Saved</b></span><small>${state.watchlist.length} saved →</small></a>
-      <a href="#ticket"><span><b>My ticket</b><br><span class="small muted">Save and compare legs</span></span><small>${state.ticket.length} legs →</small></a>`)}
-    ${moreGroup('Tools', `<a href="#first-quarter"><span><b>1Q Player Stats</b></span><small>→</small></a><a href="#bonuses"><span><b>Contract Bonuses</b><br><span class="small muted">Reported NFL incentives ranked by progress</span></span><small>→</small></a>
-      <a href="#arbs"><span><b>Arb calculator</b><br><span class="small muted">Exact two-book stake math</span></span><small>→</small></a>`)}
-    ${moreGroup('Help', `<a href="#feedback"><span><b>Feedback</b></span><small>→</small></a>`)}`;
+  views.join = async () => `${head('Join', 'Get every play first', 'Free. 21+ only. Entertainment only.')}
+    <div class="grid two join-cards"><div class="card join-card"><p class="eyebrow green">Free Kook'n Discord</p><h2>Plays land here first</h2><p class="small">Every posted play reaches Discord about 10–15 minutes before X, with its price, book and card. Results post there too.</p><p style="margin-top:12px"><a class="btn primary" href="https://discord.gg/ZnjubjsBPM" target="_blank" rel="noopener">Join the free Discord ↗</a></p></div>
+      <div class="card join-card"><p class="eyebrow green">On X</p><h2>@keenkooks</h2><p class="small">The daily card, the morning recap and the wins and losses as they settle.</p><p style="margin-top:12px"><a class="btn" href="https://x.com/keenkooks" target="_blank" rel="noopener">Follow @keenkooks ↗</a></p></div></div>
+    <div class="card" style="margin-top:14px"><p><b>How it works.</b> Every play is posted with the exact price and book before the game starts. Each one is graded at that posted price, win or lose, and stays on <a href="#record">Results</a>.</p></div>
+    ${moreGroup('Your tools', `<a href="#start"><span><b>How to read a play</b><br><span class="small muted">Thirty seconds, plus the glossary</span></span><small>→</small></a>
+      <a href="#saved"><span><b>Saved</b></span><small>${state.watchlist.length} saved →</small></a>
+      <a href="#ticket"><span><b>My ticket</b><br><span class="small muted">Save and compare legs</span></span><small>${state.ticket.length} legs →</small></a>
+      <a href="#first-quarter"><span><b>1Q player stats</b></span><small>→</small></a>
+      <a href="#bonuses"><span><b>Contract bonuses</b><br><span class="small muted">Reported NFL incentives ranked by progress</span></span><small>→</small></a>
+      <a href="#arbs"><span><b>Arb calculator</b><br><span class="small muted">Exact two-book stake math</span></span><small>→</small></a>
+      <a href="#feedback"><span><b>Feedback</b></span><small>→</small></a>`)}`;
+  views.more = async () => views.join();
   views.glossary = async () => views.start();
-  views.start = async () => `<a class="back" href="#more">← More</a>${head('Start here', 'How to read a best bet', 'Thirty seconds, then you know everything on the page.')}
+  views.start = async () => `<a class="back" href="#join">← Join &amp; tools</a>${head('Start here', 'How to read a best bet', 'Thirty seconds, then you know everything on the page.')}
     <div style="max-width:420px">${rail([{ id: 'example', kind: 'props', league: 'NFL', displayTitle: 'Player OVER 49.5 receiving yards', market: 'recYds', line: 49.5,
       direction: 'over', odds: -110, book: 'DraftKings', kickoff: '2099-09-13T17:00:00Z', status: 'active', cutoffOdds: -124,
       probabilityAtPublication: { chance: 0.56, breakEven: 0.524, calibrated: true }, ticketWhy: 'One saved reason for the play.', ticketBut: 'The first saved reason against it.' }], { sample: true })}</div>
       <div class="card" style="margin-top:24px"><ol style="margin:0;padding-left:18px;display:grid;gap:8px"><li><b>The price and book.</b> −110 at DraftKings is what we saw when we posted. Check your own book; prices move. The small line under it shows the latest price we saw and how far the play still holds.</li><li><b>My chance vs what the price needs.</b> I have it at 56.0%; −110 must win 52.4% of the time to avoid losing money. A best bet clears that bar.</li><li><b>Why and but.</b> One saved reason for the play and the first saved reason against it, never written on the page.</li><li><b>The play page.</b> Tap a ticket for the fair price, the chance gap and how we got the number.</li><li><b>Graded in public.</b> Settled plays go on the spike with a HIT, MISS or PUSH stamp. Every result stays on the Record.</li></ol></div>
     ${section('Two ways to use Kook\'n', `<div class="grid two"><div class="card"><p class="eyebrow green">The quick route</p><h3 style="margin-top:4px">Today’s plays</h3><p class="small" style="margin-top:4px">Open Today for the posted plays. Tap any slip for the full terms.</p><p style="margin-top:8px"><a class="btn small" href="#today">See Today →</a></p></div>
-      <div class="card"><p class="eyebrow green">Do your own research</p><h3 style="margin-top:4px">The research board</h3><p class="small" style="margin-top:4px">Sort lines by how far our chance is above what the price needs. Compare past results, matchups and defenses. Save players or lines for later.</p><p style="margin-top:8px"><a class="btn small" href="#research/lines">Open Research →</a></p></div></div>`)}
+      <div class="card"><p class="eyebrow green">Do your own research</p><h3 style="margin-top:4px">Players</h3><p class="small" style="margin-top:4px">Each player’s book line, recent games and hit rates at that exact number, for the NFL, college football, the NBA and college hoops. Save players or lines for later.</p><p style="margin-top:8px"><a class="btn small" href="#research/players">Open Players →</a></p></div></div>`)}
     ${section('Inside the free Discord', `<div class="card"><p><b>Plays & Results:</b> posted plays only. Best bets usually land here 10–15 minutes before X.</p><p style="margin-top:6px"><b>General chat:</b> games, questions and feedback. <b>Wins & Bad Beats:</b> wins and close misses.</p><p class="small muted" style="margin-top:6px">Research is not a best bet. A historical hit rate is not a promise. Check the exact line and price yourself.</p><p style="margin-top:10px"><a class="btn primary small" href="https://discord.gg/ZnjubjsBPM" target="_blank" rel="noopener">Join the Discord ↗</a></p></div>`)}
     ${section('Glossary', `<dl class="glossary card">
       <dt>Best Bet</dt><dd>An official straight on today’s card.</dd>
@@ -509,7 +516,7 @@ button.cal-day { cursor: pointer; }
       <dt>Old price</dt><dd>The price we posted is older than our freshness limit. The play still counts at the posted price; check your book for today's.</dd>
       <dt>Fun ticket</dt><dd>A longshot parlay at a smaller stake, tracked separately from the record.</dd>
       <dt>The Climb</dt><dd>A $50 to $1,000 challenge. The Climb page tracks each step and its return.</dd>
-      <dt>Trial</dt><dd>A new sport collecting evidence on paper. Not a best bet until the trial earns it.</dd></dl>`)}
+</dl>`)}
     <p class="small">Times are Eastern.</p>
     <p class="small">Analytics: Cloudflare's cookie-free counter. Nothing personal is collected.</p>
     <p class="small"><a href="#record">Every published result →</a> · <a href="#feedback">Give feedback →</a></p>`;
@@ -532,7 +539,7 @@ button.cal-day { cursor: pointer; }
     /* Spread rows carry their side in `side`; saved lines key on it so the two sides never match each other. */
     const sidedRows = rows.map(r => r.direction || !r.side ? r : { ...r, direction: r.side });
     const priceText = r => r && r.odds != null ? `${oddsText(r.odds)}${r.line != null ? ` at ${r.line}` : ''} ${bookLabel(r.book) || ''}`.trim() : '–';
-    return `<a class="back" href="#more">← More</a>${head('Saved', 'Your saved lines, players and games', 'Stored only in this browser. No account, no alerts. Up to 100.')}
+    return `<a class="back" href="#join">← Join &amp; tools</a>${head('Saved', 'Your saved lines, players and games', 'Stored only in this browser. No account, no alerts. Up to 100.')}
       ${state.watchlist.length ? `<div class="receipts">${state.watchlist.map(s => { const isPick = String(s.key || '').startsWith('pick:');
         const pick = isPick ? byId.get(s.pickId || String(s.key).slice(5)) : null;
         const pvm = pick ? pickVM(pick) : null;
@@ -549,7 +556,7 @@ button.cal-day { cursor: pointer; }
   views.ticket = async () => {
     const rows = await ticketRows();
     const st = state.stake;
-    return `<a class="back" href="#more">← More</a>${head('My ticket', 'A personal draft', 'It stays on this device. It is not a pick and never enters the record. Compare each line with our projection, then open your sportsbook. Prices are re-checked against the board every time you open it.')}
+    return `<a class="back" href="#join">← Join &amp; tools</a>${head('My ticket', 'A personal draft', 'It stays on this device. It is not a pick and never enters the record. Compare each line with our projection, then open your sportsbook. Prices are re-checked against the board every time you open it.')}
       ${rows.length ? `<div class="receipts">${rows.map((r, i) => `<div class="receipt" style="grid-template-columns:40px minmax(0,1fr) auto"><span class="r-mark ${r.missing || r.closed ? 'miss' : r.changed ? 'push' : 'open'}" aria-hidden="true">${i + 1}</span><div><b>${esc(niceTitle(r.title || r.player))}${r.unchecked ? '' : r.missing ? ' <span class="badge warn">Gone</span>' : r.started ? ' <span class="badge warn">Started</span>' : r.closed ? ' <span class="badge warn">Closed</span>' : r.changed ? ' <span class="badge warn">Price changed</span>' : ''}</b>
           <span>${esc(oddsText(r.odds))} ${esc(bookLabel(r.book) || '')} · ${esc(whenShort(r.kickoff))}${r.changed ? ` · was ${esc(oddsText(r.previous.odds))}${bookLabel(r.previous.book) !== bookLabel(r.book) ? ` ${esc(bookLabel(r.previous.book) || '')}` : ''}${Number(r.previous.line) !== Number(r.line) ? ` at ${esc(r.previous.line)}, now at ${esc(r.line)}` : ''}` : ''}${r.missing ? ' · no longer on the board' : ''}</span>${(() => {
             const c = C.compareTicketLeg ? C.compareTicketLeg(r) : null;
@@ -568,13 +575,14 @@ button.cal-day { cursor: pointer; }
   };
   views.arbs = async () => {
     const a = state.arb;
-    return `<a class="back" href="#more">← More</a>${head('Arb calculator', 'Two books, every outcome covered', 'Exact stake math, with the catches left in. Time-sensitive arb candidates go to the free Discord, never to this page. An arb candidate is never a best bet and never enters the record.')}
+    return `<a class="back" href="#join">← Join &amp; tools</a>${head('Arb calculator', 'Two books, every outcome covered', 'Exact stake math, with the catches left in. Time-sensitive arb candidates go to the free Discord, never to this page. An arb candidate is never a best bet and never enters the record.')}
       <div class="card"><div class="arb-form"><label>Side A American odds<input class="search" type="text" inputmode="text" pattern="[-+]?[0-9]*" autocomplete="off" value="${esc(a.first)}" data-arb="first"></label><label>Side B American odds<input class="search" type="text" inputmode="text" pattern="[-+]?[0-9]*" autocomplete="off" value="${esc(a.second)}" data-arb="second"></label><label>Total bankroll ($)<input class="search" type="number" min="0.01" step="0.01" inputmode="decimal" value="${esc(a.bankroll)}" data-arb="bankroll"></label></div>
       <div id="arb-summary" aria-live="polite">${arbSummary(arbFor(a))}</div></div>
       ${section('The rules', `<div class="card"><ol style="margin:0;padding-left:18px;display:grid;gap:8px"><li><b>Exact means exact.</b> Same event, market, period and line. A middle is not an arb.</li><li><b>Both bets must still exist.</b> A price can disappear before the second bet is accepted.</li><li><b>Settlement rules must match.</b> Voids, limits, account restrictions and different house rules can break the math.</li><li><b>No bets placed for you.</b> Kook'n never touches a sportsbook account or places a bet.</li></ol></div>`)}
       <div class="card on-felt"><p class="small"><b>Entertainment and calculation only.</b> This calculator does not know whether either price is available to you. Verify the exact event, market, line, period, price, limits and settlement rules in both apps before doing anything.</p></div>`;
   };
-  views.lab = async () => views.record({ tab: 'trials' });
+  views.lab = async () => views.record({ tab: 'official' });
+  views.climb = async route => views.record({ ...(route || {}), tab: 'climb', standalone: true });
   /* Keep old bookmarks working without publishing private timing and health pages. */
   views.pickNotes = (pick, showNotes, why, tape, prose) => {
     const host = (url, i) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (_) { return `Source ${i + 1}`; } };
@@ -593,7 +601,7 @@ button.cal-day { cursor: pointer; }
 
   views.schedule = async () => views.more();
   views.status = async () => views.more();
-  views.feedback = async () => `<a class="back" href="#more">← More</a>${head('Feedback', 'What helped, what got in the way', 'Your note stays here until you copy and send it privately on Discord.')}
+  views.feedback = async () => `<a class="back" href="#join">← Join &amp; tools</a>${head('Feedback', 'What helped, what got in the way', 'Your note stays here until you copy and send it privately on Discord.')}
     <div class="card"><div class="arb-form"><label>Area<select id="fb-area" class="select"><option>Today / best bets</option><option>Research</option><option>Games / scores</option><option>Record</option><option>Saved / ticket</option><option>Discord</option><option>Something else</option></select></label>
       <label>Experience<select id="fb-rating" class="select"><option>Useful</option><option>Confusing</option><option>Something broke</option><option>Feature idea</option></select></label></div>
       <label class="sr" for="fb">Your feedback</label><textarea id="fb" class="search" rows="5" maxlength="1200" style="min-height:120px;margin-top:10px" placeholder="What were you trying to do?"></textarea>

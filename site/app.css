@@ -792,3 +792,15 @@ details.filters > .toolbar { margin-top: 4px; }
 .kt-quarter-log { table-layout: fixed; }
 .kt-quarter-log th:first-child { width: 40%; }
 .kt-quarter-log th:not(:first-child) { width: 30%; }
+/* Today (owner, Nov 30): the card, then every game, then results. */
+.kt-lede + .kitchen-orders { margin-top: 14px; }
+.kt-climb-line a { display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--felt); color: var(--chalk); }
+.kt-climb-line a:hover { text-decoration: none; border-color: var(--line-strong); }
+.kt-climb-line b { flex: none; font: 700 16px/1.2 var(--font-body); }
+.kt-climb-line span { min-width: 0; color: var(--dim); font-size: 14px; }
+.kt-climb-line .go { margin-left: auto; color: var(--kookd); font-weight: 700; }
+.kt-game-league + .kt-game-league { margin-top: 16px; }
+.kt-game-league-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
+.kt-game-league-h b { font: 700 16px/1.2 var(--font-body); }
+.kt-game-league-h span { color: var(--dim); font-size: 14px; }
+.join-card h2 { margin: 4px 0 6px; font: 700 22px/1.15 var(--font-body); }

@@ -377,6 +377,15 @@ class PickTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertIsNone(build_site.original_x_post([dict(original, **changes)], now))
 
+    def test_pulled_from_x_marks_only_a_sent_post_the_owner_deleted(self):
+        sent = {'kind': 'buffer:nba-trial', 'sentAt': '2026-11-30T15:05:10Z', 'deletedBy': 'owner',
+                'deletedAt': '2026-11-30T17:40:20Z'}
+        self.assertTrue(build_site.pulled_from_x([sent]))
+        # A queued post deleted before it went out was never on X; other deletions are not the owner's call.
+        self.assertFalse(build_site.pulled_from_x([dict(sent, sentAt=None)]))
+        self.assertFalse(build_site.pulled_from_x([dict(sent, deletedBy='buffer')]))
+        self.assertFalse(build_site.pulled_from_x([]))
+
     def test_nba_results_require_real_delivery_and_keep_original_terms(self):
         import tempfile
         from unittest import mock

@@ -174,6 +174,8 @@ test('delivery status distinguishes sent, queued, overdue, cancelled and unknown
   assert.match(C.deliveryText({delivery:{xDue:'2026-10-02T15:50:00Z'}}, now), /Posted here first · X to follow/);
   assert.equal(C.deliveryText({delivery:{cancelled:true}}, now), '');
   assert.equal(C.deliveryText({delivery:{failed:true}}, now), '');
+  assert.equal(C.deliveryText({delivery:{discordAt:'2026-10-02T15:45:00Z',xAt:'2026-10-02T15:50:00Z',pulledFromX:true}}, now).split(' · ').slice(-2).join(' · '), 'Pulled from X · still graded',
+    'an X post the owner deleted is noted; the play stays graded');
   assert.match(C.deliveryText({}, now), /Posted here first · X to follow/);
   assert.equal(C.deliveryText({result:'win'}, now), '');
 });

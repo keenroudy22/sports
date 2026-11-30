@@ -82,7 +82,8 @@ test('the research board admits only current open priced rows before kickoff', (
   const base = { state: 'open', odds: -110, book: 'FanDuel', kickoff: '2026-10-07T00:00:00Z' };
   assert.equal(M.onBoard(base, now), true);
   for (const row of [{ ...base, state: 'closed' }, { ...base, odds: null }, { ...base, book: null }, { ...base, kickoff: '2026-10-06T19:00:00Z' }]) assert.ok(!M.onBoard(row, now));
-  assert.match(source, /onBoard\(vm, now\) && current\(vm\)/, 'Today and Research retain the four-hour current-quote filter');
+  assert.match(source, /filter\(vm => onBoard\(vm, now\) && inLeague\(vm\)\)/, 'Research admits only open priced rows before kickoff');
+  assert.match(source, /const current = rows\.filter\(vm => vm\.age\.kind === 'fresh' \|\| vm\.age\.kind === 'aging'\)/, 'Research retains the four-hour current-quote filter');
 });
 
 test('best price compares books at the exact same line only', () => {

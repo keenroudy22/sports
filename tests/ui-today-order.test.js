@@ -6,26 +6,20 @@ const app = fs.readFileSync(new URL('../site/app.js', import.meta.url), 'utf8');
 const css = fs.readFileSync(new URL('../site/app.css', import.meta.url), 'utf8');
 const body = (start, end) => { const a = app.indexOf(start), b = app.indexOf(end, a); assert.ok(a >= 0 && b > a, start); return app.slice(a, b); };
 
-test('Today leads with decisions and Kook vs. Book, then groups lower-priority research under one fold', () => {
+test('Today leads with the card, then every game, then results; stale research sections are gone (owner, Nov 30)', () => {
   const view = body('VIEWS.today = async', '/* ---------- a single best bet');
-  const extra = view.slice(view.indexOf('const extraToday = ['), view.indexOf('const rest2 = ['));
-  const atExtra = s => { const i = extra.indexOf(s); assert.ok(i >= 0, s); return i; };
-  const extraOrder = ['prepList(', "ktSec('upsets'", "ktSec('pulled'", "ktSec('off-card'", 'COMMUNITY', "ktSec('sports'"].map(atExtra);
-  assert.deepEqual(extraOrder, extraOrder.slice().sort((a, b) => a - b), 'Prep, underdogs, closed plays, community and sports stay in a predictable order');
-  const rest = view.slice(view.indexOf('const rest2 = ['));
-  const at = s => { const i = rest.indexOf(s); assert.ok(i >= 0, s); return i; };
-  const order = ['leftovers(', "ktSec('games'", 'nbaSummary', "ktSec('fun'", 'class="today-more"'].map(at);
-  assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'Results, games, NBA and fun precede the secondary fold');
-  assert.match(view, /<details class="today-more"><summary>More today<\/summary>/);
-  assert.doesNotMatch(view, /kt-fold|foldRow/);
+  const results = view.slice(view.indexOf('const results = ['));
+  const at = s => { const i = results.indexOf(s); assert.ok(i >= 0, s); return i; };
+  const order = ['leftovers(', "ktSec('pulled'", "ktSec('off-card'", "ktSec('fun'", 'proof, COMMUNITY'].map(at);
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'the last game day, pulled and off-card plays, other tickets, the season line, then Discord');
+  assert.match(view, /<div>\$\{gameList\}\$\{results\}<\/div><\/div>`/, 'every game precedes the results column');
+  for (const gone of ['prepList(', "ktSec('upsets'", "ktSec('sports'", 'today-more', 'kvb.home', 'favoriteLook(', 'morningBrief', "maybe('sports.json')"])
+    assert.ok(!view.includes(gone), `${gone} left Today`);
   const top = body('const todayTop =', 'const firstPaint =');
   const t = s => { const i = top.indexOf(s); assert.ok(i >= 0, s); return i; };
-  assert.ok(t('${postedSummary || (currentBets.length') < t('rail(currentBets')
-    && t('rail(currentBets') < t('${market}')
-    && t('${market}') < t('<nav class="today-tools"')
-    && t('<nav class="today-tools"') < t('${climbStub(climb, past)}') && t('${climbStub(climb, past)}') < t('${proof}')
-    && t('${proof}') < t('${nextSlate}') && t('${nextSlate}') < t('rail(later,'),
-  'all current best bets lead, followed by Kook vs. Book, research shortcuts, Climb, season line, then explicitly labeled off-day prep');
+  const card = ["kitchenGroup('chef'", '${postedSummary || (currentBets.length', "kitchenGroup('double'", "kitchenGroup('parlays'", 'climbBlock(climb, ladder)', 'rail(later,'].map(t);
+  assert.deepEqual(card, card.slice().sort((a, b) => a - b), "Chef's Pick, straights, Daily Double, parlays, the Climb, then explicitly labeled later plays");
+  assert.doesNotMatch(top, /today-tools|\$\{market\}|\$\{favorite\}/);
 });
 
 test('Off the card is the line-moved state only: its own visible section, never on the rail', () => {

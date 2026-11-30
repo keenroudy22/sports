@@ -117,10 +117,9 @@ test('a temporary record payload miss keeps the last complete record in memory',
 test('replacement UI keeps the owner-mandated wording and shared labels', () => {
   for (const wording of [
     'not posted yet',
-    'Past steps',
     'about 10–15 minutes before X',
-    'Covering does not mean winning outright',
   ]) assert.ok(source.includes(wording), wording);
+  assert.ok(moreSource.includes("section('Past steps'"), 'every completed Climb step stays on the Climb page');
   assert.match(source, /C\.deliveryText\(pick\)/);
   assert.match(source, /C\.quoteStatus\(/);
 });
@@ -183,16 +182,14 @@ test('game prop tables become scan cards on phones without losing exact stat lin
   assert.match(footballSource, /PRIMARY_POSITION_PROJ/);
 });
 
-test('mobile navigation leads with bettor tasks instead of internal research categories', () => {
-  assert.match(source, /\['research', 'Props'\]/);
-  assert.match(source, /\['record', 'Results'\]/);
-  assert.match(source, /Prop finder<\/b><small>Line · Kook’n · L5\/L10/);
-  assert.match(source, /First quarter<\/b><small>1Q history & matchups/);
+test('navigation is five destinations: Today, Results, Climb, Players, Join', () => {
+  assert.match(source, /const TABS = \[\['today', 'Today'\], \['record', 'Results'\], \['climb', 'Climb'\], \['players', 'Players'\], \['join', 'Join'\]\];/);
+  assert.match(source, /const tabHref = key => key === 'players' \? propsHref\(state\.league\) : `#\$\{key\}`;/);
+  assert.doesNotMatch(source, /class="today-tools"/, 'Today no longer repeats a research shortcut row');
   assert.match(source, /class="research-quick"/);
   assert.match(source, /'Player prop board'/);
   assert.match(source, /'Player stats'/);
   assert.match(source, /'Position vs\. defense'/);
-  assert.ok(source.indexOf('${proof}${spotlight}') > -1, 'the current NFL matchup appears before secondary Today sections');
   const research = fs.readFileSync('site/research.css', 'utf8');
   assert.match(research, /\.research-quick \{ display: grid; grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   assert.match(research, /@media \(max-width: 520px\)[\s\S]*\.research-quick \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
