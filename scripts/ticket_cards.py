@@ -25,10 +25,10 @@ def frame(card, panel_colors, glow, perf, bottom, inner, breakout=''):
     kit.footer(card)
 
 
-def stake_stub(card, y, units):
-    label = 'RISK'
-    lw = width(label, 44, tracking=1)
-    return card.text(X1, y, label, 44, INK_SOFT, tracking=1) + card.text(X1 + lw + 18, y + 2, f'{units:g}u', 62, INK)
+def stake_stub(card, y, units, big=False):
+    label, ls, us = 'RISK', (52 if big else 44), (84 if big else 62)
+    lw = width(label, ls, tracking=1)
+    return card.text(X1, y, label, ls, INK_SOFT, tracking=1) + card.text(X1 + lw + 20, y + 2, f'{units:g}u', us, INK)
 
 
 def bet_line(card, side_line, units, baseline, max_size=204, floor=120):
@@ -112,6 +112,7 @@ def meta_block(card, p, cy):
 
 # ---------------------------------------------------------------------------- straight plays
 NO_WHY_FROM = '2026-11-30T19:20:00Z'   # owner: keep the why in the caption, never on the card (it got cut off)
+PERF_MIN = 1100                          # the stub's perforation never rises above this
 
 
 def play_card(p):
@@ -182,12 +183,15 @@ def play_card(p):
     units = kit.STAT_UNITS.get(p.get('market'), ())
     if p.get('side_short') and width(side_line, 120) > X2 - X1:
         side_line = p['side_short']          # spread: 'CENTRAL MICHIGAN +13.5' -> 'CMU +13.5'
-    base = panel_bottom + 34 + round(204 * CAP)
+    # Without a WHY row (owner, Nov 30) the printed rows share the freed height evenly instead of leaving a hole
+    # above the stub: a third before the bet line, a third before the price, a third left above the perforation.
+    spare = 0 if why else max(0, (PERF_MIN - 44) - (panel_bottom + 34 + round(204 * CAP) + 36 + 108))
+    base = panel_bottom + 34 + round(204 * CAP) + spare // 3
     b, bet_size = bet_line(card, side_line, units, base)
     inner += b
-    y = base + 36
+    y = base + 36 + spare // 6
     inner += kit.dashed(X1, X2, y)
-    y += 108
+    y += 108 + spare // 6
     pr, book = kit.price(p['odds']), p['book'].upper()
     inner += (card.text(X1 - 2, y, pr, 116, INK) + card.text(X2, y, book, 62, INK, anchor='end')
               + kit.dots(X1 + width(pr, 116) + 22, X2 - width(book, 62) - 22, y - 4))
@@ -196,9 +200,9 @@ def play_card(p):
         wb, n = why_block(card, y, p['reason'])
         inner += wb
         y += 56 * (n - 1)
-    perf = max(1100, y + 44)
+    perf = max(PERF_MIN, y + 44)
     bottom = 1196
-    inner += stake_stub(card, perf + 64, float(p.get('units', 1)))
+    inner += stake_stub(card, perf + (70 if not why else 64), float(p.get('units', 1)), big=not why)
     if ORDER_UP and p.get('seriesLabel') != 'NBA TRIAL PREVIEW':
         inner += kit.order_up(card, X2, perf + 48)
     elif p.get('seriesLabel') == 'NBA TRIAL PREVIEW':
