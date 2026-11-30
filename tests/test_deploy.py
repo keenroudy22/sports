@@ -76,6 +76,18 @@ class ReleaseIntegrationTests(unittest.TestCase):
         self.assertEqual((self.prod/'capture').read_text(), 'official final')
         self.assertEqual((self.prod/'code').read_text(), 'tested code')
 
+    def test_holding_the_run_lock_keeps_the_desk_out_for_one_full_gate_run(self):
+        def check(dev):
+            with (self.root/'run.lock').open('a') as handle:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.verified.append(deployment_lock.head(dev))
+        result = self.release(verify=check, hold_run_lock=True)
+        self.assertEqual((result['attempts'], len(self.verified)), (1, 1))
+        self.assertEqual(self.promoted, self.verified)
+        with (self.root/'run.lock').open('a') as handle:      # released afterwards
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
     def test_candidate_writer_requires_reverification(self):
         def check(dev):
             self.verify(dev)

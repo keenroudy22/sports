@@ -314,6 +314,9 @@ Handy commands (from `~/Projects/sports`):
    may fast-forward production and push. A failed gate stops promotion and preserves
    evidence; diagnose bounded causes before retrying. Do not substitute an ad hoc
    `/tmp` executor or the runtime ticket-release suite for these deployment gates.
+   On a busy day the desk can commit faster than the gates finish and all three attempts race; then rerun with
+   `--hold-run-lock`, which keeps the run lock for one full gate run (about 25 minutes, desk runs wait) so the
+   tested heads cannot move. Every gate still runs.
    The returned `pushed-needs-hosted-live` receipt is not a successful deployment.
    If production contains stopped-run captures, inspect and preserve them using
    the existing capture/immutable-store recovery before retrying; never discard data.

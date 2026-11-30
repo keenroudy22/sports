@@ -4,6 +4,7 @@ Run from sports-dev after committing reviewed changes. This does not confirm
 hosted publication or live mobile rendering; those remain required afterwards.
 """
 import argparse
+import contextlib
 import json
 import os
 from datetime import datetime, timedelta
@@ -86,14 +87,28 @@ def promote(production, tested_candidate):
 
 
 def release(production, candidate, locks, *, attempts=3, synchronize=synchronize,
-            verify=verify, promote=promote):
+            verify=verify, promote=promote, hold_run_lock=False):
+    """Verify and promote. hold_run_lock keeps the desk's run lock for the whole release.
+
+    The default releases the run lock while the gates run, so desk runs continue; on a busy
+    morning the desk can advance production faster than the gates finish and every attempt
+    races. hold_run_lock pauses desk runs for one gate run (about 25 minutes) instead, so the
+    tested heads cannot move. Every gate still runs; nothing is skipped.
+    """
     production, candidate, locks = Path(production), Path(candidate), Path(locks)
     if not 1 <= attempts <= 3:
         raise ValueError('Release requires one to three bounded attempts')
-    with deployment_lock.bounded_lock(locks/'release.lock'):
+    held = (deployment_lock.bounded_lock(locks/'run.lock', timeout=RUN_LOCK_WAIT_SECONDS)
+            if hold_run_lock else contextlib.nullcontext())
+
+    def run_lock():
+        return contextlib.nullcontext() if hold_run_lock else deployment_lock.bounded_lock(
+            locks/'run.lock', timeout=RUN_LOCK_WAIT_SECONDS)
+
+    with deployment_lock.bounded_lock(locks/'release.lock'), held:
         for attempt in range(attempts):
             # A full game-day run has held this lock for over 25 minutes.
-            with deployment_lock.bounded_lock(locks/'run.lock', timeout=RUN_LOCK_WAIT_SECONDS):
+            with run_lock():
                 clean(production)
                 clean(candidate)
                 synchronize(production, candidate)
@@ -102,7 +117,7 @@ def release(production, candidate, locks, *, attempts=3, synchronize=synchronize
                 tested_base = deployment_lock.head(production)
                 tested_candidate = deployment_lock.head(candidate)
             verify(candidate)
-            with deployment_lock.bounded_lock(locks/'run.lock', timeout=RUN_LOCK_WAIT_SECONDS):
+            with run_lock():
                 clean(production)
                 clean(candidate)
                 if (deployment_lock.head(production) != tested_base or
@@ -130,5 +145,7 @@ if __name__ == '__main__':
     parser.add_argument('--production', type=Path, default=Path('/Users/keen/Projects/sports'))
     parser.add_argument('--candidate', type=Path, default=ROOT)
     parser.add_argument('--locks', type=Path, default=Path('/Users/keen/.config/keenroudy'))
+    parser.add_argument('--hold-run-lock', action='store_true',
+                        help='hold the desk run lock for the whole release so busy-day commits cannot race it')
     args = parser.parse_args()
-    release(args.production, args.candidate, args.locks)
+    release(args.production, args.candidate, args.locks, hold_run_lock=args.hold_run_lock)
