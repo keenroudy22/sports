@@ -40,10 +40,10 @@ How the public record counts does not change. Status here is updated as each ite
 | ID | Item | Status |
 |---|---|---|
 | S1 | Today rebuilt as four short lists: Best Bets, Most Likely, Best Value, What Changed. Each row: player, line, best book and price, fair price, value, factor chips | Planned |
-| S2 | Book Disagreement board: lines where DraftKings, FanDuel and Kalshi disagree | Planned |
+| S2 | Book Disagreement board: lines where DraftKings, FanDuel and Kalshi disagree | Built Nov 30: Players › Best price (`#research/prices`) lists player lines where DraftKings and FanDuel differ by a full line or at least 2 points of break-even chance (NFL, CFB, NBA), with the easier/better book for each side. Kalshi waits on its terms review |
 | S3 | News to line tracker: injury news and whether each affected line has moved yet | Planned |
 | S4 | Weather board for outdoor football | Planned |
-| S5 | Proof page: every pick against the closing price, by market, wins and losses | Planned |
+| S5 | Proof page: every pick against the closing price, by market, wins and losses | Started Nov 30: Results shows "Did the market move our way?" by sport (football: posted line vs the last comparable line; NBA: the last stored same-book price before tip, at least 30 minutes after posting, `market_move`). A true close needs captures nearer the start |
 | S6 | Trim views nobody uses; fast and readable at phone width | Built Nov 30 (site cleanup): five destinations (Today, Results, Climb, Players, Join) with every old link redirected; Today shows the card in order (Chef's Pick, straights, Daily Double, parlays, Climb), then every game, then results; the stale Prep List, Underdog watch, Kook vs. Book, research shortcuts, More sports, Trials tab and retired NBA research cards are gone |
 
 ## 4. Posts and growth (alongside, target Sunday, Dec 6)
