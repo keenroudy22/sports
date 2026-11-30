@@ -377,6 +377,22 @@ class PickTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertIsNone(build_site.original_x_post([dict(original, **changes)], now))
 
+    def test_hoops_model_check_counts_the_side_and_total_against_the_close(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'data' / 'model').mkdir(parents=True)
+            rows = [  # model likes home by more than the line: home covers (win), home fails (loss)
+                {'season': 2025, 'margin': 8, 'closeMargin': 5, 'actualMargin': 9, 'total': 210, 'closeTotal': 220, 'actualTotal': 230},
+                {'season': 2026, 'margin': 8, 'closeMargin': 5, 'actualMargin': 2, 'total': 230, 'closeTotal': 220, 'actualTotal': 231},
+                {'season': 2026, 'margin': 5.2, 'closeMargin': 5, 'actualMargin': 20, 'total': None, 'closeTotal': 220, 'actualTotal': 200},
+                {'season': 2026, 'margin': -3, 'closeMargin': 5, 'actualMargin': 5, 'total': 220, 'closeTotal': 220, 'actualTotal': 230}]
+            (root / 'data' / 'model' / 'hoops-backtest-nba.json').write_text(json.dumps({'rows': rows}))
+            self.assertEqual(build_site.hoops_model_check('NBA', root),
+                             {'basis': 'replayed', 'seasons': [2025, 2026], 'side': [1, 1], 'total': [1, 1]},
+                             'under half a point of disagreement and pushes are not counted')
+            self.assertIsNone(build_site.hoops_model_check('CBB', root))
+
     def test_nba_results_require_real_delivery_and_keep_original_terms(self):
         import tempfile
         from unittest import mock

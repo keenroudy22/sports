@@ -101,9 +101,11 @@ test('Favorite Lines ranks a posted Chef’s Pick and one current priced lean pe
   assert.equal(route.tab, 'favorites');
   const html = unesc(await factory(ctx).games(route));
   assert.deepEqual([...html.matchAll(/href="#game\/(CFB-\d+)"/g)].map(match => match[1]).filter((id, i, ids) => ids.indexOf(id) === i),
-    ['CFB-63', 'CFB-61', 'CFB-60', 'CFB-62', 'CFB-64']);
+    ['CFB-63', 'CFB-60', 'CFB-61', 'CFB-62', 'CFB-64'], 'the posted Chef’s Pick first, then every other game by start time');
   assert.match(html, /href="#pick\/CFB-chef"><b>Chef game -3/);
-  assert.match(html, /Best Bets come first/);
+  assert.match(html, /Our posted plays come first, numbered/);
+  assert.equal([...html.matchAll(/<span class="slate-rank">(\d*)<\/span>/g)].map(m => m[1]).join(','), '1,,,,', 'only posted plays carry a rank');
+  assert.match(html, /<a class="plain-link" href="#game\/CFB-61"><b>Strongest research<\/b><\/a><small class="">Our number’s side · not a pick/);
   assert.match(html, /Previous line closed/);
   assert.match(html, /No fresh line/);
   assert.match(html, /Kook’n total 56\.0/);
@@ -128,15 +130,17 @@ test('All model reviews rank qualifying props first and expose exact prices acro
   const route = api.model.resolve(`#games/favorites?sport=CFB&date=${day}&view=review`);
   assert.equal(route.review, true);
   const html = unesc(await factory(ctx).games(route));
-  assert.ok(html.indexOf('Favorite player') < html.indexOf('Comparison player'));
-  assert.match(html, /2 reviewed · 1 favorites/);
+  assert.ok(html.indexOf('Comparison player') < html.indexOf('Favorite player'), 'start time, then name: a bigger model edge is not a rank');
+  assert.match(html, /2 lines reviewed/);
+  assert.match(html, /Comparison · not a pick/);
+  assert.doesNotMatch(html, /Research favorite|favorites<\/p>/);
   assert.match(html, /FanDuel 5.5 \(\+120\)/);
   assert.doesNotMatch(html, /Stale player/);
   const bookRoute = api.model.resolve(`#games/favorites?sport=CFB&date=${day}&view=review&book=fanduel`);
   const filtered = unesc(await factory(ctx).games(bookRoute));
   assert.match(filtered, /Favorite player over 5.5 receptions/);
   assert.match(filtered, /\+120 · FanDuel/);
-  assert.match(filtered, /2 reviewed · 0 favorites/);
+  assert.match(filtered, /2 lines reviewed/);
   assert.doesNotMatch(filtered, /-110 · DraftKings|Research favorite/);
 });
 
@@ -162,7 +166,7 @@ test('Favorite Lines shows a separate verified prop without replacing the game l
   const html = unesc(await factory(ctx).games({ tab: 'favorites', league: 'CFB' }));
   assert.match(html, /Home -6/);
   assert.match(html, /Starting back over 60.5 rushing yards/);
-  assert.match(html, /Player prop · Research lean · -110 · DraftKings/);
+  assert.match(html, /Player prop · our number’s side, not a pick · -110 · DraftKings/);
   assert.doesNotMatch(html, /Held player|Stale player|Comparison player/);
 });
 
@@ -188,7 +192,8 @@ test('Favorite Lines uses the priced side in basketball and respects roster hold
   assert.match(html, /Lineup check pending/);
   assert.match(html, /Example Player over 12.5 points/);
   assert.doesNotMatch(html, /Held Player/);
-  assert.match(html, /Team-rating lean/);
+  assert.match(html, /Our number’s side · not a pick/);
+  assert.doesNotMatch(html, /Team-rating lean|Research lean/);
   assert.match(html, /No fresh line/);
   assert.doesNotMatch(html, /Over 145|Over 150|-102 · DraftKings/);
 });
@@ -208,19 +213,39 @@ test('Favorite Lines opens every sport by default and preserves the selected Eas
   const html = unesc(await views.games(api.model.resolve('#games/favorites?view=matchups')));
   assert.equal(ctx.state.league, 'ALL');
   assert.match(html, new RegExp(`id="favorite-date" data-favorite-date value="${day}"`));
-  assert.equal(asked.length, 9);
+  assert.deepEqual(asked.map(([sport]) => sport), ['NFL', 'NBA', 'CFB', 'CBB'], 'the four sports with lines and a model');
   assert.ok(asked.every(([, date]) => date === day));
-  assert.match(html, /favorite-WNBA/);
-  assert.match(html, /Rangers at Hurricanes/);
-  assert.match(html, /No ranked line/);
+  assert.doesNotMatch(html, /favorite-WNBA|favorite-NHL|Rangers at Hurricanes|No ranked line/, 'scores-only sports are not listed');
 
   const route = api.model.resolve(`#games/favorites?sport=NHL&date=${day}&view=matchups`);
   assert.equal(route.day, day);
   assert.equal(api.model.resolve('#games/favorites?date=2026-02-31').day, undefined);
-  const hockeyOnly = unesc(await views.games(route));
-  assert.match(hockeyOnly, new RegExp(`#games/favorites\\?sport=NBA&amp;date=${day}`));
-  assert.match(hockeyOnly, new RegExp(`#games/live\\?sport=NHL&amp;date=${day}`));
-  assert.doesNotMatch(hockeyOnly, /aria-labelledby="favorite-NFL"/);
+  const oldLink = unesc(await views.games(route));
+  assert.match(oldLink, new RegExp(`#games/favorites\\?sport=NBA&amp;date=${day}`), 'an old scores-only link opens every sport');
+  assert.match(oldLink, /aria-labelledby="favorite-NFL"/);
+});
+
+test('Favorite Lines prints each model\'s real record against the closing line, from published counts only', async () => {
+  const { api, factory } = loadBrowserApi();
+  const tip = kickoff(12), day = C.dayOf(tip), observedAt = new Date(Date.now() - 120000).toISOString();
+  const spread = { book: 'DraftKings', observedAt, homeLine: -5, awayLine: 5, homeOdds: -110, awayOdds: -110 };
+  const hoops = id => ({ id, kickoff: tip, status: 'scheduled', spreadQuote: spread, projection: { margin: 1, total: 220 },
+    teams: { home: { name: 'Home', shortName: 'Home' }, away: { name: 'Away', shortName: 'Away' } }, rosterContext: { holds: [], reportedAt: observedAt } });
+  const nba = { games: [hoops('NBA-70')], modelCheck: { basis: 'replayed', seasons: [2025, 2026], side: [1138, 1193], total: [1209, 1220] } };
+  const cbb = { games: [hoops('CBB-71')], modelCheck: { basis: 'replayed', seasons: [2025, 2026], side: [4943, 4971], total: [5125, 5203] } };
+  const matchup = game('CFB-72', team('1', 'HOME', 'Home Team', 2, 3), team('2', 'AWAY', 'Away Team', 4, 5), -6, 50, 9, 56);
+  const today = { games: [{ ...matchup, kickoff: tip }], picks: [], model: { live: [
+    { league: 'CFB', model: 'v2.0', season: 2026, summary: { side: [128, 128, 3], ou: [127, 132, 0] } },
+    { league: 'CFB', model: 'v2.1', season: 2026, summary: { side: [214, 222, 7], ou: [205, 236, 0] } }] } };
+  const ctx = contextFor(api, today.games, { etDay: () => day, get: async () => today,
+    maybe: async path => ({ 'app/nba.json': nba, 'app/cbb.json': cbb }[path] || null) });
+  const html = unesc(await factory(ctx).games(api.model.resolve('#games/favorites?view=matchups')));
+  assert.match(html, /This season, before kickoff, our number \(model v2\.1\) picked the right side of the closing spread 214 of 436 \(49\.1%\) and the total 205 of 441 \(46\.5%\)\. A bet at −110 needs 52\.4%, so these lines are listed by start time, not ranked\./,
+    'the current model, this season, pushes excluded');
+  assert.match(html, /Replayed over the 2025–26 seasons, our number picked the right side of the closing spread 1,138 of 2,331 \(48\.8%\) and the total 1,209 of 2,429 \(49\.8%\)/);
+  assert.match(html, /closing spread 4,943 of 9,914 \(49\.9%\)\. A bet/, 'college hoops shows its side record only');
+  const edges = unesc(await factory(ctx).basketballEdges('NBA', {}));
+  assert.match(edges, /a bigger gap has not meant a better line\./, 'Edges keeps its gap order and says what the gap has been worth');
 });
 
 test('Favorite Lines keeps actual posted prices on earlier dates without recreating old leans', async () => {

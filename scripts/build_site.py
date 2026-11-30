@@ -2638,6 +2638,7 @@ def build(now=None):
     import cbb_picks
     cbb['picks'] = cbb_picks.payload(delivered=cbb_public)
     cbb_sheets, cbb['sheets'] = cbb_today.exports(cbb)
+    cbb['modelCheck'] = hoops_model_check('CBB')
     write(OUT / 'cbb.json', cbb)
     for filename, svg in cbb_sheets.items():
         (OUT / filename).write_text(svg, encoding='utf-8')
@@ -2654,6 +2655,7 @@ def build(now=None):
         'generatedAt': nba['generatedAt'], 'rows': nba['playerProps']['rows'],
     })
     nba_overview['matchupPropEvents'] = list(nba_matchup_props)
+    nba_overview['modelCheck'] = hoops_model_check('NBA')
     draft_games = {row.get('gameId') for row in lines}
     draft_games.update(f"NBA-{row['eventId']}" for row in nba_props.get('rows', []) if row.get('eventId'))
     line_index['matchups'] = {g['id']: label for g in (*cards, *nba_overview['games'])
@@ -2740,6 +2742,29 @@ def original_x_post(attempts, now):
     if matches:
         return f'https://x.com/keenkooks/status/{min(matches)[1]}'
     return None
+
+
+def hoops_model_check(league, root=ROOT):
+    """How the basketball model's side and total did against the closing line whenever it disagreed by at least half
+    a point, replayed over past seasons (data/model/hoops-backtest-<league>.json). Shown to readers as evidence beside
+    the model's numbers; it is a count of results, never a probability."""
+    rows = read(root / 'data' / 'model' / f'hoops-backtest-{league.lower()}.json', {}).get('rows') or []
+    check = {}
+    for name, model, close, actual in (('side', 'margin', 'closeMargin', 'actualMargin'),
+                                       ('total', 'total', 'closeTotal', 'actualTotal')):
+        won = lost = 0
+        for row in rows:
+            values = (row.get(model), row.get(close), row.get(actual))
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values):
+                continue
+            mine, line, final = values
+            if abs(mine - line) < 0.5:
+                continue
+            result = (final - line) * (1 if mine > line else -1)
+            won, lost = won + (result > 0), lost + (result < 0)
+        check[name] = [won, lost]
+    seasons = sorted({row['season'] for row in rows if isinstance(row.get('season'), int)})
+    return {'basis': 'replayed', 'seasons': seasons, **check} if seasons and sum(check['side']) else None
 
 
 def public_delivery(entry):

@@ -252,7 +252,8 @@
   };
 
   const RANKED_LEAGUES = ['NFL', 'NBA', 'CFB', 'CBB'];
-  const FAVORITE_LEAGUES = [...new Set([...RANKED_LEAGUES, ...Object.keys(LIVE)])];
+  /* The four sports with lines and a model; scores-only sports have nothing to compare here. */
+  const FAVORITE_LEAGUES = RANKED_LEAGUES;
   const boardPrice = (quote, kickoff, now) => Boolean(bookLabel(quote.book) && isNum(quote.odds) && Math.abs(quote.odds) >= 100
     && Date.parse(quote.observedAt) <= now
     && ['fresh', 'aging'].includes(quoteAge(quote.observedAt, kickoff, now, quote).kind));
@@ -341,15 +342,41 @@
     const noPrice = () => ({ status: 'No fresh line', modelTotal: !projection?.sparse && !game.hold && isNum(projection?.total) ? projection.total : null });
     if ((football && !current.length) || (league === 'CBB' && !freshCbbSpread(game, now))) return noPrice();
     const options = football ? footballFavorites(current) : basketballFavorites(game, league, now);
+    /* Our number's side, shown beside the book's line. Not ranked: the model has not beaten the closing line
+       (modelRecord), so only posted plays carry a rank (owner, Nov 30: real, accurate data). */
     const best = options.sort((a, b) => b.score - a.score || b.odds - a.odds || a.title.localeCompare(b.title))[0];
-    if (best) return { ...best, rankGroup: 2 };
+    if (best) return { ...best, status: 'Our number’s side · not a pick', compare: true };
     if (league === 'NBA' && ![game.spreadQuote, game.totalQuote].some(row => row && boardPrice({
       book: row.book, odds: row.homeOdds ?? row.home ?? row.over, observedAt: row.observedAt || row.retrievedAt,
     }, game.kickoff, now))) return noPrice();
     return { status: 'Pass' };
   };
 
-  const footballReview = (rows, games, league, day, now, book) => {
+  /* The model's real record against the closing line, beside its numbers (owner, Nov 30: real, accurate data).
+     Football: forecasts published before kickoff this season by the current model (today.json model.live).
+     Basketball: the same model replayed over past seasons (modelCheck in nba.json / cbb.json). Counts, never a chance. */
+  const pctOf = ([won, lost]) => `${won.toLocaleString('en-US')} of ${(won + lost).toLocaleString('en-US')} (${(100 * won / (won + lost)).toFixed(1)}%)`;
+  const modelRecord = (league, { today, nba, cbb } = {}, { byTime = true } = {}) => {
+    let where = '', side = null, total = null;
+    if (FOOTBALL.includes(league)) {
+      const live = (today?.model?.live || []).filter(r => r.league === league && r.summary);
+      const season = Math.max(...live.map(r => Number(r.season) || 0));
+      const current = live.filter(r => Number(r.season) === season).sort((a, b) => String(b.model).localeCompare(String(a.model), 'en', { numeric: true }))[0];
+      if (!current) return '';
+      side = (current.summary.side || []).slice(0, 2); total = (current.summary.ou || []).slice(0, 2);
+      where = `This season, before kickoff, our number (model ${current.model})`;
+    } else if (['NBA', 'CBB'].includes(league)) {
+      const check = (league === 'NBA' ? nba : cbb)?.modelCheck;
+      if (!check) return '';
+      side = check.side; total = league === 'NBA' ? check.total : null;
+      const seasons = check.seasons || [];
+      where = `Replayed over ${seasons.length > 1 ? `the ${seasons[0]}–${String(seasons.at(-1)).slice(-2)} seasons` : `the ${seasons[0]} season`}, our number`;
+    }
+    const good = pair => Array.isArray(pair) && pair.length === 2 && pair.every(isNum) && pair[0] + pair[1] > 0;
+    if (!good(side)) return '';
+    return `<p class="small model-record">${esc(where)} picked the right side of the closing spread ${esc(pctOf(side))}${good(total) ? ` and the total ${esc(pctOf(total))}` : ''}. A bet at −110 needs 52.4%${byTime ? ', so these lines are listed by start time, not ranked' : '; a bigger gap has not meant a better line'}.</p>`;
+  };
+  const footballReview = (rows, games, league, day, now, book, note = '') => {
     const eligible = new Map(games.filter(game => C.dayOf(game.kickoff) === day && Date.parse(game.kickoff) > now
       && !game.completed && !['in', 'post'].includes(game.state)
       && !/postpon|cancel|final/i.test(game.status || '')).map(game => [game.id, Date.parse(game.kickoff)]));
@@ -366,14 +393,15 @@
       && row.state === 'open' && row.freshness !== 'stale' && isNum(row.grade?.projection) && boardPrice(row, row.kickoff, now))
       .map(row => ({ row, favorite: footballFavorites([row]).length > 0,
         held: row.roleHold || row.priceHold || row.injuryHold || row.grade?.limited }));
-    ranked.sort((a, b) => Number(b.favorite) - Number(a.favorite) || Number(Boolean(a.held)) - Number(Boolean(b.held))
-      || (b.row.grade.edge ?? -Infinity) - (a.row.grade.edge ?? -Infinity) || a.row.title.localeCompare(b.row.title));
+    /* By start time: a bigger model edge has not meant a better line (modelRecord). */
+    ranked.sort((a, b) => Number(Boolean(a.held)) - Number(Boolean(b.held)) || Date.parse(a.row.kickoff) - Date.parse(b.row.kickoff)
+      || a.row.title.localeCompare(b.row.title));
     const list = ranked.map(({ row, favorite, held }) => {
       const chart = row.athleteId && C.playerLineHref({ ...row, book: bookLabel(row.book) });
       const books = (row.books || []).filter(quote => bookLabel(quote.book) && isNum(quote.line)
         && isNum(quote.odds) && Math.abs(quote.odds) >= 100);
       const otherBooks = book ? [] : books.filter(quote => bookLabel(quote.book) !== bookLabel(row.book));
-      const status = favorite ? 'Research favorite' : held ? 'Held' : 'Comparison';
+      const status = held ? 'Held' : 'Comparison · not a pick';
       const projection = row.market === 'moneyline' ? pctText(row.grade.projection) : C.fixed(row.grade.projection);
       return `<li class="slate-favorite-row"><span class="slate-rank"></span>
         <span class="slate-matchup"><a href="${esc(chart || '#game/' + encodeURIComponent(row.gameId))}"><b>${esc(row.title)}</b></a><small>${esc(status)}</small></span>
@@ -384,7 +412,7 @@
           `${esc(bookLabel(q.book))} ${esc(q.line)} (${esc(oddsText(q.odds))})`).join(' · ')}</small></span>` : ''}</li>`;
     }).join('');
     return section(LEAGUE_NAME[league], list
-      ? `<p class="small muted">${ranked.length} reviewed · ${ranked.filter(r => r.favorite).length} favorites</p><ol class="slate-favorites">${list}</ol>`
+      ? `${note}<p class="small muted">${ranked.length} lines reviewed</p><ol class="slate-favorites">${list}</ol>`
       : '<p class="small muted">No upcoming matchup has a fresh quote and a model projection for this date.</p>');
   };
 
@@ -428,11 +456,11 @@
     if (review) {
       const reviews = past ? ['<p>Model reviews show current pregame quotes. <a href="#record">See settled results ›</a></p>']
         : await Promise.all(leagues.map(league => {
-          if (FOOTBALL.includes(league)) return footballReview((league === 'NFL' ? nflPrices : cfbPrices)?.lines || [], today?.games || [], league, day, now, book);
-          if (['NBA', 'CBB'].includes(league)) return views.basketballEdges(league, { day, book, limit: Infinity });
+          if (FOOTBALL.includes(league)) return footballReview((league === 'NFL' ? nflPrices : cfbPrices)?.lines || [], today?.games || [], league, day, now, book, modelRecord(league, { today }));
+          if (['NBA', 'CBB'].includes(league)) return views.basketballEdges(league, { day, book, limit: Infinity, byTime: true });
           return section(LEAGUE_NAME[league], '<p class="small muted">Model review coverage is unavailable for this league.</p>');
         }));
-      return `${head('Games', 'Favorite lines', 'Fresh lines the model reviewed. Football starts with favorites, ordered by edge against the quoted price.')}${gameTabs('favorites')}${tabs}${dates}
+      return `${head('Games', 'Favorite lines', 'Every fresh line our model reviewed, by start time, beside its real record against the closing line. Our posted plays are on Today.')}${gameTabs('favorites')}${tabs}${dates}
         <div class="chip-scroll">${segLinks(sportNav, selected)}</div><nav class="slate-day" aria-label="Sportsbook">
         ${segLinks(sportsbooks.map(([key, label]) => [favoritePath(selected, route.day, true, key), label, key]), selectedBook[0])}</nav>${reviews.join('')}`;
     }
@@ -454,8 +482,9 @@
         else stored.set(game.id, game);
       }
       const games = [...stored.values()];
+      /* Posted plays first (Chef's Pick, then Best Bets), numbered; every other game by start time, unnumbered. */
       const ranked = games.map(game => ({ game, line: favoriteLine(game, league, byPrice.get(game.id) || [], byPick.get(game.id) || [], now) }))
-        .sort((a, b) => (a.line.rankGroup ?? 3) - (b.line.rankGroup ?? 3) || (b.line.score ?? 0) - (a.line.score ?? 0)
+        .sort((a, b) => (a.line.rankGroup ?? 3) - (b.line.rankGroup ?? 3)
           || Date.parse(a.game.kickoff) - Date.parse(b.game.kickoff) || a.game.id.localeCompare(b.game.id));
       const rows = ranked.map(({ game, line }, index) => {
         const teams = game.teams || game;
@@ -472,16 +501,16 @@
         const priceLabel = line.originalPrice ? 'Original posted price' : line.observedAt ? `Checked ${ago(line.observedAt)}` : '';
         return `<li class="slate-favorite-row"><span class="slate-rank">${line.rankGroup != null ? index + 1 : ''}</span>
           <span class="slate-matchup"><a href="${esc(gameLink)}">${esc(teamName(teams.away))} at ${esc(teamName(teams.home))}</a><small>${esc(whenShort(game.kickoff))}</small></span>
-          <span>${line.title ? `<a href="${esc(link)}"><b>${esc(line.title)}</b></a>` : isNum(line.modelTotal) ? `<b>Kook’n total ${esc(C.fixed(line.modelTotal, 1))}</b>` : ''}<small class="${line.rankGroup < 2 ? 'slate-posted' : ''}">${esc(lineStatus)}</small></span>
+          <span>${line.title ? `<a${line.compare ? ' class="plain-link"' : ''} href="${esc(link)}"><b>${esc(line.title)}</b></a>` : isNum(line.modelTotal) ? `<b>Kook’n total ${esc(C.fixed(line.modelTotal, 1))}</b>` : ''}<small class="${line.rankGroup < 2 ? 'slate-posted' : ''}">${esc(lineStatus)}</small></span>
           ${line.title ? `<span class="slate-price"><b>${esc(oddsText(line.odds))} · ${esc(bookLabel(line.book))}</b><small>${esc(priceLabel)}</small></span>` : ''}
-          ${prop ? `<span class="slate-prop"><a href="${esc(propLink || gameLink)}"><b>${esc(prop.title)}</b></a><small>Player prop · Research lean · ${esc(oddsText(prop.odds))} · ${esc(bookLabel(prop.book))} · Checked ${esc(ago(prop.observedAt))}</small></span>` : ''}</li>`;
+          ${prop ? `<span class="slate-prop"><a href="${esc(propLink || gameLink)}"><b>${esc(prop.title)}</b></a><small>Player prop · our number’s side, not a pick · ${esc(oddsText(prop.odds))} · ${esc(bookLabel(prop.book))} · Checked ${esc(ago(prop.observedAt))}</small></span>` : ''}</li>`;
       }).join('');
       const emptySlate = live?.failed ? 'Schedule unavailable for this date.'
         : live?.at || source || schedule ? 'No games listed for this date.' : 'Checking the schedule…';
       return `<section class="kt-page-sec" aria-labelledby="favorite-${league}"><h2 id="favorite-${league}">${esc(LEAGUE_NAME[league])}</h2>
-        ${rows ? `<ol class="slate-favorites">${rows}</ol>` : `<p class="small muted">${esc(emptySlate)}</p>`}</section>`;
+        ${rows ? `${modelRecord(league, { today, nba, cbb })}<ol class="slate-favorites">${rows}</ol>` : `<p class="small muted">${esc(emptySlate)}</p>`}</section>`;
     });
-    return `${head('Games', 'Favorite lines', 'One ranked line per game when available, plus a qualifying player prop. Posted Best Bets come first, followed by research leans.')}${gameTabs('favorites')}${tabs}${dates}
+    return `${head('Games', 'Favorite lines', 'Our posted plays come first, numbered: the Chef’s Pick, then the Best Bets. Every other game follows by start time with the book’s line and our number’s side, unranked, beside our model’s real record against the closing line.')}${gameTabs('favorites')}${tabs}${dates}
       <div class="chip-scroll">${segLinks(sportNav, selected)}</div>${sections.join('')}`;
   };
 
@@ -777,7 +806,7 @@ return `<article class="card" style="margin-top:12px"><h3>${p.athleteId ? `<a hr
   /* Today's every-game list: one compact row per NBA game on today's slate, in start order. */
   views.nbaGameRows = data => (data?.games || []).filter(g => C.dayOf(g.kickoff) === etDay())
     .sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff))).map(nbaSummaryGame);
-  views.basketballEdges = async (league, { type, q, day, book, preview = false, limit = 40 } = {}) => {
+  views.basketballEdges = async (league, { type, q, day, book, preview = false, limit = 40, byTime = false } = {}) => {
     const [schedule, props] = await Promise.all([
       maybe(`app/${league.toLowerCase()}.json`),
       league === 'NBA' && type !== 'games' ? maybe('app/nba-props.json') : null,
@@ -803,7 +832,7 @@ return `<article class="card" style="margin-top:12px"><h3>${p.athleteId ? `<a hr
         const gap = margin + spread.homeLine;
         const homePrice = oddsText(spread.homeOdds ?? spread.home), awayPrice = oddsText(spread.awayOdds ?? spread.away);
         const price = day || spread.homeLine === 0 ? `${home} ${homePrice} / ${away} ${awayPrice}` : spread.homeLine < 0 ? homePrice : awayPrice;
-        comparisons.push({ name:title(g), market:'Spread', model:C.modelSpread(home,away,margin),
+        comparisons.push({ name:title(g), kickoff:g.kickoff, market:'Spread', model:C.modelSpread(home,away,margin),
           line:C.modelSpread(home,away,-spread.homeLine), price, book:spread.book, observedAt,
           gap:Math.abs(gap), difference:Math.abs(gap)<.05 ? 'Same line' : `${C.fixed(Math.abs(gap))} toward ${gap>0 ? home : away}`, href:`#game/${g.id}` });
       }
@@ -812,7 +841,7 @@ return `<article class="card" style="margin-top:12px"><h3>${p.athleteId ? `<a hr
           && validOdds(total.over) && validOdds(total.under)
           && matches(title(g), ...Object.values(g.teams).map(t => t.name), league, 'total')) {
         const gap = p.total-total.line;
-        comparisons.push({ name:title(g), market:'Total', model:C.fixed(p.total), line:total.line,
+        comparisons.push({ name:title(g), kickoff:g.kickoff, market:'Total', model:C.fixed(p.total), line:total.line,
           price:`O ${oddsText(total.over)} / U ${oddsText(total.under)}`, book:total.book, observedAt:total.retrievedAt,
           gap:Math.abs(gap), difference:`${gap>0 ? '+' : ''}${C.fixed(gap)}`, href:`#game/${g.id}` });
       }
@@ -830,7 +859,7 @@ return `<article class="card" style="margin-top:12px"><h3>${p.athleteId ? `<a hr
           || Date.parse(game.kickoff) !== Date.parse(row.kickoff) || !upcoming(game.kickoff, row.sourceAt)
           || !matches(row.name,row.teamName,row.teamAbbr,row.statName,title(game),league)) continue;
       const gap = row.projection.value-row.line;
-      playerRows.push({ name:row.name, market:row.statName || row.stat, model:C.fixed(row.projection.value), line:row.line,
+      playerRows.push({ name:row.name, kickoff:row.kickoff, market:row.statName || row.stat, model:C.fixed(row.projection.value), line:row.line,
         price:`${dir==='under' ? 'U' : 'O'} ${oddsText(row[dir])}`, book:row.book, observedAt:row.sourceAt,
         gap:Math.abs(gap), difference:`${gap>0 ? '+' : ''}${C.fixed(gap)}`, liked:row.favorite === true && (!day || !nbaLineupsPending(game)
           && Date.parse(row.availabilityReportedAt) <= now && now - Date.parse(row.availabilityReportedAt) <= 3600000), history:C.nbaPropHistory(row, dir),
@@ -848,10 +877,12 @@ return `<article class="card" style="margin-top:12px"><h3>${p.athleteId ? `<a hr
         ? `<p><a href="#edges?sport=${league}&amp;type=${heading === 'Player props' ? 'props' : 'games'}${q ? `&amp;q=${esc(encodeURIComponent(q))}` : ''}">View all ${rows.length} ${heading.toLowerCase()} ›</a></p>`
         : `<p><button class="btn small" type="button" data-more-rows>Show ${Math.min(40, rows.length-shown)} more ${heading.toLowerCase()}</button></p>` : ''}`;
     };
-    const matchups = group('Matchup lines', comparisons.sort((a,b) => b.gap-a.gap));
-    const players = group('Player props', playerRows.sort((a,b) => Number(b.liked)-Number(a.liked) || b.gap-a.gap));
+    if (byTime) [...comparisons, ...playerRows].forEach(row => { row.liked = false; });
+    const order = (a, b) => byTime ? Date.parse(a.kickoff) - Date.parse(b.kickoff) || String(a.name).localeCompare(String(b.name)) : 0;
+    const matchups = group('Matchup lines', comparisons.sort((a,b) => order(a, b) || b.gap-a.gap));
+    const players = group('Player props', playerRows.sort((a,b) => order(a, b) || Number(b.liked)-Number(a.liked) || b.gap-a.gap));
     const missing = type !== 'games' && !players ? league === 'CBB' ? 'CBB player prices are unavailable.' : 'No verified NBA player prices and projections match this view.' : '';
-    return section(league === 'NBA' ? 'NBA' : 'College Hoops', `${matchups}${players}
+    return section(league === 'NBA' ? 'NBA' : 'College Hoops', `${modelRecord(league, { [league.toLowerCase()]: schedule }, { byTime })}${matchups}${players}
       ${!matchups && type !== 'props' ? '<p class="small muted">No fresh matchup comparisons match this view.</p>' : ''}
       ${missing ? `<p class="small muted">${missing} <a href="#research/players?sport=${league}">Browse player charts ›</a></p>` : ''}
       ${(!schedule || league === 'NBA' && type !== 'games' && !props) ? '<p class="small muted">Some comparison data is unavailable. Refresh to retry.</p>' : ''}`,
