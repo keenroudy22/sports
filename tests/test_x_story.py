@@ -12,8 +12,12 @@ import x_story
 NOW = datetime(2026, 12, 2, 15, 0, tzinfo=timezone.utc)
 TEXT = ("Pistons are without Cade Cunningham and Jalen Duren tonight.\n\n"
         "Books already moved Paul Reed's rebounds from 7.5 to 6.5. I'm watching his minutes.\n\n21+ only")
-FACTS = [{'claim': 'Cade Cunningham and Jalen Duren are listed Out', 'source': 'https://ak-static.cms.nba.com/x.pdf'},
-         {'claim': 'Paul Reed rebounds moved from 7.5 to 6.5 at FanDuel', 'source': 'https://www.espn.com/nba/player/_/id/1'}]
+DIGEST = {'streaks': [], 'out': [
+    {'id': 'out:1:401910064', 'numbers': [], 'player': 'Cade Cunningham'},
+    {'id': 'out:2:401910064', 'numbers': [], 'player': 'Jalen Duren'}],
+    'moves': [{'id': 'move:9:reb:FanDuel', 'player': 'Paul Reed',
+               'numbers': story_digest.numbers_of(7.5, 6.5, 1.0, -120, -105)}]}
+LEADS = ['out:1:401910064', 'out:2:401910064', 'move:9:reb:FanDuel']
 
 
 class XStory(unittest.TestCase):
@@ -23,30 +27,41 @@ class XStory(unittest.TestCase):
         self.conf = Path(temp.name)
 
     def spec(self, **change):
-        return dict({'subject': 'Paul Reed', 'angle': 'injury ripple', 'text': TEXT, 'facts': FACTS}, **change)
+        return dict({'subject': 'Paul Reed', 'angle': 'injury ripple', 'text': TEXT, 'leads': LEADS}, **change)
 
-    def test_a_backed_story_queues_and_becomes_a_house_post(self):
-        story, held = x_story.queue(self.spec(), self.conf, NOW)
+    def queue(self, spec, digest=DIGEST):
+        return x_story.queue(spec, self.conf, NOW, digest)
+
+    def test_a_verified_story_queues_and_is_checked_again_before_scheduling(self):
+        story, held = self.queue(self.spec())
         self.assertIsNone(held)
         self.assertEqual(story['key'], 'story:2026-12-02:1')
-        posts = x_story.posts(self.conf, {'posts': []}, NOW)
+        posts = x_story.posts(self.conf, {'posts': []}, NOW, DIGEST)
         self.assertEqual([(p['key'], p['kind'], p['card']) for p in posts], [('story:2026-12-02:1', 'story', None)])
-        self.assertEqual(x_story.posts(self.conf, {'posts': [{'id': 'story:2026-12-02:1'}]}, NOW), [])
-        self.assertEqual(x_story.posts(self.conf, {'posts': []}, NOW + timedelta(hours=7)), [])
+        self.assertEqual(x_story.posts(self.conf, {'posts': [{'id': 'story:2026-12-02:1'}]}, NOW, DIGEST), [])
+        self.assertEqual(x_story.posts(self.conf, {'posts': []}, NOW + timedelta(hours=7), DIGEST), [])
+        # The line moved again before scheduling: the story is dropped, never posted with a stale number.
+        moved = dict(DIGEST, moves=[dict(DIGEST['moves'][0], numbers=story_digest.numbers_of(7.5, 5.5, 2.0))])
+        dropped = []
+        self.assertEqual(x_story.posts(self.conf, {'posts': []}, NOW, moved, log=dropped.append), [])
+        self.assertIn('Numbers not in the cited leads: 6.5', dropped[0])
 
-    def test_numbers_need_facts_and_text_rules_hold(self):
-        loose = self.spec(text=TEXT.replace('6.5', '5.5'))
-        self.assertIn('Numbers not backed', x_story.queue(loose, self.conf, NOW)[1])
-        self.assertIn('21+ only', x_story.queue(self.spec(text=TEXT.replace('\n\n21+ only', '')), self.conf, NOW)[1])
-        self.assertIn('no links', x_story.queue(self.spec(text=TEXT.replace("I'm watching", 'https://x.co')), self.conf, NOW)[1])
-        self.assertIn('https source', x_story.queue(self.spec(facts=[{'claim': 'no source here at all'}]), self.conf, NOW)[1])
+    def test_every_number_must_come_from_a_cited_current_lead(self):
+        self.assertIn('Numbers not in the cited leads: 5.5', self.queue(self.spec(text=TEXT.replace('6.5', '5.5')))[1])
+        self.assertIn('Numbers not in the cited leads', self.queue(self.spec(leads=LEADS[:2]))[1])
+        self.assertIn('no longer current', self.queue(self.spec(leads=['move:404:reb:FanDuel']))[1])
+        self.assertIn('Cite at least one lead', self.queue(self.spec(leads=[]))[1])
+
+    def test_text_rules_hold(self):
+        self.assertIn('21+ only', self.queue(self.spec(text=TEXT.replace('\n\n21+ only', '')))[1])
+        self.assertIn('no links', self.queue(self.spec(text=TEXT.replace("I'm watching", 'https://x.co')))[1])
 
     def test_three_a_day_and_one_per_subject(self):
-        x_story.queue(self.spec(), self.conf, NOW)
-        self.assertIn('already had a story', x_story.queue(self.spec(), self.conf, NOW)[1])
-        x_story.queue(self.spec(subject='Pistons'), self.conf, NOW)
-        x_story.queue(self.spec(subject='Reed again'), self.conf, NOW)
-        self.assertIn('cap is 3', x_story.queue(self.spec(subject='Fourth'), self.conf, NOW)[1])
+        self.queue(self.spec())
+        self.assertIn('already had a story', self.queue(self.spec())[1])
+        self.queue(self.spec(subject='Pistons'))
+        self.queue(self.spec(subject='Reed again'))
+        self.assertIn('cap is 3', self.queue(self.spec(subject='Fourth'))[1])
 
 
 class Digest(unittest.TestCase):
@@ -54,6 +69,13 @@ class Digest(unittest.TestCase):
         self.assertEqual(story_digest.streak([10, 30, 26, 27, 31], 25.5, 'over'), 4)
         self.assertEqual(story_digest.streak([30, 20], 25.5, 'under'), 1)
         self.assertEqual(story_digest.streak([30, 20], 25.5, 'over'), 0)
+
+    def test_lead_numbers_cover_how_a_post_prints_them(self):
+        from datetime import datetime as dt
+        from zoneinfo import ZoneInfo
+        numbers = story_digest.numbers_of(6, 25.5, 11, 19, -112, dt(2026, 12, 2, 19, 30, tzinfo=ZoneInfo('America/New_York')))
+        for printed in ('6', '25.5', '11', '19', '-112', '112', '7', '7:30'):
+            self.assertIn(printed, numbers)
 
 
 if __name__ == '__main__':

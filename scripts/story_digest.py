@@ -23,6 +23,24 @@ MIN_MINUTES = 24
 TOP = 12
 
 
+def numbers_of(*values):
+    """The exact number strings a post may print for this lead."""
+    out = set()
+    for value in values:
+        if isinstance(value, datetime):
+            hour = value.hour % 12 or 12
+            out |= {str(hour), f'{hour}:{value.minute:02d}', f'{value.minute:02d}'}
+        elif isinstance(value, bool) or value is None:
+            continue
+        elif isinstance(value, (int, float)):
+            out |= {f'{value:g}', f'{value:+g}', f'{abs(value):g}'}
+    return sorted(out)
+
+
+def leads(report):
+    return {item['id']: item for key in ('streaks', 'moves', 'out') for item in report.get(key, [])}
+
+
 def streak(values, line, side):
     """Consecutive most-recent games on this side of the line (values are oldest first)."""
     count = 0
@@ -55,7 +73,10 @@ def nba_streaks(rows, now, day):
             if run < MIN_STREAK or type(row.get(side)) is not int:
                 continue
             hits = sum((v > line) if side == 'over' else (v < line) for v in values)
-            out.append({'league': 'NBA', 'player': row.get('name'), 'team': row.get('teamAbbr'), 'stat': NBA_STATS[row['stat']],
+            tip = gates.when(row['kickoff']).astimezone(gates.EASTERN)
+            out.append({'id': f"streak:{row.get('athleteId')}:{row['stat']}:{side}:{row['book']}",
+                        'numbers': numbers_of(run, line, hits, len(values), *values[-5:], row[side], tip),
+                        'league': 'NBA', 'player': row.get('name'), 'team': row.get('teamAbbr'), 'stat': NBA_STATS[row['stat']],
                         'line': line, 'side': side, 'streak': run, 'season': f'{hits}/{len(values)}',
                         'recent': values[-5:], 'odds': row[side], 'book': row['book'], 'tip': row.get('kickoff'),
                         'source': f"https://www.espn.com/nba/player/gamelog/_/id/{row.get('athleteId')}"})
@@ -94,7 +115,9 @@ def nba_moves(path, day):
         jump = last['line'] - first['line']
         if abs(jump) < (1.5 if stat == 'pts' else 1.0):
             continue
-        out.append({'league': 'NBA', 'player': last.get('name'), 'team': last.get('teamAbbr'), 'stat': NBA_STATS[stat],
+        out.append({'id': f'move:{athlete}:{stat}:{book}',
+                    'numbers': numbers_of(first['line'], last['line'], abs(jump), last.get('over'), last.get('under')),
+                    'league': 'NBA', 'player': last.get('name'), 'team': last.get('teamAbbr'), 'stat': NBA_STATS[stat],
                     'book': book, 'from': first['line'], 'to': last['line'], 'move': jump,
                     'since': first['retrievedAt'], 'at': last['retrievedAt'],
                     'price': {'over': last.get('over'), 'under': last.get('under')}})
@@ -115,7 +138,7 @@ def nba_out(path, day):
             continue
         for row in game.get('rows') or []:
             if row.get('status') == 'Out':
-                out.append({'player': row.get('name'), 'teamId': row.get('team'), 'event': event,
+                out.append({'id': f"out:{row.get('athleteId')}:{event}", 'numbers': [], 'player': row.get('name'), 'teamId': row.get('team'), 'event': event,
                             'source': row.get('source')})
     return out
 

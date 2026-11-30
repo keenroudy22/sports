@@ -5,9 +5,14 @@ same template every day. The X editor (a GPT task) reads scripts/story_digest.py
 and hands it here. This command only checks and queues; the ordinary desk run schedules it through Buffer like any
 other house post, after the morning recap.
 
-Checks: the post check every caption passes, the X length, one "21+ only" ending, no website links or promises,
-every number in the text backed by a supplied fact with an https source, at most three stories a day and no
-subject twice in a day.
+Accuracy first (owner, Nov 30: a wrong number makes the account look fake). The editor never supplies numbers:
+each story cites leads from scripts/story_digest.py by id, this command recomputes the digest from the desk's own
+stores (official box scores, stored book lines, the official injury report) and refuses the post unless every
+number in the text is one of those leads' exact numbers. Stories are verified again when the desk schedules them;
+one whose lead changed or vanished is dropped, never posted.
+
+Other checks: the post check every caption passes, the X length, one "21+ only" ending, no website links or
+promises, at most three stories a day and no subject twice in a day.
 
 Usage (through the standard wrapper):
     scripts/x_story.py --spec PATH            # check only
@@ -16,7 +21,7 @@ Usage (through the standard wrapper):
 Spec JSON:
     {"subject": "Paul Reed", "angle": "injury ripple",
      "text": "the post, ending with 21+ only",
-     "facts": [{"claim": "Cade Cunningham and Jalen Duren are out tonight", "source": "https://..."}],
+     "leads": ["out:4433134:401910064", "move:4278562:reb:FanDuel"],
      "post_at": "now" or an ISO time today (optional)}
 """
 import json
@@ -53,11 +58,32 @@ def numbers(text):
     return {n.rstrip('.') for n in re.findall(r'(?<![\w#])[-+]?\d+(?:\.\d+)?', text)} - {'21'}
 
 
-def refusal(spec, book, now):
+def verify(text, cited, digest):
+    """None when every number in the text is an exact number of a cited, current lead."""
+    import story_digest
+    if not isinstance(cited, list) or not cited:
+        return 'Cite at least one lead id from story_digest.py'
+    current = story_digest.leads(digest)
+    missing = [lead for lead in cited if lead not in current]
+    if missing:
+        return f"Lead no longer current or unknown: {', '.join(map(str, missing))}"
+    allowed = set().union(*(set(current[lead]['numbers']) for lead in cited))
+    loose = sorted(numbers(text) - allowed)
+    if loose:
+        return f"Numbers not in the cited leads: {', '.join(loose)}"
+    names = [current[lead].get('player') for lead in cited if current[lead].get('player')]
+    if names and not any(name in text for name in names):
+        return 'Name the player from the cited lead'
+    return None
+
+
+def refusal(spec, book, now, digest=None):
     import x_post
+    if digest is None:
+        import story_digest
+        digest = story_digest.digest(now)
     text = str(spec.get('text') or '').strip()
     subject = str(spec.get('subject') or '').strip()
-    facts = spec.get('facts') or []
     if not text or not subject:
         return 'A subject and the post text are required'
     if not text.endswith('21+ only') or text.count('21+ only') != 1:
@@ -71,13 +97,9 @@ def refusal(spec, book, now):
         return 'Post check: ' + '; '.join(problems)
     if x_post.tweet_length(text) > x_post.LIMIT:
         return f'{x_post.tweet_length(text)} characters; X allows {x_post.LIMIT}'
-    if not facts or not all(isinstance(f, dict) and str(f.get('source') or '').startswith('https://')
-                            and len(str(f.get('claim') or '')) >= 10 for f in facts):
-        return 'Every story needs facts, each with a claim and an https source'
-    backed = set().union(*(numbers(str(f['claim'])) for f in facts))
-    loose = sorted(numbers(text) - backed)
-    if loose:
-        return f"Numbers not backed by a fact: {', '.join(loose)}"
+    held = verify(text, spec.get('leads'), digest)
+    if held:
+        return held
     day = eastern_date(now).isoformat()
     today = [s for s in book['stories'] if s.get('day') == day]
     if len(today) >= MAX_PER_DAY:
@@ -98,9 +120,9 @@ def due_time(spec, now):
     return due if due > now and eastern_date(due) == eastern_date(now) else None
 
 
-def queue(spec, conf, now):
+def queue(spec, conf, now, digest=None):
     book = load(conf)
-    held = refusal(spec, book, now)
+    held = refusal(spec, book, now, digest)
     if held:
         return None, held
     due = due_time(spec, now)
@@ -109,7 +131,7 @@ def queue(spec, conf, now):
     day = eastern_date(now).isoformat()
     number = 1 + sum(1 for s in book['stories'] if s.get('day') == day)
     story = {'key': f'story:{day}:{number}', 'day': day, 'subject': spec['subject'].strip(),
-             'angle': str(spec.get('angle') or '').strip(), 'text': spec['text'].strip(), 'facts': spec['facts'],
+             'angle': str(spec.get('angle') or '').strip(), 'text': spec['text'].strip(), 'leads': spec['leads'],
              'due': gates.stamp(due), 'stale': gates.stamp(due + STALE_AFTER), 'queuedAt': gates.stamp(now)}
     book['stories'].append(story)
     target = path(conf)
@@ -120,8 +142,8 @@ def queue(spec, conf, now):
     return story, None
 
 
-def posts(conf, log_book, now):
-    """Today's queued stories as house posts for the ordinary Buffer plan."""
+def posts(conf, log_book, now, digest=None, log=print):
+    """Today's queued stories as house posts, each verified again against the current digest."""
     posted = {e.get('id') for e in log_book.get('posts', []) if not e.get('cancelledAt') and not e.get('deletedAt')}
     out = []
     for story in load(conf).get('stories', []):
@@ -129,6 +151,13 @@ def posts(conf, log_book, now):
             continue
         stale = gates.when(story['stale'])
         if stale <= now:
+            continue
+        if digest is None:
+            import story_digest
+            digest = story_digest.digest(now)
+        held = verify(story['text'], story.get('leads'), digest)
+        if held:
+            log(f"X story {story['key']} dropped before scheduling: {held}")
             continue
         out.append({'key': story['key'], 'kind': 'story', 'card': None, 'text': story['text'],
                     'due': max(gates.when(story['due']), now), 'stale': stale, 'title': story['subject'],

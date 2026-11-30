@@ -73,9 +73,10 @@ the recap: yesterday's straight record, today's slate and a quote of yesterday's
 unposted play. X only.
 **X editor** (owner, Nov 30: "posting data that people want"): its own GPT task reads `scripts/story_digest.py`
 (streaks at tonight's exact line, today's line moves, the official Out list) and writes up to three stories a day in
-Kook'n's voice. `scripts/x_story.py --spec PATH --queue` checks each one (post check, length, one "21+ only" line,
-no links or promises, every number backed by an https-sourced fact, no subject twice a day) and the desk schedules
-it like any house post, after the recap. X only.
+Kook'n's voice. `scripts/x_story.py --spec PATH --queue` checks each one. Accuracy first: the editor cites digest leads by id and
+every number in the post must be one of those leads' exact numbers, recomputed from the desk's own stores at queue
+time and again before scheduling (a changed lead drops the story). Also the post check, length, one "21+ only"
+line, no links or promises, three a day, no subject twice a day. The desk schedules it like any house post. X only.
 **Every game tonight** (`scripts/every_game.py`): on NBA days the desk posts one list by itself around noon
 Eastern: for each game, the starter's main-line prop whose side hit at least 7 of the last 10 (and 60% of the
 season) at tonight's exact line and price. Research, not a play; never a hypothetical threshold. X only.
