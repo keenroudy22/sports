@@ -64,3 +64,60 @@ footer { border-top: 1px solid var(--line); padding-block: 1rem; }
 .plan { margin-bottom: 1.6rem; }
 .plan p { color: var(--muted); line-height: 1.55; margin: .5rem 0; }
 .legs { padding-left: 1.35rem; line-height: 1.6; }
+
+/* The Gingerbread Build: each win bakes a piece of the house, tonight's piece is in the oven,
+   the rest are piped in icing outline, and the star goes on at the goal. The recipe card lists the numbers. */
+.bake { --dough: #b8692e; --crust: #7a3f17; --icing: #fffaf0; --pipe: #d8b48a; --oven: #e2552f;
+  background: radial-gradient(120% 70% at 50% 0%, #2a1a12 0%, #1a110c 70%); color: #fbeedd; border-radius: .9rem;
+  padding: 1.3rem 1rem 1.1rem; border: 1px solid #4a3020; }
+.plan .bake-kicker { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e9b27a; }
+.bake h2 { font-size: clamp(2.3rem, 10vw, 3.8rem); margin: .2rem 0 .3rem; color: #fff4e4; }
+.plan .bake-sub { margin: 0 0 .9rem; color: #e8d3bb; line-height: 1.45; }
+.bake-sub b { color: #ffd27a; }
+.bake-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 .6rem; border: 1px solid #5a3a26; border-radius: .6rem; }
+.bake-stats div { padding: .55rem .6rem; min-width: 0; }
+.bake-stats div + div { border-left: 1px solid #5a3a26; }
+.bake-stats dt { color: #d6b392; font-size: .72rem; }
+.bake-stats dd { font-family: "Barlow Condensed", "DM Sans", sans-serif; font-size: 1.45rem; margin: .1rem 0 0; color: #fff4e4; white-space: nowrap; }
+.house { margin: .2rem auto 0; max-width: 26rem; }
+.house svg { display: block; width: 100%; height: auto; overflow: visible; }
+.house .piece { transition: opacity .2s; }
+.house .piece.plan .fill { fill: rgba(216, 180, 138, .08); stroke: var(--pipe); stroke-width: 2; stroke-dasharray: 5 5; }
+.house .piece.win .fill { fill: var(--dough); stroke: var(--crust); stroke-width: 2; }
+.house .piece.win .ice { stroke: var(--icing); }
+.house .piece.plan .ice, .house .piece.open .ice { stroke: transparent; }
+.house .piece.open .fill { fill: #e8b27e; stroke: var(--oven); stroke-width: 3; animation: oven 1.6s ease-in-out infinite; }
+.house .piece.loss .fill { fill: #4a2a1c; stroke: #c0392b; stroke-width: 2; stroke-dasharray: 3 4; }
+.house .piece.win .fill.white { fill: var(--icing); stroke: #e9dcc6; stroke-width: 1; }
+.house .piece.win .gum1 { fill: #d8343f; stroke: #8c1c24; }
+.house .piece.win .gum2 { fill: #2f9e62; stroke: #1b6b40; }
+.house .piece.win .gum3 { fill: #f2b632; stroke: #a87a12; }
+.house .piece .cane { stroke: var(--pipe); stroke-dasharray: 5 5; }
+.house .piece.win .cane { stroke: #d8343f; stroke-dasharray: 6 4; }
+.house .piece.gone .fill { fill: none; stroke: #5a3a26; stroke-width: 1.5; stroke-dasharray: 2 5; }
+.house .piece.gone .ice, .house .piece.loss .ice { stroke: transparent; }
+.house .piece.hl .fill { stroke: #ffd27a; stroke-width: 4; }
+.house .star.win path { fill: #ffd27a; stroke: #b88a1c; }
+.house .star.plan path { fill: none; stroke: #ffd27a; stroke-dasharray: 4 4; stroke-width: 2; }
+.house .goal-tag { font: 700 15px "Barlow Condensed", "DM Sans", sans-serif; fill: #ffd27a; }
+@keyframes oven { 50% { stroke: #ffb347; filter: drop-shadow(0 0 6px rgba(255, 140, 60, .8)); } }
+@media (prefers-reduced-motion: reduce) { .house .piece.open .fill { animation: none; } }
+.recipe { margin: 1rem 0 0; background: #fffaf0; color: #3a2416; border-radius: .5rem; padding: .7rem .8rem .5rem; }
+.plan .recipe-head { margin: 0 0 .25rem; font-family: "Barlow Condensed", "DM Sans", sans-serif; font-size: 1.25rem; font-weight: 700; color: #a83224;
+  display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #e4a3a0; padding-bottom: .2rem; }
+.recipe-head span { font: 500 .72rem "DM Sans", sans-serif; color: #8a6a52; }
+.recipe ol { list-style: none; margin: 0; padding: 0; columns: 1; }
+.recipe li { display: grid; grid-template-columns: 1.4rem 4.1rem 1fr auto; align-items: center; gap: .3rem; height: 2.05rem;
+  font-size: .86rem; break-inside: avoid; cursor: default; border-bottom: 1px solid #ecdfcc; margin: 0; }
+.recipe li .i { text-align: center; font-weight: 800; }
+.recipe li .day { font-weight: 700; color: #7a5a42; font-size: .76rem; letter-spacing: .03em; }
+.recipe li .what { color: #8a6a52; font-size: .76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recipe li .amt { font-family: "Barlow Condensed", "DM Sans", sans-serif; font-size: 1.15rem; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.recipe li.win .i { color: #2c8a52; }
+.recipe li.open { color: #b8321f; }
+.recipe li.open .i, .recipe li.open .day { color: #d0482a; }
+.recipe li.plan .amt { color: #6d5442; }
+.recipe li.star .amt { color: #b8321f; }
+.recipe li.loss { text-decoration: line-through; color: #a0786a; }
+.plan .bake-note { margin: .8rem 0 0; font-size: .78rem; line-height: 1.5; color: #d6b392; }
+@media (min-width: 560px) { .bake { padding: 1.6rem 1.6rem 1.3rem; } .recipe ol { columns: 2; column-gap: 1.4rem; } }

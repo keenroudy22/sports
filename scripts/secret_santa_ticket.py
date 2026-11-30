@@ -96,11 +96,12 @@ def build(spec, ctx, now):
              'legs': out, 'reason': str(spec.get('reason') or '').strip()}
     if len(out) == 1:
         entry = {'format': SINGLE, **entry}
-    if odds < secret_santa.MIN_PAIR_ODDS:
-        return None, f'Ticket prices {odds:+d}; Secret Santa needs {secret_santa.MIN_PAIR_ODDS:+d} or better'
+    state = json.loads(BUILT.read_text(encoding='utf-8')) if BUILT.is_file() else {}
+    if odds < secret_santa.MIN_PAIR_ODDS and not secret_santa.finishes(state.get('balance') or 0, odds):
+        return None, (f'Ticket prices {odds:+d}; Secret Santa needs {secret_santa.MIN_PAIR_ODDS:+d} or better '
+                      '(only a step that finishes at $10,000 may be shorter)')
     if len(entry['reason']) < 40:
         return None, 'A two- or three-sentence reason is required'
-    state = json.loads(BUILT.read_text(encoding='utf-8')) if BUILT.is_file() else {}
     if state.get('current'):
         return None, 'The current Secret Santa step is still open'
     if state.get('closed'):

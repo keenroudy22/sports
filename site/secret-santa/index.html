@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="santa.css">
-  <script src="santa.js?v=4" defer></script>
+  <link rel="stylesheet" href="santa.css?v=5">
+  <script src="santa.js?v=5" defer></script>
 </head>
 <body>
   <header class="mast"><a href="../">Kook’n Sports</a><span>Through Christmas Day</span></header>
@@ -26,9 +26,22 @@
       </dl>
     </section>
     <section class="plan" aria-labelledby="plan-title">
-      <h2 id="plan-title">The route to $10,000</h2>
-      <p>Twenty full wins at −270 turn $20 into $10,909.71. That leaves eight pass days from November 28 through Christmas at one ticket per playing day. We stop at $10,000 or on the first loss.</p>
-      <p id="remaining"></p>
+      <div class="bake">
+        <p class="bake-kicker">Kook’n’s kitchen · Secret Santa · Run <span id="bake-run">—</span></p>
+        <h2 id="plan-title">The Gingerbread Build</h2>
+        <p class="bake-sub">Every win bakes one piece. The star goes on at <b id="bake-goal">$10,000</b> by Christmas.</p>
+        <dl class="bake-stats">
+          <div><dt>Baked</dt><dd id="bake-count">—</dd></div>
+          <div><dt>In the oven</dt><dd id="bake-oven">—</dd></div>
+          <div><dt>Star on top</dt><dd id="bake-star">—</dd></div>
+        </dl>
+        <figure class="house" id="house" aria-hidden="true"></figure>
+        <div class="recipe">
+          <p class="recipe-head">The recipe <span>one piece per win</span></p>
+          <ol id="recipe"></ol>
+        </div>
+        <p class="bake-note" id="remaining">We stop at $10,000 or on the first loss.</p>
+      </div>
     </section>
     <section class="slip" aria-labelledby="slip-title">
       <p class="eyebrow" id="step-label">Current step</p>

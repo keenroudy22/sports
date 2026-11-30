@@ -1,7 +1,7 @@
 import json
 import sys
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -186,6 +186,43 @@ class SecretSantaPairTests(unittest.TestCase):
         self.assertEqual(balance, 1090971)
         self.assertEqual(self.view([dict(self.pair, odds=-270)])['balance'], 2741)
         self.assertEqual(secret_santa.return_on_win(2000,120),4400)
+
+    def test_route_plans_to_the_goal_near_minus_200_and_ends_christmas(self):
+        route = self.view(boxes=[])['route']
+        open_, plan = route['steps'][0], route['steps'][1:]
+        self.assertEqual((open_['kind'], open_['after'], open_['day']), ('open', 3124, '2026-11-25'))
+        self.assertTrue(plan and all(s['kind'] == 'plan' for s in plan))
+        self.assertTrue(all(s['odds'] == secret_santa.PLAN_ODDS for s in plan[:-1]))
+        self.assertGreaterEqual(plan[-1]['after'], secret_santa.GOAL_CENTS)
+        self.assertLess(plan[-2]['after'], secret_santa.GOAL_CENTS)
+        self.assertLessEqual(plan[-1]['odds'], secret_santa.PLAN_ODDS)   # the finish only needs a shorter price
+        self.assertEqual((plan[0]['day'], plan[-1]['day']), ('2026-11-26', '2026-12-25'))
+        self.assertEqual(route['planWins'], len(plan))
+        self.assertEqual(route['passDays'], 30 - len(plan))
+        for a, b in zip(route['steps'], route['steps'][1:]):
+            self.assertEqual(b['before'], a['after'])
+        lost = dict(self.fb_game, players=[dict(id='3', team='1', rushYds=39)])
+        closed = secret_santa.build(self.prefix + [self.pair], [self.gilmer_loss, lost], {'NBA': [self.nba_game]},
+                                    self.now, [self.box])
+        self.assertTrue(closed['closed'])
+        self.assertEqual([s['kind'] for s in closed['route']['steps']], ['loss'])
+
+    def test_finishing_odds_land_on_the_goal(self):
+        for cents in (842200, 720827, 990000, 500000, 300000):
+            odds = secret_santa.finishing_odds(cents)
+            self.assertGreaterEqual(secret_santa.return_on_win(cents, odds), secret_santa.GOAL_CENTS)
+            shorter = odds - 1 if odds < 0 else (odds - 1 if odds > 100 else -101)
+            self.assertLess(secret_santa.return_on_win(cents, shorter), secret_santa.GOAL_CENTS)
+        self.assertIsNone(secret_santa.finishing_odds(secret_santa.GOAL_CENTS))
+
+    def test_only_a_finishing_step_may_be_shorter_than_minus_270(self):
+        day = date(2026, 11, 25)
+        heavy = dict(self.pair, odds=-400)
+        self.assertEqual(secret_santa.pair_ticket(heavy, day, 900000, 3, 16)['winReturn'], 1125000)
+        with self.assertRaises(ValueError):
+            secret_santa.pair_ticket(heavy, day, 700000, 3, 16)
+        with self.assertRaises(ValueError):
+            secret_santa.pair_ticket(dict(self.pair, odds=-1200), day, 990000, 3, 16)
 
     def test_settles_both_official_fixtures_once(self):
         v=self.view();self.assertEqual((v['wins'],v['balance'],v['current']),(1,3124,None))

@@ -31,6 +31,11 @@ what today's card has and what is still needed; run it at the start of every ope
 - Secret Santa (owner, Nov 30): the owner's private paper challenge, website only, never posted. Its own task
   runs on the one-page prompt in work/owner-prompts/secret-santa-prompt-2026-11-30.md: one player, or two from
   different games, priced -270 or better, one step open at a time, no waiting for injury reports.
+  The owner let the plan shift odds (Nov 30): aim near -200 a step, so about 16 wins reach $10,000 and roughly
+  a dozen days can pass. -270 stays the shortest ordinary price; only a step whose win return reaches $10,000 may
+  be shorter (`secret_santa.finishes`). The page's Gingerbread Build (`secret_santa.route`) bakes one house piece
+  per win, shows tonight's piece in the oven and lists every step on a recipe card; plan rows are projections,
+  never picks. The owner wants Kook'n's own kitchen ideas here, not copies of other accounts' graphics.
   `scripts/secret_santa_ticket.py --spec PATH [--publish]` prices the legs from the stored capture (a two-game
   ticket is the legs multiplied, as the book prices it), validates and publishes only if the site build accepts it.
 - Exposure: 7u on an ordinary day and 8u on a big slate, so the standard card always fits.

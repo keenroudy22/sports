@@ -165,6 +165,10 @@ PAIR_FORMAT = 'two-player-rollover-v1'
 GOAL_CENTS = 1_000_000
 PLAN_WINS = 20
 MIN_PAIR_ODDS = -270
+# Owner, Nov 30: "you can shift odds to get there and be smarter". The plan aims near -200 a step, so fewer
+# wins reach $10,000 and more days can pass. -270 stays the shortest ordinary price; only a finishing step
+# whose win return reaches the goal may be shorter.
+PLAN_ODDS = -200
 HOOPS_PROPS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists', 'fg3m': 'made threes'}
 REVIEW_FIELDS = ('workload', 'availability', 'matchup', 'countercase')
 
@@ -173,13 +177,63 @@ def american_price(value):
     return type(value) is int and abs(value) >= 100
 
 
+def finishes(cents, odds):
+    """A finishing step: its full win return reaches the goal (owner: finish with a heavy favorite)."""
+    return american_price(odds) and odds >= -1000 and return_on_win(cents, odds) >= GOAL_CENTS
+
+
+def finishing_odds(cents, goal=GOAL_CENTS):
+    """The shortest American price whose full win return still reaches the goal from this balance."""
+    profit = goal - cents
+    if profit <= 0:
+        return None
+    if profit >= cents:
+        return max(100, -(-100 * profit // cents))
+    return -(100 * cents // profit)
+
+
+def route(state, now, plan_odds=PLAN_ODDS):
+    """The Secret Santa route: real settled steps, the open step, then a labeled plan to the goal.
+    Planned steps are projections at plan_odds, never picks or a promise; the last one only needs
+    the price that lands on the goal. Their target days spread evenly to Christmas Day."""
+    run, goal = state['run'], state.get('goalCents', GOAL_CENTS)
+    day_of = lambda value: boxscores.instant(value).astimezone(EASTERN).date()
+    steps = [dict(step=row['step'], kind=row['result'], before=row['balance'], after=row['after'], odds=row['odds'],
+                  day=day_of(row['startsAt']).isoformat())
+             for row in state['history'] if row.get('run') == run and row.get('step') and row['result'] != 'withdrawn']
+    current = state.get('current')
+    if current:
+        steps.append(dict(step=current['step'], kind='open', before=current['balance'], after=current['winReturn'],
+                          odds=current['odds'], day=day_of(current['startsAt']).isoformat()))
+    out = dict(steps=steps, planOdds=plan_odds, goalCents=goal, lastDay=LAST_DAY.isoformat())
+    cents = current['winReturn'] if current else state['balance']
+    if state.get('closed') or not state['balance'] or cents >= goal:
+        return out
+    start = day_of(current['startsAt']) + timedelta(days=1) if current else now.astimezone(EASTERN).date()
+    plan, step = [], steps[-1]['step'] if steps else 0
+    while cents < goal:
+        step += 1
+        odds = plan_odds if return_on_win(cents, plan_odds) < goal else min(plan_odds, finishing_odds(cents, goal))
+        after = return_on_win(cents, odds)
+        plan.append(dict(step=step, kind='plan', before=cents, after=after, odds=odds))
+        cents = after
+    span = max(0, (LAST_DAY - start).days)
+    for i, row in enumerate(plan):
+        offset = round(i * span / (len(plan) - 1)) if len(plan) > 1 else span
+        row['day'] = (start + timedelta(days=offset)).isoformat()
+    out['steps'] = steps + plan
+    out['planWins'] = len(plan)
+    out['passDays'] = max(0, span + 1 - len(plan))
+    return out
+
+
 def pair_ticket(play, day, balance, run, step):
     """Validate the prospective paper original before deriving anything public."""
     legs = play.get('legs', [])
     book, odds = play.get('book'), play.get('odds')
     single = play.get('format') == 'single-player-rollover-v1'
     if (len(legs) != (1 if single else 2) or single and legs[0].get('odds') != odds or book not in ('DraftKings', 'FanDuel') or not american_price(odds)
-            or odds < MIN_PAIR_ODDS or play.get('unboosted') is not True or play.get('quoteVerified') is not True
+            or odds < MIN_PAIR_ODDS and not finishes(balance, odds) or play.get('unboosted') is not True or play.get('quoteVerified') is not True
             or not https(play.get('quoteUrl'), book)):
         raise ValueError('Two researched players and an exact qualifying unboosted book ticket are required')
     checked = boxscores.instant(play['checkedAt'])
@@ -314,7 +368,9 @@ def build(entries, football, basketball, now, basketball_boxes=(), football_revi
         history.append(dict(ticket, result=result, after=after))
         totals[result] += 1
         balance = after
-    return dict(run=run, balance=balance, current=current, history=history, passToday=None,
-                wins=totals['win'], losses=totals['loss'], pushes=totals['push'], goalCents=GOAL_CENTS,
-                planWins=PLAN_WINS, targetOdds=MIN_PAIR_ODDS, format=PAIR_FORMAT,
-                closed=not balance or balance >= GOAL_CENTS or (not current and now.astimezone(EASTERN).date() > LAST_DAY))
+    state = dict(run=run, balance=balance, current=current, history=history, passToday=None,
+                 wins=totals['win'], losses=totals['loss'], pushes=totals['push'], goalCents=GOAL_CENTS,
+                 planWins=PLAN_WINS, targetOdds=MIN_PAIR_ODDS, planOdds=PLAN_ODDS, format=PAIR_FORMAT,
+                 closed=not balance or balance >= GOAL_CENTS or (not current and now.astimezone(EASTERN).date() > LAST_DAY))
+    state['route'] = route(state, now)
+    return state
