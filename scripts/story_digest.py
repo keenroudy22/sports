@@ -1,0 +1,150 @@
+"""Today's story leads for the X editor (owner, Nov 30: "posting data that people want"). Read-only.
+
+Everything here comes from the desk's own stores, so every number a post uses is real and has a source:
+  - streaks: starters who cleared (or stayed under) tonight's exact line in N straight games, with the season rate
+  - moves: lines and prices that moved since the first capture today
+  - out: today's official NBA Out list, so the editor can tell the "who gains" story
+  - slate: today's games
+Usage: scripts/story_digest.py [--json]
+"""
+import json
+import sys
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import gates
+from sports_refresh import eastern_date
+
+ROOT = Path(__file__).resolve().parents[1]
+NBA_STATS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists', 'fg3m': 'threes', 'pra': 'pts+reb+ast'}
+MIN_STREAK = 6
+MIN_MINUTES = 24
+TOP = 12
+
+
+def streak(values, line, side):
+    """Consecutive most-recent games on this side of the line (values are oldest first)."""
+    count = 0
+    for value in reversed(values):
+        if (value > line) if side == 'over' else (value < line):
+            count += 1
+        else:
+            break
+    return count
+
+
+def nba_streaks(rows, now, day):
+    out = []
+    for row in rows:
+        if row.get('book') not in ('DraftKings', 'FanDuel') or row.get('stat') not in NBA_STATS:
+            continue
+        try:
+            kickoff = gates.when(row.get('kickoff'))
+        except (TypeError, ValueError):
+            continue
+        role = row.get('currentRole') or {}
+        if eastern_date(kickoff) != day or kickoff <= now or (role.get('medianMinutes') or 0) < MIN_MINUTES:
+            continue
+        values = list((row.get('seasonHistory') or {}).get('values') or [])
+        line = row.get('line')
+        if len(values) < 8 or not isinstance(line, (int, float)):
+            continue
+        for side in ('over', 'under'):
+            run = streak(values, line, side)
+            if run < MIN_STREAK or type(row.get(side)) is not int:
+                continue
+            hits = sum((v > line) if side == 'over' else (v < line) for v in values)
+            out.append({'league': 'NBA', 'player': row.get('name'), 'team': row.get('teamAbbr'), 'stat': NBA_STATS[row['stat']],
+                        'line': line, 'side': side, 'streak': run, 'season': f'{hits}/{len(values)}',
+                        'recent': values[-5:], 'odds': row[side], 'book': row['book'], 'tip': row.get('kickoff'),
+                        'source': f"https://www.espn.com/nba/player/gamelog/_/id/{row.get('athleteId')}"})
+    best = {}
+    for item in out:                                  # one entry per player and stat, the better book price
+        key = (item['player'], item['stat'], item['side'])
+        if key not in best or item['odds'] > best[key]['odds']:
+            best[key] = item
+    return sorted(best.values(), key=lambda i: (-i['streak'], i['player']))[:TOP]
+
+
+def nba_moves(path, day):
+    """First capture today against the latest, per player, stat and book."""
+    if not path.is_file():
+        return []
+    seen = {}
+    for line in path.read_text(encoding='utf-8').splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if row.get('kind') != 'main' or row.get('stat') not in NBA_STATS:
+            continue
+        key = (row.get('athleteId'), row.get('stat'), row.get('book'))
+        first, last = seen.get(key, (row, row))
+        if row['retrievedAt'] < first['retrievedAt']:
+            first = row
+        if row['retrievedAt'] >= last['retrievedAt']:
+            last = row
+        seen[key] = (first, last)
+    out = []
+    for (athlete, stat, book), (first, last) in seen.items():
+        if first['retrievedAt'] == last['retrievedAt'] or not all(
+                isinstance(r.get('line'), (int, float)) for r in (first, last)):
+            continue
+        jump = last['line'] - first['line']
+        if abs(jump) < (1.5 if stat == 'pts' else 1.0):
+            continue
+        out.append({'league': 'NBA', 'player': last.get('name'), 'team': last.get('teamAbbr'), 'stat': NBA_STATS[stat],
+                    'book': book, 'from': first['line'], 'to': last['line'], 'move': jump,
+                    'since': first['retrievedAt'], 'at': last['retrievedAt'],
+                    'price': {'over': last.get('over'), 'under': last.get('under')}})
+    return sorted(out, key=lambda i: -abs(i['move']))[:TOP]
+
+
+def nba_out(path, day):
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for event, game in (data.get('gameAvailability') or {}).items():
+        try:
+            if eastern_date(gates.when(game.get('kickoff'))) != day:
+                continue
+        except (TypeError, ValueError):
+            continue
+        for row in game.get('rows') or []:
+            if row.get('status') == 'Out':
+                out.append({'player': row.get('name'), 'teamId': row.get('team'), 'event': event,
+                            'source': row.get('source')})
+    return out
+
+
+def digest(now=None):
+    import nba_capture
+    import nba_player_props
+    now = now or datetime.now(timezone.utc)
+    day = eastern_date(now)
+    rows = nba_player_props.build(now, nba_capture.STORE, limit=None)['rows']
+    quotes = ROOT / 'data/nba-capture/player-quotes' / f'nba-2027-{day.isoformat()}.jsonl'
+    return {'day': day.isoformat(), 'at': gates.stamp(now),
+            'streaks': nba_streaks(rows, now, day),
+            'moves': nba_moves(quotes, day),
+            'out': nba_out(ROOT / 'data/nba-capture/injuries-current.json', day)}
+
+
+def text(report):
+    lines = [f"Story leads · {report['day']}", '', 'Streaks at tonight\'s exact line:']
+    for s in report['streaks']:
+        lines.append(f"  {s['player']} ({s['team']}) {s['side']} {s['line']:g} {s['stat']}: {s['streak']} straight, "
+                     f"{s['season']} this season, last five {s['recent']}, {s['odds']:+d} {s['book']}")
+    lines += ['', 'Line moves today:']
+    for m in report['moves']:
+        lines.append(f"  {m['player']} ({m['team']}) {m['stat']} {m['from']:g} to {m['to']:g} at {m['book']}")
+    lines += ['', f"Out tonight: {', '.join(o['player'] for o in report['out'][:30]) or 'none listed'}"]
+    return '\n'.join(lines)
+
+
+if __name__ == '__main__':
+    report = digest()
+    print(json.dumps(report, indent=1, default=str) if '--json' in sys.argv else text(report))

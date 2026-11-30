@@ -572,7 +572,7 @@ def plan(first, latest, games, now, log_book, player_team=None, soon=None, quote
                 continue
         plays.append((target, -1 if key == potd else ORDER[pick_card.play_kind(merged)],
                       deadline, key, text, 'play', f'{key}-potd' if key == potd else key))
-    order = {'receipt': -1, 'book': -1, 'menu': 0, 'sheet': 0, 'list': 0, 'research': 1, 'cashed': 2, 'sports': 3}
+    order = {'receipt': -1, 'book': -1, 'menu': 0, 'sheet': 0, 'list': 0, 'story': 1, 'research': 1, 'cashed': 2, 'sports': 3}
     house = (receipts.cashed(first, latest, games, log_book, now,
                               fresh_window=receipts.RESULT_RECOVERY_FRESH) if results_only else
              receipts.house_posts(first, latest, games, log_book, now, log=log))

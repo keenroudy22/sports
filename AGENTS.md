@@ -66,6 +66,11 @@ at most four automated X posts a day. Losses go in the morning recap.
 **Today's Menu** (`scripts/todays_menu.py`): the desk posts it on X by itself at 10:15 Eastern on game days, after
 the recap: yesterday's straight record, today's slate and a quote of yesterday's best win. It never names an
 unposted play. X only.
+**X editor** (owner, Nov 30: "posting data that people want"): its own GPT task reads `scripts/story_digest.py`
+(streaks at tonight's exact line, today's line moves, the official Out list) and writes up to three stories a day in
+Kook'n's voice. `scripts/x_story.py --spec PATH --queue` checks each one (post check, length, one "21+ only" line,
+no links or promises, every number backed by an https-sourced fact, no subject twice a day) and the desk schedules
+it like any house post, after the recap. X only.
 **Every game tonight** (`scripts/every_game.py`): on NBA days the desk posts one list by itself around noon
 Eastern: for each game, the starter's main-line prop whose side hit at least 7 of the last 10 (and 60% of the
 season) at tonight's exact line and price. Research, not a play; never a hypothetical threshold. X only.

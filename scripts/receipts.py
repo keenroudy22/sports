@@ -1240,6 +1240,12 @@ def growth_posts(first, latest, games, log_book, now, log=print):
         log(f'Every-game list unavailable ({type(error).__name__}: {error})')
     if listing:
         out.append(listing)
+    # Owner, Nov 30: stories the X editor wrote from the desk's own numbers.
+    import x_story
+    try:
+        out += x_story.posts(x_story.conf(), log_book, now)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        log(f'X stories unavailable ({type(error).__name__}: {error})')
     return out
 
 

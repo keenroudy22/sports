@@ -1,0 +1,157 @@
+"""Queue one editor-written X post: a real story from the desk's numbers (owner, Nov 30).
+
+The owner wants the account to sound like a person who follows the numbers: fresh angles people want, not the
+same template every day. The X editor (a GPT task) reads scripts/story_digest.py, writes a post in Kook'n's voice
+and hands it here. This command only checks and queues; the ordinary desk run schedules it through Buffer like any
+other house post, after the morning recap.
+
+Checks: the post check every caption passes, the X length, one "21+ only" ending, no website links or promises,
+every number in the text backed by a supplied fact with an https source, at most three stories a day and no
+subject twice in a day.
+
+Usage (through the standard wrapper):
+    scripts/x_story.py --spec PATH            # check only
+    scripts/x_story.py --spec PATH --queue    # add to today's story queue
+
+Spec JSON:
+    {"subject": "Paul Reed", "angle": "injury ripple",
+     "text": "the post, ending with 21+ only",
+     "facts": [{"claim": "Cade Cunningham and Jalen Duren are out tonight", "source": "https://..."}],
+     "post_at": "now" or an ISO time today (optional)}
+"""
+import json
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import gates
+from sports_refresh import eastern_date
+
+MAX_PER_DAY = 3
+BANNED = ('lock of the', 'guaranteed', 'can\'t lose', 'free money', 'sure thing', 'http://', 'https://',
+          'keenroudy.com', 'tail me', 'max bet')
+STALE_AFTER = timedelta(hours=6)
+
+
+def conf():
+    import os
+    return Path(os.environ.get('KEENROUDY_CONF') or (Path.home() / '.config' / 'keenroudy'))
+
+
+def path(conf):
+    return Path(conf) / 'pending' / 'x-stories.json'
+
+
+def load(conf):
+    try:
+        return json.loads(path(conf).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {'stories': []}
+
+
+def numbers(text):
+    return {n.rstrip('.') for n in re.findall(r'(?<![\w#])[-+]?\d+(?:\.\d+)?', text)} - {'21'}
+
+
+def refusal(spec, book, now):
+    import x_post
+    text = str(spec.get('text') or '').strip()
+    subject = str(spec.get('subject') or '').strip()
+    facts = spec.get('facts') or []
+    if not text or not subject:
+        return 'A subject and the post text are required'
+    if not text.endswith('21+ only') or text.count('21+ only') != 1:
+        return 'End the post with one "21+ only" line'
+    lower = text.lower()
+    hit = next((word for word in BANNED if word in lower), None)
+    if hit:
+        return f'Remove "{hit}": no links, promises or pressure'
+    problems = x_post.x_style(text)
+    if problems:
+        return 'Post check: ' + '; '.join(problems)
+    if x_post.tweet_length(text) > x_post.LIMIT:
+        return f'{x_post.tweet_length(text)} characters; X allows {x_post.LIMIT}'
+    if not facts or not all(isinstance(f, dict) and str(f.get('source') or '').startswith('https://')
+                            and len(str(f.get('claim') or '')) >= 10 for f in facts):
+        return 'Every story needs facts, each with a claim and an https source'
+    backed = set().union(*(numbers(str(f['claim'])) for f in facts))
+    loose = sorted(numbers(text) - backed)
+    if loose:
+        return f"Numbers not backed by a fact: {', '.join(loose)}"
+    day = eastern_date(now).isoformat()
+    today = [s for s in book['stories'] if s.get('day') == day]
+    if len(today) >= MAX_PER_DAY:
+        return f'Already {len(today)} stories today; the cap is {MAX_PER_DAY}'
+    if any(s.get('subject', '').lower() == subject.lower() for s in today):
+        return f'{subject} already had a story today'
+    return None
+
+
+def due_time(spec, now):
+    value = spec.get('post_at') or 'now'
+    if value == 'now':
+        return now + timedelta(minutes=10)
+    try:
+        due = gates.when(value)
+    except (TypeError, ValueError):
+        return None
+    return due if due > now and eastern_date(due) == eastern_date(now) else None
+
+
+def queue(spec, conf, now):
+    book = load(conf)
+    held = refusal(spec, book, now)
+    if held:
+        return None, held
+    due = due_time(spec, now)
+    if due is None:
+        return None, 'post_at must be "now" or a later time today'
+    day = eastern_date(now).isoformat()
+    number = 1 + sum(1 for s in book['stories'] if s.get('day') == day)
+    story = {'key': f'story:{day}:{number}', 'day': day, 'subject': spec['subject'].strip(),
+             'angle': str(spec.get('angle') or '').strip(), 'text': spec['text'].strip(), 'facts': spec['facts'],
+             'due': gates.stamp(due), 'stale': gates.stamp(due + STALE_AFTER), 'queuedAt': gates.stamp(now)}
+    book['stories'].append(story)
+    target = path(conf)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_suffix('.tmp')
+    temp.write_text(json.dumps(book, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    temp.replace(target)
+    return story, None
+
+
+def posts(conf, log_book, now):
+    """Today's queued stories as house posts for the ordinary Buffer plan."""
+    posted = {e.get('id') for e in log_book.get('posts', []) if not e.get('cancelledAt') and not e.get('deletedAt')}
+    out = []
+    for story in load(conf).get('stories', []):
+        if story['key'] in posted or story.get('day') != eastern_date(now).isoformat():
+            continue
+        stale = gates.when(story['stale'])
+        if stale <= now:
+            continue
+        out.append({'key': story['key'], 'kind': 'story', 'card': None, 'text': story['text'],
+                    'due': max(gates.when(story['due']), now), 'stale': stale, 'title': story['subject'],
+                    'label': 'STORY'})
+    return out
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--spec', required=True, type=Path)
+    parser.add_argument('--queue', action='store_true')
+    args = parser.parse_args()
+    spec = json.loads(args.spec.read_text(encoding='utf-8'))
+    now = datetime.now(timezone.utc)
+    if args.queue:
+        story, held = queue(spec, conf(), now)
+    else:
+        held = refusal(spec, load(conf()), now)
+        story = None if held else {'text': spec.get('text'), 'due': gates.stamp(due_time(spec, now) or now)}
+    print(json.dumps({'state': 'held' if held else 'queued' if args.queue else 'ok', 'reason': held,
+                      'story': story}, indent=1, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
