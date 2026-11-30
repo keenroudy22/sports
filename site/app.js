@@ -576,7 +576,7 @@
       case 'pick': return rest ? { view: 'pick', id: rest } : { view: 'today' };
       case 'research': {
         const lineParams = ['type', 'sort', 'show', 'q'].some(key => params.has(key));
-        const mode = a === '' ? (lineParams ? 'lines' : 'news') : ['lines', 'trends', 'milestones', 'players', 'news'].includes(a) ? a : 'lines';
+        const mode = a === '' ? (lineParams ? 'lines' : 'news') : ['lines', 'trends', 'milestones', 'players', 'news', 'prices'].includes(a) ? a : 'lines';
         const ctx = C.researchContext && (mode === 'trends' ? C.researchContext(`#trends?${params}`)
           : mode === 'players' && ['stat', 'sample', 'date', 'position'].some(key => params.has(key)) ? C.researchContext(`#stats?${params}`) : null);
         return { view: 'research', mode, ctx, type: params.get('type') || null, sort: params.get('sort') || null, q, game: params.get('game') || null, sub: params.get('view') || null, rate: params.get('rate') || null, show: params.get('show') || null, pl: (params.get('pl') || '').toUpperCase() || null,
@@ -1610,10 +1610,11 @@
   const RESEARCH_HEAD = {
     trends: ['Hit-rate trends', 'L5, L10 and season results against a line. History, not a probability.'],
     milestones: ['Popular thresholds', 'Common player milestones grouped by matchup, with exact L5, L10 and season results. History, not a probability.'],
-    news: ['Injuries and news', 'ESPN injury list and status changes, newest first.'] };
+    news: ['Injuries and news', 'ESPN injury list and status changes, newest first.'],
+    prices: ['Best price', 'Where DraftKings and FanDuel disagree on the same player line. The same bet at a better number is real value.'] };
   const researchHead = (mode, edges = false) => {
     const playerHeads = { matchup: ['Player prop board', 'The book’s line and fair chance, recent hit rates at that number and the defense, at a glance.'], search: ['Player stats', 'Logs, averages & splits.'], defense: ['Position vs. defense', 'What defenses allow by position and stat.'] };
-    const [title, sub] = edges ? ['Kook’n Edges', 'Current book prices alongside Kook’n numbers. Green marks a research lean.']
+    const [title, sub] = edges ? ['Kook’n Edges', 'Current book prices alongside Kook’n numbers, with each model’s real record.']
       : mode === 'players' ? (playerHeads[state.players.sub] || playerHeads.matchup) : RESEARCH_HEAD[mode] || ['Kook’n vs. the Book', 'Compare our projection and win chance with the book’s line and price.'];
     const active = edges ? 'edges' : mode === 'players' ? state.players.sub === 'search' ? 'players' : state.players.sub === 'defense' || state.players.sub === 'teams' ? 'defense' : 'props' : mode === 'trends' && state.trends.period === '1Q' ? 'first' : mode;
     const tool = (href, label, key) => `<a href="${href}"${active === key ? ' aria-current="page"' : ''}><b>${label}</b></a>`;
@@ -1621,16 +1622,77 @@
     const basketball = ['NBA','CBB'].includes(researchSport);
     const edgeTab = (league, label) => `<a href="#edges${esc(lineQuery(league))}"${state.league === league ? ' aria-current="page"' : ''}>${label}</a>`;
     /* Players (owner, Nov 30): one tap between the four sports with player research. */
+    const priceSport = ['NFL', 'CFB', 'NBA'].includes(state.league) ? state.league : 'NFL';
     const playerTab = league => `<a href="#research/players?sport=${league}"${researchSport === league ? ' aria-current="page"' : ''} aria-label="${esc(LEAGUE_NAME[league])}">${league}</a>`;
     const sportLanes = edges ? `<nav class="edge-sports" aria-label="Kook’n Edges sports">${edgeTab('ALL', 'All sports')}${['NFL','CFB','NBA','CBB'].map(l => edgeTab(l,l)).join('')}</nav>`
-      : mode === 'players' ? `<nav class="edge-sports" aria-label="Player research sports">${['NFL','CFB','NBA','CBB'].map(playerTab).join('')}</nav>` : '';
-    return `${head(mode === 'players' && !edges ? 'Players' : 'Research', title, sub)}${sportLanes}
-      ${edges ? '' : `<nav class="research-quick" aria-label="Research tools">${tool('#edges', 'Edges', 'edges')}${tool(`#research/players?sport=${researchSport}`, basketball ? 'Prop research' : 'Props', 'props')}${basketball ? tool(`#research/milestones?sport=${researchSport}`, 'Milestones', 'milestones') : tool('#research/trends?period=1Q&amp;sport=NFL', '1Q', 'first')}${tool(`#research/players?view=search&amp;sport=${researchSport}`, 'Players', 'players')}${basketball ? tool(`#today?sport=${researchSport}`, 'Games', 'defense') : tool(`#research/players?view=defense&amp;sport=${researchSport}`, 'Defenses', 'defense')}</nav>`}
+      : mode === 'players' ? `<nav class="edge-sports" aria-label="Player research sports">${['NFL','CFB','NBA','CBB'].map(playerTab).join('')}</nav>`
+      : mode === 'prices' ? `<nav class="edge-sports" aria-label="Best price sports">${['NFL','CFB','NBA'].map(league => `<a href="#research/prices?sport=${league}"${priceSport === league ? ' aria-current="page"' : ''} aria-label="${esc(LEAGUE_NAME[league])}">${league}</a>`).join('')}</nav>` : '';
+    return `${head(['players', 'prices'].includes(mode) && !edges ? 'Players' : 'Research', title, sub)}${sportLanes}
+      ${edges ? '' : `<nav class="research-quick" aria-label="Research tools">${tool(`#research/prices?sport=${['NFL','CFB','NBA'].includes(researchSport) ? researchSport : 'NBA'}`, 'Best price', 'prices')}${tool(`#research/players?sport=${researchSport}`, basketball ? 'Prop research' : 'Props', 'props')}${basketball ? tool(`#research/milestones?sport=${researchSport}`, 'Milestones', 'milestones') : tool('#research/trends?period=1Q&amp;sport=NFL', '1Q', 'first')}${tool(`#research/players?view=search&amp;sport=${researchSport}`, 'Players', 'players')}${basketball ? tool(`#today?sport=${researchSport}`, 'Games', 'defense') : tool(`#research/players?view=defense&amp;sport=${researchSport}`, 'Defenses', 'defense')}</nav>`}
       <details class="plain-fold research-more"><summary>More research</summary><div class="btn-row"><a class="btn small" href="#edges">Kook’n Edges</a><a class="btn small" href="#research/trends?period=full">Full-game hit rates</a><a class="btn small" href="#research/news">Injuries & news</a><a class="btn small" href="#trends?period=full&amp;kind=alternate&amp;sport=ALL">Alternate lines</a></div></details>`;
   };
   let appliedHash = null;
   const NOT_YET = l => !FOOTBALL.includes(l) && l !== 'ALL';
   const notYet = () => empty(`${LEAGUE_NAME[state.league]} research is not available yet`, `Player research covers the NFL, college football, the NBA and college hoops. <a href="#games/live">Live scores</a> cover every sport.`, 'research');
+  /* Best price (owner, Nov 30: real, usable data): the same player line at DraftKings and FanDuel, where they
+     disagree. A better number for the same bet is real value; nothing about our model is implied. */
+  const PRICE_STAT = { rec: 'receptions', recYds: 'receiving yards', rushYds: 'rushing yards', car: 'carries', passYds: 'passing yards',
+    cmp: 'completions', att: 'pass attempts', passTD: 'passing TDs', pts: 'points', reb: 'rebounds', ast: 'assists', fg3m: 'threes',
+    pra: 'pts + reb + ast', pa: 'pts + ast', pr: 'pts + reb', ra: 'reb + ast' };
+  const bookOdds = odds => odds < 0 ? 1 + 100 / -odds : 1 + odds / 100;
+  const priceGaps = quotes => {
+    const [a, b] = quotes;
+    if (a.line !== b.line) {
+      const lowFirst = a.line < b.line ? [a, b] : [b, a];
+      return { kind: 'line', size: Math.abs(a.line - b.line), over: lowFirst[0], under: lowFirst[1] };
+    }
+    const best = side => (bookOdds(a[side]) >= bookOdds(b[side]) ? a : b);
+    const gap = side => Math.abs(breakEven(a[side]) - breakEven(b[side])) * 100;
+    return { kind: 'price', size: Math.max(gap('over'), gap('under')), over: best('over'), under: best('under') };
+  };
+  const bestPrices = async league => {
+    const now = Date.now(), rows = [];
+    if (FOOTBALL.includes(league)) {
+      const data = await lineData(league);
+      for (const r of (data?.lines || [])) {
+        if (r.state !== 'open' || !Array.isArray(r.bookPairs) || r.bookPairs.length !== 2 || !(Date.parse(r.kickoff) > now) || r.freshness === 'stale') continue;
+        rows.push({ name: r.player, stat: r.stat, kickoff: r.kickoff, quotes: r.bookPairs, observedAt: r.observedAt,
+          href: C.playerLineHref({ league, athleteId: r.athleteId, stat: r.stat, line: r.line, direction: 'over', gameId: r.gameId }) });
+      }
+    } else if (league === 'NBA') {
+      const schedule = await maybe('app/nba.json');
+      const props = (await C.nbaUpcomingProps(get, schedule, now)) || (await maybe('app/nba-props.json'))?.rows || [];
+      const groups = new Map();
+      for (const r of props) {
+        if (!['DraftKings', 'FanDuel'].includes(bookLabel(r.book)) || !isNum(r.line) || !isNum(r.over) || !isNum(r.under)
+            || Math.abs(r.over) < 100 || Math.abs(r.under) < 100 || !(Date.parse(r.kickoff) > now) || now - Date.parse(r.sourceAt) > 14400000) continue;
+        const key = `${r.eventId}|${r.athleteId}|${r.stat}`;
+        if (!groups.has(key)) groups.set(key, new Map());
+        groups.get(key).set(bookLabel(r.book), r);
+      }
+      for (const books of groups.values()) {
+        if (books.size !== 2) continue;
+        const [r] = books.values();
+        rows.push({ name: r.name, stat: r.stat, kickoff: r.kickoff, observedAt: [...books.values()].map(q => q.sourceAt).sort()[0],
+          quotes: [...books.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([book, q]) => ({ book, line: q.line, over: q.over, under: q.under })),
+          href: C.playerLineHref({ league, athleteId: r.athleteId, stat: r.stat, line: r.line, direction: 'over', gameId: r.eventId ? `NBA-${r.eventId}` : null }) });
+      }
+    }
+    const shown = rows.map(row => ({ ...row, gap: priceGaps(row.quotes) }))
+      .filter(row => row.gap.kind === 'line' || row.gap.size >= 2)
+      .sort((x, y) => (x.gap.kind === 'line' ? 0 : 1) - (y.gap.kind === 'line' ? 0 : 1) || y.gap.size - x.gap.size || String(x.name).localeCompare(String(y.name)));
+    const quote = q => `${bookLabel(q.book)} ${q.line} · O ${oddsText(q.over)} · U ${oddsText(q.under)}`;
+    const list = shown.slice(0, 60).map(row => {
+      const label = PRICE_STAT[row.stat] || row.stat;
+      const better = row.gap.kind === 'line'
+        ? `Better over: ${bookLabel(row.gap.over.book)} ${row.gap.over.line} (${oddsText(row.gap.over.over)}) · Better under: ${bookLabel(row.gap.under.book)} ${row.gap.under.line} (${oddsText(row.gap.under.under)})`
+        : `Better over: ${bookLabel(row.gap.over.book)} ${oddsText(row.gap.over.over)} · Better under: ${bookLabel(row.gap.under.book)} ${oddsText(row.gap.under.under)}`;
+      return `<a class="receipt plain-link" href="${esc(row.href)}"><div><b>${esc(row.name)} · ${esc(label)}</b><span>${esc(whenShort(row.kickoff))} · checked ${esc(ago(row.observedAt))}</span><span>${esc(row.quotes.map(quote).join('  |  '))}</span><span><b>${esc(better)}</b></span></div>
+        <div class="n"><b class="num">${esc(row.gap.kind === 'line' ? C.fixed(row.gap.size, 1) : `${C.fixed(row.gap.size, 1)}%`)}</b><span>${row.gap.kind === 'line' ? 'line gap' : 'price gap'}</span></div></a>`;
+    }).join('');
+    const note = `<p class="small muted">${rows.length} player lines priced at both books right now; ${shown.length} differ by a full line or by at least 2 points of break-even chance. Prices move: check your own book before you bet.</p>`;
+    return note + (list ? `<div class="receipts">${list}</div>` : empty('No differences right now', league === 'CFB' || league === 'NFL' ? 'DraftKings and FanDuel agree on every current player line we have for this sport, or no line is posted yet.' : 'No player lines are priced at both books right now.', 'research'));
+  };
   VIEWS.research = async route => {
     if (location.hash !== appliedHash) {
       appliedHash = location.hash;
@@ -1647,6 +1709,10 @@
       if (route.pl === 'NFL' || route.pl === 'CFB') state.players.league = route.pl;
       if (route.rate && ['70', '80', '90', '100'].includes(route.rate)) state.trends.rate = route.rate;
       if (route.show === 'all' || route.show === 'value') state.board.show = route.show;
+    }
+    if (route.mode === 'prices') {
+      if (!['NFL', 'CFB', 'NBA'].includes(state.league)) setLeague(state.league === 'CBB' ? 'NBA' : 'NFL');
+      return researchHead('prices') + await bestPrices(state.league);
     }
     const basketballEdgeView = route.edges && ['ALL','NBA','CBB'].includes(state.league);
     const basketballEdges = async () => {

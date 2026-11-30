@@ -377,6 +377,18 @@ class PickTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertIsNone(build_site.original_x_post([dict(original, **changes)], now))
 
+    def test_book_pairs_keeps_both_books_two_sided_quotes_only(self):
+        from unittest import mock
+        row = {'athleteId': '9', 'stat': 'recYds', 'player': 'A Receiver', 'line': 40.5}
+        quotes = [('draftkings', 40.5, -110, -110), ('FanDuel', 39.5, -115, -105), ('BetMGM', 40.5, -120, 100)]
+        with mock.patch.object(build_site, 'price_quotes', return_value=quotes):
+            self.assertEqual(build_site.book_pairs(row, {'books': {}}),
+                             [{'book': 'DraftKings', 'line': 40.5, 'over': -110, 'under': -110},
+                              {'book': 'FanDuel', 'line': 39.5, 'over': -115, 'under': -105}])
+        with mock.patch.object(build_site, 'price_quotes', return_value=[('FanDuel', 39.5, -115, None)]):
+            self.assertEqual(build_site.book_pairs(row, {'books': {}}), [], 'a one-sided quote is never a pair')
+        self.assertEqual(build_site.book_pairs({**row, 'athleteId': None}, {'books': {}}), [])
+
     def test_market_move_reads_the_last_same_book_price_before_tip(self):
         now = build_site.instant('2026-11-30T23:00:00Z')
         pick = {'gameId': 'NBA-1', 'athleteId': '9', 'market': 'reb', 'book': 'DraftKings', 'direction': 'over',

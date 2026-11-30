@@ -2443,6 +2443,9 @@ def build(now=None):
             pair = prop_pair(row, prop_prices.get(row.get('gameId')))
             if pair:
                 row['pair'] = pair
+            pairs = book_pairs(row, prop_prices.get(row.get('gameId')))
+            if len(pairs) == 2:
+                row['bookPairs'] = pairs
     lines = public_lines(lines, now)
     for row in lines:
         if row.get('athleteId'):
@@ -3401,6 +3404,20 @@ def prop_pair(row, capture):
                 type(odds) is int and 100 <= abs(odds) < 1000 for odds in (over, under)):
             return {'over': over, 'under': under}
     return None
+
+
+def book_pairs(row, capture):
+    """DraftKings and FanDuel's two-sided quotes for one player prop: each book's own line (the same number when its
+    ladder has it), over and under. Feeds the Best price board; a book missing either side is left out."""
+    if not row.get('athleteId') or not capture or not isinstance(row.get('line'), (int, float)):
+        return []
+    out = []
+    for name, line, over, under in price_quotes(capture, row.get('stat'), row.get('player'), row['line']):
+        book = provider_book(name)
+        if book in ('DraftKings', 'FanDuel') and isinstance(line, (int, float)) and all(
+                type(odds) is int and 100 <= abs(odds) < 1000 for odds in (over, under)):
+            out.append({'book': book, 'line': line, 'over': over, 'under': under})
+    return sorted(out, key=lambda q: q['book'])
 
 
 def price_quotes(record, market, name, anchor=None):

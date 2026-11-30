@@ -377,6 +377,26 @@ test('a posted NBA prop shows its live box score on Today, then the final while 
   assert.doesNotMatch(after.page, /class="r-mark (?:hit|miss)"[^]*Live Guard/, 'the box score never grades the play');
 });
 
+test('Best price lists player lines where DraftKings and FanDuel disagree, with the better book for each side', async () => {
+  const row = (player, pairs, extra = {}) => ({ id: player, league: 'NFL', gameId: 'NFL-1', kickoff: prop.kickoff, state: 'open', freshness: 'fresh',
+    athleteId: player.length, player, stat: 'recYds', line: pairs[0].line, observedAt: '2026-10-10T13:40:00Z', bookPairs: pairs, ...extra });
+  const rows = [
+    row('Same Price', [{ book: 'DraftKings', line: 40.5, over: -110, under: -110 }, { book: 'FanDuel', line: 40.5, over: -112, under: -108 }]),
+    row('Line Gap', [{ book: 'DraftKings', line: 204.5, over: -112, under: -112 }, { book: 'FanDuel', line: 203.5, over: -113, under: -113 }]),
+    row('Price Gap', [{ book: 'DraftKings', line: 2.5, over: -132, under: 104 }, { book: 'FanDuel', line: 2.5, over: -122, under: -108 }]),
+    row('Stale Gap', [{ book: 'DraftKings', line: 10.5, over: -110, under: -110 }, { book: 'FanDuel', line: 12.5, over: -110, under: -110 }], { freshness: 'stale' }),
+  ];
+  const { api } = loadApp('#research/prices?sport=NFL', {}, { extra: linesFor(rows) });
+  const page = await api.views.research(M.resolve('#research/prices?sport=NFL'));
+  assert.match(page, /<h1>Best price<\/h1>/);
+  assert.ok(page.indexOf('Line Gap') < page.indexOf('Price Gap'), 'a full line apart comes first');
+  assert.match(page, /Line Gap · receiving yards[\s\S]*Better over: FanDuel 203\.5 \(-113\) · Better under: DraftKings 204\.5 \(-112\)/);
+  assert.match(page, /Price Gap · receiving yards[\s\S]*Better over: FanDuel -122 · Better under: DraftKings \+104/);
+  assert.doesNotMatch(page, /Same Price|Stale Gap/, 'a sliver of price and an old quote are left out');
+  assert.match(page, /3 player lines priced at both books right now; 2 differ/);
+  assert.equal(M.resolve('#research/prices?sport=NBA').mode, 'prices');
+});
+
 test('the retired Prep List never returns to Today', async () => {
   const { api } = loadApp('#record');
   const page = await api.views.today({ view: 'today' });
