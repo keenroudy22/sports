@@ -61,3 +61,11 @@ class Agreement(unittest.TestCase):
     def test_a_hit_rate_alone_is_not_a_reason(self):
         canned = {'why': "I'm taking Kevin Durant under: 7 of his last 10 totals stayed below this number."}
         self.assertIn('real reason', n.agreement_refusal({'direction': 'under', 'line': 4.5, 'stat': 'reb'}, {}, canned))
+
+
+class ReplacementDay(unittest.TestCase):
+    def test_only_the_owner_replacement_day_gets_room(self):
+        from datetime import date
+        import staking
+        self.assertEqual(staking.limit(date(2026, 11, 30), {}, NOW), 10)
+        self.assertEqual(staking.limit(date(2026, 12, 1), {}, NOW), 7)

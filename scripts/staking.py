@@ -107,8 +107,15 @@ def large_slate(on, games, now=None):
     return on.weekday() in (5, 6) or count >= 8
 
 
+# Owner, Nov 30: three of the day's NBA straights failed the new pick checks. They stay public and are
+# graded as posted; the owner asked for three replacements the same day, so that day has room for them.
+REPLACEMENT_DAYS = {'2026-11-30': 10}
+
+
 def limit(on, games, now=None):
     now = now or datetime.now(CAP_EFFECTIVE.tzinfo)
+    if on.isoformat() in REPLACEMENT_DAYS:
+        return REPLACEMENT_DAYS[on.isoformat()]
     large = large_slate(on, games, now)
     if now >= STANDARD_CAP_EFFECTIVE and on >= STANDARD_CAP_EFFECTIVE.astimezone(EASTERN).date():
         return 8 if large else 7
