@@ -317,6 +317,14 @@ def main():
         held = refusal(offer, now)
         if held:
             raise ValueError(held)
+        import gates
+        import release_queue
+        import stored_ticket
+        ctx = gates.Stores().as_of(now)
+        release_queue.merge_context(ctx, run.CONF)
+        held = stored_ticket.overlap_refusal(offer, ctx)
+        if held:
+            raise ValueError(held)
         if offer.get('dailyChef'):
             import daily_potd
             if daily_potd.play_day(offer) in daily_potd.entries(run.ROOT):

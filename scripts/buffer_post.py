@@ -55,6 +55,9 @@ RESULT_SPACING = timedelta(minutes=10)  # settled reactions keep the approved fa
 # Owner rulebook, Nov 29: a second play in one start window may follow ten
 # minutes after the first rather than miss X entirely (Paul Reed, Nov 29).
 PLAY_TIGHT_SPACING = timedelta(minutes=10)
+# Owner, Nov 30: X lagged Discord by more than an hour on a seven-play morning at twenty
+# minutes apart. Plays and tickets go out ten minutes apart; house posts keep twenty.
+PLAY_SPACING = PLAY_TIGHT_SPACING
 SOON = timedelta(minutes=2)          # a post scheduled "now" goes out this far ahead
 ORDER = {'player': 0, 'team': 1, 'ladder': 2, 'parlay': 3}   # inside one kickoff: player props, game lines, the ladder, the parlay
 MAX_PER_DAY = 20                     # our ceiling; Buffer's free queue holds only 10 scheduled posts at once
@@ -388,7 +391,7 @@ def free_slot(due, busy, spacing=SPACING):
     return due
 
 
-def play_slot(due, busy, deadline, spacing=SPACING):
+def play_slot(due, busy, deadline, spacing=PLAY_SPACING):
     """A play's X slot: normal spacing first, ten minutes when that would miss its deadline."""
     slot = free_slot(due, busy, spacing=spacing)
     if slot >= deadline and spacing > PLAY_TIGHT_SPACING:
@@ -626,7 +629,7 @@ def plan(first, latest, games, now, log_book, player_team=None, soon=None, quote
     out, last, busy, counts = [], None, taken(log_book, now), {}
     for target, _, deadline, key, text, kind, card in plays:
         priority = early_daily_receipt(key)
-        spacing = RESULT_SPACING if kind == 'cashed' else SPACING
+        spacing = RESULT_SPACING if kind == 'cashed' else PLAY_SPACING if kind == 'play' else SPACING
         if not priority:
             target += post_windows.jitter(key)
         due = max(target, now + soon)

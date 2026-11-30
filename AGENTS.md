@@ -20,8 +20,8 @@ what today's card has and what is still needed; run it at the start of every ope
   −140 to +140, 0.25u. `scripts/stored_ticket.py --style daily-double`.
 - Daily parlay: two to five legs from different games, +500 to +1000, higher welcome (up to +2500), 0.25u.
   `scripts/stored_ticket.py` (style fun). All NFL/CFB or all NBA; NBA tickets use DraftKings main lines.
-- The Climb: one open step at a time, NFL/CFB alternate-line legs from different games, priced from stored leg
-  prices. Never more than two days between steps; three is fine when no football is on. Its ledger sets the
+- The Climb: optional, only when a great step shows up (owner, Nov 30). One open step at a time, NFL/CFB
+  alternate-line legs from different games, priced from stored leg prices. Its ledger sets the
   format: the current full-rollover run takes one or two legs at −220 to −200. `scripts/stored_ticket.py --climb`.
 - Weekend lotto: Saturday and Sunday, one NFL or CFB full-slate lotto, eight or more legs (one per game), +1500 or
   longer, 0.25u. `scripts/stored_ticket.py --style lotto`.
@@ -33,6 +33,8 @@ what today's card has and what is still needed; run it at the start of every ope
   `scripts/secret_santa_ticket.py --spec PATH [--publish]` prices the legs from the stored capture (a two-game
   ticket is the legs multiplied, as the book prices it), validates and publishes only if the site build accepts it.
 - Exposure: 7u on an ordinary day and 8u on a big slate, so the standard card always fits.
+- One player, one place: never the same player on a straight and a ticket, or on two tickets, the same day.
+  The ticket and straight routes refuse it.
 
 **Checks.** The operator runs at 6:00, every 30 minutes from 7:00 to 12:00, then 2:30, 5:00 and 7:30 Eastern.
 Post plays as soon as they qualify, before lines move. Each window still posts at least 60 minutes before its

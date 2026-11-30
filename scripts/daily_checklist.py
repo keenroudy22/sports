@@ -4,8 +4,7 @@ The owner's standard, every day with games:
   - five straights, one of them the 2u Chef's Pick (the favorite of the five)
   - one Daily Double near even money
   - one daily parlay, +500 to +1000 (higher welcome)
-  - a Climb step whenever one qualifies, never more than two days between steps
-    (three is acceptable when no football is on)
+  - a Climb step only when a great one shows up (owner, Nov 30: not a priority)
   - Saturday and Sunday: one full-slate NFL or CFB lotto, eight or more legs
 The daily operator runs this at the start of every run and works the "still needed" list. It reads
 the public record, the NBA and CBB ledgers and the private release queue; it never writes or posts.
@@ -22,7 +21,6 @@ from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parent.parent
 STRAIGHTS = 5
-CLIMB_GAP = 2           # days; "no more than 2 days between a step unless 3 is okay"
 FOOTBALL = ('NFL', 'CFB')
 SUPPORTED = ('NFL', 'CFB', 'NBA')
 
@@ -93,11 +91,10 @@ def climb_status(ctx, today, football_today, now):
         state, needed = 'today\'s step is in', False
     elif not football_today:
         state, needed = 'no NFL or CFB games today; the next football day takes the step', False
-    elif gap is None or gap >= CLIMB_GAP:
-        state, needed = (f"due today (last step {gap} days ago)" if gap is not None
-                         else 'due today (no step yet in this run)'), True
     else:
-        state, needed = f'last step {gap} day ago; a qualifying step today is welcome', False
+        # Owner, Nov 30: the Climb runs when a great step shows up, not on a schedule.
+        when = f'last step {gap} days ago' if gap is not None else 'no step yet in this run'
+        state, needed = f'optional ({when}); post a step only when one really stands out', False
     return {'run': where.get('run'), 'step': where.get('step'), 'stake': where.get('stake'),
             'lastStepDay': last.isoformat() if last else None, 'state': state, 'needed': needed}
 

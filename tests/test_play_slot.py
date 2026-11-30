@@ -13,7 +13,7 @@ class PlaySlot(unittest.TestCase):
     def test_normal_spacing_when_it_fits(self):
         busy = [T + timedelta(minutes=4)]
         slot = buffer_post.play_slot(T + timedelta(minutes=5), busy, T + timedelta(hours=1))
-        self.assertEqual(slot, busy[0] + buffer_post.SPACING)
+        self.assertEqual(slot, busy[0] + buffer_post.PLAY_SPACING)   # plays go ten minutes apart (Nov 30)
 
     def test_second_play_in_a_window_uses_ten_minutes_rather_than_missing_x(self):
         # Nov 29: Graves went at 5:29, Paul Reed's 6:00 tip left a 5:45 cutoff.

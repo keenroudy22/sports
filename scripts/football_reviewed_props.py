@@ -216,6 +216,10 @@ def build(spec, ctx, now, records, context_file):
     held = refusal(dict(candidate, league=game['league']), ctx, now)
     if held:
         return None, held
+    import stored_ticket
+    held = stored_ticket.overlap_refusal(candidate, ctx)
+    if held:
+        return None, held
     ok, decisions = gates.admit(dict(candidate, league=game['league']), ctx)
     if not ok:
         return None, '; '.join(f'{d.rule}: {d.reason}' for d in decisions if not d.ok)

@@ -4414,8 +4414,10 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
 
         published_at = row.get('discordSentAt') or stamp(now)
         public_pick = dict(pick, publishedAt=published_at)
-        if (pick.get('ladder') or {}).get('fullRollover'):
-            import climb_review
+        import climb_review
+        if (pick.get('ladder') or {}).get('fullRollover') and pick.get('selectionMethod') == climb_review.METHOD:
+            # Only the sourced review route keeps a private research packet; a stored-price
+            # Climb step is already its public terms.
             public_pick = climb_review.public_pick(public_pick, CONF)
         elif pick.get('selectionMethod') == 'sourced-fun-ticket-review-v1':
             import fun_ticket_review

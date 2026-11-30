@@ -220,6 +220,44 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE):
     return priced, None
 
 
+def exposures(row):
+    """(game, athlete) pairs a straight or a ticket puts in play."""
+    out = set()
+    for leg in row.get('legs') or [row]:
+        if not isinstance(leg, dict):
+            continue
+        game = (leg.get('gameId') or (leg.get('gameIds') or [None])[0] or leg.get('eventId')
+                or (row.get('gameIds') or [None])[0])
+        athlete = leg.get('athleteId')
+        if game and athlete:
+            out.add((str(game), str(athlete)))
+    return out
+
+
+def overlap_refusal(candidate, ctx):
+    """One player, one place a day: never the same player on a straight and a ticket, or on two tickets.
+
+    The owner found a parlay built from four of the day's straights confusing (Nov 30), and the
+    October 4 rule already bars repeated player exposure. Pending and public rows both count.
+    """
+    mine = exposures(candidate)
+    if not mine:
+        return None
+    rows = {**getattr(ctx, 'risk_external', {}), **getattr(ctx, 'first', {})}
+    for key, row in rows.items():
+        if key == candidate.get('id') or not isinstance(row, dict):
+            continue
+        latest = dict(row, **(getattr(ctx, 'latest', {}).get(key) or {}))
+        if latest.get('withdrawn') or latest.get('status') == 'withdrawn' or latest.get('historicalImport'):
+            continue
+        if not (candidate.get('legs') or latest.get('legs')):
+            continue                      # two straights are the ordinary card's own rules
+        shared = mine & exposures(latest)
+        if shared:
+            return f"{key} already has this player today; one player goes on a straight or a ticket, not both"
+    return None
+
+
 def refusal(pick, ctx, now=None, *, send_recheck=False):
     """Route-specific holds: shape, timing, one league's football legs and current leg prices."""
     now = now or ctx.now
@@ -263,6 +301,10 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         starts.append(kickoff)
     if not send_recheck and gates.eastern_date(min(starts)) != gates.eastern_date(now):
         return 'Tickets are admitted on game day'
+    if not send_recheck:
+        held = overlap_refusal(pick, ctx)
+        if held:
+            return held
     if style == 'lotto' and gates.eastern_date(min(starts)).weekday() not in (5, 6):
         return 'The full-slate lotto is a Saturday or Sunday ticket'
     leg_range = climb_leg_range() if climb else shape['legPrice']

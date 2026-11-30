@@ -260,3 +260,27 @@ class StoredClimbStep(unittest.TestCase):
         before = (pick['why'], pick['risk'])
         run.write_prose(pick, self.ctx, [])
         self.assertEqual((pick['why'], pick['risk']), before)
+
+
+class OnePlayerOnePlace(unittest.TestCase):
+    def test_a_ticket_cannot_reuse_a_straight_player_and_the_reverse(self):
+        straight = {'id': 'NBA-reviewed-401910061-4433287-reb-under-dk', 'eventId': 'NBA-401910061',
+                    'athleteId': '4433287', 'publishedAt': '2026-11-30T14:37:00Z'}
+        ticket = {'id': 'NBA-2026-11-30-fun-x', 'legs': [{'gameId': 'NBA-401910061', 'athleteId': '4433287'},
+                                                          {'gameId': 'NBA-401910064', 'athleteId': '3202'}]}
+        ctx = SimpleNamespace(risk_external={straight['id']: straight}, first={}, latest={})
+        self.assertIn('already has this player', t.overlap_refusal(ticket, ctx))
+        ctx = SimpleNamespace(risk_external={ticket['id']: ticket}, first={}, latest={})
+        self.assertIn('already has this player', t.overlap_refusal(straight, ctx))
+        other = dict(straight, id='NBA-reviewed-401910062-1-pts-under-dk', eventId='NBA-401910062', athleteId='1')
+        self.assertIsNone(t.overlap_refusal(other, ctx))
+        # Two straights are the card's own business; a withdrawn ticket frees its players.
+        ctx = SimpleNamespace(risk_external={straight['id']: straight}, first={}, latest={})
+        self.assertIsNone(t.overlap_refusal(dict(straight, id='again'), ctx))
+        ctx = SimpleNamespace(risk_external={ticket['id']: dict(ticket, withdrawn=True)}, first={}, latest={})
+        self.assertIsNone(t.overlap_refusal(straight, ctx))
+
+    def test_every_admission_route_checks_it(self):
+        root = Path(__file__).resolve().parents[1] / 'scripts'
+        for name in ('nba_reviewed_props.py', 'football_reviewed_props.py'):
+            self.assertIn('stored_ticket.overlap_refusal(', (root / name).read_text(encoding='utf-8'))

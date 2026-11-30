@@ -148,18 +148,15 @@ class Checklist(unittest.TestCase):
         self.assertIn("Yesterday's recap: done", text)
         self.assertIn('  - the weekend full-slate lotto', text)
 
-    def test_the_climb_is_due_after_two_days(self):
+    def test_the_climb_is_optional(self):
         ctx = SimpleNamespace(first={'step': {'parlayType': 'ladder', 'publishedAt': '2026-12-03T15:00:00Z'}},
                               latest={})
-        open_state = {'open': False, 'run': 6, 'step': 2, 'stake': 90}
-        with mock.patch('ladder.state', return_value=open_state):
-            due = daily_checklist.climb_status(ctx, date(2026, 12, 5), True, SATURDAY)
-            self.assertTrue(due['needed'])
-            soon = daily_checklist.climb_status(ctx, date(2026, 12, 4), True, SATURDAY)
-            self.assertFalse(soon['needed'])
-            quiet = daily_checklist.climb_status(ctx, date(2026, 12, 8), False, SATURDAY)
-            self.assertFalse(quiet['needed'])
-        with mock.patch('ladder.state', return_value=dict(open_state, open=True)):
+        state = {'open': False, 'run': 6, 'step': 2, 'stake': 90}
+        with mock.patch('ladder.state', return_value=state):
+            later = daily_checklist.climb_status(ctx, date(2026, 12, 9), True, SATURDAY)
+            self.assertFalse(later['needed'])
+            self.assertIn('optional', later['state'])
+        with mock.patch('ladder.state', return_value=dict(state, open=True)):
             self.assertIn('open', daily_checklist.climb_status(ctx, date(2026, 12, 9), True, SATURDAY)['state'])
 
 

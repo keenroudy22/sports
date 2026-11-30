@@ -70,11 +70,11 @@ class CBBPicksTests(unittest.TestCase):
         with patch.object(cbb,'public_rows',return_value=[a,b]):
             plans = cbb.plans(NOW, {'posts':entries})
             self.assertEqual([p[0] for p in plans],[a['id'],b['id']])
-            self.assertGreaterEqual(plans[1][3]-plans[0][3],timedelta(minutes=20))
+            self.assertGreaterEqual(plans[1][3]-plans[0][3],timedelta(minutes=10))
             entries[0]['bufferAttemptAt'] = boxscores.stamp(NOW)
             plans = cbb.plans(NOW, {'posts':entries})
             self.assertEqual([p[0] for p in plans],[b['id']])
-            self.assertGreaterEqual(plans[0][3],NOW+timedelta(minutes=30))
+            self.assertGreaterEqual(plans[0][3],NOW+timedelta(minutes=20))   # ten minutes after the first play (Nov 30)
 
     def test_individual_final_fits_between_reserved_posts_at_result_spacing(self):
         pick=fixture()

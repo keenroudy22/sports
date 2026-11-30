@@ -138,7 +138,7 @@ class WindowTests(unittest.TestCase):
             plans = bp.plan(first, {}, {'NFL-late': game}, datetime(2026, 10, 11, 12, 0, tzinfo=timezone.utc), {'posts': []})
         self.assertEqual(len(plans), 9)
         due = [row[3] for row in plans]
-        self.assertTrue(all(b - a >= timedelta(minutes=15) for a, b in zip(due, due[1:])))
+        self.assertTrue(all(b - a >= timedelta(minutes=10) for a, b in zip(due, due[1:])))   # plays ten minutes apart (Nov 30)
         self.assertTrue(all(at <= datetime(2026, 10, 11, 22, 15, tzinfo=timezone.utc) for at in due))
         self.assertTrue(all(at >= datetime(2026, 10, 11, 13, 0, tzinfo=timezone.utc) for at in due))
 

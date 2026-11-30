@@ -301,8 +301,8 @@ class PlanTests(unittest.TestCase):
             plans = bp.plan(first, {}, game, now, {'posts': []})
         self.assertEqual(et(plans[0][3]), '09:03')
         play_times = [et(row[3]) for row in plans if row[1] == 'play']
-        self.assertEqual(play_times, ['09:31', '09:51', '10:11', '10:31', '10:51', '11:11', '11:31', '11:51'])
-        self.assertEqual(et(plans[-1][3]), '12:11')
+        self.assertEqual(play_times, ['09:31', '09:41', '09:51', '10:01', '10:11', '10:21', '10:31', '10:41'])
+        self.assertEqual(et(plans[-1][3]), '11:01')
 
     def test_replacement_ticket_waits_for_last_look_or_is_refused(self):
         original = pick('replacement', 'late', **TICKET)
@@ -326,7 +326,7 @@ class PlanTests(unittest.TestCase):
         latest = {k: dict(v) for k, v in first.items()}
         plans = bp.plan(first, latest, GAMES, NOW, {'posts': []})
         self.assertEqual([(p[0], et(p[3])) for p in plans],
-                         [('p', '09:31'), ('a', '09:51'), ('d', '10:11'), ('b', '10:31'), ('x', '10:51')],
+                         [('p', '09:31'), ('a', '09:41'), ('d', '09:51'), ('b', '10:01'), ('x', '10:11')],
                          'plays lead the morning, regardless of kickoff hour')
         plans = [p for p in plans if p[1] == 'play']
         self.assertTrue(all(p[4] == p[0] for p in plans), 'each play with its own card')
@@ -420,11 +420,11 @@ class SpacingTests(unittest.TestCase):
         latest = {k: dict(v) for k, v in first.items()}
         eleven = datetime(2026, 9, 26, 15, 58, tzinfo=timezone.utc)       # 11:58 AM ET
         plans = bp.plan(first, latest, GAMES, eleven, {'posts': queued})
-        self.assertEqual([(p[0], et(p[3])) for p in plans], [('a', '13:10'), ('b', '13:30')],
+        self.assertEqual([(p[0], et(p[3])) for p in plans], [('a', '13:00'), ('b', '13:10')],
                          'late-admitted plays preserve Discord lead and avoid queued slots')
         cancelled = [dict(q, cancelledAt='2026-09-26T14:00:00Z') if q['id'] == 'q2' else q for q in queued]
         plans = bp.plan(first, latest, GAMES, eleven, {'posts': cancelled})
-        self.assertEqual([et(p[3]) for p in plans], ['13:10', '13:30'], 'a cancelled ten-minute slot is too close under the twenty-minute spacing rule')
+        self.assertEqual([et(p[3]) for p in plans], ['12:20', '13:00'], 'a cancelled slot ten minutes clear of its neighbors takes a play')
         already = queued + [{'id':'climb:checkin:2026-09-26', 'kind':'buffer:book', 'dueAt':'2026-09-26T15:50:00Z'}]
         self.assertFalse(any(p[0].startswith('climb:checkin:') for p in bp.plan(first, latest, GAMES, eleven, {'posts':already})))
 
