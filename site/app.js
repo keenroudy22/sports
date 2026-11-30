@@ -1685,12 +1685,12 @@
     const list = shown.slice(0, 60).map(row => {
       const label = PRICE_STAT[row.stat] || row.stat;
       const better = row.gap.kind === 'line'
-        ? `Better over: ${bookLabel(row.gap.over.book)} ${row.gap.over.line} (${oddsText(row.gap.over.over)}) · Better under: ${bookLabel(row.gap.under.book)} ${row.gap.under.line} (${oddsText(row.gap.under.under)})`
+        ? `Easier over: ${bookLabel(row.gap.over.book)} ${row.gap.over.line} (${oddsText(row.gap.over.over)}) · Easier under: ${bookLabel(row.gap.under.book)} ${row.gap.under.line} (${oddsText(row.gap.under.under)})`
         : `Better over: ${bookLabel(row.gap.over.book)} ${oddsText(row.gap.over.over)} · Better under: ${bookLabel(row.gap.under.book)} ${oddsText(row.gap.under.under)}`;
-      return `<a class="receipt plain-link" href="${esc(row.href)}"><div><b>${esc(row.name)} · ${esc(label)}</b><span>${esc(whenShort(row.kickoff))} · checked ${esc(ago(row.observedAt))}</span><span>${esc(row.quotes.map(quote).join('  |  '))}</span><span><b>${esc(better)}</b></span></div>
+      return `<a class="receipt plain-link" style="grid-template-columns:minmax(0,1fr) auto" href="${esc(row.href)}"><div><b>${esc(row.name)} · ${esc(label)}</b><span>${esc(whenShort(row.kickoff))} · checked ${esc(ago(row.observedAt))}</span><span>${esc(row.quotes.map(quote).join('  |  '))}</span><span><b>${esc(better)}</b></span></div>
         <div class="n"><b class="num">${esc(row.gap.kind === 'line' ? C.fixed(row.gap.size, 1) : `${C.fixed(row.gap.size, 1)}%`)}</b><span>${row.gap.kind === 'line' ? 'line gap' : 'price gap'}</span></div></a>`;
     }).join('');
-    const note = `<p class="small muted">${rows.length} player lines priced at both books right now; ${shown.length} differ by a full line or by at least 2 points of break-even chance. Prices move: check your own book before you bet.</p>`;
+    const note = `<p class="small muted">${rows.length} player lines priced at both books right now; ${shown.length} differ by a full line or by at least 2 points of break-even chance. When the lines differ, the lower line is the easier over and the higher line the easier under, at the price shown. Prices move: check your own book before you bet.</p>`;
     return note + (list ? `<div class="receipts">${list}</div>` : empty('No differences right now', league === 'CFB' || league === 'NFL' ? 'DraftKings and FanDuel agree on every current player line we have for this sport, or no line is posted yet.' : 'No player lines are priced at both books right now.', 'research'));
   };
   VIEWS.research = async route => {

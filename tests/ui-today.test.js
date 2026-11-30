@@ -390,7 +390,7 @@ test('Best price lists player lines where DraftKings and FanDuel disagree, with 
   const page = await api.views.research(M.resolve('#research/prices?sport=NFL'));
   assert.match(page, /<h1>Best price<\/h1>/);
   assert.ok(page.indexOf('Line Gap') < page.indexOf('Price Gap'), 'a full line apart comes first');
-  assert.match(page, /Line Gap · receiving yards[\s\S]*Better over: FanDuel 203\.5 \(-113\) · Better under: DraftKings 204\.5 \(-112\)/);
+  assert.match(page, /Line Gap · receiving yards[\s\S]*Easier over: FanDuel 203\.5 \(-113\) · Easier under: DraftKings 204\.5 \(-112\)/, 'a different line is easier, not simply better');
   assert.match(page, /Price Gap · receiving yards[\s\S]*Better over: FanDuel -122 · Better under: DraftKings \+104/);
   assert.doesNotMatch(page, /Same Price|Stale Gap/, 'a sliver of price and an old quote are left out');
   assert.match(page, /3 player lines priced at both books right now; 2 differ/);
