@@ -91,9 +91,79 @@ def rulebook_refusal(play, now, root, current, send_recheck):
     if any(nba_capture.blocks_availability(a.get('status')) for a in rows
            if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
         return 'The player is listed out or doubtful'
+    if not send_recheck:
+        held = role_change_refusal(play, r, rows, root, now) or agreement_refusal(play, r, review)
+        if held:
+            return held
     import social_style
     if social_style.issues(review['why']):
         return 'Public reason fails current caption policy'
+    return None
+
+
+ROLE_JUMP = 1.3            # last game's minutes against the earlier median
+
+
+def rotation_players(root, now, days=7):
+    """Athlete ids the books priced in the last week: the rotation, from our own captures."""
+    seen = set()
+    for back in range(days):
+        day = (now - timedelta(days=back)).astimezone(ZoneInfo('America/New_York')).date()
+        for path in (Path(root) / 'player-quotes').glob(f'*-{day.isoformat()}.jsonl'):
+            for line in path.read_text(encoding='utf-8').splitlines():
+                try:
+                    seen.add(str(json.loads(line).get('athleteId')))
+                except ValueError:
+                    continue
+    return seen
+
+
+def role_change_refusal(play, row, availability, root, now):
+    """Owner, Nov 30 (the Kel'el Ware under): history alone cannot back an under through a role change.
+
+    An under is refused when the player's last game ran well past his usual minutes, and every pick
+    must say in its role sentence how a teammate from the rotation being out changes his role.
+    """
+    review = play['sourceReview']
+    minutes = [m for m in (row.get('currentRole') or {}).get('minutes') or [] if isinstance(m, (int, float))]
+    if play['direction'] == 'under' and len(minutes) >= 3:
+        earlier = sorted(minutes[:-1])
+        middle = earlier[len(earlier) // 2] if len(earlier) % 2 else sum(earlier[len(earlier) // 2 - 1:len(earlier) // 2 + 1]) / 2
+        if middle and minutes[-1] >= ROLE_JUMP * middle:
+            return (f"No under after a minutes jump: his last games ran {', '.join(f'{m:g}' for m in minutes)}. "
+                    'Re-rank him on the bigger role')
+    rotation = rotation_players(root, now)
+    out = [a for a in availability if str(a.get('team')) == str(play.get('team'))
+           and str(a.get('athleteId') or a.get('id')) != str(play['athleteId'])
+           and str(a.get('status') or '').lower() == 'out' and str(a.get('athleteId') or a.get('id')) in rotation]
+    missing = [a.get('name') for a in out if a.get('name') and a['name'].split()[-1].lower() not in review['role'].lower()]
+    if missing:
+        return (f"{', '.join(missing)} {'is' if len(missing) == 1 else 'are'} out for his team; say in the role sentence "
+                'how that changes his minutes or shots, or skip him')
+    return None
+
+
+PROJECTION_MARGIN = {'pts': 1.0}       # other stats: half a unit
+CANNED_WHY = re.compile(r"I'm taking .+ (?:under|over): \d+ of his last \d+ totals stayed (?:below|above) this number\.?")
+
+
+def against_projection(direction, line, projection, stat):
+    """Our own number sits on the other side of the line by a real margin."""
+    if not isinstance(projection, (int, float)) or not isinstance(line, (int, float)):
+        return False
+    margin = PROJECTION_MARGIN.get(stat, .5)
+    return projection - line >= margin if direction == 'under' else line - projection >= margin
+
+
+def agreement_refusal(play, row, review):
+    """Owner, Nov 30 (Kevin Durant under 4.5 with our number at 5.4): never bet against our own number,
+    and the reason has to be more than the hit rate."""
+    projection = (row.get('projection') or {}).get('value')
+    if against_projection(play['direction'], play['line'], projection, play.get('stat')):
+        return (f"Our own projection is {projection:g} against a {play['line']:g} line; "
+                "Kook'n does not bet against its own number")
+    if CANNED_WHY.fullmatch(str(review.get('why') or '').strip()):
+        return 'Write a real reason (role, matchup or price), not only the hit rate'
     return None
 
 

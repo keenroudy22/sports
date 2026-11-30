@@ -46,6 +46,12 @@ public prices for the same player and stat, and take the best available number. 
 is the strongest sign. Then weigh current role and volume, the opponent, and weather for outdoor football. The
 model projection is only a tie-breaker; the books have beaten it in every NFL prop market.
 
+**Every NBA pick and leg (owner, Nov 30).** Run `scripts/pick_check.py "Player Name"` first: minutes trend, who is
+out on both teams, how the line moved today, the last ten games. The NBA route refuses (1) a play our own
+projection contradicts by a real margin (1 point for points, half a unit otherwise; ticket legs too), (2) an
+under right after a minutes jump (last game at 1.3x his usual minutes), (3) a play whose role sentence ignores a
+rotation teammate listed Out, and (4) a reason that is only a hit rate. "Lean unders" is a lean, never a rule.
+
 **The only holds.**
 - The player is listed Out, Doubtful, on IR or inactive, or the team says they won't play. Questionable: skip
   unless the team says they're expected to play.

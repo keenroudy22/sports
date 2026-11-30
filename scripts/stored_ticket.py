@@ -150,6 +150,10 @@ def price_nba_leg(index, leg, book, game, ctx, now):
         return None, f'Leg {index}: three current role observations and meaningful minutes required'
     if not nba_player_props.fresh(row.get('sourceAt'), now, 4):
         return None, f'Leg {index}: stored DraftKings price needs renewal'
+    import nba_reviewed_props
+    if nba_reviewed_props.against_projection(leg['direction'], row.get('line'),
+                                             (row.get('projection') or {}).get('value'), leg['market']):
+        return None, f"Leg {index}: our projection ({row['projection']['value']:g}) is on the other side of {row['line']:g}"
     side, other = leg['direction'], 'under' if leg['direction'] == 'over' else 'over'
     if not all(type(row.get(key)) in (int, float) for key in (side, other)):
         return None, f'Leg {index}: no two-sided DraftKings price at this line'
