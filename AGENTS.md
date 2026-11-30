@@ -66,6 +66,9 @@ at most four automated X posts a day. Losses go in the morning recap.
 **Today's Menu** (`scripts/todays_menu.py`): the desk posts it on X by itself at 10:15 Eastern on game days, after
 the recap: yesterday's straight record, today's slate and a quote of yesterday's best win. It never names an
 unposted play. X only.
+**Every game tonight** (`scripts/every_game.py`): on NBA days the desk posts one list by itself around noon
+Eastern: for each game, the starter's main-line prop whose side hit at least 7 of the last 10 (and 60% of the
+season) at tonight's exact line and price. Research, not a play; never a hypothetical threshold. X only.
 Captions are first person: the desk's templates build them from the reviewed reason. No website links.
 
 **Fun and growth.** One themed post a week built around an occasion: holidays, rivalry games, primetime, playoffs,

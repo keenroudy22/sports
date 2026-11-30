@@ -1218,6 +1218,15 @@ def house_posts(first, latest, games, log_book, now, log=print):
         log(f"Today's Menu unavailable ({type(error).__name__}: {error})")
     if menu:
         out.append(menu)
+    # Owner, Nov 30: the every-game NBA list, the format that earns saves and follows.
+    import every_game
+    try:
+        listing = every_game.post(log_book, now)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        listing = None
+        log(f'Every-game list unavailable ({type(error).__name__}: {error})')
+    if listing:
+        out.append(listing)
     return out
 
 
