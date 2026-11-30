@@ -74,3 +74,28 @@ class EveryGame(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ResearchRetired(unittest.TestCase):
+    def test_generic_research_is_retired_and_the_growth_posts_remain(self):
+        from unittest import mock
+        import daily_straight_card
+        import nba_editorial
+        import research_posts
+        import sheet
+        import todays_menu
+        item = lambda key: {'key': key, 'kind': 'research', 'stale': NOW + timedelta(hours=5)}
+        with mock.patch.object(receipts, 'ready', return_value=[]), \
+                mock.patch.object(receipts, 'released_first', return_value={}), \
+                mock.patch.object(daily_straight_card, 'proposal', return_value=None), \
+                mock.patch.object(receipts, 'book', return_value=None), \
+                mock.patch.object(receipts, 'cashed', return_value=[]), \
+                mock.patch.object(sheet, 'post', return_value=item('sheet:x')) as sheet_post, \
+                mock.patch.object(research_posts, 'post', return_value=item('research:x')) as research_post, \
+                mock.patch.object(nba_editorial, 'posts', return_value=[item('nba-trends-x')]) as editorial, \
+                mock.patch.object(todays_menu, 'post', return_value=item('menu:x')), \
+                mock.patch.object(e, 'post', return_value=item('list:NBA:x')):
+            keys = [p['key'] for p in receipts.house_posts({}, {}, {}, {'posts': []}, NOW)]
+        self.assertEqual(keys, ['menu:x', 'list:NBA:x'])
+        for retired in (sheet_post, research_post, editorial):
+            retired.assert_not_called()

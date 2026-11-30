@@ -1185,6 +1185,10 @@ def house_posts(first, latest, games, log_book, now, log=print):
     if extra and extra['stale'] > now:
         out.append(extra)
     out += cashed(first, latest, games, log_book, now)
+    if eastern_date(now) >= RESEARCH_RETIRED_FROM:
+        # Owner, Nov 30: the projection sheets, team-trend cards and "numbers" posts drew about 30 to 90
+        # views and read as random. The every-game list replaces them; plays and tickets carry the day.
+        return out + growth_posts(first, latest, games, log_book, now, log)
     import research_posts
     import morning_brief
     morning=morning_brief.post(now)
@@ -1209,6 +1213,15 @@ def house_posts(first, latest, games, log_book, now, log=print):
         out.append(sports)
     import nba_editorial
     out += nba_editorial.posts(now)
+    return out + growth_posts(first, latest, games, log_book, now, log)
+
+
+RESEARCH_RETIRED_FROM = date(2026, 11, 30)
+
+
+def growth_posts(first, latest, games, log_book, now, log=print):
+    """The daily hub post and the every-game list."""
+    out = []
     # Owner, Nov 29: the daily Today's Menu hub post, after the recap.
     import todays_menu
     try:

@@ -69,6 +69,8 @@ unposted play. X only.
 **Every game tonight** (`scripts/every_game.py`): on NBA days the desk posts one list by itself around noon
 Eastern: for each game, the starter's main-line prop whose side hit at least 7 of the last 10 (and 60% of the
 season) at tonight's exact line and price. Research, not a play; never a hypothetical threshold. X only.
+The older generic research posts (projection sheets, NBA projection and team-trend cards, the "numbers" and
+matchup research cards) are retired from Nov 30: they drew about 30 to 90 views and read as random.
 Captions are first person: the desk's templates build them from the reviewed reason. No website links.
 
 **Fun and growth.** One themed post a week built around an occasion: holidays, rivalry games, primetime, playoffs,
