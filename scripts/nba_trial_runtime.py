@@ -27,7 +27,9 @@ DISCORD_FIRST_FROM=datetime(2026,10,30,14,2,tzinfo=timezone.utc)
 
 
 def rows(root=nba_trial.STORE):
- return [r for p in root.glob('*.jsonl') for r in boxscores.read_store(p)]
+ # Owner-withdrawn originals stay in the append-only files but leave the record (nba_pick_policy.OWNER_WITHDRAWN).
+ withdrawn=nba_trial.nba_pick_policy.OWNER_WITHDRAWN
+ return [r for p in root.glob('*.jsonl') for r in boxscores.read_store(p) if r.get('id') not in withdrawn]
 
 
 def review_ready(now,review=None,readiness=None):

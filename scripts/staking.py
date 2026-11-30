@@ -215,6 +215,9 @@ def external(root, now):
     for path in [*(root / 'data/nba-trial').glob('*.jsonl'), *(root / 'data/cbb-picks').glob('*.jsonl')]:
         for line in path.read_text().splitlines():
             row = json.loads(line)
+            import nba_pick_policy
+            if row.get('id') in nba_pick_policy.OWNER_WITHDRAWN:
+                continue
             if row.get('type') == 'publish' and (instant(row.get('publishedAt')) or now) <= now:
                 rows[row['id']] = row
     for row in read(root / 'data/community.json', {'tickets': []}).get('tickets', []):

@@ -12,6 +12,12 @@ def label(now=None):
     return 'NBA Picks' if active(now) else 'NBA Trial'
 
 
+# Owner, Nov 30 (later): the owner pulled these three from X and removed them from the record entirely. The
+# ledger rows stay (append-only); every reader skips them, so they are never graded, counted or shown.
+OWNER_WITHDRAWN = frozenset({'NBA-reviewed-401910066-5105623-pts-under-dk',
+                             'NBA-reviewed-401910064-3202-reb-under-dk',
+                             'NBA-reviewed-401910065-4873153-pts-under-dk'})
+
 # Owner, Nov 30: posted plays that failed the new pick checks. They stay public and graded as posted, and
 # each may be replaced the same day, in its own game, over the ordinary NBA cap.
 REPLACED = {'2026-11-30': frozenset({'NBA-reviewed-401910066-5105623-pts-under-dk',

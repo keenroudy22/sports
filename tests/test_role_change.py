@@ -75,3 +75,19 @@ class ReplacementDay(unittest.TestCase):
         self.assertEqual(len(nba_pick_policy.REPLACED['2026-11-30']), 3)
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'nba_trial.py').read_text()
         self.assertIn("row.get('id') not in replaced", source)
+
+
+class OwnerWithdrawn(unittest.TestCase):
+    def test_withdrawn_plays_leave_every_reader(self):
+        import json as _json
+        import nba_pick_policy
+        import nba_trial_runtime
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            gone = sorted(nba_pick_policy.OWNER_WITHDRAWN)[0]
+            rows = [{'type': 'publish', 'id': gone}, {'type': 'settle', 'id': gone},
+                    {'type': 'publish', 'id': 'NBA-reviewed-401910066-5082206-pts-over-dk'}]
+            (root / 'nba-2027.jsonl').write_text(''.join(_json.dumps(r) + '\n' for r in rows))
+            kept = nba_trial_runtime.rows(root)
+            self.assertEqual([r['id'] for r in kept], ['NBA-reviewed-401910066-5082206-pts-over-dk'])
+        self.assertEqual(len(nba_pick_policy.OWNER_WITHDRAWN), 3)
