@@ -462,30 +462,6 @@
     const market = String(row.marketType || row.market || row.src?.marketType || row.src?.market || '').toLowerCase();
     return /total/.test(market) ? 2 : 1;
   };
-  const todayResearchOrder = (rows, limit, compare) => {
-    let totals = 0;
-    return rows.slice().sort((a, b) => todayMarketRank(a) - todayMarketRank(b)
-      || compare(a, b) || String(a.id || a.gameId || a.player).localeCompare(String(b.id || b.gameId || b.player)))
-      .filter(row => todayMarketRank(row) !== 2 || ++totals <= 1).slice(0, limit);
-  };
-  /* The kitchen never goes blank. This is the strongest current research look, not a back door around the
-     official-play gates. It names the exact reason the row is still research so a visitor can separate
-     "I like the direction" from "I would bet this price." */
-  const favoriteHold = vm => {
-    const note = String(vm.src?.gradeNote || '');
-    if (note) return note.replace(/^./, c => c.toUpperCase()) + '.';
-    if (vm.thin) return 'The player role or model sample is still too thin.';
-    if (vm.limited) return 'Injury or availability still needs a clean check.';
-    if (!vm.calibrated || !isNum(vm.chance) || !isNum(vm.needs)) return 'The model leans this way, but this market has not earned a public probability yet.';
-    if (!isNum(vm.edge) || vm.edge <= 0) return `I like the direction, not the price: it needs ${pctOne(vm.needs)} and I have it at ${pctOne(vm.chance)}.`;
-    if (!['lean', 'strong'].includes(vm.tier)) return `It is positive value by ${vm.edge.toFixed(1)} points, but it still needs a strong verified reason and the final release checks before I call it Full Send.`;
-    return 'The price is positive, but the full reason, injury and release checks have not all cleared.';
-  };
-  const favoriteLook = (rows, gameIds, official = new Set()) => collapse(rows.filter(vm => gameIds.has(vm.gameId)
-    && onBoard(vm) && hasValue(vm) && !heldRow(vm.src) && !official.has(vm.key)))
-    .sort((a, b) => Number(Boolean(b.calibrated && !b.thin && !b.limited)) - Number(Boolean(a.calibrated && !a.thin && !a.limited))
-      || todayMarketRank(a) - todayMarketRank(b) || (b.edge ?? -99) - (a.edge ?? -99)
-      || String(a.kickoff).localeCompare(String(b.kickoff)))[0] || null;
   const SORTS = {
     edge: (a, b) => (b.edge ?? -99) - (a.edge ?? -99) || Date.parse(a.kickoff) - Date.parse(b.kickoff),
     chance: (a, b) => (b.chance ?? -1) - (a.chance ?? -1) || (b.edge ?? -99) - (a.edge ?? -99),
@@ -665,9 +641,9 @@
   const propsHref = league => `#research/players?sport=${propSport(league)}`;
 
   const model = { splitColours, ledeSize, goodTo, latestPickQuote, entryOpen, holdOf, pickHold, heldWords, heldShort, heldQuote, afterPostingWords, priceMatch, averageGap, researchPrice, matchupSignals, breakEven, fairAmerican, edgePoints, pctText, pctOne, oddsText, upsetChanceLine, quoteAge, bookLabel, postedBook, marketLabel, niceTitle, sentences,
-    whyLines, watchLine, historyLine, pickProjection, howWeGotIt, pickVM, lineVM, officialKey, onBoard, hasValue, favoriteHold, favoriteLook, defenseVerdict, collapse, SORTS, heavyFavorite, trendText, opponentTrendText, gapScore,
+    whyLines, watchLine, historyLine, pickProjection, howWeGotIt, pickVM, lineVM, officialKey, onBoard, hasValue, defenseVerdict, collapse, SORTS, heavyFavorite, trendText, opponentTrendText, gapScore,
     cumulativeUnits, clvSummary, parseHash, resolve, canonical, TAB_OF, MORE_PAGES, propSport, propsHref, isParlayLike, climbWords, heroBets,
-    teamPanel, STAT_UNITS, betParts, nameSize, betSize, ledeTitle, dateLine, resultLine, minus, todayMarketRank, todayResearchOrder };
+    teamPanel, STAT_UNITS, betParts, nameSize, betSize, ledeTitle, dateLine, resultLine, minus, todayMarketRank };
 
   if (typeof document === 'undefined') return { model };
 
@@ -1042,7 +1018,6 @@
     </article>`;
   };
   const emptyRail = (note, id = '', compact = false) => `<section${id ? ` id="${esc(id)}"` : ''} class="decision-empty${compact ? ' is-compact' : ''}" aria-label="No best bet yet"><div class="decision-empty-head"><span>No official pick</span><h3>Nothing forced.</h3></div><p>${note}</p></section>`;
-  const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   /* The 80/20 Climb stub: the chip carries the real stake; done steps get a check, the current one is outlined, the
      $1,000 flag stays visible. Never a guessed return or a promised step count. */
   /* The Climb on Today (owner, Nov 30: optional, and on break until after Christmas): only an open step appears, as a
@@ -1157,7 +1132,6 @@
       ${waiting.map(p => slip(p, { spike: true, waiting: true })).join('')}${settled.length ? `<details class="plain-fold" data-box="previous-results"><summary>See all ${settled.length} tickets</summary><div class="receipts">${settled.map(p => receipt(p, new Map())).join('')}</div></details>` : ''}
       <a class="kt-quiet" href="#record">The full record ›</a></section>`;
   };
-  const STAT_SHORT = { recYds: 'rec yds', rushYds: 'rush yds', passYds: 'pass yds', rec: 'catches', car: 'carries', cmp: 'completions', att: 'pass attempts', passTD: 'pass TDs' };
   /* A visible Today section (no fold): a chalk heading, or the tape label that marks research, and an optional kind. */
   const ktSec = (id, title, body, { tape = false, kind = '', link = '' } = {}) => `<section class="kt-sec kt-rest kt-${id}" aria-labelledby="${id}-h"><div class="kt-sec-head"><h2 class="${tape ? 'kt-tape' : 'kt-head'}" id="${id}-h">${esc(title)}</h2>${kind ? `<span class="kt-kind">${esc(kind)}</span>` : ''}</div>${body}${link}</section>`;
   const ktLink = (href, text) => `<a class="kt-more-link" href="${esc(href)}">${esc(text)} ›</a>`;
@@ -1264,7 +1238,6 @@
 
   /* ---------- Today: the Kitchen Ticket (OWNER-DECISIONS 2026-10-07 item 22) ---------- */
   const money = n => `$${(Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
-  const signedMoney = n => { const v = Number(n) || 0; return `${v > 0 ? '+' : v < 0 ? '−' : ''}${money(Math.abs(v))}`; };
   const currentUpset = (g, now) => g.upsetWatch && g.state === 'pre' && !g.completed && Date.parse(g.kickoff) > now
     && now >= Date.parse(g.upsetWatch.observedAt) && now - Date.parse(g.upsetWatch.observedAt) <= 4 * 3600000;
   const upsetRow = (g, rank) => {
@@ -1634,65 +1607,6 @@
   let appliedHash = null;
   const NOT_YET = l => !FOOTBALL.includes(l) && l !== 'ALL';
   const notYet = () => empty(`${LEAGUE_NAME[state.league]} research is not available yet`, `Player research covers the NFL, college football, the NBA and college hoops. <a href="#games/live">Live scores</a> cover every sport.`, 'research');
-  /* Best price (owner, Nov 30: real, usable data): the same player line at DraftKings and FanDuel, where they
-     disagree. A better number for the same bet is real value; nothing about our model is implied. */
-  const PRICE_STAT = { rec: 'receptions', recYds: 'receiving yards', rushYds: 'rushing yards', car: 'carries', passYds: 'passing yards',
-    cmp: 'completions', att: 'pass attempts', passTD: 'passing TDs', pts: 'points', reb: 'rebounds', ast: 'assists', fg3m: 'threes',
-    pra: 'pts + reb + ast', pa: 'pts + ast', pr: 'pts + reb', ra: 'reb + ast' };
-  const bookOdds = odds => odds < 0 ? 1 + 100 / -odds : 1 + odds / 100;
-  const priceGaps = quotes => {
-    const [a, b] = quotes;
-    if (a.line !== b.line) {
-      const lowFirst = a.line < b.line ? [a, b] : [b, a];
-      return { kind: 'line', size: Math.abs(a.line - b.line), over: lowFirst[0], under: lowFirst[1] };
-    }
-    const best = side => (bookOdds(a[side]) >= bookOdds(b[side]) ? a : b);
-    const gap = side => Math.abs(breakEven(a[side]) - breakEven(b[side])) * 100;
-    return { kind: 'price', size: Math.max(gap('over'), gap('under')), over: best('over'), under: best('under') };
-  };
-  const bestPrices = async league => {
-    const now = Date.now(), rows = [];
-    if (FOOTBALL.includes(league)) {
-      const data = await lineData(league);
-      for (const r of (data?.lines || [])) {
-        if (r.state !== 'open' || !Array.isArray(r.bookPairs) || r.bookPairs.length !== 2 || !(Date.parse(r.kickoff) > now) || r.freshness === 'stale') continue;
-        rows.push({ name: r.player, stat: r.stat, kickoff: r.kickoff, quotes: r.bookPairs, observedAt: r.observedAt,
-          href: C.playerLineHref({ league, athleteId: r.athleteId, stat: r.stat, line: r.line, direction: 'over', gameId: r.gameId }) });
-      }
-    } else if (league === 'NBA') {
-      const schedule = await maybe('app/nba.json');
-      const props = (await C.nbaUpcomingProps(get, schedule, now)) || (await maybe('app/nba-props.json'))?.rows || [];
-      const groups = new Map();
-      for (const r of props) {
-        if (!['DraftKings', 'FanDuel'].includes(bookLabel(r.book)) || !isNum(r.line) || !isNum(r.over) || !isNum(r.under)
-            || Math.abs(r.over) < 100 || Math.abs(r.under) < 100 || !(Date.parse(r.kickoff) > now) || now - Date.parse(r.sourceAt) > 14400000) continue;
-        const key = `${r.eventId}|${r.athleteId}|${r.stat}`;
-        if (!groups.has(key)) groups.set(key, new Map());
-        groups.get(key).set(bookLabel(r.book), r);
-      }
-      for (const books of groups.values()) {
-        if (books.size !== 2) continue;
-        const [r] = books.values();
-        rows.push({ name: r.name, stat: r.stat, kickoff: r.kickoff, observedAt: [...books.values()].map(q => q.sourceAt).sort()[0],
-          quotes: [...books.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([book, q]) => ({ book, line: q.line, over: q.over, under: q.under })),
-          href: C.playerLineHref({ league, athleteId: r.athleteId, stat: r.stat, line: r.line, direction: 'over', gameId: r.eventId ? `NBA-${r.eventId}` : null }) });
-      }
-    }
-    const shown = rows.map(row => ({ ...row, gap: priceGaps(row.quotes) }))
-      .filter(row => row.gap.kind === 'line' || row.gap.size >= 2)
-      .sort((x, y) => (x.gap.kind === 'line' ? 0 : 1) - (y.gap.kind === 'line' ? 0 : 1) || y.gap.size - x.gap.size || String(x.name).localeCompare(String(y.name)));
-    const quote = q => `${bookLabel(q.book)} ${q.line} · O ${oddsText(q.over)} · U ${oddsText(q.under)}`;
-    const list = shown.slice(0, 60).map(row => {
-      const label = PRICE_STAT[row.stat] || row.stat;
-      const better = row.gap.kind === 'line'
-        ? `Easier over: ${bookLabel(row.gap.over.book)} ${row.gap.over.line} (${oddsText(row.gap.over.over)}) · Easier under: ${bookLabel(row.gap.under.book)} ${row.gap.under.line} (${oddsText(row.gap.under.under)})`
-        : `Better over: ${bookLabel(row.gap.over.book)} ${oddsText(row.gap.over.over)} · Better under: ${bookLabel(row.gap.under.book)} ${oddsText(row.gap.under.under)}`;
-      return `<a class="receipt plain-link" style="grid-template-columns:minmax(0,1fr) auto" href="${esc(row.href)}"><div><b>${esc(row.name)} · ${esc(label)}</b><span>${esc(whenShort(row.kickoff))} · checked ${esc(ago(row.observedAt))}</span><span>${esc(row.quotes.map(quote).join('  |  '))}</span><span><b>${esc(better)}</b></span></div>
-        <div class="n"><b class="num">${esc(row.gap.kind === 'line' ? C.fixed(row.gap.size, 1) : `${C.fixed(row.gap.size, 1)}%`)}</b><span>${row.gap.kind === 'line' ? 'line gap' : 'price gap'}</span></div></a>`;
-    }).join('');
-    const note = `<p class="small muted">${rows.length} player lines priced at both books right now; ${shown.length} differ by a full line or by at least 2 points of break-even chance. When the lines differ, the lower line is the easier over and the higher line the easier under, at the price shown. Prices move: check your own book before you bet.</p>`;
-    return note + (list ? `<div class="receipts">${list}</div>` : empty('No differences right now', league === 'CFB' || league === 'NFL' ? 'DraftKings and FanDuel agree on every current player line we have for this sport, or no line is posted yet.' : 'No player lines are priced at both books right now.', 'research'));
-  };
   VIEWS.research = async route => {
     if (location.hash !== appliedHash) {
       appliedHash = location.hash;
@@ -1712,7 +1626,7 @@
     }
     if (route.mode === 'prices') {
       if (!['NFL', 'CFB', 'NBA'].includes(state.league)) setLeague(state.league === 'CBB' ? 'NBA' : 'NFL');
-      return researchHead('prices') + await bestPrices(state.league);
+      return researchHead('prices') + await (await ensurePlayer()).bestPrices(state.league);
     }
     const basketballEdgeView = route.edges && ['ALL','NBA','CBB'].includes(state.league);
     const basketballEdges = async () => {
@@ -2277,7 +2191,7 @@
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-9804b60176cc';
-  const PLAYER_ASSET = 'app-player.js?v=sha256-da39f3402b65';
+  const PLAYER_ASSET = 'app-player.js?v=sha256-ef609032d740';
   const GAMES_ASSET = 'app-games.js?v=sha256-89d558873ea9';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-16610220fb7a';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
@@ -2287,34 +2201,11 @@
       const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = RESEARCH_CSS; link.onload = ok;
       link.onerror = () => { researchCssLoading = null; link.remove(); fail(Error('Research styles unavailable')); }; document.head.appendChild(link);
     }));
-  /* The model's real record against the closing line, beside its numbers (owner, Nov 30: real, accurate data).
-     Football: forecasts published before kickoff this season by the current model (today.json model.live).
-     Basketball: the same model replayed over past seasons (modelCheck in nba.json / cbb.json). Counts, never a chance. */
-  const pctOf = ([won, lost]) => `${won.toLocaleString('en-US')} of ${(won + lost).toLocaleString('en-US')} (${(100 * won / (won + lost)).toFixed(1)}%)`;
-  const modelRecord = (league, { today, nba, cbb } = {}, { byTime = true, voice = 'our' } = {}) => {
-    let where = '', side = null, total = null;
-    if (FOOTBALL.includes(league)) {
-      const live = (today?.model?.live || []).filter(r => r.league === league && r.summary);
-      const season = Math.max(...live.map(r => Number(r.season) || 0));
-      const current = live.filter(r => Number(r.season) === season).sort((a, b) => String(b.model).localeCompare(String(a.model), 'en', { numeric: true }))[0];
-      if (!current) return '';
-      side = (current.summary.side || []).slice(0, 2); total = (current.summary.ou || []).slice(0, 2);
-      where = `This season, before kickoff, ${voice} number (model ${current.model})`;
-    } else if (['NBA', 'CBB'].includes(league)) {
-      const check = (league === 'NBA' ? nba : cbb)?.modelCheck;
-      if (!check) return '';
-      side = check.side; total = league === 'NBA' ? check.total : null;
-      const seasons = check.seasons || [];
-      where = `Replayed over ${seasons.length > 1 ? `the ${seasons[0]}–${String(seasons.at(-1)).slice(-2)} seasons` : `the ${seasons[0]} season`}, ${voice} number`;
-    }
-    const good = pair => Array.isArray(pair) && pair.length === 2 && pair.every(isNum) && pair[0] + pair[1] > 0;
-    if (!good(side)) return '';
-    return `<p class="small model-record">${esc(where)} picked the right side of the closing spread ${esc(pctOf(side))}${good(total) ? ` and the total ${esc(pctOf(total))}` : ''}. A bet at −110 needs 52.4%${byTime === 'game' ? ', so these are research, not picks' : byTime ? ', so these lines are listed by start time, not ranked' : '; a bigger gap has not meant a better line'}.</p>`;
-  };
+  const modelRecord = (...args) => C.modelRecord(...args);
   const moreContext = (overrides = {}) => ({ C, P, L, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME,
     teamDirectory, maybe, get, indexGames, withLive, defenseRows, projCard, teamMark, headshot, when, whenShort,
     dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, roiOf, rate, receipt, climbRow, cumulativeUnits, OWNER_FLAGS, kpiStrip, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
-    GAMES, HEADSHOT, MARK, STAT_UNITS, clock, defGames, defenseVerdict, disc, favoriteHold, favoriteLook, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
+    GAMES, HEADSHOT, MARK, STAT_UNITS, clock, defGames, defenseVerdict, disc, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
   const gamesContext = (overrides = {}) => moreContext({ setLeague, favoritePath, liveStamp, liveFor, LIVE, gapScore, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican,
     boardRow, matchupSignals, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, ...overrides });
   const BUNDLES = { more: { asset: MORE_ASSET, global: 'KRMore', context: moreContext, word: 'More pages' },

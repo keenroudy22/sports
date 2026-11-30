@@ -386,7 +386,9 @@ test('Best price lists player lines where DraftKings and FanDuel disagree, with 
     row('Price Gap', [{ book: 'DraftKings', line: 2.5, over: -132, under: 104 }, { book: 'FanDuel', line: 2.5, over: -122, under: -108 }]),
     row('Stale Gap', [{ book: 'DraftKings', line: 10.5, over: -110, under: -110 }, { book: 'FanDuel', line: 12.5, over: -110, under: -110 }], { freshness: 'stale' }),
   ];
-  const { api } = loadApp('#research/prices?sport=NFL', {}, { extra: linesFor(rows) });
+  const { api, sandbox } = loadApp('#research/prices?sport=NFL', {}, { extra: linesFor(rows) });
+  vm.runInNewContext(fs.readFileSync('site/app-player.js', 'utf8'), sandbox, { filename: 'site/app-player.js' });
+  sandbox.document.head.appendChild = link => link.onload && link.onload();
   const page = await api.views.research(M.resolve('#research/prices?sport=NFL'));
   assert.match(page, /<h1>Best price<\/h1>/);
   assert.ok(page.indexOf('Line Gap') < page.indexOf('Price Gap'), 'a full line apart comes first');
@@ -954,15 +956,6 @@ test('Today no longer loads or shows the Kook vs. Book research panel', async ()
   assert.ok(!requested.some(url => /kvb-|app-kvb|sports\.json/.test(url)), requested.join(' '));
 });
 
-test('the Prep List still favors props, then sides, then one total', () => {
-  assert.deepEqual(M.todayResearchOrder([
-    { id: 'total-a', marketType: 'total', hits: 10, games: 10 },
-    { id: 'side', marketType: 'spread', hits: 7, games: 10 },
-    { id: 'prop', stat: 'recYds', hits: 6, games: 10 },
-    { id: 'total-b', marketType: 'total', hits: 9, games: 10 },
-  ], 3, (a, b) => b.hits / b.games - a.hits / a.games).map(r => r.id),
-  ['prop', 'side', 'total-a'], 'the Prep List uses the same category order and one-total cap');
-});
 
 test('Edges applies market and search to all sports and scopes football-only filters', async () => {
   const app = loadApp('#edges?type=games&show=all&q=Home+Club', {}, { extra: linesFor([]) });

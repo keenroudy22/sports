@@ -4,7 +4,7 @@
   root.KRPlayer = factory;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (ctx) {
   const { C, P, state, esc, head, section, empty, seg, teamDirectory, maybe, get, defenseRows, teamMark,
-    when, whenShort, bookLabel, ago, lineData, saved, oddsText, rate, receipt, isNum } = ctx;
+    when, whenShort, bookLabel, ago, lineData, saved, oddsText, rate, receipt, isNum, FOOTBALL } = ctx;
   const { GAMES, HEADSHOT, MARK, STAT_UNITS, clock, defGames, defenseVerdict, disc, filtersFold,
     hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen,
     toneFor, watchButton, HOUSE, holdOf, heldWords, opponentTrendText } = ctx;
@@ -829,5 +829,64 @@
     return `${search}<section class="kt-sec"><div class="kt-sec-head"><h2 class="kt-head">${league} prop finder</h2></div>${board ? `<div class="receipts">${board}</div>` : league === 'NBA' && !query ? '<p class="small muted">No captured comparisons for upcoming games. Browse recorded player games below.</p>' : ''}</section>${playerDirectory}`;
   };
 
+  /* Best price (owner, Nov 30: real, usable data): the same player line at DraftKings and FanDuel, where they
+     disagree. A better number for the same bet is real value; nothing about our model is implied. */
+  const PRICE_STAT = { rec: 'receptions', recYds: 'receiving yards', rushYds: 'rushing yards', car: 'carries', passYds: 'passing yards',
+    cmp: 'completions', att: 'pass attempts', passTD: 'passing TDs', pts: 'points', reb: 'rebounds', ast: 'assists', fg3m: 'threes',
+    pra: 'pts + reb + ast', pa: 'pts + ast', pr: 'pts + reb', ra: 'reb + ast' };
+  const bookOdds = odds => odds < 0 ? 1 + 100 / -odds : 1 + odds / 100;
+  const priceGaps = quotes => {
+    const [a, b] = quotes;
+    if (a.line !== b.line) {
+      const lowFirst = a.line < b.line ? [a, b] : [b, a];
+      return { kind: 'line', size: Math.abs(a.line - b.line), over: lowFirst[0], under: lowFirst[1] };
+    }
+    const best = side => (bookOdds(a[side]) >= bookOdds(b[side]) ? a : b);
+    const gap = side => Math.abs(1 / bookOdds(a[side]) - 1 / bookOdds(b[side])) * 100;
+    return { kind: 'price', size: Math.max(gap('over'), gap('under')), over: best('over'), under: best('under') };
+  };
+  views.bestPrices = async league => {
+    const now = Date.now(), rows = [];
+    if (FOOTBALL.includes(league)) {
+      const data = await lineData(league);
+      for (const r of (data?.lines || [])) {
+        if (r.state !== 'open' || !Array.isArray(r.bookPairs) || r.bookPairs.length !== 2 || !(Date.parse(r.kickoff) > now) || r.freshness === 'stale') continue;
+        rows.push({ name: r.player, stat: r.stat, kickoff: r.kickoff, quotes: r.bookPairs, observedAt: r.observedAt,
+          href: C.playerLineHref({ league, athleteId: r.athleteId, stat: r.stat, line: r.line, direction: 'over', gameId: r.gameId }) });
+      }
+    } else if (league === 'NBA') {
+      const schedule = await maybe('app/nba.json');
+      const props = (await C.nbaUpcomingProps(get, schedule, now)) || (await maybe('app/nba-props.json'))?.rows || [];
+      const groups = new Map();
+      for (const r of props) {
+        if (!['DraftKings', 'FanDuel'].includes(bookLabel(r.book)) || !isNum(r.line) || !isNum(r.over) || !isNum(r.under)
+            || Math.abs(r.over) < 100 || Math.abs(r.under) < 100 || !(Date.parse(r.kickoff) > now) || now - Date.parse(r.sourceAt) > 14400000) continue;
+        const key = `${r.eventId}|${r.athleteId}|${r.stat}`;
+        if (!groups.has(key)) groups.set(key, new Map());
+        groups.get(key).set(bookLabel(r.book), r);
+      }
+      for (const books of groups.values()) {
+        if (books.size !== 2) continue;
+        const [r] = books.values();
+        rows.push({ name: r.name, stat: r.stat, kickoff: r.kickoff, observedAt: [...books.values()].map(q => q.sourceAt).sort()[0],
+          quotes: [...books.entries()].sort(([x], [y]) => x.localeCompare(y)).map(([book, q]) => ({ book, line: q.line, over: q.over, under: q.under })),
+          href: C.playerLineHref({ league, athleteId: r.athleteId, stat: r.stat, line: r.line, direction: 'over', gameId: r.eventId ? `NBA-${r.eventId}` : null }) });
+      }
+    }
+    const shown = rows.map(row => ({ ...row, gap: priceGaps(row.quotes) }))
+      .filter(row => row.gap.kind === 'line' || row.gap.size >= 2)
+      .sort((x, y) => (x.gap.kind === 'line' ? 0 : 1) - (y.gap.kind === 'line' ? 0 : 1) || y.gap.size - x.gap.size || String(x.name).localeCompare(String(y.name)));
+    const quote = q => `${bookLabel(q.book)} ${q.line} · O ${oddsText(q.over)} · U ${oddsText(q.under)}`;
+    const list = shown.slice(0, 60).map(row => {
+      const label = PRICE_STAT[row.stat] || row.stat;
+      const better = row.gap.kind === 'line'
+        ? `Easier over: ${bookLabel(row.gap.over.book)} ${row.gap.over.line} (${oddsText(row.gap.over.over)}) · Easier under: ${bookLabel(row.gap.under.book)} ${row.gap.under.line} (${oddsText(row.gap.under.under)})`
+        : `Better over: ${bookLabel(row.gap.over.book)} ${oddsText(row.gap.over.over)} · Better under: ${bookLabel(row.gap.under.book)} ${oddsText(row.gap.under.under)}`;
+      return `<a class="receipt plain-link" style="grid-template-columns:minmax(0,1fr) auto" href="${esc(row.href)}"><div><b>${esc(row.name)} · ${esc(label)}</b><span>${esc(whenShort(row.kickoff))} · checked ${esc(ago(row.observedAt))}</span><span>${esc(row.quotes.map(quote).join('  |  '))}</span><span><b>${esc(better)}</b></span></div>
+        <div class="n"><b class="num">${esc(row.gap.kind === 'line' ? C.fixed(row.gap.size, 1) : `${C.fixed(row.gap.size, 1)}%`)}</b><span>${row.gap.kind === 'line' ? 'line gap' : 'price gap'}</span></div></a>`;
+    }).join('');
+    const note = `<p class="small muted">${rows.length} player lines priced at both books right now; ${shown.length} differ by a full line or by at least 2 points of break-even chance. When the lines differ, the lower line is the easier over and the higher line the easier under, at the price shown. Prices move: check your own book before you bet.</p>`;
+    return note + (list ? `<div class="receipts">${list}</div>` : empty('No differences right now', league === 'CFB' || league === 'NFL' ? 'DraftKings and FanDuel agree on every current player line we have for this sport, or no line is posted yet.' : 'No player lines are priced at both books right now.', 'research'));
+  };
   return views;
 });

@@ -1016,6 +1016,30 @@
     return { data: legacy.players[id], keys: legacy.keys, season: index.season, team: [entry[3], entry[4]] };
   };
 
+  /* The model's real record against the closing line, beside its numbers (owner, Nov 30: real, accurate data).
+     Football: forecasts published before kickoff this season by the current model (today.json model.live).
+     Basketball: the same model replayed over past seasons (modelCheck in nba.json / cbb.json). Counts, never a chance. */
+  const pctOf = ([won, lost]) => `${won.toLocaleString('en-US')} of ${(won + lost).toLocaleString('en-US')} (${(100 * won / (won + lost)).toFixed(1)}%)`;
+  const modelRecord = (league, { today, nba, cbb } = {}, { byTime = true, voice = 'our' } = {}) => {
+    let where = '', side = null, total = null;
+    if (['NFL', 'CFB'].includes(league)) {
+      const live = (today?.model?.live || []).filter(r => r.league === league && r.summary);
+      const season = Math.max(...live.map(r => Number(r.season) || 0));
+      const current = live.filter(r => Number(r.season) === season).sort((a, b) => String(b.model).localeCompare(String(a.model), 'en', { numeric: true }))[0];
+      if (!current) return '';
+      side = (current.summary.side || []).slice(0, 2); total = (current.summary.ou || []).slice(0, 2);
+      where = `This season, before kickoff, ${voice} number (model ${current.model})`;
+    } else if (['NBA', 'CBB'].includes(league)) {
+      const check = (league === 'NBA' ? nba : cbb)?.modelCheck;
+      if (!check) return '';
+      side = check.side; total = league === 'NBA' ? check.total : null;
+      const seasons = check.seasons || [];
+      where = `Replayed over ${seasons.length > 1 ? `the ${seasons[0]}–${String(seasons.at(-1)).slice(-2)} seasons` : `the ${seasons[0]} season`}, ${voice} number`;
+    }
+    const good = pair => Array.isArray(pair) && pair.length === 2 && pair.every(isNum) && pair[0] + pair[1] > 0;
+    if (!good(side)) return '';
+    return `<p class="small model-record">${esc(where)} picked the right side of the closing spread ${esc(pctOf(side))}${good(total) ? ` and the total ${esc(pctOf(total))}` : ''}. A bet at −110 needs 52.4%${byTime === 'game' ? ', so these are research, not picks' : byTime ? ', so these lines are listed by start time, not ranked' : '; a bigger gap has not meant a better line'}.</p>`;
+  };
   const deliveryText = (pick, now = Date.now()) => {
     if (pick.historicalImport) return '';
     const d = pick.delivery || {}, parts = [];
@@ -1056,5 +1080,5 @@
   return { matchupCardExtras, TIER_WORD, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, leanText, leanTone, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
     column, cell, observedCell, observedStat, playerHistory, statValue, summarize, windows, splits, hits, POSITION_STATS, LABEL, PROJECTION_MARKET, POS_GROUP, marketKey, roleOf,
     rankDefenses, rankOf, rankTone, decimal, american, arbSplit, eligible, summarizeTicket, nbaTicketLines, compareTicketLeg, ticketText,
-    unitsFor, stakeOf, recordOf, recordBreakdown, chefRecord, cardSchedule, projectionScorecard, theRecord, recordPhaseOf, recordArchive, isParlay, isLadder, ladderSplit, theLadder, dayOf, isUnpricedImport, countsPublic: headlineDeliveryEligible, isHeadline, summaryOf: summarizePicks, kindOf, KIND_WORD, weekOf, pickState, isOpen, isLongshot, gradeOf, tierOf, byGrade, byConfidence, rankConfidence, category, parseRoute, pickResearchRoute, labelBoardPicks, playerLineHref, nbaMatchupProps, nbaUpcomingProps, nbaPropHistory, chartPlayer, shardOf, BASE };
+    modelRecord, unitsFor, stakeOf, recordOf, recordBreakdown, chefRecord, cardSchedule, projectionScorecard, theRecord, recordPhaseOf, recordArchive, isParlay, isLadder, ladderSplit, theLadder, dayOf, isUnpricedImport, countsPublic: headlineDeliveryEligible, isHeadline, summaryOf: summarizePicks, kindOf, KIND_WORD, weekOf, pickState, isOpen, isLongshot, gradeOf, tierOf, byGrade, byConfidence, rankConfidence, category, parseRoute, pickResearchRoute, labelBoardPicks, playerLineHref, nbaMatchupProps, nbaUpcomingProps, nbaPropHistory, chartPlayer, shardOf, BASE };
 });
