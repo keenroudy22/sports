@@ -377,6 +377,25 @@ class PickTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertIsNone(build_site.original_x_post([dict(original, **changes)], now))
 
+    def test_market_move_reads_the_last_same_book_price_before_tip(self):
+        now = build_site.instant('2026-11-30T23:00:00Z')
+        pick = {'gameId': 'NBA-1', 'athleteId': '9', 'market': 'reb', 'book': 'DraftKings', 'direction': 'over',
+                'line': 6.5, 'odds': -110, 'publishedAt': '2026-11-30T15:00:00Z', 'kickoff': '2026-11-30T22:00:00Z'}
+        quote = lambda at, line, over: {'retrievedAt': at, 'line': line, 'over': over, 'under': -110}
+        key = ('1', '9', 'reb', 'DraftKings')
+        move = lambda quotes, **change: build_site.market_move(dict(pick, **change), {key: quotes}, now)
+        self.assertEqual(move([quote('2026-11-30T15:10:00Z', 6.5, -140)]), None, 'under 30 minutes after posting says nothing')
+        toward = move([quote('2026-11-30T16:00:00Z', 6.5, -115), quote('2026-11-30T20:00:00Z', 6.5, -130)])
+        self.assertEqual((toward['moved'], toward['odds'], toward['minutesBefore']), ('toward', -130, 120), 'the last read before tip')
+        self.assertEqual(move([quote('2026-11-30T20:00:00Z', 6.5, -111)])['moved'], 'flat')
+        self.assertEqual(move([quote('2026-11-30T20:00:00Z', 6.5, -109)], odds=-111)['moved'], 'flat',
+                         'a 0.45-point change is under the half-point bar even though it rounds to 0.5')
+        self.assertEqual(move([quote('2026-11-30T20:00:00Z', 5.5, -110)])['moved'], 'against', 'the over line fell')
+        self.assertEqual(move([quote('2026-11-30T20:00:00Z', 7.5, -110)])['moved'], 'toward')
+        self.assertEqual(move([quote('2026-11-30T22:30:00Z', 7.5, -110)]), None, 'a price after tip never counts')
+        self.assertIsNone(move([quote('2026-11-30T20:00:00Z', 7.5, -110)], kickoff='2026-12-01T01:00:00Z'),
+                          'not before the game has started')
+
     def test_climb_break_is_dated_and_lifts_by_itself(self):
         note = {'until': '2026-12-26', 'note': 'The Climb is on break. Back after Christmas.'}
         self.assertEqual(build_site.climb_break(build_site.instant('2026-11-30T19:00:00Z')), note)

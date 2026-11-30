@@ -279,6 +279,14 @@ button.cal-day { cursor: pointer; }
       rec.captured.roi = OWNER_FLAGS.roi ? roiOf(rec.captured) : null;
       const points = cumulativeUnits(straight, cal.headlineUnits);
       const open = straight.filter(p => !p.result && !p.historicalImport).sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)));
+      /* Did the market move our way before the game? Football: our posted line against the last comparable line
+         (scoreboard). NBA: the last stored same-book price before tip (build: market_move). A market read, not a result. */
+      const moveRows = [['Football', straight.filter(p => ['NFL', 'CFB'].includes(p.league)).map(p => clvById.get(p.id)).filter(isNum).map(c => c > 0 ? 'toward' : c < 0 ? 'against' : 'flat')],
+        ['NBA', straight.filter(p => p.league === 'NBA' && p.marketMove).map(p => p.marketMove.moved)]]
+        .map(([sport, moves]) => [sport, ['toward', 'against', 'flat'].map(kind => moves.filter(m => m === kind).length)]).filter(([, n]) => n[0] + n[1] + n[2]);
+      const marketPanel = moveRows.length ? section('Did the market move our way?', `<div class="table-wrap"><table class="t"><thead><tr><th>Sport</th><th class="n">Our way</th><th class="n">Against us</th><th class="n">Held</th></tr></thead><tbody>${moveRows.map(([sport, [toward, against, flat]]) =>
+        `<tr><td>${esc(sport)}</td><td class="n">${toward}</td><td class="n">${against}</td><td class="n">${flat}</td></tr>`).join('')}</tbody></table></div>`, '',
+        'Before each game, did the line or price move toward the side we posted? Moving our way more often than not is the earliest sign of real skill; it is not a result. Football compares our posted line with the last comparable line before kickoff. NBA uses the last DraftKings or FanDuel price we stored before tip, at least 30 minutes after posting, usually a few hours early.') : '';
       const imported = straight.filter(p => p.result && C.isUnpricedImport(p));
       const settled = straight.filter(p => p.result && !C.isUnpricedImport(p) && matches(p)).sort((a, b) => String(b.kickoff || b.settledAt).localeCompare(String(a.kickoff || a.settledAt)));
       const counted = rows.filter(p => !C.isUnpricedImport(p) && C.countsPublic(p));
@@ -295,6 +303,7 @@ button.cal-day { cursor: pointer; }
         return [`${lg} ${season} · ${phase === 'playoffs' ? 'Playoffs' : 'Regular season'}`, compact(items.filter(p => !C.isParlay(p) && !C.isUnpricedImport(p) && C.isHeadline(p))), compact(items.filter(p => C.isParlay(p) && !C.isLadder(p) && !C.isUnpricedImport(p) && C.countsPublic(p))), compact(items.filter(p => C.isLadder(p) && C.countsPublic(p)))]; });
       return `${top}${tabs}${pickers}${calendar(every, clvById)}${k.html}${dailyPanel}
         ${section('Units over the season', `<div class="card">${unitsChart(points) || '<p class="muted small">Not enough graded plays yet.</p>'}<p class="chart-cap">${esc(wl(rec.captured))} at posted prices · ${esc(units(rec.captured.units))}${rec.captured.roi != null ? ` · ROI ${rec.captured.roi > 0 ? '+' : ''}${rec.captured.roi.toFixed(1)}%` : ''}. ${rec.assumed.wins + rec.assumed.losses ? `${esc(wl(rec.assumed))} more from before prices were recorded, counted at an assumed −115 and kept out of the units line.` : ''}${rec.credits ? ` Promo credits of ${rec.credits}u are not counted as winnings.` : ''}</p></div>`)}
+        ${marketPanel}
         ${open.length ? section('Not graded yet', `<div class="receipts">${open.map(p => receipt(p, clvById)).join('')}</div>`, '', 'Graded at the price we posted, even if the price has moved since.') : ''}
         ${notPosted.length ? section('Not posted', `<div class="receipts">${notPosted.map(p => `<p><a href="#pick/${esc(p.id)}">${esc(niceTitle(p.displayTitle || p.title))}</a> · Not posted; excluded from the record.</p>`).join('')}</div>`) : ''}
         ${laneResults}

@@ -214,6 +214,21 @@ test('NBA record keeps posted player terms and voids separate from team margins'
  assert.match(html,/Real Player over 5.5 assists/);assert.match(html,/void/);assert.match(html,/0.5u/);assert.doesNotMatch(html,/final null|undefined/);
 });
 
+test('Results shows whether the market moved our way before each game, by sport, as a read and not a result', async()=>{
+ const {api,factory}=loadBrowserApi();
+ const base={league:'NBA',kind:'props',lane:'best_bet',posted:true,season:new Date().getUTCFullYear()+1,marketType:'prop',market:'reb',
+   direction:'over',line:6.5,odds:-110,book:'DraftKings',riskUnits:1,kickoff:'2026-11-28T00:00:00Z',result:'win'};
+ const picks=[{...base,id:'a',displayTitle:'A over 6.5 rebounds',title:'A over 6.5 rebounds',marketMove:{moved:'toward',odds:-130,line:6.5,minutesBefore:120,points:3.6}},
+   {...base,id:'b',displayTitle:'B over 6.5 rebounds',title:'B over 6.5 rebounds',marketMove:{moved:'against',odds:-110,line:5.5,minutesBefore:45,points:null}},
+   {...base,id:'c',displayTitle:'C over 6.5 rebounds',title:'C over 6.5 rebounds'}];
+ const ctx=api.moreContext({get:async()=>({games:[],picks:[],communityPicks:[]}),maybe:async()=>null,allPicks:async()=>picks});
+ ctx.state.league='ALL';const html=await factory(ctx).record({tab:'official'});
+ assert.match(html,/Did the market move our way\?[\s\S]*<td>NBA<\/td><td class="n">1<\/td><td class="n">1<\/td><td class="n">0<\/td>/,'only measured plays are counted');
+ assert.match(html,/it is not a result/);
+ assert.match(html,/market moved our way before tip \(-130 at 6\.5, read 2 h before\)/);
+ assert.match(html,/market moved against us before tip \(-110 at 5\.5, read 45 min before\)/);
+});
+
 test('NBA milestone board groups verified history by matchup and keeps milestones separate from prices', async()=>{
  const {api,factory}=loadBrowserApi(), kickoff=new Date(Date.now()+3600000).toISOString(), checked=new Date().toISOString();
  const keys=['pts','reb','ast','fg3m','pra','pa','pr','ra','min','fgm','fga','ftm','fta','stl','blk','tov','plusMinus'];

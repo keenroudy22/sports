@@ -2581,6 +2581,10 @@ def build(now=None):
     import hoops_store
     nba_finals = hoops_store.load('NBA')
     nba_public = nba_record_picks(now, team_finals=nba_finals)
+    nba_quotes = nba_quote_index({str(p.get('gameId') or '').removeprefix('NBA-') for p in nba_public})
+    for pick in nba_public:
+        if move := market_move(pick, nba_quotes, now):
+            pick['marketMove'] = move
     nba_fun = nba_fun_picks(now)
     posted_records = list({p['id']: p for p in picks + cbb_public + nba_public + community_records + nba_fun}.values())
     import daily_potd
@@ -2781,6 +2785,52 @@ def hoops_model_check(league, root=ROOT):
         check[name] = [won, lost]
     seasons = sorted({row['season'] for row in rows if isinstance(row.get('season'), int)})
     return {'basis': 'replayed', 'seasons': seasons, **check} if seasons and sum(check['side']) else None
+
+
+MARKET_MOVE_MIN_AFTER = timedelta(minutes=30)   # earlier than this, the market has had no time to move
+
+
+def nba_quote_index(events, root=ROOT):
+    """Stored main-line player quotes for the given NBA events, keyed by (event, athlete, stat, book)."""
+    index = defaultdict(list)
+    for path in sorted((root / 'data' / 'nba-capture' / 'player-quotes').glob('nba-*.jsonl')):
+        with path.open(encoding='utf-8') as handle:
+            for line in handle:
+                if not any(f'"eventId":"{event}"' in line for event in events):
+                    continue
+                quote = json.loads(line)
+                if quote.get('kind') == 'main':
+                    index[(str(quote.get('eventId')), str(quote.get('athleteId')), quote.get('stat'),
+                           quote.get('book'))].append(quote)
+    return index
+
+
+def market_move(pick, quotes, now):
+    """Did the market move toward a posted NBA prop before tip? The last stored quote at the pick's own book, taken
+    at least 30 minutes after posting and before the start, against the posted line and price. Line moves decide by
+    direction; at the same line, the side's break-even chance must move by half a point. Shown with how long
+    before tip the quote was taken; it is a market read, never a result, and only once the game has started."""
+    side, odds, line = pick.get('direction'), pick.get('odds'), pick.get('line')
+    tip, posted = instant(pick.get('kickoff')), instant(pick.get('publishedAt'))
+    if side not in ('over', 'under') or type(odds) is not int or not isinstance(line, (int, float)) \
+            or not tip or not posted or tip > now:
+        return None
+    event = str(pick.get('gameId') or '').removeprefix('NBA-')
+    seen = [q for q in quotes.get((event, str(pick.get('athleteId')), pick.get('market'), pick.get('book')), [])
+            if (at := instant(q.get('retrievedAt'))) and posted + MARKET_MOVE_MIN_AFTER <= at < tip
+            and type(q.get(side)) is int and isinstance(q.get('line'), (int, float))]
+    if not seen:
+        return None
+    last = max(seen, key=lambda q: q['retrievedAt'])
+    if last['line'] != line:
+        points = None
+        moved = 'toward' if (last['line'] > line) == (side == 'over') else 'against'
+    else:
+        change = 100 * (pricing.break_even(last[side]) - pricing.break_even(odds))
+        points = round(change, 1)
+        moved = 'toward' if change >= 0.5 else 'against' if change <= -0.5 else 'flat'
+    return {'line': last['line'], 'odds': last[side], 'at': last['retrievedAt'], 'moved': moved, 'points': points,
+            'minutesBefore': int((tip - instant(last['retrievedAt'])).total_seconds() // 60)}
 
 
 def public_delivery(entry):
