@@ -1209,6 +1209,15 @@ def house_posts(first, latest, games, log_book, now, log=print):
         out.append(sports)
     import nba_editorial
     out += nba_editorial.posts(now)
+    # Owner, Nov 29: the daily Today's Menu hub post, after the recap.
+    import todays_menu
+    try:
+        menu = todays_menu.post(first, latest, games, log_book, now)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        menu = None
+        log(f"Today's Menu unavailable ({type(error).__name__}: {error})")
+    if menu:
+        out.append(menu)
     return out
 
 

@@ -50,7 +50,7 @@ How the public record counts does not change. Status here is updated as each ite
 
 | ID | Item | Status |
 |---|---|---|
-| G1 | Post templates redone: play, Chef's Pick, fun ticket, win, morning recap, themed post; one card style | Planned |
+| G1 | Post templates redone: play, Chef's Pick, fun ticket, win, morning recap, themed post; one card style | Started Nov 29: Today's Menu, the daily 10:15 hub post (yesterday's record, today's slate, a quote of yesterday's best win), and the 2u Chef's Pick named at admission. Named series and big slip cards next |
 | G2 | At most four automated X posts a day | In the rulebook; enforcement planned |
 | G3 | Occasions calendar Dec to Mar: 12 Days of Christmas parlays (Dec 14 to 25), Christmas Day NBA, bowls, New Year's Eve longshot, NFL playoffs, Super Bowl, March Madness | Planned |
 | G4 | Weekly growth scorecard: views, replies and follows by post type; one experiment a week | Planned |

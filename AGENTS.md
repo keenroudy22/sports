@@ -52,9 +52,12 @@ blocks plays after 10:00 Eastern.
 
 **Posting.** Site, Discord, then X through Buffer, using the installed workflow. A play is posted only with its X
 link, Discord message ID and site row. One phone alert per posted play. The first publication is final. Plays,
-the fun ticket and Climb steps are never capped. Everything else (the recap, win posts, research) is at most four
-automated X posts a day. Losses go in the morning recap.
-Captions are first person: player, line, book, price, one specific reason, "❤️ if you're tailing", no website links.
+the fun ticket and Climb steps are never capped. Everything else (the recap, Today's Menu, win posts, research) is
+at most four automated X posts a day. Losses go in the morning recap.
+**Today's Menu** (`scripts/todays_menu.py`): the desk posts it on X by itself at 10:15 Eastern on game days, after
+the recap: yesterday's straight record, today's slate and a quote of yesterday's best win. It never names an
+unposted play. X only.
+Captions are first person: the desk's templates build them from the reviewed reason. No website links.
 
 **Fun and growth.** One themed post a week built around an occasion: holidays, rivalry games, primetime, playoffs,
 the Super Bowl, March Madness or a player milestone. Test one new thing at a time and judge it after a week by
