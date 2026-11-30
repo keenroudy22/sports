@@ -80,3 +80,22 @@ class Digest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class MoveWhy(unittest.TestCase):
+    def test_a_move_carries_last_five_average_and_teammates_out(self):
+        import json as _json
+        rows = [{'athleteId': '9', 'stat': 'pts', 'eventId': 'NBA-1', 'team': '3', 'kickoff': '2026-12-01T00:00:00Z',
+                 'seasonHistory': {'values': [20, 22, 18, 25, 30, 27]}}]
+        moves = [{'athleteId': '9', 'statKey': 'pts', 'numbers': ['20.5', '22.5']}]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'injuries.json'
+            path.write_text(_json.dumps({'gameAvailability': {'1': {'rows': [
+                {'name': 'Dejounte Murray', 'status': 'Out', 'team': '3'},
+                {'name': 'Other Team', 'status': 'Out', 'team': '4'}]}}}))
+            out = story_digest.enrich(moves, rows, path)
+        self.assertEqual(out[0]['last5'], [22, 18, 25, 30, 27])
+        self.assertEqual(out[0]['seasonAverage'], 23.7)
+        self.assertEqual(out[0]['teammatesOut'], ['Dejounte Murray'])
+        for printed in ('25', '30', '23.7', '22.5'):
+            self.assertIn(printed, out[0]['numbers'])

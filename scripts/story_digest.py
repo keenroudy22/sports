@@ -115,7 +115,7 @@ def nba_moves(path, day):
         jump = last['line'] - first['line']
         if abs(jump) < (1.5 if stat == 'pts' else 1.0):
             continue
-        out.append({'id': f'move:{athlete}:{stat}:{book}',
+        out.append({'athleteId': str(athlete), 'statKey': stat, 'id': f'move:{athlete}:{stat}:{book}',
                     'numbers': numbers_of(first['line'], last['line'], abs(jump), last.get('over'), last.get('under')),
                     'league': 'NBA', 'player': last.get('name'), 'team': last.get('teamAbbr'), 'stat': NBA_STATS[stat],
                     'book': book, 'from': first['line'], 'to': last['line'], 'move': jump,
@@ -143,6 +143,30 @@ def nba_out(path, day):
     return out
 
 
+def enrich(moves, rows, injuries_path):
+    """Give each line move its why: the player's last five games, season average and teammates out tonight."""
+    try:
+        games = json.loads(Path(injuries_path).read_text(encoding='utf-8')).get('gameAvailability') or {}
+    except (OSError, ValueError):
+        games = {}
+    by = {}
+    for row in rows:
+        by.setdefault((str(row.get('athleteId')), row.get('stat')), row)
+    for move in moves:
+        row = by.get((move.get('athleteId'), move.get('statKey')))
+        if not row:
+            continue
+        values = list((row.get('seasonHistory') or {}).get('values') or [])
+        last5 = values[-5:]
+        average = round(sum(values) / len(values), 1) if values else None
+        event = str(row.get('eventId')).removeprefix('NBA-')
+        mates = [a.get('name') for a in (games.get(event) or {}).get('rows') or []
+                 if str(a.get('team')) == str(row.get('team')) and a.get('status') == 'Out' and a.get('name')]
+        move.update(last5=last5, seasonAverage=average, teammatesOut=mates, opponentTip=row.get('kickoff'))
+        move['numbers'] = sorted(set(move['numbers']) | set(numbers_of(*last5, average)))
+    return moves
+
+
 def digest(now=None):
     import nba_capture
     import nba_player_props
@@ -152,18 +176,23 @@ def digest(now=None):
     quotes = ROOT / 'data/nba-capture/player-quotes' / f'nba-2027-{day.isoformat()}.jsonl'
     return {'day': day.isoformat(), 'at': gates.stamp(now),
             'streaks': nba_streaks(rows, now, day),
-            'moves': nba_moves(quotes, day),
+            'moves': enrich(nba_moves(quotes, day), rows, ROOT / 'data/nba-capture/injuries-current.json'),
             'out': nba_out(ROOT / 'data/nba-capture/injuries-current.json', day)}
 
 
 def text(report):
     lines = [f"Story leads · {report['day']}", '', 'Streaks at tonight\'s exact line:']
     for s in report['streaks']:
-        lines.append(f"  {s['player']} ({s['team']}) {s['side']} {s['line']:g} {s['stat']}: {s['streak']} straight, "
+        lines.append(f"  [{s['id']}] {s['player']} ({s['team']}) {s['side']} {s['line']:g} {s['stat']}: {s['streak']} straight, "
                      f"{s['season']} this season, last five {s['recent']}, {s['odds']:+d} {s['book']}")
     lines += ['', 'Line moves today:']
     for m in report['moves']:
-        lines.append(f"  {m['player']} ({m['team']}) {m['stat']} {m['from']:g} to {m['to']:g} at {m['book']}")
+        why = ''
+        if m.get('last5'):
+            why += f" · last five {m['last5']}, season average {m['seasonAverage']}"
+        if m.get('teammatesOut'):
+            why += f" · teammates out: {', '.join(m['teammatesOut'])}"
+        lines.append(f"  {m['player']} ({m['team']}) {m['stat']} {m['from']:g} to {m['to']:g} at {m['book']}{why} [{m['id']}]")
     lines += ['', f"Out tonight: {', '.join(o['player'] for o in report['out'][:30]) or 'none listed'}"]
     return '\n'.join(lines)
 
