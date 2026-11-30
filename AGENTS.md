@@ -13,11 +13,12 @@ posted play is a failed day.
 **Products.**
 - Best Bets: player props only (NFL, CFB, NBA). Three a day normally, up to five on NFL Sunday and CFB
   Saturday, and at least one whenever games are on. 1u each.
-- Chef's Pick: the top-ranked Best Bet, 2u, designated through `scripts/daily_chef_review.py`.
-- One fun ticket a day: two to four legs from different games, lower alternate lines, about +300 to +1000,
-  one book, 0.25u. NFL Sunday may add one bigger lotto.
-- The Climb is resumed: one open step, two legs from different games, about −150 to −200 combined, existing
-  80/20 banking.
+- Chef's Pick: the top-ranked Best Bet, labeled at its ordinary stake, named before its first send with
+  `scripts/daily_chef_review.py --pick ID`. (A 2u Chef stake needs its own change; until then the label is 1u.)
+- One fun ticket a day: two to four NFL/CFB player legs from different games, one book, lower alternate lines
+  welcome, about +300 to +1000, 0.25u. NBA tickets are not supported yet.
+- The Climb: one open step, two legs from different games, about −150 to −200 combined, existing 80/20
+  banking. Not running yet: its route still needs a priced-from-stored-legs path like the fun ticket.
 - Paused for new picks: moneylines, spreads, totals, CBB sides, first-quarter parlays and the Daily Double.
   Already-posted plays grade normally. Secret Santa continues on its own task.
 
@@ -38,7 +39,8 @@ doesn't play, so don't wait for inactives. A countercase is recorded in one line
 **Admission commands.** NFL and CFB player props: write a spec and run
 `scripts/football_reviewed_props.py --spec PATH` to preview, then add `--queue` to admit to the private release queue
 (the five-minute worker releases it). It skips the model price bar and keeps only the holds above. NBA props use
-`scripts/nba_reviewed_props.py`; fun tickets `scripts/fun_ticket_review.py`; Climb steps `scripts/climb_review.py`.
+`scripts/nba_reviewed_props.py`. Fun tickets: `scripts/stored_ticket.py --spec PATH`, then `--queue`; each leg is
+priced from the stored capture and the ticket price is the legs multiplied, labeled as such.
 Do not write one-off admission scripts or append quotes to the capture stores by hand.
 
 **Deadlines.** Each window's plays post at least 60 minutes before its first start. At the deadline, post the
