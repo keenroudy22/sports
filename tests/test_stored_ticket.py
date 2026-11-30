@@ -205,3 +205,58 @@ class StoredNBATicket(unittest.TestCase):
     def test_nba_grading_pass_settles_tickets(self):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'nba_trial_runtime.py').read_text(encoding='utf-8')
         self.assertIn('nba_fun_record.settle_stored(', source)
+
+
+class StoredClimbStep(unittest.TestCase):
+    def setUp(self):
+        kick = stamp(NOW + timedelta(hours=3))
+        self.games = {f'NFL-{i}': {'id': f'NFL-{i}', 'league': 'NFL', 'state': 'pre', 'kickoff': kick,
+                                   'season': 2026, 'week': 14} for i in (1, 2)}
+        self.ctx = SimpleNamespace(
+            now=NOW, games=self.games, names={'11': 'Ann Able', '22': 'Ben Bell'}, first={}, latest={},
+            prop_odds={'NFL-1': capture('Ann Able', 'rec', 4.5, -110, -110, [(1.5, -400)]),
+                       'NFL-2': capture('Ben Bell', 'recYds', 40.5, -115, -105, [(19.5, -400)])})
+        reason = 'He has cleared this lower number in every game in his current role.'
+        self.spec = {'book': 'FanDuel', 'why': 'Two steady roles at low thresholds in different games.',
+                     'risk': 'An early exit for either player ends the step.',
+                     'legs': [{'gameId': 'NFL-1', 'athleteId': '11', 'market': 'rec', 'line': 1.5,
+                               'direction': 'over', 'reason': reason},
+                              {'gameId': 'NFL-2', 'athleteId': '22', 'market': 'recYds', 'line': 19.5,
+                               'direction': 'over', 'reason': reason}]}
+
+    def build(self):
+        from unittest import mock
+        with mock.patch.object(gates, 'admit', return_value=(True, [])), \
+                mock.patch('ladder.reviewed_day_refusal', return_value=None):
+            return t.build_climb(self.spec, self.ctx, NOW)
+
+    def test_builds_the_next_step_from_stored_alternates(self):
+        pick, held = self.build()
+        self.assertIsNone(held)
+        self.assertEqual(pick['parlayType'], 'ladder')
+        self.assertEqual(pick['odds'], t.combined([-400, -400]))
+        self.assertEqual(pick['selectionMethod'], t.METHOD)
+        self.assertEqual(pick['ladder']['stake'], 50)
+        self.assertIn('stored leg prices', pick['edge'])
+
+    def test_main_lines_and_out_of_band_prices_are_refused(self):
+        self.spec['legs'][0]['line'] = 4.5
+        self.assertIn('leg range', self.build()[1])
+        self.spec['legs'][0]['line'] = 1.5
+        self.ctx.prop_odds['NFL-1']['books']['fanduel']['markets']['rec']['Ann Able']['alternates'][0]['over'] = -200
+        self.assertIn('priced', self.build()[1])
+
+    def test_climb_support_uses_this_route(self):
+        import ladder
+        pick, _ = self.build()
+        self.assertIsNone(ladder.support_refusal(pick, self.ctx))
+        self.assertTrue(ladder.reviewed_daily(pick, NOW))
+        self.ctx.prop_odds['NFL-2']['books']['fanduel']['markets']['recYds']['Ben Bell']['alternates'][0]['over'] = -500
+        self.assertIn('no longer holds', ladder.support_refusal(pick, self.ctx))
+
+    def test_report_prose_keeps_the_desk_words(self):
+        import run
+        pick, _ = self.build()
+        before = (pick['why'], pick['risk'])
+        run.write_prose(pick, self.ctx, [])
+        self.assertEqual((pick['why'], pick['risk']), before)

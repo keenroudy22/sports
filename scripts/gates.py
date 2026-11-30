@@ -1641,7 +1641,7 @@ def ladder_selective(candidate, ctx):
                 return Decision(False, 'ladder_selective', 'Climb format must match the settled run')
             if full:
                 odds = candidate.get('odds')
-                if (candidate.get('selectionMethod') != 'sourced-climb-review-v1'
+                if (candidate.get('selectionMethod') not in ('sourced-climb-review-v1', 'stored-price-ticket-v1')
                         or not isinstance(odds, (int, float))
                         or not ladder.FULL_ROLLOVER_TARGET[0] <= odds <= ladder.FULL_ROLLOVER_TARGET[1]):
                     return Decision(False, 'ladder_selective', 'Full-rollover Climb needs its sourced sportsbook price')

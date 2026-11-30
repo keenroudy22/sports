@@ -151,7 +151,8 @@ def weekly_refusal(ctx, now):
 
 
 def reviewed_daily(ticket, now):
-    return now >= REVIEWED_DAILY_FROM and ticket.get('selectionMethod') == 'sourced-climb-review-v1'
+    return now >= REVIEWED_DAILY_FROM and ticket.get('selectionMethod') in ('sourced-climb-review-v1',
+                                                                            'stored-price-ticket-v1')
 
 
 def reviewed_day_refusal(ctx, exclude=None):
@@ -170,6 +171,11 @@ def support_refusal(ticket, ctx):
     if ticket.get('selectionMethod') == 'sourced-climb-review-v1':
         import climb_review
         return climb_review.refusal(ticket, ctx)
+    if ticket.get('selectionMethod') == 'stored-price-ticket-v1':
+        # Owner rulebook, Nov 29: a desk-ranked step priced from stored leg prices.
+        import stored_ticket
+        return stored_ticket.refusal(ticket, ctx, getattr(ctx, 'now', None),
+                                     send_recheck=bool(ticket.get('publishedAt')))
     def number(value):
         return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
     legs = ticket.get('legs')

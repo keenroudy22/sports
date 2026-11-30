@@ -12,6 +12,11 @@ and legs grade automatically from the official box score. Never a wager.
 Usage (through the standard wrapper, from the production checkout):
     scripts/stored_ticket.py --spec PATH            # preview, no writes
     scripts/stored_ticket.py --spec PATH --queue    # admit to the private release queue
+    scripts/stored_ticket.py --climb --spec PATH [--queue]   # the next Climb step instead
+
+A Climb step uses the same spec: one or two NFL/CFB alternate-line legs (more
+while the 80/20 format is active), priced in the Climb's current band. The
+Climb's dollars, step and format come from its own ledger.
 
 Spec JSON:
     {"book": "FanDuel",
@@ -131,7 +136,7 @@ def price_nba_leg(index, leg, book, game, ctx, now):
             'observedAt': row['sourceAt'], 'alternate': False}, None
 
 
-def price_legs(legs, book, ctx, now):
+def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE):
     """Priced legs from the latest stored capture, or (None, reason)."""
     priced = []
     for index, leg in enumerate(legs, 1):
@@ -140,7 +145,7 @@ def price_legs(legs, book, ctx, now):
             quote, held = price_nba_leg(index, leg, book, game, ctx, now)
             if held:
                 return None, held
-            if not LEG_PRICE_RANGE[0] <= quote['odds'] <= LEG_PRICE_RANGE[1]:
+            if not leg_range[0] <= quote['odds'] <= leg_range[1]:
                 return None, f"Leg {index}: {quote['odds']:+d} is outside the leg range"
             if leg.get('odds') is not None and int(leg['odds']) != quote['odds']:
                 return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {quote['odds']:+d}; re-rank"
@@ -180,8 +185,8 @@ def price_legs(legs, book, ctx, now):
         if odds is None:
             return None, (f"Leg {index}: {book} has no stored price for {name} {leg['direction']} "
                           f"{line:g} {pricing.WORDS.get(leg['market'], leg['market'])}; pick a listed line")
-        if not LEG_PRICE_RANGE[0] <= odds <= LEG_PRICE_RANGE[1]:
-            return None, f'Leg {index}: {odds:+d} is outside the {LEG_PRICE_RANGE[0]} to +{LEG_PRICE_RANGE[1]} leg range'
+        if not leg_range[0] <= odds <= leg_range[1]:
+            return None, f'Leg {index}: {odds:+d} is outside the {leg_range[0]:+d} to {leg_range[1]:+d} leg range'
         if leg.get('odds') is not None and int(leg['odds']) != odds:
             return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {odds:+d}; re-rank"
         if not text(leg.get('reason')):
@@ -200,14 +205,22 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
     now = now or ctx.now
     if now < EFFECTIVE:
         return 'Stored-price fun tickets are not effective at this clock'
+    climb = pick.get('parlayType') == 'ladder'
     legs = pick.get('legs') or []
-    if not LEGS[0] <= len(legs) <= LEGS[1]:
+    if climb:
+        import ladder
+        shape = ladder.shape_refusal(pick, now)
+        if shape:
+            return shape
+        if any((ctx.games.get(leg.get('gameId')) or {}).get('league') not in LEAGUES for leg in legs):
+            return 'Climb legs are NFL or CFB'
+    elif not LEGS[0] <= len(legs) <= LEGS[1]:
         return 'A fun ticket has two to four legs'
     if len({leg.get('gameId') for leg in legs}) != len(legs):
         return 'Every leg must come from a different game'
     if pick.get('book') not in BOOKS or any(leg.get('book') != pick['book'] for leg in legs):
         return 'One book, DraftKings or FanDuel, for every leg'
-    if pick.get('riskUnits') != STAKE or pick.get('parlayType') != 'longshot':
+    if not climb and (pick.get('riskUnits') != STAKE or pick.get('parlayType') != 'longshot'):
         return 'A fun ticket is a 0.25u longshot'
     if not text(pick.get('why')) or not text(pick.get('risk')):
         return 'A specific ticket reason and countercase are required'
@@ -223,7 +236,8 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         starts.append(kickoff)
     if not send_recheck and gates.eastern_date(min(starts)) != gates.eastern_date(now):
         return 'Fun tickets are admitted on game day'
-    current, held = price_legs([dict(leg, odds=None) for leg in legs], pick['book'], ctx, now)
+    leg_range = climb_leg_range() if climb else LEG_PRICE_RANGE
+    current, held = price_legs([dict(leg, odds=None) for leg in legs], pick['book'], ctx, now, leg_range)
     if held:
         return held
     for leg, now_leg in zip(legs, current):
@@ -231,9 +245,14 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
             return f"{leg['title']} moved from {leg['odds']:+d} to {now_leg['odds']:+d}; the ticket price no longer holds"
     if combined([leg['odds'] for leg in legs]) != pick.get('odds'):
         return 'Ticket price must be the product of its leg prices'
-    if not PRICE_RANGE[0] <= pick['odds'] <= PRICE_RANGE[1]:
+    if not climb and not PRICE_RANGE[0] <= pick['odds'] <= PRICE_RANGE[1]:
         return f'A fun ticket prices +{PRICE_RANGE[0]} to +{PRICE_RANGE[1]}'
     return None
+
+
+def climb_leg_range():
+    import ladder
+    return ladder.LEG_PRICES
 
 
 def rule(candidate, ctx):
@@ -286,6 +305,60 @@ def build(spec, ctx, now):
     return pick, None
 
 
+def build_climb(spec, ctx, now):
+    """The next Climb step from stored leg prices, or (None, reason)."""
+    import ladder
+    where = ladder.state(ctx.first, ctx.latest, now)
+    if where['open']:
+        return None, 'The current Climb step is still open; the next one waits for its result'
+    held = ladder.reviewed_day_refusal(ctx)
+    if held:
+        return None, held
+    book = spec.get('book')
+    if book not in BOOKS:
+        return None, 'Book must be DraftKings or FanDuel'
+    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, climb_leg_range())
+    if held:
+        return None, held
+    legs.sort(key=lambda leg: (leg['kickoff'], leg['title']))
+    leagues = {ctx.games[leg['gameId']]['league'] for leg in legs}
+    if not leagues <= set(LEAGUES) or len(leagues) != 1:
+        return None, 'Climb legs come from one football league'
+    league = leagues.pop()
+    odds = combined([leg['odds'] for leg in legs])
+    first_kickoff = min(gates.when(leg['kickoff']) for leg in legs)
+    ticket = {'legs': legs, 'book': book, 'odds': odds, 'gameIds': [leg['gameId'] for leg in legs],
+              'quotedAt': min(leg['observedAt'] for leg in legs), 'firstKickoff': gates.stamp(first_kickoff),
+              'quoteType': 'capture', 'priceEstimated': True, 'selectionMethod': METHOD,
+              'fullRollover': where['fullRollover'],
+              'sources': sorted({f"https://www.espn.com/{ESPN[league]}/game/_/gameId/{leg['gameId'].split('-')[-1]}"
+                                 for leg in legs})}
+    shape = ladder.shape_refusal(ticket, now)
+    if shape:
+        return None, shape
+    try:
+        ladder.prospective_stake(where, ticket)
+    except ValueError as error:
+        return None, str(error)
+    pick = ladder.ticket_pick(ticket, league, where, now, ctx.games)
+    info = pick['ladder']
+    pick.update(selectionMethod=METHOD, admittedAt=gates.stamp(now),
+                expiresAt=gates.stamp(min(now + HOLD, first_kickoff - RELEASE_MARGIN)),
+                why=spec.get('why', '').strip(), risk=spec.get('risk', '').strip(),
+                edge=(f"Climb step {info['step']}: {len(legs)} legs at {book}, priced from the stored leg prices and "
+                      f"multiplied to {odds:+d}. ${info['stake']} rides; a win returns ${info['payout']}."),
+                cutoff='A Climb step is not re-entered. It stands or falls as posted.')
+    held = refusal(pick, ctx, now)
+    if held:
+        return None, held
+    ok, decisions = gates.admit(dict(pick, league=league), ctx)
+    if not ok:
+        return None, '; '.join(f'{d.rule}: {d.reason}' for d in decisions if not d.ok)
+    pick['jurisdictionVerified'] = any(d.rule == 'cfb_jurisdiction' and (d.data or {}).get('jurisdictionVerified')
+                                       for d in decisions)
+    return pick, None
+
+
 def enqueue(pick, ctx, now, conf):
     """Draft, render and reserve through the ordinary private release queue."""
     import dossier
@@ -321,6 +394,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--spec', required=True, type=Path)
     parser.add_argument('--queue', action='store_true', help='admit to the private release queue; never a wager')
+    parser.add_argument('--climb', action='store_true', help='build the next Climb step instead of the fun ticket')
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 
@@ -330,7 +404,7 @@ def main():
         release_queue.merge_context(ctx, run.CONF)
         import prop_ticket_review
         ctx.games.update(prop_ticket_review.nba_fixtures(ctx.root))
-        pick, held = build(spec, ctx, now)
+        pick, held = (build_climb if args.climb else build)(spec, ctx, now)
         if pick and args.queue:
             pick, held = enqueue(pick, ctx, now, run.CONF)
         return pick, held

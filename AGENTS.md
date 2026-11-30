@@ -17,8 +17,9 @@ posted play is a failed day.
   `scripts/daily_chef_review.py --pick ID`. (A 2u Chef stake needs its own change; until then the label is 1u.)
 - One fun ticket a day: two to four player legs from different games, all NFL/CFB or all NBA, one book, lower
   alternate lines welcome (football), about +300 to +1000, 0.25u. NBA tickets use DraftKings main lines.
-- The Climb: one open step, two legs from different games, about −150 to −200 combined, existing 80/20
-  banking. Not running yet: its route still needs a priced-from-stored-legs path like the fun ticket.
+- The Climb: one open step at a time, one per day, NFL/CFB alternate-line legs from different games, priced
+  from stored leg prices. Its ledger sets the format: the current full-rollover run takes one or two legs at
+  −220 to −200; the 80/20 format takes two or three at −200 to −150. `scripts/stored_ticket.py --climb`.
 - Paused for new picks: moneylines, spreads, totals, CBB sides, first-quarter parlays and the Daily Double.
   Already-posted plays grade normally. Secret Santa continues on its own task.
 
@@ -40,7 +41,8 @@ doesn't play, so don't wait for inactives. A countercase is recorded in one line
 `scripts/football_reviewed_props.py --spec PATH` to preview, then add `--queue` to admit to the private release queue
 (the five-minute worker releases it). It skips the model price bar and keeps only the holds above. NBA props use
 `scripts/nba_reviewed_props.py`. Fun tickets: `scripts/stored_ticket.py --spec PATH`, then `--queue`; each leg is
-priced from the stored capture and the ticket price is the legs multiplied, labeled as such.
+priced from the stored capture and the ticket price is the legs multiplied, labeled as such. Climb steps use the
+same spec with `--climb`.
 Do not write one-off admission scripts or append quotes to the capture stores by hand.
 
 **Deadlines.** Each window's plays post at least 60 minutes before its first start. At the deadline, post the

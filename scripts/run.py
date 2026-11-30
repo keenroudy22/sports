@@ -2256,6 +2256,8 @@ def write_prose(candidate, ctx, records):
     if candidate.get('legs'):       # a parlay has no single line or side: its words come first, before any are read
         if candidate.get('selectionMethod') == 'sourced-prop-ticket-v1':
             return candidate  # Exact sourced role/countercase copy; no independent-leg claims.
+        if candidate.get('selectionMethod') == 'stored-price-ticket-v1':
+            return candidate  # The desk's own ticket words; every leg keeps its own reason.
         if candidate.get('selectionMethod') == 'sourced-fun-ticket-review-v1':
             candidate['why'] = ' '.join(leg['researchCase']['why'] for leg in candidate['legs'])
             candidate['risk'] = (' '.join(leg['researchCase']['risk'] for leg in candidate['legs']) +
