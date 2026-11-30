@@ -3,7 +3,7 @@
 The owner's standard, every day with games:
   - five straights, one of them the 2u Chef's Pick (the favorite of the five)
   - one Daily Double near even money
-  - one daily parlay, +500 to +1000 (higher welcome)
+  - one daily parlay of favorites (each leg -115 or shorter), +300 to +1200
   - a Climb step only when a great one shows up (owner, Nov 30: not a priority)
   - Saturday and Sunday: one full-slate NFL or CFB lotto, eight or more legs
 The daily operator runs this at the start of every run and works the "still needed" list. It reads
@@ -146,7 +146,7 @@ def checklist(now=None):
         if not card['daily-double']:
             needed.append('the Daily Double: two favorites near even money (stored_ticket.py --style daily-double)')
         if not card['parlay']:
-            needed.append('the daily parlay, +500 to +1000 or higher (stored_ticket.py)')
+            needed.append('the daily parlay: favorites only, +300 to +1200, none of the straight players (stored_ticket.py)')
         if climb['needed']:
             needed.append(f"a Climb step: {climb['state']} (stored_ticket.py --climb)")
         if weekend and football and not card['lotto']:

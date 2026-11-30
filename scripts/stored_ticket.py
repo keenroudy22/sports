@@ -1,7 +1,7 @@
 """Daily tickets from the desk's own stored leg prices (owner standard, Nov 30).
 
 Three styles, each at most once a day and 0.25u:
-  fun           the daily parlay: two to five legs, +500 to +2500 (aim +500 to +1000, higher welcome)
+  fun           the daily parlay: two to five favorites (each -115 or shorter), +300 to +1200
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
   lotto         the weekend full-slate lotto: Saturday/Sunday NFL or CFB, eight or more legs, one per game
 
@@ -51,7 +51,8 @@ BOOKS = {'DraftKings': 'draftkings', 'FanDuel': 'fanduel'}
 MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
 STYLES = {
     # Owner standard, Nov 30: "Daily 500-1000 parlay (shoot for higher if you can)".
-    'fun': {'parlayStyle': 'stored-fun', 'legs': (2, 5), 'price': (500, 2500), 'legPrice': (-600, 250),
+    # Owner, Nov 30 (later): "less risky, alt lines or moneylines": favorites only, +300 and up.
+    'fun': {'parlayStyle': 'stored-fun', 'legs': (2, 5), 'price': (300, 1200), 'legPrice': (-600, -115),
             'word': 'fun ticket', 'slug': 'fun'},
     # Two favorites near even money. Stored NBA prices are main lines only, so the
     # window is a little wider than the old reviewed -115..+115.
@@ -64,7 +65,7 @@ STYLES = {
 BY_PARLAY_STYLE = {value['parlayStyle']: key for key, value in STYLES.items()}
 LEGS = STYLES['fun']['legs']
 PRICE_RANGE = STYLES['fun']['price']
-LEG_PRICE_RANGE = STYLES['fun']['legPrice']
+LEG_PRICE_RANGE = (-600, 250)      # what a stored leg may be priced at all; each style narrows it
 CAPTURE_AGE = timedelta(hours=6)
 HOLD = timedelta(hours=2)
 RELEASE_MARGIN = timedelta(minutes=15)

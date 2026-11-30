@@ -18,8 +18,9 @@ what today's card has and what is still needed; run it at the start of every ope
   queued football play instead.
 - Daily Double: two favorites (three at most) from different games, as close to even money as the slate allows,
   −140 to +140, 0.25u. `scripts/stored_ticket.py --style daily-double`.
-- Daily parlay: two to five legs from different games, +500 to +1000, higher welcome (up to +2500), 0.25u.
-  `scripts/stored_ticket.py` (style fun). All NFL/CFB or all NBA; NBA tickets use DraftKings main lines.
+- Daily parlay: two to five favorites from different games (each leg -115 or shorter: lower alternates, heavy
+  favorites), +300 to +1200, 0.25u (owner, Nov 30: "less risky"). `scripts/stored_ticket.py` (style fun). All
+  NFL/CFB or all NBA; NBA tickets use DraftKings main lines. Never the day's straight players.
 - The Climb: optional, only when a great step shows up (owner, Nov 30). One open step at a time, NFL/CFB
   alternate-line legs from different games, priced from stored leg prices. Its ledger sets the
   format: the current full-rollover run takes one or two legs at −220 to −200. `scripts/stored_ticket.py --climb`.

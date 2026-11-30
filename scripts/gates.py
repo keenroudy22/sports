@@ -1526,6 +1526,10 @@ def longshot_one_per_day(candidate, ctx):
     today = [k for k, p in publications.items()
              if (p.get('parlayStyle') or p.get('parlayType') or ('longshot' if p.get('legs') else None)) == style
              and (style == 'daily-double' or not pulled_before_post(k, ctx))]
+    # Owner, Nov 30: a ticket built from players already on the day's straights breaks "one
+    # player, one place". It stays public as posted, but it does not use up the day's slot.
+    import stored_ticket
+    today = [k for k in today if not stored_ticket.overlap_refusal(dict(publications[k], id=k), ctx)]
     word = {'easyProps': 'easy parlay', 'short': 'short parlay', 'lotto': 'lotto', 'daily-double': 'Daily Double',
             'stored-fun': 'fun ticket', 'stored-lotto': 'weekend lotto',
             'first-quarter': 'first-quarter parlay'}.get(style, 'longshot')

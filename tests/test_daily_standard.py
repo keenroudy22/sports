@@ -82,14 +82,16 @@ class DailyDouble(unittest.TestCase):
 
 
 class DailyParlay(unittest.TestCase):
-    def test_the_parlay_starts_at_plus_500(self):
-        ctx = football(MONDAY, 3)
-        pick, held = build(spec(2, line=2.5), ctx, MONDAY, 'fun')            # +120 x +120 = +384
+    def test_the_parlay_is_favorites_at_plus_300_or_better(self):
+        ctx = football(MONDAY, 5)
+        pick, held = build(spec(2, line=2.5), ctx, MONDAY, 'fun')            # +120 legs are not favorites
         self.assertIsNone(pick)
-        self.assertIn('+500 to +2500', held)
-        pick, held = build(spec(3, line=2.5), ctx, MONDAY, 'fun')            # +965
+        self.assertIn('leg range', held)
+        pick, held = build(spec(3), ctx, MONDAY, 'fun')                      # three -300 legs: +137
+        self.assertIn('+300 to +1200', held)
+        pick, held = build(spec(5), ctx, MONDAY, 'fun')                      # five -300 legs: +321
         self.assertIsNone(held)
-        self.assertEqual((pick['odds'], pick['parlayStyle']), (965, 'stored-fun'))
+        self.assertEqual((pick['odds'], pick['parlayStyle']), (321, 'stored-fun'))
 
 
 class WeekendLotto(unittest.TestCase):
