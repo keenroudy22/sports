@@ -1,0 +1,327 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-11-30T13:25:08Z",
+  "targetWeek": 12,
+  "summary": "Research update for Nov 30: Settled 1: Jalen Nailor UNDER 15.5 receiving yards win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "WR",
+      "athleteId": "4382466",
+      "market": "recYds",
+      "line": 15.5,
+      "direction": "under",
+      "gameIds": [
+        "NFL-401873086"
+      ],
+      "book": "FanDuel",
+      "odds": -113,
+      "projection": 26.4,
+      "edge": "Price-checked chance 48.3% against the exact two-sided price; 53.1% needed at -113: -4.8 percentage points.",
+      "cutoff": "UNDER 15.5 at -113 or better; off the card at 15 or lower, or at -114 or worse at 15.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-28T21:53:35Z",
+      "quotedAt": "2026-11-30T00:20:41Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 7:20 PM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-11-30T01:05:00Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.311,
+        "chance": 0.483,
+        "calibrated": true,
+        "calibration": 0.09,
+        "calibrationN": 3361,
+        "push": 0.0,
+        "breakEven": 0.531,
+        "edgePoints": -4.8,
+        "evPerUnit": -0.09,
+        "snapshotAt": "2026-11-28T21:53:35Z",
+        "probabilitySpec": "ef58fdbe4bb57028ef4862becf581b92087cf4ef38f68d677d624685348e3311",
+        "evaluatedAt": "2026-11-30T00:20:41Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.483,
+        "gap": -1.7,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Las Vegas Raiders at Cleveland Browns",
+      "title": "Jalen Nailor UNDER 15.5 receiving yards",
+      "id": "NFL-2026-W12-nailor-under-15-5-recyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873086",
+        "https://www.espn.com/nfl/player/gamelog/_/id/4382466"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-backstop",
+        "reviewedAt": "2026-11-30T00:20:41Z",
+        "automated": true,
+        "why": "Nailor has 15 or fewer receiving yards in 4 of the last 6 games, and FanDuel has the under at -113.",
+        "risk": "The worst of those 6 games was 38 receiving yards. A quiet game script or a smaller role puts this short.",
+        "role": "Jalen Nailor played in each of the last 6 games with receiving yards: 16, -1, 9, 38, 14, 9.",
+        "sources": [
+          {
+            "kind": "stats",
+            "url": "https://www.espn.com/nfl/player/gamelog/_/id/4382466",
+            "fact": "Last 6 games, receiving yards: 16, -1, 9, 38, 14, 9.",
+            "checkedAt": "2026-11-30T00:20:41Z"
+          }
+        ],
+        "price": {
+          "book": "FanDuel",
+          "odds": -113,
+          "otherOdds": null,
+          "fair": 0.5155,
+          "value": -0.015,
+          "kalshiOver": 0.469,
+          "retrievedAt": "2026-11-29T23:51:30Z"
+        },
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "Nailor has 15 or fewer receiving yards in 4 of the last 6 games, and FanDuel has the under at -113.",
+      "risk": "The worst of those 6 games was 38 receiving yards. A quiet game script or a smaller role puts this short.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Nailor has 15 or fewer receiving yards in 4 of the last 6 games, and FanDuel has the under at -113.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-11-30T00:20:41Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 15.5 receiving yards.",
+            "numbers": {
+              "values": [
+                14,
+                38,
+                9,
+                -1,
+                16
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 15.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-22T21:25Z"
+          },
+          {
+            "text": "Last 6 games, receiving yards: 16, -1, 9, 38, 14, 9.",
+            "numbers": {},
+            "source": "https://www.espn.com/nfl/player/gamelog/_/id/4382466",
+            "time": "2026-11-30T00:20:41Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 15.5. I say 26.4.",
+            "numbers": {
+              "projection": 26.4,
+              "line": 15.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-28T21:53:35Z"
+          },
+          {
+            "text": "The worst of those 6 games was 38 receiving yards. A quiet game script or a smaller role puts this short.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-11-30T00:20:41Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Denzel Boston (CLE) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4832800/denzel-boston",
+            "time": "2026-11-29T14:07Z"
+          },
+          {
+            "text": "Austin Barber (CLE) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4597310/austin-barber",
+            "time": "2026-11-28T02:28Z"
+          },
+          {
+            "text": "Derek Barnett (CLE) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3115336/derek-barnett",
+            "time": "2026-11-28T01:57Z"
+          },
+          {
+            "text": "Brock Bowers (LV) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4432665/brock-bowers",
+            "time": "2026-11-29T15:58Z"
+          },
+          {
+            "text": "Darrell Luter Jr. (LV) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4685978/darrell-luter-jr",
+            "time": "2026-11-29T01:57Z"
+          },
+          {
+            "text": "Patrick Johnson (LV) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4243916/patrick-johnson",
+            "time": "2026-11-29T01:45Z"
+          },
+          {
+            "text": "Adam Butler (LV) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/2972342/adam-butler",
+            "time": "2026-11-28T01:40Z"
+          },
+          {
+            "text": "Tonka Hemingway (LV) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429109/tonka-hemingway",
+            "time": "2026-11-28T01:03Z"
+          },
+          {
+            "text": "JJ Pegues (LV) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4430896/jj-pegues",
+            "time": "2026-11-27T21:58Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 15.5,
+                "price": -113,
+                "time": "2026-11-29T23:51:30Z"
+              },
+              "now": {
+                "line": 15.5,
+                "price": -113,
+                "time": "2026-11-29T23:51:30Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 15.5,
+            "price": -113,
+            "time": "2026-11-30T00:20:41Z"
+          }
+        },
+        "ours": {
+          "projection": 26.4,
+          "line": 15.5,
+          "market": "recYds",
+          "text": "Nailor has 15 or fewer receiving yards in 4 of the last 6 games, and FanDuel has the under at -113.",
+          "snapshotAt": "2026-11-28T21:53:35Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "stats",
+            "url": "https://www.espn.com/nfl/player/gamelog/_/id/4382466",
+            "time": "2026-11-30T00:20:41Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4832800/denzel-boston",
+            "time": "2026-11-29T14:07Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4597310/austin-barber",
+            "time": "2026-11-28T02:28Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3115336/derek-barnett",
+            "time": "2026-11-28T01:57Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4432665/brock-bowers",
+            "time": "2026-11-29T15:58Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4685978/darrell-luter-jr",
+            "time": "2026-11-29T01:57Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4243916/patrick-johnson",
+            "time": "2026-11-29T01:45Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/2972342/adam-butler",
+            "time": "2026-11-28T01:40Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429109/tonka-hemingway",
+            "time": "2026-11-28T01:03Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4430896/jj-pegues",
+            "time": "2026-11-27T21:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873086",
+            "time": "2026-11-30T00:20:41Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-11-30T00:21:17Z",
+      "result": "win",
+      "actual": "Jalen Nailor: 0 receiving yards",
+      "settledAt": "2026-11-30T13:25:08Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873086",
+      "actualValue": 0,
+      "settlementStats": {
+        "car": 0,
+        "rushYds": 0,
+        "rec": 0,
+        "recYds": 0,
+        "tgt": 0
+      },
+      "settlementReason": "ESPN's box score leaves out a player with no recorded stat; his ESPN game log lists this game.",
+      "settlementReviewSources": [
+        "https://www.espn.com/nfl/player/gamelog/_/id/4382466"
+      ],
+      "units": 0.885
+    }
+  ]
+}
