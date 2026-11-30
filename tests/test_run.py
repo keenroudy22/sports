@@ -663,6 +663,61 @@ class GradingTests(unittest.TestCase):
         self.assertIsNone(run.grade_prop(dict(pick, athleteId='99'), record))
         self.assertIsNone(run.grade_prop(pick, None))
 
+    GAMELOG = {'names': ['receptions', 'receivingTargets', 'receivingYards', 'yardsPerReception', 'rushingYards'],
+               'seasonTypes': [{'categories': [{'events': [
+                   {'eventId': '1', 'stats': ['0', '0', '0', '0.0', '0']},
+                   {'eventId': '0', 'stats': ['1', '5', '16', '16.0', '-']}]}]}]}
+
+    def test_a_player_the_box_score_omits_grades_from_his_espn_game_log(self):
+        now = datetime(2026, 11, 30, 12, tzinfo=timezone.utc)
+        pick = {'id': 'NFL-under', 'league': 'NFL', 'gameIds': ['NFL-1'], 'athleteId': '77',
+                'title': 'Player Seven UNDER 15.5 receiving yards', 'market': 'recYds', 'line': 15.5,
+                'direction': 'under', 'book': 'FanDuel', 'odds': -113, 'riskUnits': 1}
+        ctx = SimpleNamespace(first={pick['id']: dict(pick)}, latest={}, names={})
+        raw = {pick['id']: ('props', dict(pick))}
+        records = [{'league': 'NFL', 'eventId': '1', 'players': [{'id': '12', 'name': 'Other', 'recYds': 40}]}]
+        asked = []
+        def gamelog(league, athlete):
+            asked.append((league, athlete))
+            return self.GAMELOG
+        settled, unclear = run.settle(ctx, raw, {'NFL-1': self.GAME}, records, now, gamelog=gamelog)
+        self.assertEqual(unclear, [])
+        self.assertEqual(asked, [('NFL', '77')])
+        revision = settled[0][2]
+        self.assertEqual((revision['result'], revision['actual'], revision['actualValue']),
+                         ('win', 'Player Seven: 0 receiving yards', 0))
+        self.assertEqual(revision['settlementStats'], {'rec': 0, 'recYds': 0, 'tgt': 0, 'rushYds': 0})
+        self.assertIn('game log', revision['settlementReason'])
+        self.assertTrue(any('gamelog/_/id/77' in url for url in revision['settlementReviewSources']))
+
+    def test_a_game_missing_from_the_game_log_stays_for_a_person(self):
+        now = datetime(2026, 11, 30, 12, tzinfo=timezone.utc)
+        pick = {'id': 'NFL-under', 'league': 'NFL', 'gameIds': ['NFL-1'], 'athleteId': '77',
+                'market': 'recYds', 'line': 15.5, 'direction': 'under', 'book': 'FanDuel', 'odds': -113}
+        ctx = SimpleNamespace(first={pick['id']: dict(pick)}, latest={}, names={})
+        raw = {pick['id']: ('props', dict(pick))}
+        records = [{'league': 'NFL', 'eventId': '1', 'players': []}]
+        scratch = {'names': self.GAMELOG['names'], 'seasonTypes': [{'categories': [{'events': [
+            {'eventId': '0', 'stats': ['1', '5', '16', '16.0', '-']}]}]}]}
+        for log_json in (scratch, None, {'names': ['receptions'], 'seasonTypes': self.GAMELOG['seasonTypes']}):
+            settled, unclear = run.settle(ctx, raw, {'NFL-1': self.GAME}, records, now,
+                                          gamelog=lambda league, athlete, data=log_json: data)
+            self.assertEqual(settled, [])
+            self.assertIn('a person decides', unclear[0]['why'])
+        def broken(league, athlete):
+            raise OSError('offline')
+        settled, unclear = run.settle(ctx, raw, {'NFL-1': self.GAME}, records, now, gamelog=broken)
+        self.assertEqual((settled, len(unclear)), ([], 1))
+        # An injected box fetcher (tests, replays) never reaches ESPN for a game log.
+        settled, unclear = run.settle(ctx, raw, {'NFL-1': self.GAME}, [], now, fetch=lambda *a: records[0])
+        self.assertEqual((settled, len(unclear)), ([], 1))
+
+    def test_game_log_rows_map_only_known_stats(self):
+        row = run.gamelog_line(self.GAMELOG, '0')
+        self.assertEqual(row, {'rec': 1, 'tgt': 5, 'recYds': 16})
+        self.assertIsNone(run.gamelog_line(self.GAMELOG, '9'))
+        self.assertIsNone(run.gamelog_line({}, '1'))
+
     def test_leg_shapes(self):
         self.assertEqual(run.leg_pick({'market': 'total points', 'side': 'over', 'line': 44.5})['marketType'], 'total')
         self.assertEqual(run.leg_pick({'marketType': 'spread', 'direction': 'away', 'line': 10.5}),

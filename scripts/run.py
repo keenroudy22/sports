@@ -355,6 +355,70 @@ def grade_prop(pick, record):
     return result, f"{name}: {value:g} {words}", value
 
 
+GAMELOG_PATHS = {'NFL': 'football/nfl', 'CFB': 'football/college-football'}
+GAMELOG_STATS = {'receptions': 'rec', 'receivingTargets': 'tgt', 'receivingYards': 'recYds',
+                 'receivingTouchdowns': 'recTD', 'longReception': 'recLong', 'rushingAttempts': 'car',
+                 'rushingYards': 'rushYds', 'rushingTouchdowns': 'rushTD', 'longRushing': 'rushLong',
+                 'completions': 'cmp', 'passingAttempts': 'att', 'passingYards': 'passYds',
+                 'passingTouchdowns': 'passTD', 'interceptions': 'int'}
+GAMELOG_NEEDS = {'rushRecYds': ('rushYds', 'recYds'), 'passRushYds': ('passYds', 'rushYds')}
+
+
+def gamelog_url(league, athlete):
+    path = GAMELOG_PATHS.get(league)
+    return f'https://site.web.api.espn.com/apis/common/v3/sports/{path}/athletes/{athlete}/gamelog' if path else None
+
+
+def fetch_gamelog(league, athlete):
+    url = gamelog_url(league, athlete)
+    return boxscores.fetch_json(url) if url else None
+
+
+def gamelog_line(data, event_id):
+    """One game's stat row from a player's ESPN game log, or None.
+
+    ESPN's box score leaves out a player who recorded no stat, while the game log still
+    lists the game he played, with zeros. A game missing from the log (a scratch, or a
+    log that has not caught up) stays unknown: never a zero and never a void.
+    """
+    names = (data or {}).get('names') or []
+    for season in (data or {}).get('seasonTypes') or []:
+        for category in season.get('categories') or []:
+            for event in category.get('events') or []:
+                if str(event.get('eventId')) != str(event_id):
+                    continue
+                stats = event.get('stats') or []
+                if not names or len(stats) != len(names):
+                    return None
+                row = {}
+                for name, raw in zip(names, stats):
+                    key = GAMELOG_STATS.get(name)
+                    try:
+                        number = float(str(raw).replace(',', ''))
+                    except ValueError:
+                        continue
+                    if key:
+                        row[key] = int(number) if number.is_integer() else number
+                return row or None
+    return None
+
+
+def grade_from_gamelog(pick, game, league, gamelog=fetch_gamelog):
+    """(graded, stats) for a player the final box score omits, from his ESPN game log."""
+    athlete = str(pick.get('athleteId') or '')
+    if not athlete or not game or not str(game.get('id') or '').count('-'):
+        return None, None
+    try:
+        row = gamelog_line(gamelog(league, athlete), str(game['id']).split('-', 1)[1])
+    except Exception as error:
+        log(f'game log for {athlete} unavailable ({type(error).__name__})')
+        return None, None
+    stat = pricing.market_of(pick)
+    if not row or any(key not in row for key in GAMELOG_NEEDS.get(stat, (stat,))):
+        return None, None
+    return grade_prop(pick, {'players': [dict(row, id=athlete)]}), row
+
+
 def leg_pick(leg):
     """A parlay leg as the pick shape grade_game_pick and grade_prop read."""
     market = str(leg.get('market') or '')
@@ -367,7 +431,7 @@ def leg_pick(leg):
             'direction': leg.get('side') or leg.get('direction')}
 
 
-def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, injury_check=None):
+def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, injury_check=None, gamelog=None):
     """Revisions for every unsettled pick whose game is final. Unclear outcomes are reported, not guessed.
 
     Every raw player-prop loss gets a sourced postgame injury check. An injury can change a book's settlement, but
@@ -375,6 +439,9 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
     be confirmed by then, the public record uses the final stats and remains correctable by a later dated revision.
     """
     revisions, unclear = [], []
+    if gamelog is None:
+        # Production reads ESPN; an injected box fetcher (tests, replays) never reaches the network.
+        gamelog = fetch_gamelog if fetch is boxscores.fetch_game else (lambda league, athlete: None)
     by_event = {f"{g['league']}-{g['eventId']}": g for g in records}
     fetched = {}
     injury_cache = {}
@@ -439,6 +506,7 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
             continue
         kind, original = raw_first[key]
         league, reason, review_notes, review_sources, injury_players = pick.get('league'), None, [], [], []
+        gamelog_stats = None
         if original.get('selectionMethod') == 'sourced-prop-ticket-v1':
             import prop_ticket_release
             revision, held = prop_ticket_release.settlement_revision(original, now, conf=CONF)
@@ -452,6 +520,8 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
             for leg in original.get('legs') or []:
                 shaped, game = leg_pick(leg), games.get(leg.get('gameId'))
                 graded = grade_game_pick(shaped, game) if shaped.get('marketType') else grade_prop(shaped, record_for(game)) if game else None
+                if not graded and game and not shaped.get('marketType') and record_for(game):
+                    graded = grade_from_gamelog(shaped, game, game.get('league') or league, gamelog)[0]
                 results.append(graded[0] if graded else None)
                 if graded and graded[0] == 'loss' and not shaped.get('marketType'):
                     review = review_loss(shaped, game, original.get('book') or 'the listed book')
@@ -478,6 +548,11 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
             graded = grade_game_pick(original, played[0])
         else:
             graded = grade_prop(original, record_for(played[0]))
+            if not graded and record_for(played[0]):
+                graded, gamelog_stats = grade_from_gamelog(original, played[0], league, gamelog)
+                if graded:
+                    reason = ("ESPN's box score leaves out a player with no recorded stat; "
+                              "his ESPN game log lists this game.")
         if not graded:
             unclear.append({'id': key, 'why': 'no line for the player in the box score, or a leg that pushed; a person decides'})
             continue
@@ -499,7 +574,7 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
         if value is not None:
             revision['actualValue'] = value
             if kind in ('props', 'riskyProps'):
-                snapshot = result_display.box_player(original, record_for(played[0]))
+                snapshot = result_display.box_player(original, record_for(played[0])) or gamelog_stats
                 if snapshot:
                     revision['settlementStats'] = {k: snapshot[k] for k in
                         ('car', 'rushYds', 'rec', 'recYds', 'tgt', 'pbpTgt', 'cmp', 'att', 'passYds',
@@ -508,6 +583,10 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
             revision['settlementReason'] = reason
         if review_sources:
             revision['settlementReviewSources'] = list(dict.fromkeys(review_sources))
+        if gamelog_stats is not None:
+            revision['settlementReviewSources'] = list(dict.fromkeys(
+                [*(revision.get('settlementReviewSources') or []),
+                 f"https://www.espn.com/{'nfl' if league == 'NFL' else 'college-football'}/player/gamelog/_/id/{original.get('athleteId')}"]))
         if injury_players:
             revision['injuryPlayers'] = list(dict.fromkeys(injury_players))
         lock_units(revision)

@@ -105,6 +105,7 @@ class ResearchPostTests(unittest.TestCase):
         self.assertTrue(choice['offDay'])
         self.assertEqual(choice['firstKickoff'].isoformat(), '2026-10-04T17:00:00+00:00')
         self.assertIn('my total about 44, Vegas 41.5', choice['text'])
+        self.assertNotIn('—', choice['text'])  # the X post check refuses dash punctuation
         self.assertIn('Not picks yet.', choice['text'])
         self.assertNotIn('AI', choice['text'])
         self.assertTrue(any(line == 'research fallback: numbers eligible: 1 rows' for line in logs))

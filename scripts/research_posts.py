@@ -586,9 +586,9 @@ def numbers_candidate(games, now):
     lines = []
     for row in shown[:3]:
         if row['hasVegas']:
-            lines.append(f"{row['title']} — my total {row['metric'].removeprefix('Mine ')}, Vegas {row['price'].removeprefix('Vegas total ')}.")
+            lines.append(f"{row['title']}: my total {row['metric'].removeprefix('Mine ')}, Vegas {row['price'].removeprefix('Vegas total ')}.")
         else:
-            lines.append(f"{row['title']} — {row['price'].lower()}.")
+            lines.append(f"{row['title']}: {row['price'].lower()}.")
     league = shown[0].get('league')
     from x_post import LIMIT, tweet_length
     footer = ['Not picks yet. Just where my numbers start.', f'#{league}']
