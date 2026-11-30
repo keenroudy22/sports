@@ -44,7 +44,7 @@ How the public record counts does not change. Status here is updated as each ite
 | S3 | News to line tracker: injury news and whether each affected line has moved yet | Planned |
 | S4 | Weather board for outdoor football | Planned |
 | S5 | Proof page: every pick against the closing price, by market, wins and losses | Planned |
-| S6 | Trim views nobody uses; fast and readable at phone width | Built Nov 30 (site cleanup): five destinations (Today, Results, Climb, Players, Join) with every old link redirected; Today shows the card in order (Chef's Pick, straights, Daily Double, parlays, Climb), then every game, then results; the stale Prep List, Underdog watch, Kook vs. Book, research shortcuts, More sports, Trials tab and retired NBA research cards are gone; a play deleted from X carries a "Pulled from X" note and stays graded |
+| S6 | Trim views nobody uses; fast and readable at phone width | Built Nov 30 (site cleanup): five destinations (Today, Results, Climb, Players, Join) with every old link redirected; Today shows the card in order (Chef's Pick, straights, Daily Double, parlays, Climb), then every game, then results; the stale Prep List, Underdog watch, Kook vs. Book, research shortcuts, More sports, Trials tab and retired NBA research cards are gone |
 
 ## 4. Posts and growth (alongside, target Sunday, Dec 6)
 

@@ -1071,7 +1071,7 @@
     const title = vm.kind === 'climb' ? `Step ${info.step}` : vm.kind === 'fun' ? `${vm.legs.length}-leg ${vm.lotto ? 'lotto' : 'parlay'}` : vm.title;
     const stake = vm.kind === 'climb' ? (isNum(info.stake) ? money(info.stake) : '') : `${C.stakeOf(pick)}u`;
     const status = pick.result ? RESULT_WORD[pick.result] || 'Final' : vm.mode === 'expired' ? 'Check price' : vm.state.word;
-    const meta = [pick.league, ticketWhen(pick.kickoff), status, pick.delivery?.pulledFromX ? 'Pulled from X' : ''].filter(Boolean).join(' · ');
+    const meta = [pick.league, ticketWhen(pick.kickoff), status].filter(Boolean).join(' · ');
     const book = postedBook(pick.betslip?.book || pick.book);
     const action = vm.kind === 'best' ? P.betslipAction(pick.betslip && book ? { ...pick, betslip: { ...pick.betslip, book } } : pick, now, true) : '';
     return `<article class="order-slip"><a class="order-slip-main" href="${esc(vm.href)}">
@@ -2078,7 +2078,7 @@
     const price = p.odds == null ? 'no price recorded' : assumed ? `${oddsText(p.odds)} assumed · no price recorded` : `${oddsText(p.odds)} ${bookLabel(p.book) || ''}`;
     const actual = p.resultDetail ? `${p.player || niceTitle(p.title || '').split(/\s+(?:OVER|UNDER)\s+/i)[0]} · ${p.resultDetail}` : p.actual != null ? String(typeof p.actual === 'object' ? Object.entries(p.actual).map(([k, v]) => `${k} ${v}`).join(', ') : p.actual).split(/[.;]\s/)[0] : '';
     const lane = p.community ? 'Personal fun ticket' : p.lane === 'gut_call' ? 'Full Send' : C.isParlay(p) ? funTicketLabel(p) : isChefPick(p) ? "Chef's Pick" : 'Best Bet';
-    const meta = [lane, withdrawalNotice(p), p.delivery?.pulledFromX ? 'Pulled from X · still graded' : '', p.cashout ? 'Cashed out · not a sportsbook push' : '', price + (p.community ? ' original quote' : ''), `${C.stakeOf(p)}u`, whenShort(p.kickoff || p.publishedAt), p.featured ? 'Pick of the Day' : '', clvWords(clv), actual ? `result ${actual}` : '', p.earlyExit ? `early-exit credit (counts −${C.stakeOf(p)}u in the headline)` : ''].filter(Boolean).join(' · ');
+    const meta = [lane, withdrawalNotice(p), p.cashout ? 'Cashed out · not a sportsbook push' : '', price + (p.community ? ' original quote' : ''), `${C.stakeOf(p)}u`, whenShort(p.kickoff || p.publishedAt), p.featured ? 'Pick of the Day' : '', clvWords(clv), actual ? `result ${actual}` : '', p.earlyExit ? `early-exit credit (counts −${C.stakeOf(p)}u in the headline)` : ''].filter(Boolean).join(' · ');
     const right = p.result ? (u == null ? '' : assumed ? `<span class="u muted" title="${esc(p.priceNote || 'No price was recorded, so this counts at an assumed −115.')}">(${esc(units(u))})</span>` : `<span class="u ${u > 0 ? 'green' : u < 0 ? 'red' : 'muted'}">${esc(units(u))}</span>`)
       : `<span class="u muted small">${p.gameFinal ? 'Final · grade pending' : 'Pending'}</span>`;
     return `<div class="receipt"><span class="r-mark ${mark[0]}" aria-hidden="true">${mark[1]}</span><div><b><span class="sr">${esc(mark[2])}: </span><a href="${esc(vm.href)}" class="plain-link">${esc(niceTitle(p.displayTitle || p.title))}</a></b><span>${esc(meta)}</span></div>${right}</div>`;

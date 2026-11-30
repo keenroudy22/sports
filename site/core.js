@@ -1021,9 +1021,7 @@
     const d = pick.delivery || {}, parts = [];
     if (d.discordAt) parts.push('Discord sent');
     if (d.xAt) parts.push(`X sent ${whenShort(d.xAt)}`);
-    else if (!pick.result && !d.cancelled && !d.failed && !d.pulledFromX) parts.push('Posted here first · X to follow');
-    /* Deleted from X by its owner; the play stays published and graded at its posted price. */
-    if (d.pulledFromX) parts.push('Pulled from X · still graded');
+    else if (!pick.result && !d.cancelled && !d.failed) parts.push('Posted here first · X to follow');
     return parts.join(' · ');
   };
 

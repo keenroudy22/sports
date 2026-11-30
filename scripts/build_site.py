@@ -2740,11 +2740,6 @@ def original_x_post(attempts, now):
     return None
 
 
-def pulled_from_x(attempts):
-    """True when the owner deleted this pick's sent X post; the play itself stays published and graded."""
-    return any(entry.get('deletedBy') == 'owner' and entry.get('sentAt') for entry in attempts)
-
-
 def public_delivery(entry):
     """Public delivery clocks only; pick links are validated separately."""
     discord = entry.get('discord') or {}
@@ -2834,7 +2829,6 @@ def cbb_record_picks(now=None, root=ROOT):
             'delivery': {'discordAt': stamp(discord_at) if discord_at else None,
                          'xAt': stamp(x_at) if x_at else None,
                          'originalX': original_x_post(attempts, now),
-                         **({'pulledFromX': True} if pulled_from_x(attempts) else {}),
                          'restoredAt': None, 'cancelled': False, 'failed': False},
             'card': None,
         }, now=now))
@@ -2923,7 +2917,6 @@ def nba_record_picks(now=None, root=ROOT, *, team_finals=()):
             'delivery': {'discordAt': stamp(discord_at) if discord_at else None,
                          'xAt': stamp(x_at) if x_at else None,
                          'originalX': original_x_post(attempts, now),
-                         **({'pulledFromX': True} if pulled_from_x(attempts) else {}),
                          'restoredAt': None, 'cancelled': False, 'failed': False},
             'card': None,
         }, now=now))
@@ -3019,8 +3012,7 @@ def board_picks(first, latest, by_id, identities, now=None):
         for entry in post_log.get('posts', []):
             if entry.get('id'):
                 attempts[entry['id']].append(entry)
-        deliveries = {key: dict(public_delivery(entries[-1]), originalX=original_x_post(entries, now),
-                                **({'pulledFromX': True} if pulled_from_x(entries) else {}))
+        deliveries = {key: dict(public_delivery(entries[-1]), originalX=original_x_post(entries, now))
                       for key, entries in attempts.items()}
     except (OSError, ValueError):
         went_out = set()
