@@ -291,13 +291,15 @@ def first_publications(reports):
     The original price and projection come from first publication. A later
     report may add a result; it never rewrites what was published.
     """
+    import nba_pick_policy
+    withdrawn = nba_pick_policy.OWNER_WITHDRAWN    # owner removed these from the record; the reports stay
     first, latest = {}, {}
     for report in sorted(reports or [], key=lambda r: r.get('publishedAt') or ''):
         league, published = report.get('league'), report.get('publishedAt')
         for kind in ('props', 'riskyProps', 'gamePicks', 'parlays'):
             for pick in report.get(kind) or []:
                 key = pick.get('id')
-                if not key:
+                if not key or key in withdrawn:
                     continue
                 if key not in first:
                     first[key] = dict(pick, league=league, kind=kind, publishedAt=pick.get('publishedAt') or published,

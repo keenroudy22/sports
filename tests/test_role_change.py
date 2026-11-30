@@ -90,7 +90,7 @@ class OwnerWithdrawn(unittest.TestCase):
             (root / 'nba-2027.jsonl').write_text(''.join(_json.dumps(r) + '\n' for r in rows))
             kept = nba_trial_runtime.rows(root)
             self.assertEqual([r['id'] for r in kept], ['NBA-reviewed-401910066-5082206-pts-over-dk'])
-        self.assertEqual(len(nba_pick_policy.OWNER_WITHDRAWN), 4)
+        self.assertEqual(len(nba_pick_policy.OWNER_WITHDRAWN), 5)
 
 
 class NoWhyOnCards(unittest.TestCase):
@@ -115,3 +115,14 @@ class NoWhyOnCards(unittest.TestCase):
     def test_the_morning_lotto_left_the_ticket_record(self):
         import nba_pick_policy
         self.assertIn('NBA-2026-11-30-fun-27551e4debec', nba_pick_policy.OWNER_WITHDRAWN)
+
+
+class FootballWithdrawn(unittest.TestCase):
+    def test_a_withdrawn_climb_step_leaves_the_record_reader(self):
+        import build_site
+        reports = [{'league': 'NFL', 'publishedAt': '2026-11-30T19:35:00Z',
+                    'parlays': [{'id': 'NFL-2026-W12-ladder-1130-c6s1-dk', 'parlayType': 'ladder'},
+                                {'id': 'NFL-keep', 'parlayType': 'longshot'}]}]
+        first, latest = build_site.first_publications(reports)
+        self.assertEqual(sorted(first), ['NFL-keep'])
+        self.assertEqual(sorted(latest), ['NFL-keep'])
