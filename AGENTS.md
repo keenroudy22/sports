@@ -3,8 +3,8 @@
 The owner replaced the accumulated selection rules with this one-page rulebook. It supersedes every dated
 direction below (October 7 through November 28) wherever they differ on selection, evidence, holds, products,
 cadence or posting volume. Everything below this block is history, except these parts, which still apply:
-"Rules that never bend", "Where things are", "Changing the code and deploying", the November 27 Secret Santa
-Run 3 rules (site-only, run by its own task) and the privacy, append-only record and receipt rules. Do not
+"Rules that never bend", "Where things are", "Changing the code and deploying" and the privacy, append-only
+record and receipt rules. The older dated Secret Santa rules are history too (see Secret Santa below). Do not
 append new dated directions to this file. When the owner changes a rule, edit this block in place.
 
 **Goal.** Post plays every day on time, grade them honestly and grow @keenkooks on X. A day with games and no
@@ -26,7 +26,12 @@ what today's card has and what is still needed; run it at the start of every ope
 - Weekend lotto: Saturday and Sunday, one NFL or CFB full-slate lotto, eight or more legs (one per game), +1500 or
   longer, 0.25u. `scripts/stored_ticket.py --style lotto`.
 - Paused for new picks: moneylines, spreads, totals, CBB sides and first-quarter parlays. Already-posted plays
-  grade normally. Secret Santa is the owner's private website-only challenge on its own task; never post it.
+  grade normally.
+- Secret Santa (owner, Nov 30): the owner's private paper challenge, website only, never posted. Its own task
+  runs on the one-page prompt in work/owner-prompts/secret-santa-prompt-2026-11-30.md: one player, or two from
+  different games, priced -270 or better, one step open at a time, no waiting for injury reports.
+  `scripts/secret_santa_ticket.py --spec PATH [--publish]` prices the legs from the stored capture (a two-game
+  ticket is the legs multiplied, as the book prices it), validates and publishes only if the site build accepts it.
 - Exposure: 7u on an ordinary day and 8u on a big slate, so the standard card always fits.
 
 **Checks.** The operator runs at 6:00, every 30 minutes from 7:00 to 12:00, then 2:30, 5:00 and 7:30 Eastern.

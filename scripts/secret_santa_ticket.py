@@ -1,0 +1,172 @@
+"""Secret Santa's next step from the desk's stored prices (owner, Nov 30). Private and website-only.
+
+The owner's private paper challenge: roll a simulated $20 toward $10,000 by Christmas with one player prop, or two
+from different games, priced -270 or better. This command prices every leg from the stored DraftKings or FanDuel
+capture (football: the main line or a listed alternate; NBA: the DraftKings main line), multiplies a two-player
+ticket the way the books price a cross-game ticket, writes the entry in the shape scripts/secret_santa.py validates,
+and with --publish appends it to data/secret-santa.json only after the full site build accepts it. It never posts to
+X or Discord and is never a wager.
+
+Usage (through the standard wrapper, from the production checkout):
+    scripts/secret_santa_ticket.py --spec PATH             # preview
+    scripts/secret_santa_ticket.py --spec PATH --publish   # append, rebuild the site, commit and push
+
+Spec JSON:
+    {"book": "DraftKings", "reason": "two or three sentences in Kook'n's voice",
+     "legs": [{"gameId": "NFL-401873084", "athleteId": "4430807", "stat": "rushYds", "side": "over", "line": 59.5,
+               "review": {"workload": "...", "availability": "...", "matchup": "...", "countercase": "...",
+                          "roleSource": "https://...", "matchupSource": "https://...",
+                          "availabilitySource": "https://..."}}]}
+stat: rec, recYds, rushYds, passYds (NFL/CFB) or pts, reb, ast (NBA). One leg is a single; two legs are a
+two-player ticket from two different games.
+"""
+import json
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import gates
+import secret_santa
+import stored_ticket
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'data' / 'secret-santa.json'
+BUILT = ROOT / 'site' / 'data' / 'app' / 'secret-santa.json'
+SINGLE = 'single-player-rollover-v1'
+BOOK_PAGES = {('DraftKings', 'NFL'): 'https://sportsbook.draftkings.com/leagues/football/nfl',
+              ('DraftKings', 'CFB'): 'https://sportsbook.draftkings.com/leagues/football/ncaaf',
+              ('DraftKings', 'NBA'): 'https://sportsbook.draftkings.com/leagues/basketball/nba',
+              ('FanDuel', 'NFL'): 'https://sportsbook.fanduel.com/navigation/nfl',
+              ('FanDuel', 'CFB'): 'https://sportsbook.fanduel.com/navigation/ncaaf',
+              ('FanDuel', 'NBA'): 'https://sportsbook.fanduel.com/navigation/nba'}
+LEG_RANGE = (-3000, 400)
+
+
+def stamp(value):
+    return value.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def team_of(leg, game, ctx):
+    if game.get('league') == 'NBA':
+        row = next((r for r in stored_ticket.nba_rows(ctx, ctx.now)
+                    if str(r.get('athleteId')) == str(leg['athleteId'])
+                    and str(r.get('eventId')).removeprefix('NBA-') == str(game['id']).removeprefix('NBA-')), None)
+        return str(row.get('team')) if row else None
+    return ctx.player_team.get(str(leg['athleteId']))
+
+
+def build(spec, ctx, now):
+    """(entry, None) for a valid next step, else (None, reason)."""
+    book, legs = spec.get('book'), spec.get('legs') or []
+    if book not in stored_ticket.BOOKS:
+        return None, 'Book must be DraftKings or FanDuel'
+    if len(legs) not in (1, 2):
+        return None, 'One player, or two players from different games'
+    if len({leg.get('gameId') for leg in legs}) != len(legs):
+        return None, 'Two players must come from two different games'
+    shaped = [{'gameId': leg.get('gameId'), 'athleteId': str(leg.get('athleteId') or ''), 'market': leg.get('stat'),
+               'line': leg.get('line'), 'direction': leg.get('side'),
+               'reason': str((leg.get('review') or {}).get('workload') or '')} for leg in legs]
+    priced, held = stored_ticket.price_legs(shaped, book, ctx, now, LEG_RANGE)
+    if held:
+        return None, held
+    out = []
+    for leg, quote in zip(legs, priced):
+        game = ctx.games[leg['gameId']]
+        league = game['league']
+        team = team_of(leg, game, ctx)
+        home, away = str(game['home']['id']), str(game['away']['id'])
+        if team not in (home, away):
+            return None, f"{quote['player']}: current team does not match this game"
+        name = lambda side: game[side].get('name') or game[side].get('displayName') or game[side].get('abbreviation')
+        title = stored_ticket.title(quote['player'], leg['stat'], quote['line'], leg['side'])
+        out.append({'league': league, 'eventId': str(game['id']).split('-', 1)[1], 'awayId': away, 'homeId': home,
+                    'teamId': team, 'athleteId': str(leg['athleteId']), 'stat': leg['stat'], 'side': leg['side'],
+                    'line': quote['line'], 'selection': title, 'matchup': f"{name('away')} at {name('home')}",
+                    'startsAt': stamp(gates.when(game['kickoff'])), 'book': book, 'odds': quote['odds'],
+                    'quoteUrl': BOOK_PAGES[(book, league)],
+                    'quoteSource': f"Stored {book} price from the {quote['observedAt']} capture",
+                    'review': dict(leg.get('review') or {}, checkedAt=stamp(now))})
+    odds = out[0]['odds'] if len(out) == 1 else stored_ticket.combined([leg['odds'] for leg in out])
+    entry = {'checkedAt': stamp(now), 'book': book, 'odds': odds, 'quoteUrl': out[0]['quoteUrl'],
+             'quoteVerified': True, 'unboosted': True,
+             'quoteSource': ('Stored leg price' if len(out) == 1 else
+                             'Two stored leg prices multiplied, the way the book prices a two-game ticket'),
+             'legs': out, 'reason': str(spec.get('reason') or '').strip()}
+    if len(out) == 1:
+        entry = {'format': SINGLE, **entry}
+    if odds < secret_santa.MIN_PAIR_ODDS:
+        return None, f'Ticket prices {odds:+d}; Secret Santa needs {secret_santa.MIN_PAIR_ODDS:+d} or better'
+    if len(entry['reason']) < 40:
+        return None, 'A two- or three-sentence reason is required'
+    state = json.loads(BUILT.read_text(encoding='utf-8')) if BUILT.is_file() else {}
+    if state.get('current'):
+        return None, 'The current Secret Santa step is still open'
+    if state.get('closed'):
+        return None, 'The Secret Santa run is closed'
+    try:
+        secret_santa.pair_ticket(entry, gates.eastern_date(now), state.get('balance') or 1,
+                                 state.get('run') or 0, 0)
+    except (KeyError, TypeError, ValueError) as error:
+        return None, f'Secret Santa validation: {error}'
+    return entry, None
+
+
+def publish(entry, now):
+    """Append, prove the site build accepts it, then commit and push. Restores the file on failure."""
+    import run
+    before = DATA.read_text(encoding='utf-8')
+    entries = json.loads(before)
+    entries.append(entry)
+    DATA.write_text(json.dumps(entries, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    try:
+        subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_site.py')], cwd=ROOT, check=True,
+                       capture_output=True, text=True)
+        view = json.loads(BUILT.read_text(encoding='utf-8'))
+        if not view.get('current') or view['current'].get('odds') != entry['odds']:
+            raise RuntimeError('the rebuilt page does not show the new step')
+    except (subprocess.CalledProcessError, RuntimeError, OSError, ValueError) as error:
+        DATA.write_text(before, encoding='utf-8')
+        detail = getattr(error, 'stderr', '') or str(error)
+        raise RuntimeError(f'Secret Santa entry refused by the site build; nothing published: {detail[-600:]}')
+    run.git('add', '--', 'data/secret-santa.json', cwd=ROOT)
+    run.git('commit', '--quiet', '-m', f"Publish Secret Santa step {gates.eastern_date(now).isoformat()}", cwd=ROOT)
+    run.push_with_retry(run.git, ROOT)
+    return view['current']
+
+
+def main():
+    import argparse
+    import release_queue
+    import run
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--spec', required=True, type=Path)
+    parser.add_argument('--publish', action='store_true', help='append to the private website ledger; never a wager')
+    args = parser.parse_args()
+    spec = json.loads(args.spec.read_text(encoding='utf-8'))
+
+    def attempt():
+        now = datetime.now(timezone.utc)
+        ctx = gates.Stores().as_of(now)
+        release_queue.merge_context(ctx, run.CONF)
+        import prop_ticket_review
+        ctx.games.update(prop_ticket_review.nba_fixtures(ROOT))
+        return now, *build(spec, ctx, now)
+
+    if args.publish:
+        with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):
+            run.sync()
+            now, entry, held = attempt()
+            current = publish(entry, now) if entry else None
+    else:
+        now, entry, held = attempt()
+        current = None
+    print(json.dumps({'state': 'held' if held else 'published' if args.publish else 'preview',
+                      'reason': held, 'odds': entry and entry['odds'],
+                      'legs': entry and [(leg['selection'], leg['odds']) for leg in entry['legs']],
+                      'page': current}, indent=1, default=str))
+
+
+if __name__ == '__main__':
+    main()
