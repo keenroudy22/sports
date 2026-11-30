@@ -11,17 +11,20 @@ ORDER_UP = True
 CHEF_CLIP = True
 
 
-def frame(card, panel_colors, glow, perf, bottom, inner, breakout=''):
-    """Felt, brand, tilted paper with its printed content, rail, breakout head, chef clip, footer."""
+def frame(card, panel_colors, glow, perf, bottom, inner, breakout='', season=None):
+    """Felt, brand, tilted paper with its printed content, rail, breakout head, chef clip, footer.
+    season='christmas' (from the card's own publish time) adds snow and the chef's Santa hat."""
     kit.base_defs(card, panel_colors, glow)
     kit.felt(card)
+    if season == 'christmas':
+        kit.snow(card)
     kit.brand(card, 218 if CHEF_CLIP else 52)
     card.add(kit.tilt(kit.paper(card, perf, bottom) + inner))
     kit.rail(card)
     if breakout:
         card.add(kit.tilt(breakout))
     if CHEF_CLIP:
-        kit.chef_clip(card)
+        kit.chef_clip(card, hat=season == 'christmas')
     kit.footer(card)
 
 
@@ -207,7 +210,7 @@ def play_card(p):
         inner += kit.order_up(card, X2, perf + 48)
     elif p.get('seriesLabel') == 'NBA TRIAL PREVIEW':
         inner += card.text(X2, perf + 64, 'PREVIEW', 44, INK_SOFT, anchor='end')
-    frame(card, colors, glow, perf, bottom, inner, breakout)
+    frame(card, colors, glow, perf, bottom, inner, breakout, season=kit.holiday(p.get('published')))
     return card
 
 
@@ -333,7 +336,7 @@ def ticket_card(p):
     inner += rows
     label = 'FUN TICKET · TRACKED APART FROM BEST BETS'
     inner += card.text(X1, perf + 58 if not compact else perf + 54, label, kit.fit(label, 40, X2 - X1, tracking=1), INK_SOFT, tracking=1)
-    frame(card, (top, bottom), glow, perf, 1196 + extra, inner, breakout)
+    frame(card, (top, bottom), glow, perf, 1196 + extra, inner, breakout, season=kit.holiday(p.get('published')))
     return card
 
 

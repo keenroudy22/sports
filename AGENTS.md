@@ -38,6 +38,9 @@ what today's card has and what is still needed; run it at the start of every ope
   never picks. The owner wants Kook'n's own kitchen ideas here, not copies of other accounts' graphics.
   `scripts/secret_santa_ticket.py --spec PATH [--publish]` prices the legs from the stored capture (a two-game
   ticket is the legs multiplied, as the book prices it), validates and publishes only if the site build accepts it.
+- Holidays and big events (owner, Nov 30): each gets an original Kook'n-kitchen theme, never a copy of another
+  account's format. The calendar, ideas and build status live in `docs/SEASONS.md`. December cards wear the
+  holiday kitchen (`ticket_kit.holiday`: Santa hat and snow, from the card's own publish time).
 - Exposure: 7u on an ordinary day and 8u on a big slate, so the standard card always fits.
 - One player, one place: never the same player on a straight and a ticket, or on two tickets, the same day.
   The ticket and straight routes refuse it.

@@ -323,15 +323,60 @@ def brand(card, x=218, y=34):
              f'<path transform="translate(278 0)" fill="{GREEN}" d="{FLAME}"/></g>')
 
 
-def chef_clip(card, cx=128, cy=136, r=54, angle=-8):
-    """The clay chef as a die-cut sticker magnet pinning the ticket to the rail (owner-gated: CHEF_CLIP)."""
+def holiday(stamp):
+    """The seasonal look for a card, from its own publish time (owner, Nov 30: a creative theme for every holiday).
+    December is the holiday kitchen. Without a publish time a card stays plain, so old art never changes."""
+    if not stamp:
+        return None
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    try:
+        when = datetime.fromisoformat(str(stamp).replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    if when.tzinfo is None:
+        return None
+    return 'christmas' if when.astimezone(ZoneInfo('America/New_York')).month == 12 else None
+
+
+def santa_hat(cx, cy, r):
+    """A Santa hat for the chef sticker: red cap flopping right, fur brim, pom-pom."""
+    left, right, brim_y = cx - r * 0.92, cx + r * 0.78, cy - r * 0.56
+    tip_x, tip_y = cx + r * 1.02, cy - r * 1.18
+    return (f'<path d="M{left + 6:.1f} {brim_y:.1f} C{cx - r * 0.7:.1f} {cy - r * 1.55:.1f} {cx + r * 0.35:.1f} {cy - r * 1.75:.1f} '
+            f'{tip_x:.1f} {tip_y:.1f} C{cx + r * 0.6:.1f} {cy - r * 1.2:.1f} {right:.1f} {cy - r * 0.95:.1f} {right:.1f} {brim_y:.1f} Z" '
+            f'fill="#D7262F" stroke="#8E151C" stroke-width="3"/>'
+            f'<path d="M{cx - r * 0.2:.1f} {cy - r * 1.3:.1f} C{cx + r * 0.2:.1f} {cy - r * 1.45:.1f} {cx + r * 0.6:.1f} {cy - r * 1.35:.1f} '
+            f'{tip_x - 6:.1f} {tip_y + 4:.1f}" fill="none" stroke="#FF5A5F" stroke-width="5" stroke-linecap="round" opacity="0.6"/>'
+            f'<rect x="{left:.1f}" y="{brim_y - r * 0.16:.1f}" width="{right - left + 8:.1f}" height="{r * 0.36:.1f}" rx="{r * 0.18:.1f}" '
+            f'fill="#FBFAF6" stroke="#D9D4C8" stroke-width="2"/>'
+            f'<circle cx="{tip_x + 2:.1f}" cy="{tip_y + 8:.1f}" r="{r * 0.2:.1f}" fill="#FBFAF6" stroke="#D9D4C8" stroke-width="2"/>')
+
+
+def snow(card, n=120, seed=7):
+    """Snow on the felt behind the ticket: fixed positions, so the same card always renders the same."""
+    flakes, x = [], seed
+    for _ in range(n):
+        x = (x * 1103515245 + 12345) % 2147483648
+        fx, fy = x % W, (x >> 11) % card.h
+        size = 3 + (x >> 5) % 6
+        flakes.append(f'<circle cx="{fx}" cy="{fy}" r="{size}" fill="#FFFFFF" opacity="{0.3 + (x >> 17) % 5 * 0.08:.2f}"/>')
+    card.add('<g aria-hidden="true">' + ''.join(flakes) + '</g>'
+             f'<path d="M0 {card.h - 70} Q 180 {card.h - 98} 360 {card.h - 76} T 720 {card.h - 80} T {W} {card.h - 74} V {card.h} H 0 Z" '
+             'fill="#FFFFFF" opacity="0.10"/>')
+
+
+def chef_clip(card, cx=128, cy=136, r=54, angle=-8, hat=False):
+    """The clay chef as a die-cut sticker magnet pinning the ticket to the rail (owner-gated: CHEF_CLIP).
+    In December the chef wears a Santa hat."""
     _, w, h = card.image('kookn-chef.png')
     cid = card.uid('chefClip')
     card.defs.append(f'<clipPath id="{cid}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>')
     card.add(f'<g transform="rotate({angle} {cx} {cy})" filter="url(#drop)">'
              f'<circle cx="{cx}" cy="{cy}" r="{r + 6}" fill="{CHALK}"/>'
              f'<g clip-path="url(#{cid})">{card.use("kookn-chef.png", cx - r * 1.06, cy - r * 1.0, r * 2.12, r * 2.12)}</g>'
-             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{LINE}" stroke-width="2"/></g>')
+             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{LINE}" stroke-width="2"/>'
+             + (santa_hat(cx, cy, r) if hat else '') + '</g>')
 
 
 def rail(card):
