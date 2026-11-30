@@ -2604,7 +2604,8 @@ def build(now=None):
                                 'nbaPicks': nba_public,
                                 'funPicks': nba_fun,
                                 'communityPicks': community_records,
-                                'climbRoute': ticket_climb_route.public_route(route_state)})
+                                'climbRoute': ticket_climb_route.public_route(route_state),
+                                'climbBreak': climb_break(now)})
     generated = stamp(now)
     line_index = line_payload.manifest(lines, generated)
     for league, name in line_index['files'].items():
@@ -2742,6 +2743,16 @@ def original_x_post(attempts, now):
     if matches:
         return f'https://x.com/keenkooks/status/{min(matches)[1]}'
     return None
+
+
+# Owner, Nov 30: the Climb is on break until Secret Santa ends. Dated, so it lifts by itself; the Climb page shows the
+# note only while no step is open. The ladder ledger and its record are untouched.
+CLIMB_BREAK = {'until': '2026-12-26', 'note': 'The Climb is on break. Back after Christmas.'}
+
+
+def climb_break(now):
+    """The Climb page's break note while the dated pause lasts, else None."""
+    return dict(CLIMB_BREAK) if eastern_date(now).isoformat() < CLIMB_BREAK['until'] else None
 
 
 def hoops_model_check(league, root=ROOT):

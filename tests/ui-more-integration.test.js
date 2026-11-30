@@ -100,6 +100,28 @@ test('the real app shared interface renders every lazy view with fixture data', 
   assert.doesNotMatch(climbHtml, /typical −160|standalone Thursday and Monday|alternate-line legs|Target combined odds|steps used across|NBA is research-only/);
 });
 
+test('the Climb page leads with the dated break note and keeps past runs and lifetime dollars (owner, Nov 30)', async () => {
+  const { api, factory } = loadBrowserApi();
+  Object.assign(api.moreContext().state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '' }, watchlist: [], ticket: [] });
+  const rung = (id, step, result, ladder, kickoff) => ({ id, kind: 'parlays', parlayType: 'ladder', league: 'NFL', legs: ['Leg A over 40.5'],
+    displayTitle: `Climb step ${step}`, odds: -150, book: 'FanDuel', kickoff, publishedAt: kickoff, result, posted: true, status: 'active', ladder: { step, run: 1, ...ladder } });
+  const past = [rung('r1', 1, 'win', { stake: 50, payout: 81, fullRollover: true }, '2026-11-01T17:00:00Z')];
+  const record = { climbRoute: { run: 2, step: 1, image: 'data/cards/climb-route.png', rows: [] },
+    climbBreak: { until: '2026-12-26', note: 'The Climb is on break. Back after Christmas.' } };
+  const context = (picks, recordData) => api.moreContext({ get: async path => path === 'app/record.json' ? recordData : { games: [], picks: [] },
+    maybe: async () => null, allPicks: async () => picks });
+  const paused = await factory(context(past, record)).climb({});
+  assert.match(paused, /<h1>\$50 to \$1,000, one step at a time<\/h1>[\s\S]*The Climb is on break\. Back after Christmas\./);
+  assert.doesNotMatch(paused, /Current climb<\/small>|not posted yet|being checked|hasn’t been posted|climb-route\.png/);
+  assert.match(paused, /Banked so far[\s\S]*Net<\/small>[\s\S]*Past steps/, 'lifetime dollars and every past step stay');
+  const open = [...past, { ...rung('r2', 2, null, { stake: 81, fullRollover: true }, '2026-12-05T17:00:00Z') }];
+  const live = await factory(context(open, record)).climb({});
+  assert.doesNotMatch(live, /on break/, 'an open step always shows; the note does not hide it');
+  assert.match(live, /A step is open now/);
+  const after = await factory(context(past, { ...record, climbBreak: null })).climb({});
+  assert.match(after, /Current climb<\/small>/, 'when the build stops sending the note, the run status returns by itself');
+});
+
 test('NFL bonus index ranks progress across stats and filters via a shareable route', async () => {
   const { api, factory } = loadBrowserApi();
   const bonusData = require('../data/nfl-contract-bonuses.json');

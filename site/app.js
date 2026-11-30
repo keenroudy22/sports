@@ -1045,11 +1045,11 @@
   const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   /* The 80/20 Climb stub: the chip carries the real stake; done steps get a check, the current one is outlined, the
      $1,000 flag stays visible. Never a guessed return or a promised step count. */
-  /* The Climb on Today (owner, Nov 30: optional, only when a great step shows up): an open step is a slip on the card;
-     otherwise one line with the run's actual status links to the Climb page. Never a guessed return or a promised step. */
+  /* The Climb on Today (owner, Nov 30: optional, and on break until after Christmas): only an open step appears, as a
+     slip on the card. With no open step Today says nothing about the Climb; its page carries the status. */
   const climbBlock = (c, tickets = []) => tickets.length
     ? `<section class="kitchen-group" id="today-climb" aria-labelledby="order-climb"><div class="kt-focus-head"><h2 id="order-climb">The Climb</h2><a href="#climb">See the Climb ›</a></div><div class="order-slips">${tickets.map(p => orderSlip(p)).join('')}</div></section>`
-    : c && isNum(c.riding) ? `<p class="kt-climb-line" id="today-climb"><a href="#climb"><b>The Climb</b><span>${esc(`${c.fullRollover ? '$50 to $1K' : '80/20'} Climb #${c.run} · ${climbWords(c)}`)}${c.saved ? ` · ${esc(money(c.saved))} banked` : ''}</span><span class="go" aria-hidden="true">›</span></a></p>` : '';
+    : '';
   /* A slip: settled plays on the spike (with an equal-size stamp), open ones in the fold. */
   const slipTitle = (p, g) => { const parts = betParts(p, g);
     if (p.community) return `<span>${esc(p.displayTitle || p.title)}</span>`;
@@ -2145,7 +2145,7 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-0bff32188c37';
+  const MORE_ASSET = 'app-more.js?v=sha256-581d3ccd4d0d';
   const PLAYER_ASSET = 'app-player.js?v=sha256-16cba856bcbb';
   const GAMES_ASSET = 'app-games.js?v=sha256-6e51b255ae2c';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-f3caf1cdf15d';

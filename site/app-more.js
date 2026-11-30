@@ -217,7 +217,7 @@ button.cal-day { cursor: pointer; }
     const tab = route.tab || 'official';
     const [today, board, lab, trials, official, recordData] = await Promise.all([get('app/today.json'), maybe('scoreboard.json'), tab === 'trials' ? maybe('market-lab.json') : null, tab === 'trials' ? maybe('app/sport-research.json') : null, allPicks(), get('app/record.json')]);
     const every = [...new Map([...official, ...(recordData.communityPicks || [])].map(p => [p.id, p])).values()];
-    const climbRoute = tab === 'climb' ? (await get('app/record.json')).climbRoute : null;
+    const climbRoute = tab === 'climb' ? recordData.climbRoute : null;
     indexGames(today);
     const all = every.filter(inLeague);
     const archive = C.recordArchive(all, state.record.season, state.record.phase);
@@ -336,9 +336,13 @@ button.cal-day { cursor: pointer; }
           return `<div class="climb-route-step ${esc(row.kind)}"><div class="climb-route-head"><b>Step ${esc(row.step)} · ${esc(stateText)}</b><span>${esc(row.league || '')} ${esc(row.day || '')} ${esc(row.clock || '')}</span></div>
             <p>${esc(money(row.bet))} bet → ${esc(money(row.cashes))} ${row.kind === 'cashed' ? 'returned' : 'returns if it wins'}${climbRoute.fullRollover ? '' : ` · ${esc(money(row.bank))} ${row.kind === 'cashed' ? 'banked' : 'to bank on a win'}`}</p>${legs}</div>`;
         }).join('')}</div><p class="climb-route-bank">Current climb · ${climbRoute.fullRollover ? '' : `${esc(money(climbRoute.banked))} banked · `} ${esc(money(climbRoute.stake))} ${lad.open ? 'riding' : 'available'}</p></section>` : '';
-      return `${top}${tabs}${routeHtml}<div class="kpis"><div class="kpi"><small>Current climb</small><b class="num">#${esc(lad.run)} · step ${esc(lad.step)}</b><span>${money(lad.banked + lad.stake)} of $1,000</span></div><div class="kpi"><small>Steps</small><b class="num">${esc(acc.wins)}–${esc(acc.losses)}</b><span>won–lost</span></div><div class="kpi"><small>Banked so far</small><b class="num">${money(lad.saved)}</b><span>across every climb · stays banked after a miss</span></div><div class="kpi"><small>Best climb</small><b class="num">${money(lad.best)}</b><span>highest bank + ride</span></div>
+      /* On break (dated in the build): the note leads and nothing reads as a step being prepared. An open step
+         always shows. Past runs and lifetime dollars are unchanged. */
+      const onBreak = Boolean(recordData.climbBreak && recordData.climbBreak.note && !lad.open);
+      const breakNote = onBreak ? `<div class="card climb-break"><p><b>${esc(recordData.climbBreak.note)}</b></p><p class="small muted" style="margin-top:4px">Every past step and the lifetime dollars stay below.</p></div>` : '';
+      return `${top}${tabs}${breakNote}${onBreak ? '' : routeHtml}<div class="kpis">${onBreak ? '' : `<div class="kpi"><small>Current climb</small><b class="num">#${esc(lad.run)} · step ${esc(lad.step)}</b><span>${money(lad.banked + lad.stake)} of $1,000</span></div>`}<div class="kpi"><small>Steps</small><b class="num">${esc(acc.wins)}–${esc(acc.losses)}</b><span>won–lost</span></div><div class="kpi"><small>Banked so far</small><b class="num">${money(lad.saved)}</b><span>across every climb · stays banked after a miss</span></div><div class="kpi"><small>Best climb</small><b class="num">${money(lad.best)}</b><span>highest bank + ride</span></div>
         <div class="kpi"><small>Wagered</small><b class="num">${money(acc.wagered)}</b><span>returned ${money(acc.returned)}</span></div><div class="kpi"><small>Net</small><b class="num ${acc.net < 0 ? 'red' : 'green'}">${acc.net < 0 ? '−' : '+'}${money(Math.abs(acc.net))}</b><span>lifetime, in dollars</span></div></div>
-        <div class="card" style="margin-top:14px"><p>${lad.fullRollover ? 'The full winning return rolls into the next step.' : 'This Climb banks 20% of each winning return and rolls the remaining 80% into the next step.'}</p>${lad.open ? `<p class="small" style="margin-top:6px">A step is open now. <a href="#today">See Today</a>.</p>` : '<p class="small muted" style="margin-top:6px">The next step hasn’t been posted.</p>'}</div>
+        ${onBreak ? '' : `<div class="card" style="margin-top:14px"><p>${lad.fullRollover ? 'The full winning return rolls into the next step.' : 'This Climb banks 20% of each winning return and rolls the remaining 80% into the next step.'}</p>${lad.open ? `<p class="small" style="margin-top:6px">A step is open now. <a href="#today">See Today</a>.</p>` : ''}</div>`}
         ${section('Past steps', `<div class="receipts">${lad.history.slice().reverse().map(climbRow).join('') || '<p class="muted">No settled steps yet.</p>'}</div>`, '', `Every step of every climb, win or lose, in dollars.${lad.climbs.length ? ` Climbs finished: ${lad.climbs.length}.` : ''}`)}`;
     }
     if (tab === 'model') {
