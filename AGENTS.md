@@ -1,3 +1,11 @@
+# December 1 daily parlay +300 to +500
+
+The owner: "Think about the parlays I've been hitting, 50->300 and 100->500... those have been
+the big winners", and "I'd rather have alts and be closer to 300 odds to be safer." The daily
+parlay is +300 to +500 every day (stored_ticket `fun` refuses longer); long prices belong only
+to the weekend lotto. Build it from 3 to 5 low lines each player reaches on an ordinary
+workload, favorites from different games. Earlier tickets keep their posted terms.
+
 # December 1 closing-price tracking
 
 A season of stored NBA prices showed the last pre-game price is right: sides the market moved

@@ -1,7 +1,7 @@
 """Daily tickets from the desk's own stored leg prices (owner standard, Nov 30).
 
 Three styles, each at most once a day and 0.25u:
-  fun           the daily parlay: two to five favorites (each -115 or shorter), +300 to +1200
+  fun           the daily parlay: two to five favorites (each -115 or shorter), +300 to +500
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
   lotto         the weekend full-slate lotto: Saturday/Sunday NFL or CFB, eight or more legs, one per game
 
@@ -52,7 +52,9 @@ MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
 STYLES = {
     # Owner standard, Nov 30: "Daily 500-1000 parlay (shoot for higher if you can)".
     # Owner, Nov 30 (later): "less risky, alt lines or moneylines": favorites only, +300 and up.
-    'fun': {'parlayStyle': 'stored-fun', 'legs': (2, 5), 'price': (300, 1200), 'legPrice': (-600, -115),
+    # Owner, Dec 1: "the parlays I've been hitting, 50->300 and 100->500... those have been the big winners."
+    # The daily parlay is +300 to +500 every day; long prices belong to the weekend lotto.
+    'fun': {'parlayStyle': 'stored-fun', 'legs': (2, 5), 'price': (300, 500), 'legPrice': (-600, -115),
             'word': 'fun ticket', 'slug': 'fun'},
     # Two favorites near even money. Stored NBA prices are main lines only, so the
     # window is a little wider than the old reviewed -115..+115.

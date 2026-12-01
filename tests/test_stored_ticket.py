@@ -96,7 +96,7 @@ class StoredTicket(unittest.TestCase):
         self.assertEqual(ticket['odds'], 313)                 # -250, -150, -130
         self.assertIsNone(t.refusal(ticket, self.ctx))
         two = dict(ticket, legs=ticket['legs'][1:], odds=t.combined([l['odds'] for l in ticket['legs'][1:]]))
-        self.assertIn('prices +300 to +1200', t.refusal(two, self.ctx))   # -150, -130 -> +195
+        self.assertIn('prices +300 to +500', t.refusal(two, self.ctx))   # -150, -130 -> +195
 
     def test_started_leg_and_effective_clock(self):
         ticket = self.ticket()
