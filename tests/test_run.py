@@ -939,6 +939,8 @@ class GitTests(unittest.TestCase):
     def test_silent_market_lab_outputs_are_whitelisted_but_other_site_data_is_not(self):
         self.assertTrue(run.allowed('data/market-lab/mlb-2026.jsonl'))
         self.assertTrue(run.allowed('site/data/market-lab.json'))
+        # Dec 1: NBA Daily Double and fun-ticket grades must survive the commit step.
+        self.assertTrue(run.allowed('data/nba-fun/tickets.jsonl'))
         self.assertFalse(run.allowed('site/data/slate.json'))
 
     def test_commit_whitelist_restores_everything_else(self):
