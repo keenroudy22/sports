@@ -93,11 +93,15 @@ class DailyParlay(unittest.TestCase):
         self.assertIsNone(held)
         self.assertEqual((pick['odds'], pick['parlayStyle']), (321, 'stored-fun'))
         # Owner, Dec 1: the daily parlay tops out at +500; longer belongs to the weekend lotto.
-        long = football(MONDAY, 5)
-        for record in long.prop_odds.values():                       # five -150 legs: about +1186
+        long = football(MONDAY, 6)
+        for record in long.prop_odds.values():                       # six -220 legs: about +846
             for player in record['books']['draftkings']['markets']['rec'].values():
-                player['alternates'][0]['over'] = -150
-        self.assertIn('+300 to +500', build(spec(5), long, MONDAY, 'fun')[1] or '')
+                player['alternates'][0]['over'] = -220
+        self.assertIn('+300 to +500', build(spec(6), long, MONDAY, 'fun')[1] or '')
+        # A coin-flip leg is refused even when the ticket would fit the band (owner's ECU -137, SMU -136).
+        flip = football(MONDAY, 5)
+        list(flip.prop_odds.values())[0]['books']['draftkings']['markets']['rec']['Player 1']['alternates'][0]['over'] = -140
+        self.assertIn('leg range', build(spec(5), flip, MONDAY, 'fun')[1] or '')
 
 
 class WeekendLotto(unittest.TestCase):
