@@ -16,6 +16,16 @@ GAME = {'league': 'CFB', 'kickoff': '2026-09-26T19:30Z',
         'away': {'id': '2294', 'short': 'Iowa', 'abbreviation': 'IOWA', 'color': '#231f20', 'alternateColor': '#fcd116'}}
 
 
+class RendererChoiceTests(unittest.TestCase):
+    def test_the_no_window_shell_comes_first_and_chrome_is_the_fallback(self):
+        self.assertEqual(pick_card.CHROME_CANDIDATES[0], pick_card.HEADLESS_SHELL)
+        self.assertTrue(pick_card.HEADLESS_SHELL.endswith('chrome-headless-shell/current/chrome-headless-shell'))
+        with mock.patch.dict(os.environ, {'KEENROUDY_CHROME': ''}), \
+                mock.patch.object(pick_card.Path, 'exists', lambda path: str(path).startswith('/Applications/Google Chrome')), \
+                mock.patch.object(pick_card.shutil, 'which', lambda name: None):
+            self.assertEqual(pick_card.chrome_path(), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+
+
 class CardTests(unittest.TestCase):
     def test_the_svg_carries_the_picks_fields_the_kitchen_and_the_teams_colours(self):
         text = pick_card.svg(PICK, GAME, {'wins': 3, 'losses': 1, 'units': 1.98})

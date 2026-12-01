@@ -34,7 +34,11 @@ ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = 1200, 675
 NEUTRAL = '#2b3440'
 CREAM, INK = '#f6f1e6', '#141414'
-CHROME_CANDIDATES = ('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+# Owner, Nov 30: Google's no-window Chrome Headless Shell (same version as Chrome, verified against Google's
+# published hash) draws the cards on the Mac, so rendering no longer flashes a Chrome icon in the Dock.
+# It drew real cards pixel-for-pixel the same as Chrome; regular Chrome stays the fallback.
+HEADLESS_SHELL = str(Path.home() / '.config' / 'keenroudy' / 'chrome-headless-shell' / 'current' / 'chrome-headless-shell')
+CHROME_CANDIDATES = (HEADLESS_SHELL, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
                      '/Applications/Chromium.app/Contents/MacOS/Chromium', 'google-chrome', 'google-chrome-stable',
                      'chromium', 'chromium-browser')
 
