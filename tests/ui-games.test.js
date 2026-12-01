@@ -318,6 +318,12 @@ test('board leans and upset alerts need a line checked within four hours; an old
   ctx.state.league = 'NFL';
   const nfl = unesc(await factory(ctx).games({ tab: 'upcoming' }));
   assert.match(nfl, /<h2>NFL · 1<\/h2>/);
+  const blowout = { ...games[0], market: { book: 'DraftKings' }, v2: { ...games[0].v2, margin: 40, winProb: 0.9996 } };
+  const sure = contextFor(api, [blowout, games[1]], { allPicks: async () => [] });
+  sure.state.games.upDay = 'all';
+  const sureHtml = unesc(await factory(sure).games({ tab: 'upcoming' }));
+  assert.match(sureHtml, /Kook'n: <b>BAMA 99%<\/b>/, 'never shown as a sure thing');
+  assert.ok(sureHtml.indexOf('href="#game/CFB-2"') < sureHtml.indexOf('class="gb-top" href="#game/CFB-1"'), 'a game with no line goes to the bottom');
   assert.doesNotMatch(nfl, /Alabama/);
 });
 

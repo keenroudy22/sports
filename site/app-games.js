@@ -616,6 +616,8 @@
       winner: pair(check.winner), upset: pair(check.upset), side: pair(check.side), total: pair(check.total) };
   };
   const pctOf = r => r ? Math.round(100 * r[0] / (r[0] + r[1])) : null;
+  /* A chance is never shown as a sure thing (owner, Dec 1: "what does this mean?" on a 100% small-school game). */
+  const shown = x => Math.min(99, Math.max(1, Math.round(100 * x)));
   const countOf = r => r ? `${r[0].toLocaleString('en-US')}–${r[1].toLocaleString('en-US')}` : '';
   const boardScore = (league, rec) => {
     if (!rec) return '';
@@ -648,9 +650,9 @@
       const meta = [t.abbr, t.record].filter(Boolean).join(' · ');
       return `<div class="gb-team${pick ? ' pick' : ''}">${teamMark(t, '', b.league)}<span class="gb-name"><b>${esc(t.short)}${pick ? '<span class="gb-badge">PICK</span>' : ''}</b><small>${esc(meta)}${side === 'home' ? ' · home' : ''}</small></span><span class="gb-pts">${pts(p[side])}</span></div>`;
     };
-    const awayShare = isNum(p.winProb) ? Math.round(100 * (1 - p.winProb)) : null;
+    const awayShare = isNum(p.winProb) ? 100 - shown(p.winProb) : null;
     const meter = awayShare == null ? '' : `<div class="gb-meter"><div class="gb-bar" role="img" aria-label="Kook'n win chance ${esc(A)} ${awayShare}%, ${esc(H)} ${100 - awayShare}%"><span class="${r.pick === 'away' ? 'pick' : ''}" style="width:${awayShare}%"></span><span class="${r.pick === 'home' ? 'pick' : ''}" style="width:${100 - awayShare}%"></span></div>
-      <p><span>Kook'n: <b>${esc(r.pick ? sideName(b, r.pick) : 'even')}${r.chance != null ? ` ${Math.round(100 * r.chance)}%` : ''}</b></span>${r.vegasHome != null ? `<span>Vegas: <b>${esc(sideName(b, r.vegasHome >= .5 ? 'home' : 'away'))} ${Math.round(100 * Math.max(r.vegasHome, 1 - r.vegasHome))}%</b></span>` : r.vegasFav ? `<span>Vegas favorite: <b>${esc(sideName(b, r.vegasFav))}</b></span>` : ''}</p></div>`;
+      <p><span>Kook'n: <b>${esc(r.pick ? sideName(b, r.pick) : 'even')}${r.chance != null ? ` ${shown(r.chance)}%` : ''}</b></span>${r.vegasHome != null ? `<span>Vegas: <b>${esc(sideName(b, r.vegasHome >= .5 ? 'home' : 'away'))} ${shown(Math.max(r.vegasHome, 1 - r.vegasHome))}%</b></span>` : r.vegasFav ? `<span>Vegas favorite: <b>${esc(sideName(b, r.vegasFav))}</b></span>` : ''}</p></div>`;
     const sp = b.spread, tt = b.total, ml = b.ml;
     const bookSpread = sp ? favSpread(H, A, sp.home) : 'No line';
     const old = '<em class="gb-lean none">Old line · no lean</em>';
@@ -700,7 +702,8 @@
     const spotlight = spot.length ? `<div class="gb-spot" aria-label="Spotlight">${spot.map(b => { const r = boardReads(b), on = posted.has(b.id);
       return `<a class="${on ? 'on' : 'up'}" href="#game/${esc(b.id)}"><b>${on ? '🍳' : '🚨'} ${esc(sideName(b, 'away'))} at ${esc(sideName(b, 'home'))}</b><span>${on ? 'On the card' : `Upset alert: ${esc(sideName(b, r.pick))}`} · ${esc(whenShort(b.kickoff).split(', ').pop())}</span></a>`; }).join('')}</div>` : '';
     const sections = BOARD_ORDER.map(league => {
-      const rows = list.filter(b => b.league === league);
+      /* Games no book has priced (small-school opponents) go last; there is nothing to bet or lean on. */
+      const rows = list.filter(b => b.league === league).sort((a, b) => Number(!(a.spread || a.total || a.ml)) - Number(!(b.spread || b.total || b.ml)));
       if (!rows.length) return '';
       const limit = q ? rows.length : league === 'CBB' || league === 'CFB' ? 12 : 16;
       const first = rows.slice(0, limit), rest = rows.slice(limit);
