@@ -1,3 +1,13 @@
+# December 1 closing-price tracking
+
+A season of stored NBA prices showed the last pre-game price is right: sides the market moved
+five or more points against won 47% when their morning price promised 54%. Beating the close
+is the earliest honest sign of an edge. `scripts/closing_line.py --days 14` (read-only, stored
+captures only) compares each posted straight with the last same-book quote before its start,
+by league, market and side; `--save` writes the private work/closing-line.json. It never
+changes a record. NBA plays reach Discord minutes after admission, so a pre-post price hold
+would almost never fire; measure first, then decide on pick timing.
+
 # December 1 line shopping
 
 The owner: "You need to check other markets for better lines." Every reviewed straight compares
