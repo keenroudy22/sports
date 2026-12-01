@@ -113,13 +113,25 @@ test('the Climb page leads with the dated break note and keeps past runs and lif
   const paused = await factory(context(past, record)).climb({});
   assert.match(paused, /<h1>\$50 to \$1,000, one step at a time<\/h1>[\s\S]*The Climb is on break\. Back after Christmas\./);
   assert.doesNotMatch(paused, /Current climb<\/small>|not posted yet|being checked|hasn’t been posted|climb-route\.png/);
-  assert.match(paused, /Banked so far[\s\S]*Net<\/small>[\s\S]*Past steps/, 'lifetime dollars and every past step stay');
+  assert.match(paused, /🎄 <b>The Climb is on break\. Back after Christmas\.<\/b>[\s\S]*Climb #1 picks up at step 2 with \$81\./);
+  assert.match(paused, /class="cl-fill" style="width:16\.1%"/, 'the best climb ($81) marked on the log road from $50 to $1,000');
+  assert.match(paused, /Best climb so far: <b>\$81<\/b> · climb #1/);
+  assert.match(paused, /Steps cashed<\/small><b class="num">1 of 1<\/b>[\s\S]*Longest run<\/small><b class="num">1 straight/);
+  assert.match(paused, /Banked so far[\s\S]*Lifetime in dollars: \$50 wagered, \$81 returned · Net <b>\+\$31<\/b>[\s\S]*Every climb/, 'lifetime dollars and every past step stay');
+  assert.match(paused, /<b>Climb #1<\/b><span class="cl-story">1 cashed · peaked at \$81 · still climbing<\/span>[\s\S]*#pick\/r1/);
   const open = [...past, { ...rung('r2', 2, null, { stake: 81, fullRollover: true }, '2026-12-05T17:00:00Z') }];
   const live = await factory(context(open, record)).climb({});
   assert.doesNotMatch(live, /on break/, 'an open step always shows; the note does not hide it');
   assert.match(live, /A step is open now/);
+  assert.match(live, /Climb #1 · step 2 is live<\/b>: \$81 riding/);
+  assert.match(live, /class="cl-now"/);
   const after = await factory(context(past, { ...record, climbBreak: null })).climb({});
-  assert.match(after, /Current climb<\/small>/, 'when the build stops sending the note, the run status returns by itself');
+  assert.match(after, /Current climb #1 · step 2<\/b>: \$81 of \$1,000/, 'when the build stops sending the note, the run status returns by itself');
+  const lost = [...past, rung('r3', 2, 'loss', { stake: 81, fullRollover: true }, '2026-11-08T17:00:00Z')];
+  const ended = await factory(context(lost, record)).climb({});
+  assert.match(ended, /cl-dot hit[\s\S]*cl-dot miss[\s\S]*<b>Climb #1<\/b><span class="cl-story">1 cashed · peaked at \$81 · ended at step 2<\/span>/,
+    'a climb that missed keeps every step and says where it ended');
+  assert.match(ended, /Net <b>−\$50<\/b>/, 'a losing lifetime stays visible in the ledger line');
 });
 
 test('NFL bonus index ranks progress across stats and filters via a shareable route', async () => {

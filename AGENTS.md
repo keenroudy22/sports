@@ -1,3 +1,11 @@
+# December 1 Climb page
+
+The owner said the Climb page "looks off. Looks negative." It now tells the story first. The top is the road from
+$50 to $1,000 with the best climb marked, the status (on break, live step, or next step) and the best climb. Then
+come highlights: steps cashed, longest run, best climb, banked. Every climb is a card with its path of hits and
+misses and how high it got; the best climb opens first and each card lists all its steps. Lifetime wagered,
+returned and net dollars stay on the page in a plain ledger line. No step, loss or dollar is hidden.
+
 # December 1 Results view since Nov 29
 
 The owner asked for a view of results since the Nov 29 rebuild. Results shows "Since the new kitchen opened · Nov 29"

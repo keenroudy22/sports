@@ -119,7 +119,7 @@ test('replacement UI keeps the owner-mandated wording and shared labels', () => 
     'not posted yet',
     'about 10–15 minutes before X',
   ]) assert.ok(source.includes(wording), wording);
-  assert.ok(moreSource.includes("section('Past steps'"), 'every completed Climb step stays on the Climb page');
+  assert.ok(moreSource.includes("section('Every climb'") && moreSource.includes('list.slice().reverse().map(climbRow)'), 'every completed Climb step stays on the Climb page');
   assert.match(source, /C\.deliveryText\(pick\)/);
   assert.match(source, /C\.quoteStatus\(/);
 });
