@@ -13,6 +13,15 @@ VERSION='dk-in-nba-primary-2026-10-28'
 VERIFIED_AT=datetime(2026,10,28,14,30,tzinfo=timezone.utc)
 SPORT_RULES='https://sportsbook.draftkings.com/help/sport-rules/basketball'
 GENERAL_RULES='https://sportsbook.draftkings.com/help/general-betting-rules'
+# FanDuel (owner, Dec 1: shop the line). A basketball player prop stands once the player takes the
+# court, however briefly, and is void if he never plays; overtime counts. FanDuel's free Bet Protect
+# refunds a first-quarter injury in bonus bets but the bet itself settles as a loss, so the record
+# follows the official stats. FanDuel's own rules page refuses automated readers (403), so the rule
+# is taken from these public summaries; append a correction if the book ever settles differently.
+FANDUEL_VERSION='fd-nba-primary-2026-12-01'
+FANDUEL_VERIFIED_AT=datetime(2026,12,1,13,0,tzinfo=timezone.utc)
+FANDUEL_RULES='https://www.actionnetwork.com/education/does-fanduel-void-injured-player-props'
+FANDUEL_PROMO='https://www.fanduel.com/research/fanduel-introduces-nba-bet-protect-program-for-injury-affected-bets'
 
 
 def numeric(x):
@@ -21,17 +30,19 @@ def numeric(x):
 
 def evaluate(play,final,now,injury_review=None):
     """Return a typed grading decision; official public ledgers are untouched."""
+    fanduel=str(play.get('book','')).replace(' ','').lower()=='fanduel'
     def decision(state,reason,actual=None,result=None):
-        return dict(state=state,reason=reason,actual=actual,result=result,policy=VERSION,
-            rulesSource=SPORT_RULES,scope='Book-rule research decision, not a public settlement')
+        return dict(state=state,reason=reason,actual=actual,result=result,
+            policy=FANDUEL_VERSION if fanduel else VERSION,
+            rulesSource=FANDUEL_RULES if fanduel else SPORT_RULES,scope='Book-rule research decision, not a public settlement')
     try:
-        if (str(play.get('book','')).replace(' ','').lower()!='draftkings'
+        if (str(play.get('book','')).replace(' ','').lower() not in ('draftkings','fanduel')
             or play.get('league')!='NBA' or play.get('stat') not in ('pts','reb','ast')
             or play.get('period','full_game')!='full_game' or play.get('direction',play.get('side')) not in ('over','under')
             or play.get('paidProtection') or play.get('allAction')):
             return decision('held','Unsupported market/book/protection terms')
         quoted=boxscores.instant(play['retrievedAt']);kick=boxscores.instant(play['kickoff'])
-        if not VERIFIED_AT<=quoted<kick<=now:return decision('held','No applicable pregame rule snapshot')
+        if not (FANDUEL_VERIFIED_AT if fanduel else VERIFIED_AT)<=quoted<kick<=now:return decision('held','No applicable pregame rule snapshot')
         if (final.get('league')!='NBA' or final.get('seasonType')!=2
             or str(final['eventId']).removeprefix('NBA-')!=str(play['eventId']).removeprefix('NBA-')
             or boxscores.instant(final['kickoff'])!=kick
@@ -49,6 +60,7 @@ def evaluate(play,final,now,injury_review=None):
         if not numeric(actual) or actual<0 or not numeric(line) or line<0:return decision('held','Actual statistic/threshold unavailable')
         result='push' if actual==line else 'win' if (actual>line)==(side=='over') else 'loss'
         if result=='win':return decision('settled','Full-game result including overtime',actual,result)
+        if fanduel:return decision('settled','FanDuel: the bet stands once the player takes the court; full-game statistics',actual,result)
         # Primary unders are excluded from the book's free early-exit rule.
         # Public losing tickets still need the desk's separate injury research.
         if side=='under':return decision('settled','Primary under excluded from early-exit protection; full-game statistics',actual,result)

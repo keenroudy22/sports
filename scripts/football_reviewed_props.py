@@ -138,6 +138,40 @@ def _price_at(candidate, ctx, now, book):
         ctx.prop_odds[game_id] = original
 
 
+def shop_refusal(candidate, ctx, name):
+    """A clearly better captured number for this play at the other book, named (owner, Dec 1).
+
+    Compares DraftKings and FanDuel main lines and their listed alternates for the same player,
+    stat and side with line_shop. None when the chosen number is the best or cannot be compared.
+    """
+    import build_site
+    import line_shop
+    import role_sanity
+    record = ctx.prop_odds.get(candidate['gameIds'][0]) or {}
+    side, want = candidate['direction'], build_site.person(name)
+    offers, chosen = [], None
+    for key, entry in (record.get('books') or {}).items():
+        book = next((b for b in BOOKS if role_sanity.book_key(b) == role_sanity.book_key(entry.get('title') or key)), None)
+        players = ((entry.get('markets') or {}).get(candidate['market']) or {}) if book else {}
+        quote = next((q for who, q in players.items() if build_site.person(who) == want), None)
+        if not quote:
+            continue
+        for rung in [quote, *(quote.get('alternates') or [])]:
+            price = rung.get(side)
+            if (type(rung.get('line')) not in (int, float) or type(price) not in (int, float)
+                    or not -400 <= price <= 400 or role_sanity.price_suspect(price, None)):
+                continue
+            row = dict(book=book, line=rung['line'], over=rung.get('over'), under=rung.get('under'))
+            offers.append(row)
+            if book == candidate.get('book') and row['line'] == candidate.get('line') and price == candidate.get('odds'):
+                chosen = chosen or row
+    beat = line_shop.better(chosen, offers, side) if chosen else None
+    if not beat:
+        return None
+    return (f"{line_shop.describe(beat, side)} beats {line_shop.describe(chosen, side)}. "
+            f'Use book "{beat["book"]}" and line {beat["line"]:g} (rewrite the reason for that number), or pick another play')
+
+
 def _position(athlete, spec, records=()):
     import line_payload
     import build_site
@@ -186,6 +220,9 @@ def build(spec, ctx, now, records, context_file):
                       're-rank at the current number')
     if spec.get('odds') is not None and int(spec['odds']) != candidate.get('odds'):
         return None, f"Price moved from {int(spec['odds']):+d} to {candidate.get('odds'):+d}; re-rank at the new price"
+    shopped = shop_refusal(candidate, ctx, name)
+    if shopped:
+        return None, shopped
     # run.price ends the quote at the next desk run; a reviewed play keeps its
     # number for two hours or until 15 minutes before kickoff.
     kickoff = gates.when(game['kickoff'])

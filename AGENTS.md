@@ -1,3 +1,16 @@
+# December 1 line shopping
+
+The owner: "You need to check other markets for better lines." Every reviewed straight compares
+the captured DraftKings and FanDuel numbers for the same player, stat and side
+(`scripts/line_shop.py`). The same price at an easier number, or a better price at the same
+number, always wins; otherwise the books' own no-vig prices decide whether an easier number is
+worth its extra juice, and the chosen book stands within one cent per dollar. NBA reviewed
+straights may now post at FanDuel; an NBA spec without a book takes the best number, and a
+named worse book, or a reason written for another line, is refused with the better offer
+named. Football names its book and is refused the same way. FanDuel NBA props grade from the
+official full-game stats (void if the player never plays); its free Bet Protect bonus-bet
+refunds are promotions, not settlement. NBA tickets stay at DraftKings main lines.
+
 # December 1 searchable names on X
 
 The owner: people search teams and players on X, so posts should name them, with valuable

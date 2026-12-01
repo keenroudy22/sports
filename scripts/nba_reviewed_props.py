@@ -26,6 +26,11 @@ STATS = {'pts', 'reb', 'ast'}
 # player's own listed status still blocks.
 RULEBOOK = datetime(2026, 11, 29, 21, 0, tzinfo=timezone.utc)
 REVIEWERS = ('kookn-desk', 'kookn-backstop')
+# Owner, Dec 1: "You need to check other markets for better lines." Reviewed straights may post at
+# FanDuel when its captured number clearly beats DraftKings (line_shop.py). Reviews made before the
+# rulebook keep their DraftKings-only terms.
+BOOKS = ('DraftKings', 'FanDuel')
+SUFFIX = {'DraftKings': 'dk', 'FanDuel': 'fd'}
 HARD_HOLDS = ('Availability: ', 'Availability sources disagree', 'Current roster verification needed', 'Schedule update needed',
               'Books disagree sharply')
 
@@ -180,7 +185,7 @@ def refusal(play, now, *, root=nba_capture.STORE, current=None, send_recheck=Fal
         if now < EFFECTIVE or play.get('selectionMethod') != METHOD:
             return 'Sourced NBA method is not effective'
         if (play.get('league') != 'NBA' or play.get('marketType') != 'player'
-                or play.get('book') != 'DraftKings' or play.get('stat') not in STATS
+                or play.get('book') not in BOOKS or play.get('stat') not in STATS
                 or play.get('period') != 'full_game' or play.get('direction') not in ('over', 'under')
                 or not re.fullmatch(r'NBA-reviewed-[A-Za-z0-9-]{1,120}', str(play.get('id', '')))):
             return 'Unsupported sourced NBA identity or market'
@@ -196,6 +201,8 @@ def refusal(play, now, *, root=nba_capture.STORE, current=None, send_recheck=Fal
             return 'Original reviewed publication clock required'
         if at >= RULEBOOK:
             return rulebook_refusal(play, now, root, current, send_recheck)
+        if play.get('book') != 'DraftKings':
+            return 'Unsupported sourced NBA identity or market'
         kick = boxscores.instant(play['kickoff'])
         # Initial admission needs a recent human review. A delayed send keeps
         # that immutable original review and proves the current exact price,
@@ -301,7 +308,8 @@ def audit_original(play):
             return (play.get('model') == METHOD and play.get('selectionMethod') == METHOD
                     and play.get('calibrated') is False
                     and all(play.get(k) is None for k in ('chance', 'rawChance', 'fairOdds', 'expectedValue', 'propEvidence'))
-                    and play.get('stat') in STATS and play.get('period') == 'full_game' and play.get('book') == 'DraftKings'
+                    and play.get('stat') in STATS and play.get('period') == 'full_game' and play.get('book') in BOOKS
+                    and play['id'].endswith('-' + SUFFIX[play['book']])
                     and review.get('approved') is True and review.get('reviewer') in REVIEWERS
                     and play.get('reasons') == [review['why']]
                     and timedelta(0) <= at-boxscores.instant(review['checkedAt']) <= timedelta(hours=2)
@@ -333,7 +341,7 @@ def proposal(row, game, review, now, chef=False):
     """Build exact terms from a stored row, never from a model-written price."""
     import staking
     side = review['quote']['direction']
-    play = dict(id=f"NBA-reviewed-{game['providerId']}-{row['athleteId']}-{row['stat']}-{side}-dk",
+    play = dict(id=f"NBA-reviewed-{game['providerId']}-{row['athleteId']}-{row['stat']}-{side}-{SUFFIX[row['book']]}",
         selectionMethod=METHOD, model=METHOD, league='NBA', season=game['season'], seasonType=2,
         eventId=game['id'], game=game, kickoff=game['kickoff'], athleteId=row['athleteId'],
         team=row['team'], player=row['name'], stat=row['stat'], period='full_game',marketType='player',
@@ -350,17 +358,37 @@ def proposal(row, game, review, now, chef=False):
 def offer_from(spec, now, root=nba_capture.STORE):
     """Build exact terms from a short spec: eventId, athleteId, stat, direction and a review.
 
-    The line and both prices come from the latest stored DraftKings capture, never from the spec.
+    The line and both prices come from the latest stored DraftKings and FanDuel captures, never
+    from the spec. The spec may name a book and line; either way a clearly better captured number
+    at the other book is refused with the better offer named (owner, Dec 1: shop the line).
     """
+    import line_shop
     rows = nba_player_props.build(now, root, limit=None)['rows']
     event = str(spec['eventId']).removeprefix('NBA-')
-    row = next((r for r in rows if str(r['eventId']).removeprefix('NBA-') == event
-                and str(r['athleteId']) == str(spec['athleteId']) and r['stat'] == spec['stat']
-                and r.get('book') == 'DraftKings'), None)
-    if not row:
-        raise ValueError('No current DraftKings line for that player and stat')
-    if spec.get('line') is not None and float(spec['line']) != row['line']:
-        raise ValueError(f"Current line is {row['line']}, not {spec['line']}; re-rank at the current number")
+    side = spec['direction']
+    if side not in ('over', 'under'):
+        raise ValueError('direction must be over or under')
+    offers = [r for r in rows if str(r['eventId']).removeprefix('NBA-') == event
+              and str(r['athleteId']) == str(spec['athleteId']) and r['stat'] == spec['stat']
+              and r.get('book') in BOOKS and line_shop.two_sided(r)
+              and nba_player_props.fresh(r.get('sourceAt'), now, 4)]
+    if not offers:
+        raise ValueError('No current DraftKings or FanDuel line for that player and stat')
+    wanted = [r for r in offers if (spec.get('book') in (None, r['book']))
+              and (spec.get('line') is None or float(spec['line']) == r['line'])]
+    if not wanted:
+        current = ', '.join(line_shop.describe(r, side) for r in offers)
+        raise ValueError(f'No current offer at that book and line. Current numbers: {current}; re-rank at one of them')
+    row = line_shop.best(wanted, side)
+    beat = line_shop.better(row, offers, side)
+    if beat:
+        raise ValueError(f'{line_shop.describe(beat, side)} beats {line_shop.describe(row, side)}. '
+                         f'Use book "{beat["book"]}" and line {beat["line"]:g} (rewrite the reason for that number), '
+                         'or pick another play')
+    named = set(re.findall(r'\b\d+\.5\b', (spec.get('review') or {}).get('why') or ''))
+    if named and f"{row['line']:g}" not in named and any(f"{r['line']:g}" in named for r in offers):
+        raise ValueError(f'The best number is {line_shop.describe(row, side)} but the reason names another line; '
+                         'rewrite it for this number')
     slate = json.loads((Path(root)/'slate.json').read_text())
     game = next(g for g in slate['games'] if str(g['id']).removeprefix('NBA-') == event)
     review = dict(spec['review'], approved=True)

@@ -304,7 +304,8 @@ def grade(play, final, now, root=nba_capture.STORE, check=None):
     sourced=(play.get('selectionMethod')==nba_reviewed_props.METHOD and play.get('model')==nba_reviewed_props.METHOD
              and play.get('calibrated') is False and play.get('rawChance') is None and play.get('chance') is None)
     if (play.get('stat') not in STATS or play.get('period') != 'full_game'
-            or (play.get('model') != probability.VERSION and not sourced) or play.get('book') != 'DraftKings'
+            or (play.get('model') != probability.VERSION and not sourced)
+            or play.get('book') not in (('DraftKings', 'FanDuel') if sourced else ('DraftKings',))
             or final.get('season') != play.get('season')
             or boxscores.instant(play['publishedAt']) > now):
         return None
