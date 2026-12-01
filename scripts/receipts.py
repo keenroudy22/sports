@@ -1277,6 +1277,15 @@ def growth_posts(first, latest, games, log_book, now, log=print):
         log(f'NBA list unavailable ({type(error).__name__}: {error})')
     if listing:
         out.append(listing)
+    # Owner, Dec 1: Monday's market receipt, did the price move our way after we posted.
+    import close_receipt
+    try:
+        receipt = close_receipt.post(log_book, now)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        receipt = None
+        log(f'Market receipt unavailable ({type(error).__name__}: {error})')
+    if receipt:
+        out.append(receipt)
     # Owner, Nov 30: stories the X editor wrote from the desk's own numbers.
     import x_story
     try:

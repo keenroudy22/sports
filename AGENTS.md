@@ -1,3 +1,11 @@
+# December 1 Monday market receipt
+
+The owner approved a weekly post showing whether the market agreed with us. From Monday Dec 7, `close_receipt.post`
+(called from `receipts.growth_posts`) queues one text post at 10:45 AM Eastern for the previous Monday-to-Sunday
+week. It shows how many posted plays the market moved toward after we posted, against us, or held (from
+`closing_line.py`), the week's record, and the biggest move our way by name. It posts in a bad week too, needs at
+least five plays with a closing price, and counts as one of the day's automated X posts.
+
 # December 1 smarter straights: the market's move counts
 
 The owner: "some of the best bets weve taken today have turned for the worst in odds.. dont love that" and "lets
