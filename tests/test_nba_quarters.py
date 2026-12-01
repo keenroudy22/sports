@@ -101,7 +101,8 @@ class QuarterTests(unittest.TestCase):
     def test_capture_reuses_allowance_and_hosted_box_reuses_same_summary(self):
         source=Path(nba_player_props.__file__).read_text()
         self.assertIn("market=nba_quarters.REQUEST_MARKET",source)
-        self.assertIn('if count>=12',source)
+        self.assertIn('if count>=MAIN_READS+QUARTER_READS',source)
+        self.assertEqual(nba_player_props.MAIN_READS+nba_player_props.QUARTER_READS,12)
         self.assertIn("root/'quarter-quotes'",source)
         self.assertNotIn('quarter-quotes',source.split('def build(')[1].split('def record_forward')[0])
 

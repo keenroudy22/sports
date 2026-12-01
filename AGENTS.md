@@ -1,3 +1,18 @@
+# December 1 NBA alternate reads
+
+The owner approved ("yes add the nba alt reads") up to four more free SharpAPI reads per NBA
+prop capture: sixteen in all, at the same 5.2-second pace inside the same 150-second limit, on
+the same free account and existing capture windows, with no new job. They read DraftKings
+alternate points, rebounds and assists (`is_main_line=false`) by event, so NBA tickets can use
+lower overs the way the owner's winning football tickets do. One game carries about 250
+alternate rows, mostly long shots, so four reads cover about three games; tonight's games
+rotate through the day's captures, least recently read first (`data/nba-capture/alt-coverage.json`).
+Only rungs priced -1000 to +200 that sit on the main line's own ladder are stored, in
+`data/nba-capture/alt-quotes` (append-only, dated files). `stored_ticket` prices an NBA leg
+whose line differs from the DraftKings main line from that store: over only, at most four
+hours old, still on the current main line's ladder, with every NBA hard hold, role and
+projection check. `pick_check.py` lists the stored alternate overs for each player.
+
 # December 1 Prep List replaces the hit-rate list
 
 The owner: "smart calculated plays with real reasons not just because they've been hot." From

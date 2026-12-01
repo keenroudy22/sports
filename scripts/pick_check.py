@@ -58,10 +58,18 @@ def check(who, now=None):
         lines.append({'stat': r['stat'], 'book': r['book'], 'line': r.get('line'), 'over': r.get('over'),
                       'under': r.get('under'), 'openedAt': open_.get('line'),
                       'last10': (r.get('last10') or {}).get('values'), 'hold': r.get('hold')})
+    ladders = nba_player_props.alternates(nba_capture.STORE, now)
+    alternates = []
+    for stat in nba_player_props.ALT_STATS:
+        rungs = ladders.get((event, str(first['athleteId']), stat, 'DraftKings')) or []
+        if rungs:
+            alternates.append({'stat': stat, 'readAt': rungs[0]['retrievedAt'],
+                               'rungs': [(r['line'], int(r['odds'])) for r in rungs]})
     role = first.get('currentRole') or {}
     return {'player': first.get('name'), 'team': first.get('teamAbbr'), 'event': event,
             'tip': first.get('kickoff'), 'minutes': role.get('minutes'), 'starts': role.get('starts'),
-            'medianMinutes': role.get('medianMinutes'), 'absent': absent, 'lines': lines}
+            'medianMinutes': role.get('medianMinutes'), 'absent': absent, 'lines': lines,
+            'alternates': alternates}
 
 
 def text(report):
@@ -77,6 +85,14 @@ def text(report):
         moved = f" (opened {l['openedAt']:g})" if isinstance(l['openedAt'], (int, float)) and l['openedAt'] != l['line'] else ''
         out.append(f"  {l['stat']} {l['book']}: {l['line']:g}{moved} o{l['over']} u{l['under']} · last 10 {l['last10']}"
                    + (f" · hold: {l['hold']}" if l['hold'] else ''))
+    if report.get('alternates'):
+        out.append('DraftKings alternate overs (use the line in a ticket leg):')
+        for a in report['alternates']:
+            read = gates.when(a['readAt']).astimezone(gates.EASTERN)
+            out.append(f"  {a['stat']}: " + ' · '.join(f'o{line:g} {odds:+d}' for line, odds in a['rungs'])
+                       + f" (read {read:%-I:%M %p} ET)")
+    else:
+        out.append('DraftKings alternate overs: none stored for this game yet')
     out.append('Answer in the role sentence: the minutes trend, who is out and how the line moved.')
     return '\n'.join(out)
 

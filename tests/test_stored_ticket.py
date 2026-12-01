@@ -165,8 +165,55 @@ class StoredNBATicket(unittest.TestCase):
         self.assertIn('role observations', t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)[1])
 
     def test_line_in_the_spec_must_be_current(self):
+        self.ctx.nba_alternates = {}
         legs = [dict(self.legs[0], line=13.5), *self.legs[1:]]
-        self.assertIn('current line is 12.5', t.price_legs(legs, 'DraftKings', self.ctx, NOW)[1])
+        self.assertIn('overs only; the main line is 12.5', t.price_legs(legs, 'DraftKings', self.ctx, NOW)[1])
+
+    def alt_ladder(self, read=None, rungs=((8.5, -420), (10.5, -230), (14.5, 150))):
+        read = read or stamp(NOW - timedelta(minutes=20))
+        self.ctx.nba_alternates = {('401910001', '1', 'pts', 'DraftKings'): [
+            dict(line=line, odds=odds, side='over', sourceAt=read, retrievedAt=read, kind='alternate')
+            for line, odds in rungs]}
+
+    def test_a_lower_over_prices_from_the_stored_draftkings_alternate(self):
+        """Owner, Dec 1: "yes add the nba alt reads". Lower overs like the football winners."""
+        self.alt_ladder()
+        leg = dict(self.legs[0], direction='over', line=8.5)
+        quote, held = t.price_nba_leg(1, leg, 'DraftKings', self.games['NBA-401910001'], self.ctx, NOW)
+        self.assertIsNone(held)
+        self.assertEqual((quote['line'], quote['odds'], quote['alternate']), (8.5, -420, True))
+        legs, held = t.price_legs([leg, *self.legs[1:]], 'DraftKings', self.ctx, NOW)
+        self.assertIsNone(held)
+        self.assertEqual(legs[0]['title'], 'Player 1 9+ points')
+        self.assertEqual([l['alternate'] for l in legs], [True, False, False])
+        self.assertTrue(legs[0]['id'].endswith('-8.5-over'))
+
+    def test_alternate_refusals_name_what_is_missing(self):
+        game = self.games['NBA-401910001']
+        over = dict(self.legs[0], direction='over')
+        self.ctx.nba_alternates = {}
+        self.assertIn('no alternates captured for this game yet',
+                      t.price_nba_leg(1, dict(over, line=8.5), 'DraftKings', game, self.ctx, NOW)[1])
+        self.alt_ladder()
+        held = t.price_nba_leg(1, dict(over, line=9.5), 'DraftKings', game, self.ctx, NOW)[1]
+        self.assertIn('no stored DraftKings alternate at 9.5', held)
+        self.assertIn('8.5 -420, 10.5 -230', held)
+        self.alt_ladder(read=stamp(NOW - timedelta(hours=5)))
+        self.assertIn('needs renewal', t.price_nba_leg(1, dict(over, line=8.5), 'DraftKings', game, self.ctx, NOW)[1])
+        self.alt_ladder()
+        self.rows[0]['over'] = -600          # the main line moved past the alternate's price
+        self.assertIn('does not fit the current main line',
+                      t.price_nba_leg(1, dict(over, line=10.5), 'DraftKings', game, self.ctx, NOW)[1])
+
+    def test_alternates_keep_the_hard_holds_and_our_number(self):
+        self.alt_ladder()
+        game = self.games['NBA-401910001']
+        over = dict(self.legs[0], direction='over', line=8.5)
+        self.rows[0]['hold'] = 'Availability: Out'
+        self.assertIn('hard hold', t.price_nba_leg(1, over, 'DraftKings', game, self.ctx, NOW)[1])
+        self.rows[0]['hold'] = None
+        self.rows[0]['projection'] = {'value': 7.0}
+        self.assertIn('other side of 8.5', t.price_nba_leg(1, over, 'DraftKings', game, self.ctx, NOW)[1])
 
     def test_ledger_accepts_the_stored_ticket_terms(self):
         import nba_fun_record
