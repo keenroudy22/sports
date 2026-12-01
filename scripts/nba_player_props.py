@@ -41,6 +41,8 @@ PRIMARY_MARKETS = 'player_points,player_rebounds,player_assists'
 # so NBA tickets can use lower overs the way the owner's winning football tickets do. One game
 # carries about 250 alternate rows, mostly long shots, so four reads cover about three games:
 # tonight's games rotate through the day's captures, least recently read first.
+# Owner, Dec 1 (later): shop the line. FanDuel alternates are read on demand, for the games a
+# ticket needs, by scripts/nba_alt_shop.py (shop() below): at most four reads per call, same pace.
 MAIN_READS, QUARTER_READS, ALT_READS = 10, 2, 4
 READ_CEILING = MAIN_READS + QUARTER_READS + ALT_READS
 ALT_BOOK = 'draftkings'
@@ -215,6 +217,36 @@ def alt_coverage(batch, order, finished):
     return out
 
 
+def read_alternates(fetch, key, book, ask, reads, deadline, sleep, markets=PRIMARY_MARKETS):
+    """Up to `reads` pages of one book's alternate rows for the asked games ({Sharp id: ESPN id}).
+
+    Rows come event by event in tip order, market by market. A read that stops early drops its
+    last event-and-market group, which may be cut mid-ladder, so a half-read ladder never stands
+    in the store as the newest one. Returns (rows, order, finished, requests, error).
+    """
+    rows=[];order=[];finished=False;cursor=None;requests=0;error=None
+    while ask and requests<reads and time.monotonic()+sharp_odds.GAP<deadline:
+        sleep(sharp_odds.GAP);requests+=1
+        try:
+            payload=fetch('/odds',key,league='nba',market=markets,sportsbook=book,is_live='false',
+                          is_main_line='false',event_id=','.join(ask),limit=200,cursor=cursor)
+        except (OSError,ValueError,KeyError,TypeError):
+            error='alternate-feed-unavailable';break
+        data=payload.get('data') or []
+        rows.extend(data)
+        for r in data:
+            event=ask.get(str(r.get('event_id')))
+            if event and event not in order:order.append(event)
+        page=payload.get('pagination') or {};following=page.get('next_cursor')
+        if not page.get('has_more') or not following or following==cursor:
+            finished=True;break
+        cursor=following
+    if rows and not finished:
+        tail=(rows[-1].get('event_id'),rows[-1].get('market_type'))
+        rows=[r for r in rows if (r.get('event_id'),r.get('market_type'))!=tail]
+    return rows,order,finished,requests,error
+
+
 def fold_alternates(rows, games, rosters, now, anchors):
     """Alternate overs that sit on the main line's own ladder at the same book.
 
@@ -300,6 +332,62 @@ def alternates(root=STORE, now=None):
     return {key:sorted(rungs,key=lambda r:r['line']) for key,(_,rungs) in best.items()}
 
 
+def shop(events, book='fanduel', stats=ALT_STATS, now=None, root=STORE, fetch=None, sleep=time.sleep, key=None):
+    """On-demand alternate overs at one book for named games (owner, Dec 1: shop the line).
+
+    At most ALT_READS free reads at the capture's 5.2s pace, asked for by event with the SharpAPI
+    ids the last capture saved. Same identity, price and main-ladder checks as the capture; the
+    rungs land in the same alt-quotes store, so a ticket is still priced only from the store.
+    Rosters and main lines come from the store: nothing else is read.
+    """
+    now=now or datetime.now(timezone.utc); root=Path(root)
+    if book not in BOOKS:raise ValueError(f'book is one of {", ".join(BOOKS)}')
+    markets=[m for m,s in MARKETS.items() if s in stats and s in ALT_STATS]
+    if not markets:raise ValueError(f'stats are among {", ".join(ALT_STATS)}')
+    key=key if key is not None else os.environ.get('SHARP_API') or os.environ.get('SHARP_API_KEY')
+    if not key:return {'requests':0,'captured':0,'reason':'NBA prop key unavailable'}
+    wanted=list(dict.fromkeys(str(e).removeprefix('NBA-') for e in events))
+    slate=json.loads((root/'slate.json').read_text())
+    games=[g for g in slate['games'] if g['status']=='scheduled' and g['seasonType']=='regular-season'
+           and now<boxscores.instant(g['kickoff'])<=now+timedelta(days=2)]
+    chosen=sorted((g for g in games if str(g['providerId']) in wanted),key=lambda g:(g['kickoff'],str(g['providerId'])))
+    try:
+        saved=json.loads((root/ALT_COVERAGE).read_text())
+    except (OSError,ValueError):
+        saved={}
+    ids={e:(v or {}).get('sharpEventId') for part in ('events','sharpEvents') for e,v in (saved.get(part) or {}).items()
+         if isinstance(v,dict)}
+    held={e:'not an upcoming NBA game on the stored slate' for e in wanted
+          if e not in {str(g['providerId']) for g in chosen}}
+    held.update({str(g['providerId']):'no SharpAPI id saved yet; the next capture saves it'
+                 for g in chosen if not ids.get(str(g['providerId']))})
+    batch=[g for g in chosen if str(g['providerId']) not in held]
+    ask={ids[str(g['providerId'])]:str(g['providerId']) for g in batch}
+    rosters={}
+    for team in {str(t['id']) for g in batch for t in g['teams'].values()}:
+        try:
+            rosters[team]=json.loads((root/'rosters'/f'{team}.json').read_text())
+        except (OSError,ValueError):
+            pass
+    fetch=fetch or sharp_odds.fetch
+    rows,order,finished,requests,error=read_alternates(fetch,key,book,ask,ALT_READS,time.monotonic()+150,sleep,
+                                                        ','.join(markets))
+    stamp=datetime.now(timezone.utc) if fetch is sharp_odds.fetch else now
+    found,ignored=fold_alternates(rows,games,rosters,stamp,alt_anchors(root,[],stamp)) if rows else ([],{})
+    captured=nba_capture.append_changed(found,root/'alt-quotes',alt_key,keep_observations=True,daily=True) if found else 0
+    status=alt_coverage(batch,order,finished)
+    coverage=defaultdict(list)
+    for event,state in status.items():coverage[state].append(event)
+    if held:coverage['held']=sorted(held)
+    result={'book':BOOKS[book],'requests':requests,'alternates':len(found),'alternatesCaptured':captured,
+            'coverage':dict(coverage),'held':dict(sorted(held.items())),'ignored':ignored,'retrievedAt':boxscores.stamp(stamp)}
+    if ignored.get('no-main-line'):
+        result['note']=(f"{ignored['no-main-line']} rungs had no {BOOKS[book]} main line under four hours old "
+                        'to hang from; the next capture refreshes the main lines')
+    if error:result['error']=error
+    return result
+
+
 def capture(now=None, root=STORE, fetch=None, budget=None, sleep=time.sleep, key=None):
     """At most 16 free Sharp reads, 5.2s apart; six ESPN roster reads on opener.
 
@@ -372,43 +460,37 @@ def capture(now=None, root=STORE, fetch=None, budget=None, sleep=time.sleep, key
     # DraftKings alternate overs for tonight's games, asked for by event so one long
     # slate cannot spend every read on its first game. Rows come event by event in tip order.
     try:
-        coverage_seen=json.loads((root/ALT_COVERAGE).read_text()).get('events') or {}
+        saved=json.loads((root/ALT_COVERAGE).read_text())
+        coverage_seen=saved.get('events') or {};ids_seen=saved.get('sharpEvents') or {}
     except (OSError,ValueError,AttributeError):
-        coverage_seen={}
+        coverage_seen={};ids_seen={}
     events=sharp_events(rows,games,now)
     batch=alt_batch(games,events,coverage_seen,now)
     ask={events[str(g['providerId'])]:str(g['providerId']) for g in batch}
-    alt_rows=[];order=[];finished=False;alt_cursor=None;alt_requests=0
-    while ask and alt_requests<ALT_READS and count<READ_CEILING and time.monotonic()+sharp_odds.GAP<deadline:
-        sleep(sharp_odds.GAP);count+=1;alt_requests+=1
-        try:
-            payload=fetch('/odds',key,league='nba',market=PRIMARY_MARKETS,sportsbook=ALT_BOOK,is_live='false',
-                          is_main_line='false',event_id=','.join(ask),limit=200,cursor=alt_cursor)
-        except (OSError,ValueError,KeyError,TypeError):
-            errors.append('alternate-feed-unavailable');break
-        data=payload.get('data') or []
-        alt_rows.extend(data)
-        for r in data:
-            event=ask.get(str(r.get('event_id')))
-            if event and event not in order:order.append(event)
-        page=payload.get('pagination') or {};following=page.get('next_cursor')
-        if not page.get('has_more') or not following or following==alt_cursor:
-            finished=True;break
-        alt_cursor=following
+    alt_rows,order,finished,alt_requests,alt_error=read_alternates(
+        fetch,key,ALT_BOOK,ask,min(ALT_READS,READ_CEILING-count),deadline,sleep)
+    count+=alt_requests
+    if alt_error:errors.append(alt_error)
     stamp=datetime.now(timezone.utc) if fetch is sharp_odds.fetch else now
     quotes,ignored=fold(rows,games,rosters,stamp)
     captured=nba_capture.append_changed(quotes,root/'player-quotes',lambda r:(r['eventId'],r['athleteId'],r['stat'],r['book']),keep_observations=True,daily=True)
     alt_quotes,alt_ignored=fold_alternates(alt_rows,games,rosters,stamp,alt_anchors(root,quotes,stamp)) if alt_rows else ([],{})
     alt_captured=nba_capture.append_changed(alt_quotes,root/'alt-quotes',alt_key,keep_observations=True,daily=True) if alt_quotes else 0
     read=alt_coverage(batch,order,finished)
-    if batch:
-        kept={e:v for e,v in coverage_seen.items() if isinstance(v,dict) and v.get('kickoff')
-              and fresh_future(v['kickoff'],stamp)}
+    if batch or events:
+        upcoming=lambda seen:{e:v for e,v in seen.items() if isinstance(v,dict) and v.get('kickoff')
+                              and fresh_future(v['kickoff'],stamp)}
+        kept=upcoming(coverage_seen)
         for g in batch:
             event=str(g['providerId']);status=read[event];prior=kept.get(event) or {}
             kept[event]={'kickoff':g['kickoff'],'sharpEventId':events[event],'lastStatus':status,'checkedAt':boxscores.stamp(stamp),
                          'completeAt':boxscores.stamp(stamp) if status in ('complete','empty') else prior.get('completeAt')}
-        boxscores.write_json(root/ALT_COVERAGE,{'updatedAt':boxscores.stamp(stamp),'events':dict(sorted(kept.items()))})
+        # Every game's SharpAPI id from this capture, so an on-demand read (nba_alt_shop.py) can ask by event.
+        ids=upcoming(ids_seen)
+        ids.update({str(g['providerId']):{'kickoff':g['kickoff'],'sharpEventId':events[str(g['providerId'])]}
+                    for g in games if str(g['providerId']) in events})
+        boxscores.write_json(root/ALT_COVERAGE,{'updatedAt':boxscores.stamp(stamp),'events':dict(sorted(kept.items())),
+                                                'sharpEvents':dict(sorted(ids.items()))})
     quarters=nba_quarters.fold(quarter_rows,games,rosters,stamp)
     quarter_captured=nba_capture.append_changed(quarters,root/'quarter-quotes',
         lambda r:(r['eventId'],r['athleteId'],r['quarter'],r['stat'],r['book'],r['line'],r['kind']),keep_observations=True,daily=True)

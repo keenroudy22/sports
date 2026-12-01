@@ -10,6 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import boxscores
 import nba_player_props as n
+import nba_alt_shop
 import nba_quarters
 import pick_check
 
@@ -162,6 +163,8 @@ class Capture(unittest.TestCase):
         self.assertEqual([(r['line'], r['odds']) for r in ladder], [(14.5, -400), (16.5, -250), (22.5, 160)])
         saved = json.loads((root / n.ALT_COVERAGE).read_text())['events']['100']
         self.assertEqual((saved['lastStatus'], saved['completeAt'], saved['sharpEventId']), ('complete', STAMP, 'sharp-100'))
+        ids = json.loads((root / n.ALT_COVERAGE).read_text())['sharpEvents']
+        self.assertEqual(ids, {'100': {'kickoff': g['kickoff'], 'sharpEventId': 'sharp-100'}})
 
     def test_sixteen_reads_at_most_and_a_cut_game_stays_first_in_line(self):
         g1, g2 = game('100'), game('200', '2026-12-02T02:30:00Z', home=('9', 'Miami Heat', 'MIA'),
@@ -215,6 +218,95 @@ class Capture(unittest.TestCase):
         self.assertFalse((root / n.ALT_COVERAGE).exists())
 
 
+class ReadAlternates(unittest.TestCase):
+    def test_a_read_cut_short_drops_its_last_ladder_group(self):
+        g = game()
+        page = alts(g, LADDER[:2]) + [dict(r, market_type='player_rebounds') for r in alts(g, LADDER[2:])]
+        feed = lambda path, key, **params: {'data': page, 'pagination': {'has_more': True, 'next_cursor': 'n'}}
+        rows, order, finished, requests, error = n.read_alternates(
+            feed, 'k', 'fanduel', {'sharp-100': '100'}, 1, float('inf'), lambda s: None)
+        self.assertEqual((order, finished, requests, error), (['100'], False, 1, None))
+        self.assertEqual({r['market_type'] for r in rows}, {'player_points'})    # rebounds may be cut mid-ladder
+        done = lambda path, key, **params: {'data': page, 'pagination': {'has_more': False}}
+        self.assertEqual(len(n.read_alternates(done, 'k', 'fanduel', {'sharp-100': '100'}, 1,
+                                               float('inf'), lambda s: None)[0]), len(page))
+
+
+class Shop(unittest.TestCase):
+    """Owner, Dec 1: shop the line. FanDuel alternates on demand for the games a ticket needs."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.g = game()
+        self.later = game('300', '2026-12-02T03:00:00Z', home=('9', 'Miami Heat', 'MIA'), away=('3', 'Utah Jazz', 'UTA'))
+        boxscores.write_json(self.root / 'slate.json', {'retrievedAt': STAMP, 'games': [self.g, self.later]})
+        (self.root / 'rosters').mkdir()
+        for team, row in rosters(self.g, self.later).items():
+            boxscores.write_json(self.root / 'rosters' / f'{team}.json', row)
+        boxscores.write_json(self.root / n.ALT_COVERAGE, {'updatedAt': STAMP, 'events': {},
+                             'sharpEvents': {'100': {'kickoff': self.g['kickoff'], 'sharpEventId': 'sharp-100'}}})
+        main = {'kind': 'main', 'eventId': '100', 'athleteId': '123', 'stat': 'pts', 'book': 'FanDuel', 'line': 19.5,
+                'over': -110, 'under': -110, 'season': 2027, 'sourceAt': STAMP, 'retrievedAt': STAMP}
+        (self.root / 'player-quotes').mkdir()
+        (self.root / 'player-quotes' / 'nba-2027-2026-12-01.jsonl').write_text(json.dumps(main) + '\n')
+        self.calls = []
+
+    def feed(self, path, key, **params):
+        self.calls.append(params)
+        rows = [dict(r, sportsbook='fanduel') for r in alts(self.g, LADDER)]
+        return {'data': rows, 'pagination': {'has_more': False}}
+
+    def test_reads_fanduel_by_event_and_stores_the_usable_rungs(self):
+        waits = []
+        result = n.shop(['NBA-100', '300', '999'], 'fanduel', ('pts', 'reb'), NOW, self.root, self.feed, waits.append, 'k')
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual({k: self.calls[0][k] for k in ('market', 'sportsbook', 'is_main_line', 'event_id')},
+                         {'market': 'player_points,player_rebounds', 'sportsbook': 'fanduel', 'is_main_line': 'false',
+                          'event_id': 'sharp-100'})
+        self.assertEqual(waits, [5.2])
+        self.assertEqual((result['book'], result['alternates'], result['alternatesCaptured']), ('FanDuel', 3, 3))
+        self.assertEqual(result['coverage'], {'complete': ['100'], 'held': ['300', '999']})
+        self.assertIn('no SharpAPI id', result['held']['300'])
+        self.assertIn('not an upcoming', result['held']['999'])
+        ladder = n.alternates(self.root, NOW)[('100', '123', 'pts', 'FanDuel')]
+        self.assertEqual([(r['line'], r['odds']) for r in ladder], [(14.5, -400), (16.5, -250), (22.5, 160)])
+        self.assertEqual(boxscores.verify(self.root / 'alt-quotes'), [])
+
+    def test_four_reads_at_most_and_a_missing_main_line_is_named(self):
+        endless = lambda path, key, **params: (self.calls.append(params) or
+                                               {'data': alts(self.g, LADDER), 'pagination': {'has_more': True,
+                                                'next_cursor': str(len(self.calls))}})
+        result = n.shop(['100'], 'draftkings', n.ALT_STATS, NOW, self.root, endless, lambda s: None, 'k')
+        self.assertEqual(result['requests'], n.ALT_READS)
+        self.assertEqual(result['coverage'], {'partial': ['100']})
+        result = n.shop(['100'], 'draftkings', n.ALT_STATS, NOW, self.root,
+                        lambda path, key, **params: {'data': alts(self.g, LADDER), 'pagination': {}}, lambda s: None, 'k')
+        self.assertEqual(result['alternates'], 0)
+        self.assertIn('no DraftKings main line', result['note'])
+
+    def test_needs_a_key_a_known_book_and_supported_stats(self):
+        self.assertEqual(n.shop(['100'], 'fanduel', n.ALT_STATS, NOW, self.root, self.feed, key='')['requests'], 0)
+        with self.assertRaises(ValueError):
+            n.shop(['100'], 'caesars', n.ALT_STATS, NOW, self.root, self.feed, key='k')
+        with self.assertRaises(ValueError):
+            n.shop(['100'], 'fanduel', ('fg3m',), NOW, self.root, self.feed, key='k')
+        self.assertEqual(self.calls, [])
+
+    def test_players_resolve_to_their_game(self):
+        rows = [{'name': 'Kris Murray', 'athleteId': '7', 'eventId': 'NBA-100'},
+                {'name': 'Two Games', 'athleteId': '8', 'eventId': 'NBA-100'},
+                {'name': 'Two Games', 'athleteId': '8', 'eventId': 'NBA-200'}]
+        self.assertEqual(nba_alt_shop.events_for(['kris murray', '7', 'Two Games', 'Nobody'], rows),
+                         {'kris murray': '100', '7': '100', 'Two Games': None, 'Nobody': None})
+
+    def test_the_command_reads_under_the_run_lock_and_commits_only_alternates(self):
+        source = (Path(__file__).resolve().parents[1] / 'scripts' / 'nba_alt_shop.py').read_text(encoding='utf-8')
+        self.assertIn("with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):", source)
+        self.assertIn("paths=('data/nba-capture/alt-quotes/',)", source)
+
+
 class PickCheck(unittest.TestCase):
     def test_lists_the_alternate_overs(self):
         report = {'player': 'Real Player', 'team': 'DET', 'tip': '2026-12-02T00:00:00Z', 'minutes': [30, 31, 29],
@@ -224,6 +316,21 @@ class PickCheck(unittest.TestCase):
         self.assertIn('DraftKings alternate overs (use the line in a ticket leg):', out)
         self.assertIn('pts: o14.5 -400 · o16.5 -250 (read 8:31 AM ET)', out)
         self.assertIn('none stored for this game yet', pick_check.text(dict(report, alternates=[])))
+
+    def test_lists_both_books_and_how_to_read_fanduel(self):
+        report = {'player': 'Kris Murray', 'team': 'POR', 'tip': '2026-12-02T03:00:00Z', 'minutes': [30, 31, 29],
+                  'medianMinutes': 30, 'starts': 3, 'absent': [], 'lines': [], 'event': '401910080',
+                  'alternates': [{'stat': 'reb', 'book': 'DraftKings', 'readAt': '2026-12-01T13:31:00Z',
+                                  'rungs': [(5.5, -192)]}]}
+        out = pick_check.text(report)
+        self.assertIn('reb: o5.5 -192', out)
+        self.assertIn('nba_alt_shop.py --events 401910080', out)
+        report['alternates'].append({'stat': 'reb', 'book': 'FanDuel', 'readAt': '2026-12-01T20:01:00Z',
+                                     'rungs': [(5.5, -182)]})
+        out = pick_check.text(report)
+        self.assertIn('FanDuel alternate overs (use the line in a ticket leg):', out)
+        self.assertIn('reb: o5.5 -182 (read 3:01 PM ET)', out)
+        self.assertIn('"book": "best"', out)
 
 
 if __name__ == '__main__':

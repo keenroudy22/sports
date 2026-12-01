@@ -8,9 +8,11 @@ Three styles, each at most once a day and 0.25u:
 The desk names two to four player legs from different games at one book, all
 NFL/CFB or all NBA. Football legs are priced from the latest stored DraftKings
 or FanDuel capture at that exact line and side, main line or alternate. NBA
-legs use the stored DraftKings main line or, from Dec 1, a stored DraftKings
-alternate over on that main line's ladder (the book whose settlement rules are
-on file), and keep the NBA hard holds. The spec never supplies a price. The ticket price is the cross-game parlay arithmetic (decimal odds
+legs use that book's stored main line or, from Dec 1, a stored alternate over on
+that main line's ladder (both books' NBA settlement rules are on file), and keep
+the NBA hard holds. "book": "best" prices every leg at both books and takes the
+one that pays more for the whole ticket (owner, Dec 1: shop the line); a ticket
+stays at one book. The spec never supplies a price. The ticket price is the cross-game parlay arithmetic (decimal odds
 multiplied) and the card says so ("Combined from leg prices"). The ordinary
 release worker rechecks every leg against the latest capture before each send,
 and legs grade automatically from the official box score. Never a wager.
@@ -26,14 +28,15 @@ A Climb step uses the same spec: one or two NFL/CFB alternate-line legs (more
 while the 80/20 format is active), priced in the Climb's current band. The
 Climb's dollars, step and format come from its own ledger.
 
-Spec JSON:
-    {"book": "FanDuel",
+Spec JSON ("book": "DraftKings", "FanDuel" or "best"):
+    {"book": "best",
      "why": "one sentence for the ticket", "risk": "the strongest way it loses",
      "legs": [{"gameId": "NFL-...", "athleteId": "...", "market": "rec",
                "line": 1.5, "direction": "over", "reason": "why this leg"}, ...]}
 NBA legs: gameId "NBA-<event>", athleteId, market pts|reb|ast, direction, reason;
-line is optional: the current DraftKings main line, or a lower (or higher) over that
-DraftKings lists as an alternate in the stored capture (pick_check shows them).
+line is optional: the book's current main line, or a lower (or higher) over that the
+book lists as an alternate in the store (pick_check shows both books' rungs; FanDuel's
+arrive when scripts/nba_alt_shop.py reads the legs' games).
 """
 import hashlib
 import json
@@ -50,6 +53,7 @@ NBA_MARKETS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}
 NBA_HARD_HOLDS = ('Availability: ', 'Availability sources disagree', 'Current roster verification needed',
                   'Schedule update needed', 'Books disagree sharply')
 BOOKS = {'DraftKings': 'draftkings', 'FanDuel': 'fanduel'}
+BEST = 'best'          # shop both books and keep the better combined price (owner, Dec 1)
 MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
 STYLES = {
     # Owner standard, Nov 30: "Daily 500-1000 parlay (shoot for higher if you can)".
@@ -136,7 +140,7 @@ def nba_rows(ctx, now):
 
 
 def nba_alternates(ctx, now):
-    """The stored DraftKings alternate ladders, read once per context."""
+    """The stored alternate ladders at both books, read once per context."""
     ladders = getattr(ctx, 'nba_alternates', None)
     if ladders is None:
         import nba_capture
@@ -146,21 +150,23 @@ def nba_alternates(ctx, now):
     return ladders
 
 
-def price_nba_alternate(index, leg, row, line, ctx, now):
-    """An NBA leg at a stored DraftKings alternate on the current main line's ladder (owner, Dec 1)."""
+def price_nba_alternate(index, leg, row, line, ctx, now, book='DraftKings'):
+    """An NBA leg at a stored alternate on that book's current main-line ladder (owner, Dec 1)."""
     import nba_player_props
     import sharp_odds
     if leg['direction'] != 'over':
-        return None, f"Leg {index}: DraftKings lists NBA alternates as overs only; the main line is {row['line']:g}"
-    key = (str(row['eventId']).removeprefix('NBA-'), str(row['athleteId']), leg['market'], 'DraftKings')
+        return None, f"Leg {index}: {book} lists NBA alternates as overs only; the main line is {row['line']:g}"
+    key = (str(row['eventId']).removeprefix('NBA-'), str(row['athleteId']), leg['market'], book)
     ladder = [r for r in nba_alternates(ctx, now).get(key) or [] if r.get('side') == 'over']
     rung = next((r for r in ladder if r.get('line') == line), None)
     if not rung:
         offered = ', '.join(f"{r['line']:g} {int(r['odds']):+d}" for r in ladder)
-        return None, (f"Leg {index}: no stored DraftKings alternate at {line:g} (main line {row['line']:g}; "
-                      + (f'alternates {offered})' if offered else 'no alternates captured for this game yet)'))
+        missing = ('no alternates captured for this game yet' + ('; scripts/nba_alt_shop.py reads them'
+                                                                  if book == 'FanDuel' else '') + ')')
+        return None, (f"Leg {index}: no stored {book} alternate at {line:g} (main line {row['line']:g}; "
+                      + (f'alternates {offered})' if offered else missing))
     if not (nba_player_props.fresh(rung.get('sourceAt'), now, 4) and nba_player_props.fresh(rung.get('retrievedAt'), now, 4)):
-        return None, f"Leg {index}: the stored DraftKings alternate at {line:g} needs renewal (read {rung.get('retrievedAt')})"
+        return None, f"Leg {index}: the stored {book} alternate at {line:g} needs renewal (read {rung.get('retrievedAt')})"
     kept = sharp_odds.consistent({'line': row['line'], 'over': row.get('over'),
                                   'alternates': [{'line': r['line'], 'over': int(r['odds'])} for r in ladder]})
     if line not in [r['line'] for r in kept]:
@@ -171,18 +177,18 @@ def price_nba_alternate(index, leg, row, line, ctx, now):
 
 
 def price_nba_leg(index, leg, book, game, ctx, now):
-    """One NBA leg at the stored DraftKings main line or alternate, with the NBA hard holds."""
+    """One NBA leg at that book's stored main line or alternate, with the NBA hard holds."""
     import nba_player_props
-    if book != 'DraftKings':
-        return None, 'NBA tickets use DraftKings, the book whose settlement rules are on file'
+    if book not in BOOKS:
+        return None, 'NBA tickets use DraftKings or FanDuel, the books whose settlement rules are on file'
     if leg.get('market') not in NBA_MARKETS or leg.get('direction') not in ('over', 'under'):
         return None, f'Leg {index}: NBA legs are points, rebounds or assists, over or under'
     event, athlete = str(game['id']).removeprefix('NBA-'), str(leg.get('athleteId') or '')
     row = next((r for r in nba_rows(ctx, now) if str(r.get('eventId')).removeprefix('NBA-') == event
                 and str(r.get('athleteId')) == athlete and r.get('stat') == leg['market']
-                and r.get('book') == 'DraftKings'), None)
+                and r.get('book') == book), None)
     if not row:
-        return None, f'Leg {index}: no stored DraftKings line for that player and stat'
+        return None, f'Leg {index}: no stored {book} line for that player and stat'
     if leg.get('player') and nba_player_props.normal(leg['player']) != nba_player_props.normal(row.get('name') or ''):
         return None, f"Leg {index}: player identity does not match the stored line ({row.get('name')})"
     try:
@@ -195,16 +201,16 @@ def price_nba_leg(index, leg, book, game, ctx, now):
     if role.get('games', 0) < 3 or type(role.get('medianMinutes')) not in (int, float) or role['medianMinutes'] < 15:
         return None, f'Leg {index}: three current role observations and meaningful minutes required'
     if not nba_player_props.fresh(row.get('sourceAt'), now, 4):
-        return None, f'Leg {index}: stored DraftKings price needs renewal'
+        return None, f'Leg {index}: stored {book} price needs renewal'
     import nba_reviewed_props
     if nba_reviewed_props.against_projection(leg['direction'], line,
                                              (row.get('projection') or {}).get('value'), leg['market']):
         return None, f"Leg {index}: our projection ({row['projection']['value']:g}) is on the other side of {line:g}"
     if line != row.get('line'):
-        return price_nba_alternate(index, leg, row, line, ctx, now)
+        return price_nba_alternate(index, leg, row, line, ctx, now, book)
     side, other = leg['direction'], 'under' if leg['direction'] == 'over' else 'over'
     if not all(type(row.get(key)) in (int, float) for key in (side, other)):
-        return None, f'Leg {index}: no two-sided DraftKings price at this line'
+        return None, f'Leg {index}: no two-sided {book} price at this line'
     return {'line': float(row['line']), 'odds': int(row[side]), 'player': row['name'], 'team': row.get('team'),
             'observedAt': row['sourceAt'], 'alternate': False}, None
 
@@ -392,14 +398,35 @@ def rule(candidate, ctx):
     return gates.Decision(held is None, 'stored_price_ticket', held or 'stored leg prices and timing clear')
 
 
+def best_book(spec, make, ctx):
+    """Build the ticket at each book and keep the one that pays more (owner, Dec 1: shop the line).
+
+    Each book's ticket clears every gate on its own, so a book cannot win on price while failing a
+    rule the other passes. A ticket stays at one book; a tie stays at DraftKings. ctx.book_shop keeps
+    what each book offered (its combined price) or why it could not take the ticket.
+    """
+    shop, best = {}, None
+    for book in BOOKS:
+        pick, held = make(dict(spec, book=book))
+        shop[book] = held or pick.get('odds')
+        if pick and (best is None or decimal(pick['odds']) > decimal(best['odds'])):
+            best = pick
+    ctx.book_shop = shop
+    if best:
+        return best, None
+    return None, ' | '.join(f'{book}: {held}' for book, held in shop.items())
+
+
 def build(spec, ctx, now, style='fun'):
     """(pick, None) when the route and every shared ticket gate clear, else (None, reason)."""
     if style not in STYLES:
         return None, f"Style is one of {', '.join(STYLES)}"
     shape = STYLES[style]
     book = spec.get('book')
+    if book == BEST:
+        return best_book(spec, lambda one: build(one, ctx, now, style), ctx)
     if book not in BOOKS:
-        return None, 'Book must be DraftKings or FanDuel'
+        return None, 'Book must be DraftKings, FanDuel or best'
     legs, held = price_legs(spec.get('legs') or [], book, ctx, now, shape['legPrice'])
     if held:
         return None, held
@@ -457,8 +484,10 @@ def build_climb(spec, ctx, now):
     if held:
         return None, held
     book = spec.get('book')
+    if book == BEST:
+        return best_book(spec, lambda one: build_climb(one, ctx, now), ctx)
     if book not in BOOKS:
-        return None, 'Book must be DraftKings or FanDuel'
+        return None, 'Book must be DraftKings, FanDuel or best'
     legs, held = price_legs(spec.get('legs') or [], book, ctx, now, climb_leg_range())
     if held:
         return None, held
@@ -549,9 +578,12 @@ def main():
         import prop_ticket_review
         ctx.games.update(prop_ticket_review.nba_fixtures(ctx.root))
         pick, held = build_climb(spec, ctx, now) if args.climb else build(spec, ctx, now, args.style)
+        shop.update(getattr(ctx, 'book_shop', None) or {})
         if pick and args.queue:
             pick, held = enqueue(pick, ctx, now, run.CONF)
         return pick, held
+
+    shop = {}
 
     if args.queue:
         with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):
@@ -564,7 +596,8 @@ def main():
                       'terms': ({key: pick.get(key) for key in ('title', 'book', 'odds', 'riskUnits')}
                                 | {'legs': [f"{l['title']} ({l['odds']:+d})" for l in pick['legs']]}
                                 if pick else None),
-                      'reason': held}))
+                      'reason': held} | ({'bookShop': {book: f'{offer:+d}' if isinstance(offer, int) else offer
+                                                       for book, offer in shop.items()}} if shop else {})))
     return 1 if held else 0
 
 

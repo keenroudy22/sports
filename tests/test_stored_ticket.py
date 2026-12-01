@@ -1,5 +1,6 @@
 import sys
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -155,8 +156,9 @@ class StoredNBATicket(unittest.TestCase):
         self.assertEqual(legs[0]['period'], 'full_game')
         self.assertEqual(t.combined([l['odds'] for l in legs]), 596)
 
-    def test_nba_needs_draftkings_and_keeps_the_hard_holds(self):
-        self.assertIn('DraftKings', t.price_legs(self.legs, 'FanDuel', self.ctx, NOW)[1])
+    def test_nba_needs_a_stored_line_at_that_book_and_keeps_the_hard_holds(self):
+        self.assertIn('no stored FanDuel line', t.price_legs(self.legs, 'FanDuel', self.ctx, NOW)[1])
+        self.assertIn('DraftKings or FanDuel', t.price_legs(self.legs, 'Caesars', self.ctx, NOW)[1])
         self.rows[1]['hold'] = 'Availability: Questionable'
         self.assertIn('hard hold', t.price_legs(self.legs, 'DraftKings', self.ctx, NOW)[1])
         self.rows[1]['hold'] = 'Model projection held'
@@ -358,3 +360,108 @@ class ReplacingAnOverlappingTicket(unittest.TestCase):
         clean = dict(morning, legs=[{'gameId': 'NBA-401910062', 'athleteId': '999'}])
         ctx.risk_external[morning['id']] = clean
         self.assertFalse(gates.longshot_one_per_day(fresh, ctx).ok)
+
+
+class StoredNBATicketAtTheBetterBook(unittest.TestCase):
+    """Owner, Dec 1: shop the line. FanDuel's Kris Murray over 5.5 was -182 while DraftKings' was -192."""
+
+    def setUp(self):
+        kick = stamp(NOW + timedelta(hours=4))
+        self.games = {f'NBA-40191000{i}': {'id': f'NBA-40191000{i}', 'league': 'NBA', 'state': 'pre',
+                                           'kickoff': kick} for i in (1, 2)}
+        role = {'games': 6, 'medianMinutes': 30}
+        fresh = stamp(NOW - timedelta(minutes=30))
+        self.rows = [dict(eventId=f'NBA-40191000{i}', athleteId=str(i), stat='reb', book=book,
+                          name=f'Player {i}', team=str(10 + i), line=7.5, over=over, under=-over - 20,
+                          sourceAt=fresh, currentRole=role, hold=None)
+                     for i in (1, 2) for book, over in (('DraftKings', -110), ('FanDuel', -105))]
+        read = stamp(NOW - timedelta(minutes=20))
+        ladder = lambda price: [dict(line=5.5, odds=price, side='over', sourceAt=read, retrievedAt=read,
+                                     kind='alternate')]
+        self.ctx = SimpleNamespace(now=NOW, games=self.games, names={}, prop_odds={}, nba_rows=self.rows,
+                                   nba_alternates={('401910001', '1', 'reb', 'DraftKings'): ladder(-192),
+                                                   ('401910001', '1', 'reb', 'FanDuel'): ladder(-182),
+                                                   ('401910002', '2', 'reb', 'DraftKings'): ladder(-200),
+                                                   ('401910002', '2', 'reb', 'FanDuel'): ladder(-210)})
+        reason = 'Nine or more rebounds in five of his last six games as the starter.'
+        self.legs = [{'gameId': f'NBA-40191000{i}', 'athleteId': str(i), 'market': 'reb', 'line': 5.5,
+                      'direction': 'over', 'reason': reason} for i in (1, 2)]
+        self.spec = {'book': 'best', 'why': 'Two starters whose rebound roles are steady tonight.',
+                     'risk': 'A blowout benches either starter early.', 'legs': self.legs}
+
+    def test_fanduel_legs_price_from_fanduel_rows_and_rungs(self):
+        legs, held = t.price_legs(self.legs, 'FanDuel', self.ctx, NOW)
+        self.assertIsNone(held)
+        self.assertEqual([(l['odds'], l['book'], l['alternate']) for l in legs],
+                         [(-182, 'FanDuel', True), (-210, 'FanDuel', True)])
+        main = [dict(leg, line=None) for leg in self.legs]
+        self.assertEqual([l['odds'] for l in t.price_legs(main, 'FanDuel', self.ctx, NOW)[0]], [-105, -105])
+        del self.ctx.nba_alternates[('401910001', '1', 'reb', 'FanDuel')]
+        held = t.price_legs(self.legs, 'FanDuel', self.ctx, NOW)[1]
+        self.assertIn('no stored FanDuel alternate at 5.5', held)
+        self.assertIn('nba_alt_shop.py', held)
+
+    def build(self, spec):
+        with mock.patch.object(t, 'refusal', return_value=None), \
+                mock.patch.object(gates, 'admit', return_value=(True, [])):
+            return t.build(spec, self.ctx, NOW, 'daily-double')
+
+    def test_best_takes_the_book_that_pays_more_for_the_whole_ticket(self):
+        dk = t.combined([-192, -200])
+        fd = t.combined([-182, -210])
+        self.assertGreater(t.decimal(fd), t.decimal(dk))
+        pick, held = self.build(self.spec)
+        self.assertIsNone(held)
+        self.assertEqual((pick['book'], pick['odds']), ('FanDuel', fd))
+        self.assertEqual({leg['book'] for leg in pick['legs']}, {'FanDuel'})
+        self.assertEqual(self.ctx.book_shop, {'DraftKings': dk, 'FanDuel': fd})
+        named, _ = self.build(dict(self.spec, book='DraftKings'))
+        self.assertEqual((named['book'], named['odds']), ('DraftKings', dk))
+
+    def test_best_uses_the_book_that_can_price_every_leg(self):
+        del self.ctx.nba_alternates[('401910002', '2', 'reb', 'FanDuel')]
+        pick, held = self.build(self.spec)
+        self.assertEqual(pick['book'], 'DraftKings')
+        self.assertIn('no stored FanDuel alternate', self.ctx.book_shop['FanDuel'])
+        del self.ctx.nba_alternates[('401910002', '2', 'reb', 'DraftKings')]
+        pick, held = self.build(self.spec)
+        self.assertIsNone(pick)
+        self.assertIn('DraftKings: Leg 2', held)
+        self.assertIn('FanDuel: Leg 2', held)
+
+    def test_a_tie_stays_at_draftkings(self):
+        make = lambda spec: ({'book': spec['book'], 'odds': 120}, None)
+        ctx = SimpleNamespace()
+        self.assertEqual(t.best_book({}, make, ctx)[0]['book'], 'DraftKings')
+
+    def test_climb_steps_can_shop_too(self):
+        source = (Path(__file__).resolve().parents[1] / 'scripts' / 'stored_ticket.py').read_text(encoding='utf-8')
+        self.assertIn('return best_book(spec, lambda one: build_climb(one, ctx, now), ctx)', source)
+
+    def test_ledger_and_grader_take_a_fanduel_ticket(self):
+        import nba_fun_record
+        legs, _ = t.price_legs(self.legs, 'FanDuel', self.ctx, NOW)
+        pick = {'id': 'NBA-2026-12-06-dd-abc', 'league': 'NBA', 'kind': 'parlays', 'family': 'NBA-alts',
+                'title': 'Daily Double at FanDuel', 'selectionMethod': t.METHOD, 'parlayType': 'longshot',
+                'parlayStyle': 'daily-double', 'book': 'FanDuel', 'odds': t.combined([l['odds'] for l in legs]),
+                'riskUnits': .25, 'gameIds': [l['gameId'] for l in legs], 'firstKickoff': legs[0]['kickoff'],
+                'quotedAt': legs[0]['observedAt'], 'expiresAt': stamp(NOW + timedelta(hours=2)),
+                'propTicketFingerprint': None, 'publishedAt': stamp(NOW), 'legs': legs}
+        self.assertEqual(nba_fun_record.original_row(pick)['book'], 'FanDuel')
+        with self.assertRaises(ValueError):          # one book for every leg
+            nba_fun_record.original_row(dict(pick, book='DraftKings'))
+        seen = []
+
+        def grade(play, final, now):
+            seen.append(play['book'])
+            return {'result': 'win', 'actual': 9, 'source': 'https://site.api.espn.com/x'}
+        finals = {f'40191000{i}': {'season': 2027, 'players': [{'id': str(i), 'team': str(10 + i)}]} for i in (1, 2)}
+        won = nba_fun_record.stored_revision(dict(pick), finals, NOW + timedelta(hours=8), grade)
+        self.assertEqual(seen, ['FanDuel', 'FanDuel'])
+        self.assertEqual(won['result'], 'win')
+        self.assertIn('FanDuel NBA rules', won['settlementReason'])
+
+    def test_fanduel_settlement_rules_grade_the_leg(self):
+        import nba_prop_settlement
+        play = {'book': 'FanDuel', 'league': 'NBA', 'stat': 'reb', 'direction': 'over', 'line': 5.5}
+        self.assertEqual(nba_prop_settlement.evaluate(play, {}, NOW)['rulesSource'], nba_prop_settlement.FANDUEL_RULES)

@@ -114,7 +114,7 @@ def original_row(pick):
             or pick.get('selectionMethod') not in (release.METHOD, STORED) or pick.get('riskUnits') != .25
             or pick.get('kind') != 'parlays' or pick.get('parlayType') != 'longshot'
             or not review.price(pick.get('odds')) or pick.get('book') not in ('DraftKings', 'FanDuel')
-            or (stored and pick.get('book') != 'DraftKings')
+            or (stored and any(leg.get('book') != pick['book'] for leg in pick.get('legs') or []))
             or (not stored and review.fingerprint(pick) != pick.get('propTicketFingerprint'))):
         raise ValueError('Reviewed NBA alternate ticket with exact original terms required')
     legs = pick['legs']
@@ -175,7 +175,8 @@ def american(value):
 def stored_revision(ticket, finals, now, grade=None):
     """Grade a stored-price ticket leg by leg from official finals; None while any result is open.
 
-    Each leg uses the same DraftKings NBA settlement as the straights. A lost leg
+    Each leg uses the same NBA settlement as the straights at the ticket's book (DraftKings or,
+    from Dec 1, FanDuel). A lost leg
     loses the ticket. A void or pushed leg drops out and the rest reprice from
     their original leg prices, as the book does.
     """
@@ -232,7 +233,7 @@ def stored_revision(ticket, finals, now, grade=None):
             'settledOdds': american(value) if repriced else None,
             'settlementLegResults': results, 'settlementLegActuals': actuals,
             'settlementBasis': 'official-stats-and-rules',
-            'settlementReason': 'Official final stats under the DraftKings NBA rules on file, leg by leg.',
+            'settlementReason': f"Official final stats under the {ticket.get('book') or 'DraftKings'} NBA rules on file, leg by leg.",
             'settlementReviewSources': sorted(set(sources))}
 
 

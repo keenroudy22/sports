@@ -16,6 +16,7 @@ from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parents[1]
 STATS = ('pts', 'reb', 'ast', 'fg3m', 'pra')
+BOOKS = ('DraftKings', 'FanDuel')
 
 
 def check(who, now=None):
@@ -61,10 +62,11 @@ def check(who, now=None):
     ladders = nba_player_props.alternates(nba_capture.STORE, now)
     alternates = []
     for stat in nba_player_props.ALT_STATS:
-        rungs = ladders.get((event, str(first['athleteId']), stat, 'DraftKings')) or []
-        if rungs:
-            alternates.append({'stat': stat, 'readAt': rungs[0]['retrievedAt'],
-                               'rungs': [(r['line'], int(r['odds'])) for r in rungs]})
+        for book in BOOKS:
+            rungs = ladders.get((event, str(first['athleteId']), stat, book)) or []
+            if rungs:
+                alternates.append({'stat': stat, 'book': book, 'readAt': rungs[0]['retrievedAt'],
+                                   'rungs': [(r['line'], int(r['odds'])) for r in rungs]})
     role = first.get('currentRole') or {}
     return {'player': first.get('name'), 'team': first.get('teamAbbr'), 'event': event,
             'tip': first.get('kickoff'), 'minutes': role.get('minutes'), 'starts': role.get('starts'),
@@ -85,14 +87,19 @@ def text(report):
         moved = f" (opened {l['openedAt']:g})" if isinstance(l['openedAt'], (int, float)) and l['openedAt'] != l['line'] else ''
         out.append(f"  {l['stat']} {l['book']}: {l['line']:g}{moved} o{l['over']} u{l['under']} · last 10 {l['last10']}"
                    + (f" · hold: {l['hold']}" if l['hold'] else ''))
-    if report.get('alternates'):
-        out.append('DraftKings alternate overs (use the line in a ticket leg):')
-        for a in report['alternates']:
-            read = gates.when(a['readAt']).astimezone(gates.EASTERN)
-            out.append(f"  {a['stat']}: " + ' · '.join(f'o{line:g} {odds:+d}' for line, odds in a['rungs'])
-                       + f" (read {read:%-I:%M %p} ET)")
-    else:
-        out.append('DraftKings alternate overs: none stored for this game yet')
+    for book in BOOKS:
+        ladders = [a for a in report.get('alternates') or [] if a.get('book', 'DraftKings') == book]
+        if ladders:
+            out.append(f'{book} alternate overs (use the line in a ticket leg):')
+            for a in ladders:
+                read = gates.when(a['readAt']).astimezone(gates.EASTERN)
+                out.append(f"  {a['stat']}: " + ' · '.join(f'o{line:g} {odds:+d}' for line, odds in a['rungs'])
+                           + f" (read {read:%-I:%M %p} ET)")
+        elif book == 'FanDuel':
+            out.append(f"FanDuel alternate overs: none stored yet; scripts/nba_alt_shop.py --events {report.get('event')} reads them")
+        else:
+            out.append(f'{book} alternate overs: none stored for this game yet')
+    out.append('A ticket with "book": "best" takes whichever book pays more for the whole ticket.')
     out.append('Answer in the role sentence: the minutes trend, who is out and how the line moved.')
     return '\n'.join(out)
 

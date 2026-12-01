@@ -1,3 +1,20 @@
+# December 1 FanDuel NBA alternates and best-book tickets
+
+The owner asked to shop NBA ticket legs ("Whatever you need to do lets get it done") after finding
+Kris Murray over 5.5 rebounds at -182 on FanDuel while our stored DraftKings alternate was -192.
+The captures stay at sixteen reads and keep reading DraftKings alternates only. FanDuel alternates
+are read on demand: `scripts/nba_alt_shop.py --events A,B` (or `--players "Name,Name"`), under the
+run lock, before building an NBA ticket. It makes at most four free reads at the same 5.2-second
+pace, asked by event with the SharpAPI ids each capture now saves in `alt-coverage.json`
+(`sharpEvents`). It stores rungs in `data/nba-capture/alt-quotes` under the same checks: identity,
+-1000 to +200, and the rung must sit on that book's main-line ladder. Then it commits only that
+folder. `--book draftkings` reads a game the captures have not reached; `--stats` narrows the
+markets. A read that stops early drops its last event-and-market group, so a half-read ladder never
+becomes the newest one. `stored_ticket.py` prices NBA legs at either book. `"book": "best"`
+builds the ticket at each book through every gate and keeps the higher combined price; a tie stays
+at DraftKings and a ticket stays at one book. `pick_check` lists both books' rungs. The NBA fun
+ledger and grader take FanDuel tickets under the FanDuel rules on file
+(`nba_prop_settlement.FANDUEL_RULES`).
 # December 1 Monday market receipt
 
 The owner approved a weekly post showing whether the market agreed with us. From Monday Dec 7, `close_receipt.post`
