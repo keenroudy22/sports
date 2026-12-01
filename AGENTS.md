@@ -1,3 +1,12 @@
+# December 1 smarter straights: the market's move counts
+
+The owner: "some of the best bets weve taken today have turned for the worst in odds.. dont love that" and "lets
+be smarter about straights then." `nba_reviewed_props.offer_from` now refuses an NBA side that the market has
+turned against since it opened: a full point against the side, or four points of its no-vig chance at the same line,
+measured from the first stored main quote for that player, stat and book (`opening_quote`, `moved_against`). The
+desk's NBA straights wait for the 11:30 AM official injury report (a one-week test from Dec 2). Points overs need a
+role change, and the card balances overs and unders. Judge the test with `closing_line.py --days 7`.
+
 # December 1 Climb page
 
 The owner said the Climb page "looks off. Looks negative." It now tells the story first. The top is the road from

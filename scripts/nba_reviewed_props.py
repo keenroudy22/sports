@@ -355,6 +355,64 @@ def proposal(row, game, review, now, chef=False):
     return play
 
 
+# Owner, Dec 1: "some of the best bets weve taken today have turned for the worst in odds.. dont love that."
+# A side the market has already turned against is a pass: the late price is the better forecast (a season of
+# stored NBA prices: sides that moved five points against us lost money). Measured from the first stored main
+# quote for the same player, stat and book to the number being admitted.
+MOVE_LINE = 1.0          # a full point against the side
+MOVE_CHANCE = 4.0        # or, at the same line, four points of the side's no-vig chance
+
+
+def opening_quote(row, root=nba_capture.STORE):
+    """The first stored main quote for this player, stat and book, from the capture days before the game."""
+    import boxscores as _b
+    event, athlete = str(row.get('eventId')).removeprefix('NBA-'), str(row.get('athleteId'))
+    try:
+        tip = _b.instant(row['kickoff']).date()
+    except (KeyError, TypeError, ValueError):
+        return None
+    days = {(tip - timedelta(days=d)).isoformat() for d in range(3)}
+    first = None
+    for path in sorted((Path(root) / 'player-quotes').glob('nba-*.jsonl')):
+        if path.stem[-10:] not in days:
+            continue
+        for line in path.read_text(encoding='utf-8').splitlines():
+            if f'"{athlete}"' not in line:
+                continue
+            try:
+                q = json.loads(line)
+            except ValueError:
+                continue
+            if (q.get('kind') == 'main' and str(q.get('eventId')).removeprefix('NBA-') == event
+                    and str(q.get('athleteId')) == athlete and q.get('stat') == row.get('stat')
+                    and q.get('book') == row.get('book') and isinstance(q.get('line'), (int, float))
+                    and all(isinstance(q.get(k), (int, float)) for k in ('over', 'under'))
+                    and (first is None or q['retrievedAt'] < first['retrievedAt'])):
+                first = q
+    return first
+
+
+def moved_against(row, side, root=nba_capture.STORE):
+    """The refusal text when the market has turned against ``side`` since it opened, else None."""
+    import closing_line
+    first = opening_quote(row, root)
+    if not first:
+        return None
+    mine, other = (first['over'], first['under']) if side == 'over' else (first['under'], first['over'])
+    move = closing_line.compare(side, first['line'], mine, other, {'line': row['line'], 'over': row['over'], 'under': row['under']})
+    if not move:
+        return None
+    opened = f"{first['book']} {side} {first['line']:g} {int(mine):+d}"
+    now_ = f"{side} {row['line']:g} {int(row[side]):+d}"
+    if move['kind'] == 'line' and move['beat'] is False and move['lineMove'] >= MOVE_LINE:
+        return (f'The market has moved against this side since it opened: {opened} is now {now_}. '
+                'Pass, or pick a side the market has not turned on')
+    if move['kind'] == 'price' and move['movePoints'] <= -MOVE_CHANCE:
+        return (f"The market has moved against this side since it opened: {opened} is now {now_} "
+                f"({-move['movePoints']:g} points less likely). Pass, or pick a side the market has not turned on")
+    return None
+
+
 def offer_from(spec, now, root=nba_capture.STORE):
     """Build exact terms from a short spec: eventId, athleteId, stat, direction and a review.
 
@@ -385,6 +443,9 @@ def offer_from(spec, now, root=nba_capture.STORE):
         raise ValueError(f'{line_shop.describe(beat, side)} beats {line_shop.describe(row, side)}. '
                          f'Use book "{beat["book"]}" and line {beat["line"]:g} (rewrite the reason for that number), '
                          'or pick another play')
+    turned = moved_against(row, side, root)
+    if turned:
+        raise ValueError(turned)
     named = set(re.findall(r'\b\d+\.5\b', (spec.get('review') or {}).get('why') or ''))
     if named and f"{row['line']:g}" not in named and any(f"{r['line']:g}" in named for r in offers):
         raise ValueError(f'The best number is {line_shop.describe(row, side)} but the reason names another line; '

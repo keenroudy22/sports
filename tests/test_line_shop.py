@@ -120,6 +120,45 @@ class NBASpec(unittest.TestCase):
         self.assertFalse(n.audit_original(dict(published, book='BetMGM')))
 
 
+class MarketTurned(NBASpec):
+    """Owner, Dec 1: "some of the best bets weve taken today have turned for the worst in odds.. dont love that."
+    A side the market has already turned against since it opened is refused at admission."""
+
+    def opened(self, book, line, over, under, hours=10):
+        kickoff = self.game['kickoff']
+        for row in self.rows:
+            row['kickoff'] = kickoff
+        at = self.NOW - timedelta(hours=hours)
+        folder = self.root / 'player-quotes'
+        folder.mkdir(exist_ok=True)
+        quote = dict(kind='main', eventId='9', athleteId='7', stat='pts', book=book, line=line, over=over, under=under,
+                     retrievedAt=at.strftime('%Y-%m-%dT%H:%M:%SZ'), kickoff=kickoff)
+        with (folder / f'nba-2027-{at.date().isoformat()}.jsonl').open('a') as handle:
+            handle.write(json.dumps(quote) + '\n')
+
+    def test_a_full_point_against_the_over_is_refused_and_the_under_is_not(self):
+        self.opened('FanDuel', 20.5, -115, -111)            # FanDuel opened 20.5; the over is now 19.5
+        with self.assertRaises(ValueError) as caught:
+            self.build(self.spec)
+        self.assertIn('moved against this side since it opened: FanDuel over 20.5 -115 is now over 19.5 -111', str(caught.exception))
+        self.assertEqual(self.build(dict(self.spec, direction='under'))['line'], 20.5, 'the move favored the under')
+
+    def test_a_price_slide_of_four_points_is_refused_but_a_small_one_is_not(self):
+        self.opened('FanDuel', 19.5, -140, 110)
+        with self.assertRaises(ValueError) as caught:
+            self.build(self.spec)
+        self.assertIn('less likely', str(caught.exception))
+
+    def test_a_small_slide_and_a_move_our_way_pass(self):
+        self.opened('FanDuel', 19.5, -120, -105)             # about three points: allowed
+        self.assertEqual(self.build(self.spec)['line'], 19.5)
+
+    def test_the_first_quote_of_the_day_is_the_opener(self):
+        self.opened('FanDuel', 18.5, -110, -118, hours=12)   # opened lower: the over's number went up, our way
+        self.opened('FanDuel', 20.5, -115, -111, hours=5)    # a later move is not the opener
+        self.assertEqual(self.build(self.spec)['line'], 19.5)
+
+
 class FootballShop(unittest.TestCase):
     def ctx(self, dk, fd):
         from types import SimpleNamespace
