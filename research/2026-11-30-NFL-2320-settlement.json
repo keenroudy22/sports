@@ -1,0 +1,314 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-01T04:20:20Z",
+  "targetWeek": 13,
+  "summary": "Research update for Nov 30: Settled 1: Tommy Tremble UNDER 2.5 receptions win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "TE",
+      "athleteId": "4372780",
+      "market": "rec",
+      "line": 2.5,
+      "direction": "under",
+      "gameIds": [
+        "NFL-401873094"
+      ],
+      "book": "DraftKings",
+      "odds": -138,
+      "projection": 2.3,
+      "edge": "Price-checked chance 50.4% against the exact two-sided price; 58.0% needed at -138: -7.6 percentage points.",
+      "cutoff": "UNDER 2.5 at -138 or better; off the card at 2 or lower, or at -139 or worse at 2.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-30T23:35:43Z",
+      "quotedAt": "2026-12-01T00:15:55Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 7:15 PM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-01T01:00:00Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.546,
+        "chance": 0.504,
+        "calibrated": true,
+        "calibration": 0.09,
+        "calibrationN": 3361,
+        "push": 0.0,
+        "breakEven": 0.58,
+        "edgePoints": -7.6,
+        "evPerUnit": -0.131,
+        "snapshotAt": "2026-11-30T23:35:43Z",
+        "probabilitySpec": "00781a91dd029585608477973eb77b0d1e2c1c98921df8af2c110822c937095c",
+        "evaluatedAt": "2026-12-01T00:15:55Z",
+        "fairChance": 0.547,
+        "anchoredChance": 0.504,
+        "gap": -4.3,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Carolina Panthers at Tampa Bay Buccaneers",
+      "title": "Tommy Tremble UNDER 2.5 receptions",
+      "id": "NFL-2026-W12-tremble-under-2-5-rec-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873094",
+        "https://www.espn.com/nfl/player/gamelog/_/id/4372780"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-backstop",
+        "reviewedAt": "2026-12-01T00:15:55Z",
+        "automated": true,
+        "why": "Tremble has 2 or fewer catches in 3 of the last 6 games, and DraftKings has the under at -138 while FanDuel charges -168. I'll take the better number.",
+        "risk": "The worst of those 6 games was 4 catches. A quiet game script or a smaller role puts this short.",
+        "role": "Tommy Tremble played in each of the last 6 games with catches: 1, 4, 4, 1, 1, 4.",
+        "sources": [
+          {
+            "kind": "stats",
+            "url": "https://www.espn.com/nfl/player/gamelog/_/id/4372780",
+            "fact": "Last 6 games, catches: 1, 4, 4, 1, 1, 4.",
+            "checkedAt": "2026-12-01T00:15:55Z"
+          }
+        ],
+        "price": {
+          "book": "DraftKings",
+          "odds": -138,
+          "otherOdds": -168,
+          "fair": 0.5679,
+          "value": -0.012,
+          "kalshiOver": 0.425,
+          "retrievedAt": "2026-11-30T23:50:57Z"
+        },
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "Tremble has 2 or fewer catches in 3 of the last 6 games, and DraftKings has the under at -138 while FanDuel charges -168. I'll take the better number.",
+      "risk": "The worst of those 6 games was 4 catches. A quiet game script or a smaller role puts this short.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Tremble has 2 or fewer catches in 3 of the last 6 games, and DraftKings has the under at -138 while FanDuel charges -168. I'll take the better number.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-01T00:15:55Z"
+          },
+          {
+            "text": "Book says 2.5. I say 2.3.",
+            "numbers": {
+              "projection": 2.3,
+              "line": 2.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-30T23:35:43Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 2.5 receptions.",
+            "numbers": {
+              "values": [
+                1,
+                1,
+                4,
+                4,
+                1
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 2.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-22T18:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "The worst of those 6 games was 4 catches. A quiet game script or a smaller role puts this short.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-01T00:15:55Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Christian Rozeboom (TB) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3909013/christian-rozeboom",
+            "time": "2026-11-30T21:15Z"
+          },
+          {
+            "text": "Tez Johnson (TB) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4608810/tez-johnson",
+            "time": "2026-11-29T00:33Z"
+          },
+          {
+            "text": "Antoine Winfield Jr. (TB) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4034790/antoine-winfield-jr",
+            "time": "2026-11-28T23:45Z"
+          },
+          {
+            "text": "SirVocea Dennis (TB) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429511/sirvocea-dennis",
+            "time": "2026-11-27T20:42Z"
+          },
+          {
+            "text": "Thomas Incoom (CAR) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4714157/thomas-incoom",
+            "time": "2026-11-30T21:17Z"
+          },
+          {
+            "text": "Patrick Jones II (CAR) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4036063/patrick-jones-ii",
+            "time": "2026-11-29T01:34Z"
+          },
+          {
+            "text": "Feleipe Franks (CAR) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4034948/feleipe-franks",
+            "time": "2026-11-29T00:29Z"
+          },
+          {
+            "text": "Bobby Okereke (CAR) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3117253/bobby-okereke",
+            "time": "2026-11-29T00:27Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 2.5,
+                "price": -138,
+                "time": "2026-11-30T23:50:57Z"
+              },
+              "now": {
+                "line": 2.5,
+                "price": -138,
+                "time": "2026-11-30T23:50:57Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 2.5,
+                "price": -168,
+                "time": "2026-11-30T23:50:57Z"
+              },
+              "now": {
+                "line": 2.5,
+                "price": -168,
+                "time": "2026-11-30T23:50:57Z"
+              }
+            }
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 2.5,
+            "price": -138,
+            "time": "2026-12-01T00:15:55Z"
+          }
+        },
+        "ours": {
+          "projection": 2.3,
+          "line": 2.5,
+          "market": "rec",
+          "text": "Tremble has 2 or fewer catches in 3 of the last 6 games, and DraftKings has the under at -138 while FanDuel charges -168. I'll take the better number.",
+          "snapshotAt": "2026-11-30T23:35:43Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "stats",
+            "url": "https://www.espn.com/nfl/player/gamelog/_/id/4372780",
+            "time": "2026-12-01T00:15:55Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3909013/christian-rozeboom",
+            "time": "2026-11-30T21:15Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4608810/tez-johnson",
+            "time": "2026-11-29T00:33Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4034790/antoine-winfield-jr",
+            "time": "2026-11-28T23:45Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429511/sirvocea-dennis",
+            "time": "2026-11-27T20:42Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4714157/thomas-incoom",
+            "time": "2026-11-30T21:17Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4036063/patrick-jones-ii",
+            "time": "2026-11-29T01:34Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4034948/feleipe-franks",
+            "time": "2026-11-29T00:29Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3117253/bobby-okereke",
+            "time": "2026-11-29T00:27Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873094",
+            "time": "2026-12-01T00:15:55Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-01T00:16:31Z",
+      "result": "win",
+      "actual": "Tommy Tremble: 1 receptions",
+      "settledAt": "2026-12-01T04:20:20Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873094",
+      "actualValue": 1,
+      "settlementStats": {
+        "rec": 1,
+        "recYds": 5,
+        "tgt": 2
+      },
+      "units": 0.725
+    }
+  ]
+}
