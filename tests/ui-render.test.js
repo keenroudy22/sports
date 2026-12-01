@@ -185,8 +185,8 @@ test('game prop tables become scan cards on phones without losing exact stat lin
   assert.match(footballSource, /PRIMARY_POSITION_PROJ/);
 });
 
-test('navigation is five destinations: Today, Results, Climb, Players, Join', () => {
-  assert.match(source, /const TABS = \[\['today', 'Today'\], \['record', 'Results'\], \['climb', 'Climb'\], \['players', 'Players'\], \['join', 'Join'\]\];/);
+test('navigation is six destinations: Today, Games, Players, Results, Climb, Join', () => {
+  assert.match(source, /const TABS = \[\['today', 'Today'\], \['games', 'Games'\], \['players', 'Players'\], \['record', 'Results'\], \['climb', 'Climb'\], \['join', 'Join'\]\];/);
   assert.match(source, /const tabHref = key => key === 'players' \? propsHref\(state\.league\) : `#\$\{key\}`;/);
   assert.doesNotMatch(source, /class="today-tools"/, 'Today no longer repeats a research shortcut row');
   assert.match(source, /class="research-quick"/);

@@ -631,7 +631,7 @@
     return null;
   };
   /* Five destinations (owner, Nov 30): Today, Results, Climb, Players, Join. Games and matchups open from Today. */
-  const TAB_OF = { today: 'today', pick: 'today', games: 'today', game: 'today', team: 'today', research: 'players', player: 'players',
+  const TAB_OF = { today: 'today', pick: 'today', games: 'games', game: 'games', team: 'games', research: 'players', player: 'players',
     'first-quarter': 'players', record: 'record', vegas: 'record', climb: 'climb', join: 'join', more: 'join', ticket: 'join', bonuses: 'join' };
   MORE_PAGES.forEach(p => { TAB_OF[p] = 'join'; });
   TAB_OF.lab = 'record';
@@ -785,7 +785,7 @@
     check: '<path d="M5 12l5 5 9-10"/>',
   };
   const svg = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
-  const TABS = [['today', 'Today'], ['record', 'Results'], ['climb', 'Climb'], ['players', 'Players'], ['join', 'Join']];
+  const TABS = [['today', 'Today'], ['games', 'Games'], ['players', 'Players'], ['record', 'Results'], ['climb', 'Climb'], ['join', 'Join']];
   const head = (eyebrow, title, sub = '', back = '') => `${back}<div class="page-head">${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}<h1>${esc(title)}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
   const section = (title, body, link = '', note = '') => `<section class="section"><div class="section-head"><h2>${esc(title)}</h2>${link}</div>${note ? `<p class="section-note">${note}</p>` : ''}${body}</section>`;
   const empty = (title, text, icon = 'clock') => `<div class="empty">${svg(icon, 34)}<div><h3>${esc(title)}</h3><p>${text}</p></div></div>`;
@@ -2192,7 +2192,7 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-9804b60176cc';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ef609032d740';
-  const GAMES_ASSET = 'app-games.js?v=sha256-89d558873ea9';
+  const GAMES_ASSET = 'app-games.js?v=sha256-d756322867f4';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-16610220fb7a';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
   const RESEARCH_CSS = 'research.css?v=sha256-ca7bb23525a8';

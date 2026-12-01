@@ -92,6 +92,14 @@ def winner(forecast, actual):
     return 'W' if (forecast > 0) == (actual > 0) else 'L'
 
 
+def upset(forecast, close, actual):
+    """The winner record of only the games where the forecast picked the team the closing line had as the underdog
+    (owner, Dec 1: game leans with an honest record beside each one). None when the two agree or a side is missing."""
+    if forecast is None or close is None or forecast == 0 or close == 0 or (forecast > 0) == (close > 0):
+        return None
+    return winner(forecast, actual)
+
+
 def grade(game, margin, total, sd=None, home_prob=None):
     """Grade one forecast (home margin and total) against the close and the result."""
     lines = features.market_lines(game)     # a price stored as a line reads as no line
@@ -105,6 +113,7 @@ def grade(game, margin, total, sd=None, home_prob=None):
            'closeMargin': close_margin, 'closeTotal': close_total,
            'actualMargin': actual_margin, 'actualTotal': actual_total,
            'winner': winner(margin, actual_margin),
+           'upset': upset(margin, close_margin, actual_margin),
            'side': against(margin, close_margin, actual_margin),
            'ou': against(total, close_total, actual_total)}
     for key, value, line, actual in (('Margin', margin, close_margin, actual_margin),
@@ -137,7 +146,7 @@ def summarize(rows):
 
     priced = [r for r in rows if r['closeMargin'] is not None and r['margin'] is not None]
     totals = [r for r in rows if r['closeTotal'] is not None and r['total'] is not None]
-    out = {'games': len(rows), 'winner': record('winner'), 'side': record('side'), 'ou': record('ou'),
+    out = {'games': len(rows), 'winner': record('winner'), 'upset': record('upset'), 'side': record('side'), 'ou': record('ou'),
            'marginMiss': mean(abs(r['margin'] - r['actualMargin']) for r in priced),
            'closeMarginMiss': mean(abs(r['closeMargin'] - r['actualMargin']) for r in priced),
            'totalMiss': mean(abs(r['total'] - r['actualTotal']) for r in totals),

@@ -39,6 +39,15 @@ class GradingTests(unittest.TestCase):
         self.assertEqual(sb.grade(game(home_points=20, away_points=20), margin=1.0, total=44.0)['winner'], 'P')
         self.assertIsNone(sb.grade(game(), margin=0.0, total=44.0)['winner'], 'an even forecast picks no winner')
 
+    def test_an_upset_call_is_a_winner_pick_against_the_closing_favorite(self):
+        # Home closed a 3-point favorite and won 27-20.
+        self.assertIsNone(sb.grade(game(), margin=1.0, total=44.0)['upset'], 'picking the favorite is no upset call')
+        self.assertEqual(sb.grade(game(), margin=-2.0, total=44.0)['upset'], 'L')
+        self.assertEqual(sb.grade(game(home_points=17), margin=-2.0, total=44.0)['upset'], 'W')
+        self.assertIsNone(sb.grade(game(spread=0.0), margin=-2.0, total=44.0)['upset'], "a pick'em has no underdog")
+        rows = [sb.row_for(game(week=1), 'v2.0', None, sb.grade(game(week=1), m, 44.0)) for m in (5, -2)]
+        self.assertEqual(sb.group(rows)[0]['summary']['upset'], [0, 1, 0])
+
     def test_closer_than_the_close_and_market_movement_toward_the_model(self):
         row = sb.grade(game(), margin=6.0, total=46.0)
         self.assertTrue(row['closerMargin'])                   # 1 point off vs 4

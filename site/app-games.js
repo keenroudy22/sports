@@ -7,7 +7,7 @@
   const { C, L, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME, teamDirectory,
     maybe, get, indexGames, withLive, defenseRows, projCard, teamMark, headshot, whenShort, dayLabel,
     bookLabel, ago, oddsText, isNum, inLeague, setLeague, liveStamp, liveFor, LIVE, favSpread, quoteAge,
-    ticket, ticketButton, etDay, lineData, niceTitle, favoritePath, pctText, modelRecord } = ctx;
+    ticket, ticketButton, etDay, lineData, niceTitle, favoritePath, pctText, modelRecord, allPicks } = ctx;
   const views = {};
   /* Navigator, "why" and badge styles arrive with this bundle, so the first-load shell stays inside its budget. */
   const GAMES_CSS = ".kt-worth-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, 1fr); gap: 10px; margin: 10px 0 6px; padding-bottom: 6px; }\n.kt-worth-card { display: grid; gap: 4px; align-content: start; padding: 10px 12px; background: var(--felt); border: 1px solid var(--line); border-radius: var(--radius); color: var(--chalk); min-width: 0; }\n.kt-worth-card:hover { text-decoration: none; border-color: var(--line-strong); }\n.kt-worth-card .wc-t { font: 700 15px/1.1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.kt-worth-card b { font: 500 14px/1.3 var(--font-body); color: var(--kookd); }\n.kt-worth-card small { font-size: 13px; color: var(--dim); }\n"
@@ -46,8 +46,7 @@
   if (typeof document !== 'undefined' && document.head && document.createElement && !(document.getElementById && document.getElementById('kr-games-css'))) {
     const style = document.createElement('style'); style.id = 'kr-games-css'; style.textContent = GAMES_CSS; document.head.appendChild(style);
   }
-  /* ---------- the college slate navigator (owner, Oct 7, item 30): research grouping, never a play ---------- */
-  const WINDOW_WORD = { noon: 'Noon', afternoon: '3:30', night: 'Night' };
+  /* ---------- game cards for finals and the team page ---------- */
   const navCard = (g, opts = {}) => {
     if (g.cbbSource) return cbbGameCard(g.cbbSource);
     if (g.nbaSource) return nbaGameCard(g.nbaSource);
@@ -60,19 +59,7 @@
     const checked = market.retrievedAt ? `<p class="small ${currentPrice ? 'muted' : 'caution'}">${currentPrice ? '' : 'Reference price · '}${esc(bookLabel(market.book) || 'Book')} · checked ${esc(ago(market.retrievedAt))}</p>` : '';
     return projCard(g, { ...opts, badge, extra: checked + modelAge + (extra ? `<details class="more-box"><summary>Matchup notes</summary>${extra}</details>` : '') });
   };
-  const projectionCards = (games, render, label, limit = 6) => {
-    const first = games.slice(0, limit).map(g => render(g)).join('');
-    const rest = games.slice(limit);
-    return `<div class="projs">${first}</div>${rest.length ? `<details class="more-box"><summary>All ${games.length} ${esc(label)} games</summary><div class="projs">${rest.map(g => render(g)).join('')}</div></details>` : ''}`;
-  };
-  const byBettable = (a, b) => (Number(b.bettable) || 0) - (Number(a.bettable) || 0) || String(a.kickoff).localeCompare(String(b.kickoff)) || String(a.id).localeCompare(String(b.id));
-  const worthStrip = list => {
-    const top = list.filter(g => g.league === 'CFB' && !g.completed).slice().sort(byBettable).slice(0, 6);
-    if (!top.length) return '';
-    return `<section class="section" style="margin:8px 0 18px" aria-labelledby="worth-h"><div class="section-head"><h2 id="worth-h" style="white-space:nowrap">Worth your time</h2><span class="kt-kind">Research · the one thing to check</span></div>
-      <div class="chip-scroll"><div class="kt-worth-strip">${top.map(g => `<a class="kt-worth-card" href="#game/${esc(g.id)}"><span class="wc-t">${esc(g.away.abbr)} at ${esc(g.home.abbr)}</span><b>${esc(g.look || g.plainGap || 'Take a look')}</b><small>${esc([C.TIER_WORD[g.tier], whenShort(g.kickoff).split(', ').pop(), !(g.bettableParts || {}).official ? 'Research lean · not a bet' : ''].filter(Boolean).join(' · '))}</small></a>`).join('')}</div></div></section>`;
-  };
-  const gameTabs = tab => `<div class="chip-scroll">${segLinks([['#games', 'Upcoming', 'upcoming'], ['#games/favorites', 'Favorite lines', 'favorites'], ['#games/live', 'Live & scores', 'live'], ['#games/final', 'Finals', 'final'], ['#first-quarter', '1Q Player Stats', 'first-quarter']], tab)}</div>`;
+  const gameTabs = tab => `<div class="chip-scroll">${segLinks([['#games', ['ALL', 'NFL', 'CFB', 'NBA', 'CBB'].includes(state.league) ? 'Board' : 'Upcoming', 'upcoming'], ['#games/favorites', 'Favorite lines', 'favorites'], ['#games/live', 'Live & scores', 'live'], ['#games/final', 'Finals', 'final'], ['#first-quarter', '1Q Player Stats', 'first-quarter']], tab)}</div>`;
   const teamSearch = () => `<div class="grow"><label class="sr" for="gq">Find a team</label><input id="gq" class="search" type="search" placeholder="Find a team" value="${esc(state.games.q || '')}" data-input="gq" autocomplete="off" maxlength="80"></div>`;
   const projectionWindow = (rows, newest = false) => {
     const q=String(state.games.q || '').trim().toLowerCase();
@@ -492,6 +479,239 @@
       <div class="chip-scroll">${segLinks(sportNav, selected)}</div>${sections.join('')}`;
   };
 
+  /* ---------- Game Board (owner, Dec 1: "game projections with leans, highlighted favorites... fun, easy to read data
+     for gamblers"). One card per game: Kook'n's projected score and winner pick, Vegas's fair chance, the spread, total
+     and moneyline with our lean beside each, upset alerts, our posted plays and who is out. Every read carries its real
+     record (football: this season before kickoff; basketball: replayed seasons). Leans are research, never a play. ---------- */
+  const BOARD_CSS = `
+    .gb-score { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin:8px 0 6px; }
+    @media (min-width:640px) { .gb-score { grid-template-columns:repeat(4, minmax(0,170px)); } }
+    .gb-stat { display:grid; gap:1px; min-width:0; padding:8px 11px; border:1px solid var(--line); border-radius:12px; background:var(--felt); }
+    .gb-stat small { color:var(--dim); font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+    .gb-stat b { font:700 22px/1.05 var(--font-display); }
+    .gb-stat i { font-style:normal; color:var(--dim); font-size:12px; }
+    .gb-stat.good { border-color:var(--line-strong); background:var(--kookd-soft); }
+    .gb-stat.good b { color:var(--kookd); }
+    .gb-note { margin:2px 0 12px; color:var(--dim); font-size:13px; }
+    .gb-spot { display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; margin:4px 0 10px; }
+    .gb-spot a { flex:0 0 auto; display:grid; gap:2px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--felt); color:var(--chalk); font-size:13px; }
+    .gb-spot a b { font:700 15px/1.1 var(--font-display); letter-spacing:.03em; }
+    .gb-spot a.up { border-color:rgba(242,65,78,.55); } .gb-spot a.on { border-color:var(--kookd); }
+    .gb-spot a:hover { text-decoration:none; background:var(--felt-high); }
+    .gb-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+    .gb-card { position:relative; display:grid; gap:10px; min-width:0; padding:12px 13px 11px; border:1px solid var(--line); border-radius:16px;
+      background:linear-gradient(160deg, rgba(27,59,39,.9), rgba(9,24,17,.98)); }
+    .gb-card.is-up { border-color:rgba(242,65,78,.5); }
+    .gb-card.is-on { border-color:var(--kookd); box-shadow:0 0 0 1px rgba(32,199,116,.25) inset; }
+    .gb-top { display:flex; justify-content:space-between; gap:8px; align-items:center; color:var(--dim); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+    .gb-top:hover { text-decoration:none; color:var(--chalk); }
+    .gb-flags { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .gb-flag { padding:3px 8px; border-radius:999px; font:700 12px/1.2 var(--font-display); letter-spacing:.06em; }
+    .gb-flag.up { background:var(--burnt); color:var(--burnt-ink); } .gb-flag.on { background:var(--kookd); color:var(--kookd-ink); }
+    .gb-teams { display:grid; gap:6px; }
+    .gb-team { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; padding:6px 8px; border-radius:12px; border:1px solid transparent; }
+    .gb-team.pick { border-color:var(--line-strong); background:var(--kookd-soft); }
+    .gb-name { display:grid; gap:1px; min-width:0; }
+    .gb-name b { font:700 19px/1.1 var(--font-display); letter-spacing:.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .gb-name small { color:var(--dim); font-size:12px; }
+    .gb-pts { font:700 30px/1 var(--font-display); font-variant-numeric:tabular-nums; color:var(--dim); }
+    .gb-team.pick .gb-pts { color:var(--chalk); }
+    .gb-badge { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:6px; background:var(--kookd); color:var(--kookd-ink); font:700 11px/1.4 var(--font-display); letter-spacing:.08em; vertical-align:2px; }
+    .gb-meter { display:grid; gap:4px; }
+    .gb-bar { display:flex; height:8px; border-radius:99px; overflow:hidden; background:var(--line); }
+    .gb-bar span { display:block; height:100%; background:#3D5447; } .gb-bar span.pick { background:var(--kookd); }
+    .gb-meter p { display:flex; justify-content:space-between; gap:8px; margin:0; font-size:12px; color:var(--dim); }
+    .gb-meter p b { color:var(--chalk); }
+    .gb-lines { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+    .gb-line { display:grid; gap:2px; align-content:start; min-width:0; padding:7px 8px; border:1px solid var(--line); border-radius:11px; background:rgba(7,18,13,.55); }
+    .gb-line small { color:var(--dim); font-size:11px; letter-spacing:.07em; text-transform:uppercase; }
+    .gb-line b { font:700 17px/1.15 var(--font-display); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .gb-line span { color:var(--dim); font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
+    .gb-lean { justify-self:start; margin-top:3px; padding:2px 7px; border:1px solid var(--chalk); border-radius:999px; font:700 12px/1.3 var(--font-display); letter-spacing:.04em; }
+    .gb-lean.none { border-color:var(--line); color:var(--dim); font-weight:500; }
+    .gb-list { margin:0; font-size:13px; line-height:1.4; }
+    .gb-list b { font-weight:700; }
+    .gb-on { color:var(--kookd); } .gb-out b { color:var(--burnt-text); } .gb-move, .gb-foot { color:var(--dim); }
+    .gb-foot { display:flex; justify-content:space-between; gap:8px; font-size:12px; }
+    @media (max-width:380px) { .gb-lines { grid-template-columns:repeat(2, minmax(0,1fr)); } .gb-line.ml { grid-column:1 / -1; } }
+  `;
+  if (typeof document !== 'undefined' && document.head && document.createElement && !(document.getElementById && document.getElementById('kr-board-css'))) {
+    const style = document.createElement('style'); style.id = 'kr-board-css'; style.textContent = BOARD_CSS; document.head.appendChild(style);
+  }
+  const BOARD_ORDER = ['NFL', 'NBA', 'CFB', 'CBB'];
+  const BOARD_NAME = { NFL: 'NFL', NBA: 'NBA', CFB: 'College football', CBB: 'College hoops' };
+  const fairHome = (home, away) => {
+    const imp = o => o > 0 ? 100 / (o + 100) : -o / (-o + 100);
+    if (![home, away].every(o => isNum(o) && Math.abs(o) >= 100)) return null;
+    const h = imp(home), a = imp(away);
+    return h / (h + a);
+  };
+  const boardTeam = (t = {}, record = null) => ({ ...t, abbr: t.abbr || t.abbreviation, short: t.shortName || t.name || t.abbreviation, record });
+  const winLoss = s => s && isNum(s.wins) && isNum(s.losses) && s.wins + s.losses > 0 ? `${s.wins}–${s.losses}` : null;
+  const marginOf = p => isNum(p.margin) ? p.margin : isNum(p.home) && isNum(p.away) ? Math.round((p.home - p.away) * 10) / 10 : null;
+  const chanceOf = x => typeof x === 'number' && x >= 0 && x <= 1 ? x : null;
+  /* A lean or a Vegas chance needs a line checked within four hours, before the start (the research freshness rule). */
+  const LEAN_AGE = 4 * 3600000;
+  const current = (q, kickoff, now = Date.now()) => Boolean(q && q.at && now - Date.parse(q.at) <= LEAN_AGE && now - Date.parse(q.at) >= -60000 && Date.parse(kickoff) > now);
+  /* Every league's game in one shape: projected score, the book's spread (home line), total and moneyline. */
+  const boardGame = g => {
+    if (g.nbaSource) {
+      const s = g.nbaSource, p = s.projection, sq = s.spreadQuote, tq = s.totalQuote, mq = s.moneylineQuote, f = s.firstQuote || {};
+      if (!p) return null;
+      return { id: s.id, league: 'NBA', kickoff: s.kickoff, home: boardTeam(s.teams.home), away: boardTeam(s.teams.away),
+        proj: { home: p.home, away: p.away, margin: marginOf(p), total: p.total, winProb: chanceOf(p.winProb) },
+        spread: sq && isNum(sq.homeLine) ? { home: sq.homeLine, homeOdds: sq.home, awayOdds: sq.away, book: sq.book, at: sq.retrievedAt, first: f.homeLine } : null,
+        total: tq ? { line: tq.line, over: tq.over, under: tq.under, book: tq.book, at: tq.retrievedAt, first: f.total } : null,
+        ml: mq ? { home: mq.home, away: mq.away, book: mq.book, at: mq.retrievedAt } : null, firstAt: f.retrievedAt,
+        out: s.out || {}, homeId: String(s.teams.home.id), awayId: String(s.teams.away.id) };
+    }
+    if (g.cbbSource) {
+      const s = g.cbbSource, p = s.projection, q = freshCbbSpread(s), t = s.firstTotal, st = s.stats || {};
+      if (!p) return null;
+      return { id: s.id, league: 'CBB', kickoff: s.kickoff,
+        home: boardTeam(s.teams.home, winLoss(st.home?.current)), away: boardTeam(s.teams.away, winLoss(st.away?.current)),
+        proj: { home: p.home, away: p.away, margin: marginOf(p), total: p.total, winProb: chanceOf(p.winProb) },
+        spread: q && isNum(q.homeLine) ? { home: q.homeLine, homeOdds: q.homeOdds, awayOdds: q.awayOdds, book: q.book, at: q.observedAt } : null,
+        total: t && isNum(t.line) ? { line: t.line, book: t.book, at: t.capturedAt, opened: true } : null, ml: null };
+    }
+    const v = g.v2, m = g.market || {};
+    if (!v || marginOf(v) == null) return null;
+    return { id: g.id, league: g.league, kickoff: g.kickoff, live: g.state === 'in', home: boardTeam(g.home), away: boardTeam(g.away),
+      proj: { home: v.home, away: v.away, margin: marginOf(v), total: v.total, winProb: chanceOf(v.winProb) },
+      spread: isNum(m.spread) ? { home: m.spread, book: m.displayBook || m.book, at: m.retrievedAt, first: isNum(m.spreadOpen) && m.spreadOpen !== m.spread ? m.spreadOpen : null } : null,
+      total: isNum(m.total) ? { line: m.total, over: m.overOdds, under: m.underOdds, book: m.displayBook || m.book, at: m.retrievedAt, first: isNum(m.totalOpen) && m.totalOpen !== m.total ? m.totalOpen : null } : null,
+      ml: isNum(m.homeML) && isNum(m.awayML) ? { home: m.homeML, away: m.awayML, book: m.displayBook || m.book, at: m.retrievedAt } : null, opened: true };
+  };
+  /* The reads. The winner pick is the side of the projected margin; an upset call is a pick against the market's
+     favorite (fair moneyline, or the spread when there is no moneyline). Leans need a point of daylight on the spread
+     and a point and a half on the total; smaller gaps say "close to Vegas". */
+  const boardReads = (b, now = Date.now()) => {
+    const p = b.proj, sp = current(b.spread, b.kickoff, now) ? b.spread : null, tt = current(b.total, b.kickoff, now) ? b.total : null;
+    const pick = isNum(p.margin) && p.margin !== 0 ? (p.margin > 0 ? 'home' : 'away') : null;
+    const chance = pick && isNum(p.winProb) ? (pick === 'home' ? p.winProb : 1 - p.winProb) : null;
+    const vegasHome = current(b.ml, b.kickoff, now) ? fairHome(b.ml.home, b.ml.away) : null;
+    const vegasFav = vegasHome != null && Math.abs(vegasHome - .5) > .001 ? (vegasHome > .5 ? 'home' : 'away')
+      : sp && sp.home ? (sp.home < 0 ? 'home' : 'away') : null;
+    const spreadDiff = sp && isNum(p.margin) ? p.margin + sp.home : null;
+    const totalDiff = tt && isNum(p.total) ? p.total - tt.line : null;
+    return { pick, chance, vegasHome, vegasFav, upset: Boolean(pick && vegasFav && pick !== vegasFav),
+      spreadLean: spreadDiff != null && Math.abs(spreadDiff) >= 1 ? (spreadDiff > 0 ? 'home' : 'away') : null,
+      totalLean: totalDiff != null && Math.abs(totalDiff) >= 1.5 ? (totalDiff > 0 ? 'over' : 'under') : null };
+  };
+  /* The measured record behind each read, by league: [won, lost]. */
+  const boardRecords = (league, { today, nba, cbb }) => {
+    const pair = r => Array.isArray(r) && r.length >= 2 && isNum(r[0]) && isNum(r[1]) && r[0] + r[1] > 0 ? [r[0], r[1]] : null;
+    if (['NFL', 'CFB'].includes(league)) {
+      const live = (today?.model?.live || []).filter(r => r.league === league && r.summary);
+      const season = Math.max(...live.map(r => Number(r.season) || 0));
+      const cur = live.filter(r => Number(r.season) === season).sort((a, b) => String(b.model).localeCompare(String(a.model), 'en', { numeric: true }))[0];
+      if (!cur) return null;
+      const s = cur.summary;
+      return { basis: 'this season, posted before kickoff', winner: pair(s.winner), upset: pair(s.upset), side: pair(s.side), total: pair(s.ou) };
+    }
+    const check = (league === 'NBA' ? nba : cbb)?.modelCheck;
+    if (!check) return null;
+    const seasons = check.seasons || [];
+    return { basis: `replayed over ${seasons.length > 1 ? `the ${seasons[0]}–${String(seasons.at(-1)).slice(-2)} seasons` : `the ${seasons[0]} season`}`,
+      winner: pair(check.winner), upset: pair(check.upset), side: pair(check.side), total: pair(check.total) };
+  };
+  const pctOf = r => r ? Math.round(100 * r[0] / (r[0] + r[1])) : null;
+  const countOf = r => r ? `${r[0].toLocaleString('en-US')}–${r[1].toLocaleString('en-US')}` : '';
+  const boardScore = (league, rec) => {
+    if (!rec) return '';
+    const tile = (label, r, good = false) => r ? `<span class="gb-stat${good ? ' good' : ''}"><small>${esc(label)}</small><b>${pctOf(r)}%</b><i>${esc(countOf(r))}</i></span>` : '';
+    return `<div class="gb-score" aria-label="${esc(BOARD_NAME[league])} record">${tile('Winner picks', rec.winner, true)}${tile('Upset alerts', rec.upset)}${tile('Spread leans', rec.side)}${tile('Total leans', rec.total)}</div>
+      <p class="gb-note">Our ${esc(BOARD_NAME[league])} reads, ${esc(rec.basis)}. Winner picks are the strong one. Leans (our number vs. Vegas) land about half the time, so treat them as tiebreakers. Research, not bets.</p>`;
+  };
+  /* Posted plays and ticket legs by game, so a card can say "on the card". */
+  const postedByGame = picks => {
+    const out = new Map();
+    const add = (id, text) => { if (!id) return; if (!out.has(id)) out.set(id, []); out.get(id).push(text); };
+    (picks || []).forEach(p => {
+      if (!p || p.community || p.status === 'withdrawn') return;
+      if (Array.isArray(p.legs) && p.legs.length) {
+        const word = /daily double/i.test(p.title || '') ? 'Daily Double' : /lotto/i.test(p.title || '') ? 'lotto' : 'parlay';
+        p.legs.forEach(l => add(l.gameId, `${niceTitle(l.title || '')} (${word})`));
+      } else (p.gameIds || [p.gameId]).forEach(id => add(id, niceTitle(p.displayTitle || p.title || '')));
+    });
+    return out;
+  };
+  const sideName = (b, side) => b[side].abbr || b[side].short;
+  const boardCard = (b, posted) => {
+    const r = boardReads(b), p = b.proj, H = sideName(b, 'home'), A = sideName(b, 'away');
+    const on = posted.get(b.id) || [];
+    const time = whenShort(b.kickoff).split(', ').pop();
+    const pts = n => isNum(n) ? Math.round(n) : '–';
+    const outFor = side => { const list = (b.out || {})[side === 'home' ? b.homeId : b.awayId] || []; return list; };
+    const team = side => {
+      const t = b[side], pick = r.pick === side;
+      const meta = [t.abbr, t.record].filter(Boolean).join(' · ');
+      return `<div class="gb-team${pick ? ' pick' : ''}">${teamMark(t, '', b.league)}<span class="gb-name"><b>${esc(t.short)}${pick ? '<span class="gb-badge">PICK</span>' : ''}</b><small>${esc(meta)}${side === 'home' ? ' · home' : ''}</small></span><span class="gb-pts">${pts(p[side])}</span></div>`;
+    };
+    const awayShare = isNum(p.winProb) ? Math.round(100 * (1 - p.winProb)) : null;
+    const meter = awayShare == null ? '' : `<div class="gb-meter"><div class="gb-bar" role="img" aria-label="Kook'n win chance ${esc(A)} ${awayShare}%, ${esc(H)} ${100 - awayShare}%"><span class="${r.pick === 'away' ? 'pick' : ''}" style="width:${awayShare}%"></span><span class="${r.pick === 'home' ? 'pick' : ''}" style="width:${100 - awayShare}%"></span></div>
+      <p><span>Kook'n: <b>${esc(r.pick ? sideName(b, r.pick) : 'even')}${r.chance != null ? ` ${Math.round(100 * r.chance)}%` : ''}</b></span>${r.vegasHome != null ? `<span>Vegas: <b>${esc(sideName(b, r.vegasHome >= .5 ? 'home' : 'away'))} ${Math.round(100 * Math.max(r.vegasHome, 1 - r.vegasHome))}%</b></span>` : r.vegasFav ? `<span>Vegas favorite: <b>${esc(sideName(b, r.vegasFav))}</b></span>` : ''}</p></div>`;
+    const sp = b.spread, tt = b.total, ml = b.ml;
+    const bookSpread = sp ? favSpread(H, A, sp.home) : 'No line';
+    const old = '<em class="gb-lean none">Old line · no lean</em>';
+    const leanSpread = !sp ? '' : !current(sp, b.kickoff) ? old : r.spreadLean ? `<em class="gb-lean">Lean ${esc(C.spreadText(sideName(b, r.spreadLean), r.spreadLean === 'home' ? sp.home : -sp.home))}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
+    const leanTotal = !tt ? '' : !current(tt, b.kickoff) ? old : r.totalLean ? `<em class="gb-lean">Lean ${r.totalLean === 'over' ? 'Over' : 'Under'}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
+    const lines = `<div class="gb-lines">
+      <div class="gb-line"><small>Spread</small><b>${esc(bookSpread)}</b><span>Kook'n ${esc(C.modelSpread(H, A, p.margin))}</span>${leanSpread}</div>
+      <div class="gb-line"><small>Total${tt?.opened && b.league === 'CBB' ? ' · opened' : ''}</small><b>${tt ? esc(tt.line) : 'No line'}</b><span>Kook'n ${isNum(p.total) ? esc(C.fixed(p.total, 1)) : '–'}</span>${leanTotal}</div>
+      <div class="gb-line ml"><small>Moneyline</small>${ml ? `<b>${esc(A)} ${esc(oddsText(ml.away))}</b><span>${esc(H)} ${esc(oddsText(ml.home))}</span>` : `<b>–</b><span>${b.league === 'CBB' ? 'Spread only' : 'Not captured'}</span>`}</div></div>`;
+    const outs = ['away', 'home'].map(side => { const list = outFor(side); return list.length ? `<b>${esc(sideName(b, side))}:</b> ${list.map(o => `${esc(o.name)}${o.status === 'Doubtful' ? ' (doubtful)' : ''} <span class="gb-move">${esc(o.minutes)} min</span>`).join(', ')}` : ''; }).filter(Boolean);
+    const moves = [sp && isNum(sp.first) ? `spread ${esc(favSpread(H, A, sp.first))} → ${esc(favSpread(H, A, sp.home))}` : '',
+      tt && isNum(tt.first) ? `total ${esc(tt.first)} → ${esc(tt.line)}` : ''].filter(Boolean);
+    const moveWord = b.opened ? 'Opened' : b.firstAt ? `Since ${esc(whenShort(b.firstAt))}` : 'Moved';
+    const checked = (sp || tt || ml || {}).at;
+    const flags = `${r.upset ? '<span class="gb-flag up">🚨 Upset alert</span>' : ''}${on.length ? '<span class="gb-flag on">🍳 On the card</span>' : ''}`;
+    return `<article class="gb-card${r.upset ? ' is-up' : ''}${on.length ? ' is-on' : ''}">
+      <a class="gb-top" href="#game/${esc(b.id)}"><span>${esc(time)} · ${esc(b.league)}${b.live ? ' · live' : ''}</span><span class="gb-flags">${flags}</span></a>
+      <div class="gb-teams">${team('away')}${team('home')}</div>${meter}${lines}
+      ${on.length ? `<p class="gb-list gb-on">🍳 ${on.map(esc).join(' · ')}</p>` : ''}
+      ${outs.length ? `<p class="gb-list gb-out"><b>OUT</b> · ${outs.join(' · ')}</p>` : ''}
+      ${moves.length ? `<p class="gb-list gb-move">📈 ${moveWord}: ${moves.join(' · ')}</p>` : ''}
+      <p class="gb-foot"><span>${checked ? `${esc(bookLabel((sp || tt || ml).book) || 'Book')} · ${esc(ago(checked))}` : 'No current line'}</span><a href="#game/${esc(b.id)}">Game page ›</a></p></article>`;
+  };
+  const gameBoard = async () => {
+    const want = l => state.league === 'ALL' || state.league === l;
+    const load = (league, path) => state.league === league ? get(path) : want(league) ? maybe(path) : null;
+    const [today, nba, cbb, picks] = await Promise.all([want('NFL') || want('CFB') ? get('app/today.json') : null,
+      load('NBA', 'app/nba.json'), load('CBB', 'app/cbb.json'), Promise.resolve().then(allPicks).catch(() => [])]);
+    const now = Date.now();
+    const football = withLive((today?.games || []).filter(g => FOOTBALL.includes(g.league) && want(g.league)));
+    const sources = [...football.games.filter(g => !g.completed),
+      ...(nba?.games || []).filter(g => g.status === 'scheduled').map(g => ({ nbaSource: g })),
+      ...(cbb?.games || []).filter(g => g.projection).map(g => ({ cbbSource: g }))];
+    let games = sources.map(boardGame).filter(b => b && (b.live || Date.parse(b.kickoff) > now))
+      .sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)) || String(a.id).localeCompare(String(b.id)));
+    const q = state.games.q.trim().toLowerCase();
+    if (q) games = games.filter(b => [b.home.abbr, b.home.name, b.home.short, b.away.abbr, b.away.name, b.away.short].some(v => String(v || '').toLowerCase().includes(q)));
+    const top = `${head('Games', 'Game board', 'Projected scores, who wins, and where we lean against Vegas.')}${gameTabs('upcoming')}`;
+    const onDay = d => games.filter(b => C.dayOf(b.kickoff) === d);
+    const dayKeys = [...new Set(games.map(b => C.dayOf(b.kickoff)))].sort();
+    const day = state.games.upDay === 'all' || dayKeys.includes(state.games.upDay) ? state.games.upDay : dayKeys[0];
+    const toolbar = `<div class="toolbar">${dayKeys.length > 1 ? `<div class="chip-scroll">${seg('gup', [...dayKeys.map(d => [d, `${whenShort(onDay(d)[0].kickoff).split(',')[0]} · ${onDay(d).length}`]), ['all', `All · ${games.length}`]], day)}</div>` : ''}${teamSearch()}</div>`;
+    if (!games.length) return `${top}${toolbar}${empty(q ? 'No game matches' : 'No upcoming games', q ? 'Try a team name or abbreviation.' : 'The next slate shows up here once it is scheduled.', 'games')}`;
+    const list = q || day === 'all' ? games : onDay(day);
+    const posted = postedByGame(picks);
+    const spot = list.filter(b => posted.has(b.id) || boardReads(b).upset).slice(0, 10);
+    const spotlight = spot.length ? `<div class="gb-spot" aria-label="Spotlight">${spot.map(b => { const r = boardReads(b), on = posted.has(b.id);
+      return `<a class="${on ? 'on' : 'up'}" href="#game/${esc(b.id)}"><b>${on ? '🍳' : '🚨'} ${esc(sideName(b, 'away'))} at ${esc(sideName(b, 'home'))}</b><span>${on ? 'On the card' : `Upset alert: ${esc(sideName(b, r.pick))}`} · ${esc(whenShort(b.kickoff).split(', ').pop())}</span></a>`; }).join('')}</div>` : '';
+    const sections = BOARD_ORDER.map(league => {
+      const rows = list.filter(b => b.league === league);
+      if (!rows.length) return '';
+      const limit = q ? rows.length : league === 'CBB' || league === 'CFB' ? 12 : 16;
+      const first = rows.slice(0, limit), rest = rows.slice(limit);
+      return `<section class="section" id="board-${league.toLowerCase()}"><div class="section-head"><h2>${esc(BOARD_NAME[league])} · ${rows.length}</h2></div>
+        ${boardScore(league, boardRecords(league, { today, nba, cbb }))}
+        <div class="gb-grid">${first.map(b => boardCard(b, posted)).join('')}</div>
+        ${rest.length ? `<details class="more-box"><summary>All ${rows.length} ${esc(BOARD_NAME[league])} games</summary><div class="gb-grid">${rest.map(b => boardCard(b, posted)).join('')}</div></details>` : ''}</section>`;
+    }).join('');
+    return `${top}${toolbar}${spotlight}${sections}`;
+  };
+  views.gameBoard = gameBoard;
   views.games = async route => {
     const tab = route.tab || 'upcoming';
     if (tab === 'favorites') {
@@ -499,7 +719,7 @@
       return views.favoriteLines(route);
     }
     if (route.league) setLeague(route.league);
-    if (state.league === 'CBB' && tab === 'upcoming') return views.cbbToday({gamesPage:true});
+    if (tab === 'upcoming' && ['ALL', 'NFL', 'CFB', 'NBA', 'CBB'].includes(state.league)) return gameBoard();
     const tabs = gameTabs(tab);
     const football = FOOTBALL.includes(state.league) || state.league === 'ALL';
     const intro = tab === 'live' ? 'Scores refresh about once a minute.' : tab === 'final' ? 'Final scores vs. our projections.' : football || state.league === 'NBA' ? 'Projected scores and the latest lines we captured.' : 'Scores and schedules.';
@@ -533,45 +753,7 @@
       return `${top}<div class="toolbar">${search}</div>${liveStamp(merged.refreshed)}${shown.length ? byDay(shown) : empty(q ? 'No final matches' : 'No recent finals', q ? 'Try a team name or abbreviation.' : 'Finals from the last few days appear here.', 'games')}
         ${games.length > shown.length ? `<p style="margin-top:12px"><button type="button" class="btn" data-all-games>Show all ${games.length} finals</button></p>` : ''}`;
     }
-    games = games.filter(g => !g.completed).sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)));
-    const onDay = d => games.filter(g => C.dayOf(g.kickoff) === d);
-    /* One day at a time: the next day with a game still to kick off, unless the reader picks another. */
-    const dayKeys = [...new Set(games.map(g => C.dayOf(g.kickoff)))].sort();
-    const day = state.games.upDay === 'all' || dayKeys.includes(state.games.upDay) ? state.games.upDay : dayKeys.find(d => onDay(d).some(g => Date.parse(g.kickoff) > Date.now())) || dayKeys[0];
-    const toolbar = `<div class="toolbar">${dayKeys.length > 1 ? `<div class="chip-scroll">${seg('gup', [...dayKeys.map(d => [d, `${whenShort(onDay(d)[0].kickoff).split(',')[0]} · ${onDay(d).length}`]), ['all', `All · ${games.length}`]], day)}</div>` : ''}${search}</div>`;
-    if (!games.length) return `${top}${toolbar}${empty(q ? 'No game matches' : 'No upcoming games', q ? 'Try a team name or abbreviation.' : 'Nothing in this league inside the current window.', 'games')}`;
-    const list = q || day === 'all' ? games : onDay(day);
-    const next = q || day === 'all' ? null : dayKeys[dayKeys.indexOf(day) + 1];
-    const nextBtn = next ? `<p style="margin-top:12px"><button type="button" class="btn" data-set="gup:${next}">Next: ${esc(dayLabel(onDay(next)[0].kickoff))} · ${onDay(next).length} games →</button></p>` : '';
-    /* College navigator: window, close-games and conference filters, bettable-first order. NFL keeps kickoff order with the same badges. */
-    const college = list.some(g => g.league === 'CFB');
-    const nav = state.games.nav || { window: 'all', close: false, conf: 'all' };
-    const confs = [...new Set(list.flatMap(g => [(g.conference || {}).home, (g.conference || {}).away]).filter(Boolean))].sort();
-    const chosenConf = confs.includes(nav.conf) ? nav.conf : 'all';
-    const filtered = !college ? list : list.filter(g => g.league !== 'CFB' || (nav.window === 'all' || g.window === nav.window) && (!nav.close || g.tier === 'competitive')
-      && (chosenConf === 'all' || [(g.conference || {}).home, (g.conference || {}).away].includes(chosenConf)));
-    const sort = college && state.games.sort !== 'kickoff' ? 'bettable' : 'kickoff';
-    const controls = !college ? '' : `<div class="nav-bar" role="group" aria-label="College slate filters"><div class="chip-scroll">${seg('gnav', [['window=all', 'All'], ['window=noon', 'Noon'], ['window=afternoon', '3:30'], ['window=night', 'Night']], `window=${nav.window}`)}</div>
-      <button type="button" class="chip" data-set="gnav:close=1" aria-pressed="${Boolean(nav.close)}">Close games only</button>
-      ${confs.length > 1 ? `<label class="sr" for="gconf">Conference</label><select id="gconf" class="select" data-select="gconf"><option value="all"${chosenConf === 'all' ? ' selected' : ''}>All conferences</option>${confs.map(c => `<option value="${esc(c)}"${c === chosenConf ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
-      ${seg('gsort', [['bettable', 'Bettable'], ['kickoff', 'Kickoff']], sort)}</div>`;
-    const nbaList = filtered.filter(g => g.league === 'NBA');
-    const nbaSection = nbaList.length ? `<section class="section" id="games-nba"><h2>NBA</h2><p class="small muted">Team projections and current book totals.</p>${nbaProjectionContext(nbaList.map(g => g.nbaSource))}${projectionCards(nbaList, navCard, 'NBA', q ? nbaList.length : 6)}<p><a href="#research/lines?sport=NBA">NBA player lines & trends ›</a></p></section>` : '';
-    const cbbList = filtered.filter(g => g.cbbSource);
-    const cbbSection = cbbList.length ? `<section class="section" id="games-cbb"><h2>College hoops</h2><p class="small muted">Kook vs Book spreads and totals.</p>${projectionCards(cbbList, navCard, 'CBB', q ? cbbList.length : 6)}</section>` : '';
-    const sportJumps = state.league === 'ALL' ? `<nav class="chip-scroll" aria-label="Jump to sport">${filtered.some(g => g.league === 'NFL') ? '<a class="btn small" href="#games-football">NFL</a>' : ''}${college ? '<a class="btn small" href="#games-college">College football</a>' : ''}${nbaList.length ? '<a class="btn small" href="#games-nba">NBA</a>' : ''}${cbbList.length ? '<a class="btn small" href="#games-cbb">College hoops</a>' : ''}</nav>` : '';
-    const stamp = liveStamp(merged.refreshed) + (state.league === 'ALL' && !nba ? '<p class="small muted">NBA data is unavailable right now. Football remains available.</p>' : '');
-    if (!filtered.length) return `${top}${toolbar}${controls}${stamp}${empty('No game matches these filters', 'Try another window or conference, or turn off close games only.', 'games')}${nextBtn}`;
-    const strip = college ? `<details class="more-box"><summary>More college research</summary>${worthStrip(filtered)}</details>` : '';
-    if (sort === 'bettable') {
-      const nfl = filtered.filter(g => g.league === 'NFL'), cfb = filtered.filter(g => g.league === 'CFB').sort(byBettable);
-      const shown = state.games.all || q ? cfb : cfb.slice(0, 8);
-      return `${top}${toolbar}${sportJumps}${controls ? `<details class="more-box"><summary>College filters & sorting</summary>${controls}</details>` : ''}${strip}${stamp}${nfl.length ? `<section id="games-football">${byDay(nfl, 'NFL')}</section>` : ''}
-        <section id="games-college"><h2 style="margin-top:18px">College football</h2><p class="eyebrow">College · most bettable first</p><p class="small muted" style="margin:-6px 0 10px">Ranked for research.</p>
-        <div class="projs">${shown.map(g => navCard(g, { compact: true, ranks: false })).join('')}</div>
-        ${cfb.length > shown.length ? `<p style="margin-top:12px"><button type="button" class="btn" data-all-games>Show all ${cfb.length} games</button></p>` : nextBtn}</section>${nbaSection}${cbbSection}`;
-    }
-    return `${top}${toolbar}${controls}${strip}${stamp}${nbaSection}${byDay(filtered.filter(g => g.league !== 'NBA'))}${nextBtn}`;
+    return gameBoard();
   };
   const LIVE_WORD = { in_progress: 'Live', final: 'Final', scheduled: 'Scheduled', postponed: 'Postponed', delayed: 'Delayed', suspended: 'Suspended', cancelled: 'Cancelled', canceled: 'Cancelled' };
   const gamesLive = async (opts = {}) => {

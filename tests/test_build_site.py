@@ -426,8 +426,10 @@ class PickTests(unittest.TestCase):
                 {'season': 2026, 'margin': -3, 'closeMargin': 5, 'actualMargin': 5, 'total': 220, 'closeTotal': 220, 'actualTotal': 230}]
             (root / 'data' / 'model' / 'hoops-backtest-nba.json').write_text(json.dumps({'rows': rows}))
             self.assertEqual(build_site.hoops_model_check('NBA', root),
-                             {'basis': 'replayed', 'seasons': [2025, 2026], 'side': [1, 1], 'total': [1, 1]},
-                             'under half a point of disagreement and pushes are not counted')
+                             {'basis': 'replayed', 'seasons': [2025, 2026], 'side': [1, 1], 'total': [1, 1],
+                              'winner': [3, 1], 'upset': [0, 1]},
+                             'under half a point of disagreement and pushes are not counted; every game picks a '
+                             'winner, and only the -3 pick against a 5-point home favorite was an upset call')
             self.assertIsNone(build_site.hoops_model_check('CBB', root))
 
     def test_nba_results_require_real_delivery_and_keep_original_terms(self):

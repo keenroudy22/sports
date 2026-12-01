@@ -132,6 +132,49 @@ def matchup_quotes(quote, now):
     return out
 
 
+def first_seen(first, latest):
+    """The first stored DraftKings spread and total for a game, when they differ from the latest: the Games board's
+    "line moved" note. It is the first line we recorded, not necessarily the book's opener."""
+    if not first or not latest or first.get('retrievedAt') == latest.get('retrievedAt'):
+        return None
+    out = {'book': first.get('book'), 'retrievedAt': first.get('retrievedAt')}
+    try:
+        line = espn_props.number(first['current']['home']['spreadLine'])
+        if line != espn_props.number(latest['current']['home']['spreadLine']):
+            out['homeLine'] = line
+    except (KeyError, TypeError, ValueError):
+        pass
+    try:
+        total = espn_props.number(first['current']['total']['line'])
+        if total > 0 and total != espn_props.number(latest['current']['total']['line']):
+            out['total'] = total
+    except (KeyError, TypeError, ValueError):
+        pass
+    return out if len(out) > 2 else None
+
+
+ROTATION_MINUTES = 15
+
+
+def missing_rotation(game, snapshot, logs, season, now, limit=4):
+    """Rotation players (15+ minutes a game this season, three or more games) listed Out or Doubtful for this game,
+    most minutes first. Fringe two-way players stay off the board; the game page keeps the full report."""
+    rows, _ = nba_capture.availability_for_game(snapshot, game, now)
+    teams = {str(t.get('id')) for t in (game.get('teams') or {}).values()}
+    out = {}
+    for row in rows:
+        status = str(row.get('status') or '').strip()
+        if status.casefold() not in ('out', 'doubtful') or str(row.get('team')) not in teams:
+            continue
+        minutes = [h['stats'].get('min') for h in logs.get((season, str(row.get('athleteId'))), [])
+                   if h.get('team') == str(row.get('team')) and isinstance(h['stats'].get('min'), (int, float))]
+        if len(minutes) < 3 or sum(minutes) / len(minutes) < ROTATION_MINUTES:
+            continue
+        out.setdefault(str(row['team']), []).append({'name': row.get('name'), 'status': status.title(),
+                                                     'minutes': round(sum(minutes) / len(minutes))})
+    return {team: sorted(players, key=lambda p: -p['minutes'])[:limit] for team, players in out.items()}
+
+
 def matched_final_scores(game, final, now):
     """Return the team score only when the stored final matches this matchup."""
     if final.get('state') != 'post':
@@ -180,9 +223,12 @@ def build(now=None, root=nba_capture.STORE, boxes=None, model_factory=None, *, d
         boxes=list({r['eventId']:r for p in BOX.glob('nba-*.jsonl') for r in boxscores.read_store(p)}.values())
     injury_snapshot=read_json(root/'injuries-current.json',{})
     season=max((g.get('season',now.year+1) for g in captured_games.values()),default=now.year+1)
-    latest={}
+    latest={}; first={}
     for p in (root/'quotes').glob('*.jsonl'):
-        for row in boxscores.read_store(p): latest[(row['eventId'],row['book'])]=row
+        for row in boxscores.read_store(p):
+            latest[(row['eventId'],row['book'])]=row
+            key=(row['eventId'],row['book'])
+            if key not in first or str(row.get('retrievedAt'))<str(first[key].get('retrievedAt')):first[key]=row
     games=[]; models={}
     for game in sorted(captured_games.values(),key=lambda g:g['kickoff']):
         row={k:game[k] for k in ('id','providerId','season','seasonType','kickoff','status','teams','scores') if k in game}
@@ -220,6 +266,9 @@ def build(now=None, root=nba_capture.STORE, boxes=None, model_factory=None, *, d
                         row['totalQuote']={'line':line,'over':over,'under':under,'book':book,'retrievedAt':quote['retrievedAt']}
                         break
                 except (KeyError,TypeError,ValueError): pass
+            if row.get('spreadQuote') or row.get('totalQuote'):
+                opened=first_seen(first.get((str(game['providerId']),'DraftKings')),latest.get((str(game['providerId']),'DraftKings')))
+                if opened:row['firstQuote']=opened
         games.append(row)
     logs=defaultdict(list)
     for box in sorted(boxes,key=lambda b:b['kickoff']):
@@ -228,6 +277,10 @@ def build(now=None, root=nba_capture.STORE, boxes=None, model_factory=None, *, d
             if player.get('dnp'): continue
             logs[(box['season'],player['id'])].append({'name':player['name'],'team':player['team'],
                                                       'stats':player['stats'],'date':box['kickoff'][:10]})
+    for row in games:
+        if row.get('status')=='scheduled' and boxscores.instant(row['kickoff'])>now:
+            out=missing_rotation(row,injury_snapshot,logs,season,now)
+            if out:row['out']=out
     trend_season=season if any(s==season for s,_ in logs) else season-1
     trends=[]
     for (s,athlete),history in sorted(logs.items(),key=lambda p:(-len(p[1]),p[0])):

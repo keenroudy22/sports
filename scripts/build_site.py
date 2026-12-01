@@ -2782,6 +2782,18 @@ def hoops_model_check(league, root=ROOT):
             result = (final - line) * (1 if mine > line else -1)
             won, lost = won + (result > 0), lost + (result < 0)
         check[name] = [won, lost]
+    # The straight-up winner the model's margin picked, and the same for only the games where it picked the team the
+    # closing spread had as the underdog (the Games board's upset alerts).
+    for name, upset_only in (('winner', False), ('upset', True)):
+        won = lost = 0
+        for row in rows:
+            mine, line, final = row.get('margin'), row.get('closeMargin'), row.get('actualMargin')
+            if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (mine, final)) or not mine or not final:
+                continue
+            if upset_only and (not isinstance(line, (int, float)) or isinstance(line, bool) or not line or (mine > 0) == (line > 0)):
+                continue
+            won, lost = won + ((mine > 0) == (final > 0)), lost + ((mine > 0) != (final > 0))
+        check[name] = [won, lost]
     seasons = sorted({row['season'] for row in rows if isinstance(row.get('season'), int)})
     return {'basis': 'replayed', 'seasons': seasons, **check} if seasons and sum(check['side']) else None
 

@@ -1,5 +1,5 @@
 'use strict';
-/* The Games bundle (app-games.js): the slate with the college navigator, the game page with "Why my number differs",
+/* The Games bundle (app-games.js): the game board, the game page with "Why my number differs",
    live scores and the team page, rendered through the real shared interface with fixture data. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -267,90 +267,58 @@ test('Favorite Lines keeps actual posted prices on earlier dates without recreat
   assert.doesNotMatch(html, /Research lean|No fresh line/);
 });
 
-test('the college slate sorts by bettability, shows tiers and keeps NFL in kickoff order with badges only', async () => {
+test('the game board highlights the winner pick, upset alerts, leans with daylight, posted plays and the real records', async () => {
   const { api, factory } = loadBrowserApi();
   const games = slate();
-  const views = factory(contextFor(api, games));
-  const html = unesc(await views.games({ tab: 'upcoming' }));
-  assert.match(html, /<h1/);
-  assert.doesNotMatch(html, /Something did not load|is not defined|far from the book line/);
-  const order = [...html.matchAll(/href="#game\/(CFB-\d)"/g)].map(m => m[1]).filter((v, i, arr) => arr.indexOf(v) === i);
-  assert.deepEqual(order.slice(0, 4), ['CFB-2', 'CFB-3', 'CFB-4', 'CFB-1'], 'bettable first, ties by kickoff, blowout last');
-  assert.match(html, /Blowout · gap 4/, 'the badge number is the model gap (my 24 against the book\'s 28), not the spread');
-  assert.match(html, /Competitive · gap 0\.6/);
-  assert.match(html, /title="Tier by the book spread \(BAMA -28\): competitive to 7, lean to 14, mismatch to 21, blowout past that\. Gap 4: how far my number sits from that line\."/);
-  assert.doesNotMatch(gamesSource, /#E0A23A|amber/i, 'no amber accent on the mismatch tier (palette rule)');
-  const researchCss = fs.readFileSync('site/research.css', 'utf8');
-  assert.match(researchCss, /\.tier\.mismatch::before \{ background: var\(--dim\); \}/);
-  assert.match(footballSource, /\.kt-why, \.section\[id\] \{ scroll-margin-top: 64px; \}/, 'landing on #why clears the sticky header');
-  assert.match(researchCss, /\.pc-why a \{[^}]*min-height: var\(--tap\)/, 'Dig deeper is a full-height tap target');
-  assert.match(html, /Worth your time/);
-  assert.match(html, /Total 53\.5 vs my 50\.5/);
-  assert.match(html, /What.s bettable/);
-  assert.match(html, /Garbage-time risk/);
-  assert.match(html, /Dig deeper ›/);
-  assert.match(html, /href="#game\/CFB-2#why"/);
-  assert.match(html, /Starters may sit early/);
-  assert.match(html, /data-set="gnav:window=noon"/);
-  assert.match(html, /data-set="gnav:close=1"/);
-  assert.match(html, /data-select="gconf"/);
-  assert.match(html, /data-set="gsort:kickoff"/);
+  games[3] = { ...games[3], v2: { ...games[3].v2, margin: -2, total: 47, winProb: 0.45 } };   // UF by 2 while the book has UK -3
+  const model = { live: [{ league: 'CFB', model: 'v2.1', season: 2026, summary: { winner: [301, 142, 0], upset: [40, 51, 0], side: [214, 222, 7], ou: [205, 236, 0] } }] };
+  const picks = [{ id: 'CFB-posted', gameIds: ['CFB-2'], title: 'PITT -4', league: 'CFB', kickoff: games[1].kickoff },
+    { id: 'NBA-ticket', title: 'Daily Double at DraftKings', legs: [{ gameId: 'CFB-3', title: 'Ohio State moneyline' }] },
+    { id: 'community', community: true, gameIds: ['CFB-1'], title: 'Friend slip' }];
+  const ctx = contextFor(api, games, { get: async path => path === 'app/today.json' ? { games, picks: [], model } : null, allPicks: async () => picks });
+  ctx.state.games.upDay = 'all';
+  const html = unesc(await factory(ctx).games({ tab: 'upcoming' }));
+  assert.match(html, /<h1>Game board<\/h1>/);
+  assert.match(html, /aria-current="page">Board</);
+  const card = id => { const at = html.indexOf(`class="gb-top" href="#game/${id}"`); return html.slice(html.lastIndexOf('<article', at), html.indexOf('</article>', at)); };
+  const bama = card('CFB-1');
+  assert.match(bama, /class="gb-team pick"[^]*Alabama<span class="gb-badge">PICK<\/span>/, 'the projected winner is the highlighted pick');
+  assert.match(bama, /<b>BAMA -28<\/b><span>Kook'n BAMA -24\.0<\/span><em class="gb-lean">Lean USA \+28<\/em>/, 'four points of daylight leans to the dog');
+  assert.match(bama, /<b>55\.5<\/b><span>Kook'n 52\.0<\/span><em class="gb-lean">Lean Under<\/em>/);
+  assert.doesNotMatch(bama, /Upset alert|On the card/, 'a friend slip is not our play');
+  assert.match(card('CFB-2'), /PITT -4<\/b><span>Kook'n PITT -4\.6<\/span><em class="gb-lean none">Close to Vegas<\/em>/, 'six tenths of a point is no lean');
+  assert.match(card('CFB-2'), /gb-flag on">🍳 On the card[^]*🍳 PITT -4/);
+  assert.match(card('CFB-3'), /🍳 Ohio State moneyline \(Daily Double\)/);
+  const upset = card('CFB-4');
+  assert.match(upset, /class="gb-card is-up"[^]*🚨 Upset alert/, 'our winner is the book underdog');
+  assert.match(upset, /Florida<span class="gb-badge">PICK/);
+  assert.match(upset, /Vegas favorite: <b>UK<\/b>/);
+  assert.match(html, /class="gb-spot"[^]*🚨 UF at UK<\/b><span>Upset alert: UF/);
+  assert.match(html, /<small>Winner picks<\/small><b>68%<\/b><i>301–142<\/i>/);
+  assert.match(html, /<small>Upset alerts<\/small><b>44%<\/b><i>40–51<\/i>/);
+  assert.match(html, /<small>Spread leans<\/small><b>49%<\/b>/);
+  assert.match(html, /this season, posted before kickoff\. Winner picks are the strong one\. Leans \(our number vs\. Vegas\) land about half the time, so treat them as tiebreakers\. Research, not bets\./);
+  assert.match(html, /<h2>College football · 4<\/h2>/);
   for (const word of ['desk', 'scan', 'automated', 'pipeline', 'calibration', 'model weights']) assert.ok(!new RegExp(`\\b${word}\\b`, 'i').test(html), word);
-  const ctx = contextFor(api, games); ctx.state.league = 'NFL'; ctx.state.games.sort = 'bettable';
-  const nfl = await factory(ctx).games({ tab: 'upcoming' });
-  assert.match(nfl, /Lean · gap 0\.5/);
-  const nogapCtx = contextFor(api, [{ ...games[4], gap: null }]); nogapCtx.state.league = 'NFL';
-  const nogap = await factory(nogapCtx).games({ tab: 'upcoming' });
-  assert.match(nogap, /class="tier lean"[^>]*>Lean<\/span>/, 'without a model gap the badge is the tier word alone');
-  assert.doesNotMatch(nfl, /Worth your time/, 'NFL keeps kickoff order and the plain list');
 });
 
-test("What's bettable prints a side or total only when its chance clears the price bar, else no lean", async () => {
+test('board leans and upset alerts need a line checked within four hours; an older line shows its age instead', async () => {
   const { api, factory } = loadBrowserApi();
-  const base = slate()[3];
-  const row = async g => { const html = unesc(await factory(contextFor(api, [g])).games({ tab: 'upcoming' })); return html.slice(html.indexOf('pc-bet-h'), html.indexOf('</div>', html.indexOf('pc-bet-h'))); };
-  const faint = await row({ ...base, lean: { spread: 0.3, side: 'home', spreadChance: 0.52, total: 2.4, totalChance: 0.53 } });
-  assert.match(faint, /<b>Spread<\/b><span class="v">no lean<\/span>/, 'a 0.3-point, 52% difference is not a lean');
-  assert.match(faint, /<b>Total<\/b><span class="v">no lean<\/span>/);
-  const clear = await row({ ...base, lean: { spread: 3.2, side: 'home', spreadChance: 0.58, total: -4, totalChance: 0.56 } });
-  assert.match(clear, /<b>Spread<\/b><span class="v">UK -3<\/span>/);
-  assert.match(clear, /<b>Total<\/b><span class="v">Under 47\.5<\/span>/);
-  const thin = await row({ ...base, v2: { ...base.v2, sparse: true }, lean: { spread: 3.2, side: 'home', spreadChance: 0.58 } });
-  assert.match(thin, /<b>Spread<\/b><span class="v">UK -3<\/span>/, 'a thin team keeps the mild lean, as the card column does');
-  const none = await row(base);
-  assert.match(none, /<b>Spread<\/b><span class="v">no lean<\/span>/);
-});
-
-test('navigator filters combine: window, close games and conference', async () => {
-  const { api, factory } = loadBrowserApi();
-  const games = slate();
-  const ids = html => [...html.matchAll(/class="proj-link" href="#game\/([A-Z]+-\d)"/g)].map(m => m[1]);
-  const ctx = contextFor(api, games);
-  ctx.state.games.nav = { window: 'night', close: false, conf: 'all' };
-  assert.deepEqual(ids(await factory(ctx).games({ tab: 'upcoming' })).sort(), ['CFB-3', 'CFB-4']);
-  ctx.state.games.nav = { window: 'night', close: true, conf: 'all' };
-  assert.deepEqual(ids(await factory(ctx).games({ tab: 'upcoming' })), ['CFB-4'], 'close games only keeps competitive tiers');
-  ctx.state.games.nav = { window: 'all', close: false, conf: 'SEC' };
-  assert.deepEqual(ids(await factory(ctx).games({ tab: 'upcoming' })).sort(), ['CFB-1', 'CFB-4']);
-  ctx.state.games.nav = { window: 'noon', close: true, conf: 'SEC' };
-  const html = await factory(ctx).games({ tab: 'upcoming' });
-  assert.deepEqual(ids(html), []);
-  assert.match(html, /No game matches these filters/);
-});
-
-test('worth-your-time takes the six highest bettable scores, ties broken by kickoff then id', async () => {
-  const { api, factory } = loadBrowserApi();
-  const games = slate().filter(g => g.league === 'CFB');
-  for (let i = 5; i <= 12; i++) games.push(game(`CFB-${i}`, team(`${i}0`, `T${i}`, `Team ${i}`, 20, 20), team(`${i}1`, `U${i}`, `Other ${i}`, 30, 30), -3, 50, 2, 50, { bettable: 6, kickoff: kickoff(i % 2 ? 12 : 15.5), look: 'Even matchup' }));
-  const html = await factory(contextFor(api, games)).games({ tab: 'upcoming' });
-  const strip = html.slice(html.indexOf('kt-worth-strip'), html.indexOf('</section>', html.indexOf('kt-worth-strip')));
-  const picked = [...strip.matchAll(/href="#game\/(CFB-\d+)"/g)].map(m => m[1]);
-  assert.equal(picked.length, 6);
-  assert.deepEqual(picked.slice(0, 2), ['CFB-2', 'CFB-3'], 'the two 8s first, earlier kickoff first');
-  assert.deepEqual(picked.slice(2), ['CFB-11', 'CFB-5', 'CFB-7', 'CFB-9'], 'then the noon 6s by kickoff, then id (string order, deterministic)');
-  const again = await factory(contextFor(api, games.slice().reverse())).games({ tab: 'upcoming' });
-  assert.deepEqual([...again.slice(again.indexOf('kt-worth-strip')).matchAll(/href="#game\/(CFB-\d+)"/g)].map(m => m[1]).slice(0, 6), picked, 'input order never changes the pick');
-  assert.match(strip, /Research lean · not a bet/, 'an unposted model disagreement is labeled as research');
+  const old = new Date(Date.now() - 5 * 3600000).toISOString();
+  const games = slate().map(g => ({ ...g, market: { ...g.market, retrievedAt: old, homeML: -400, awayML: 300, spreadOpen: g.market.spread + 1 } }));
+  games[3] = { ...games[3], v2: { ...games[3].v2, margin: -2 } };
+  const ctx = contextFor(api, games, { allPicks: async () => [] });
+  ctx.state.games.upDay = 'all';
+  const html = unesc(await factory(ctx).games({ tab: 'upcoming' }));
+  assert.match(html, /Old line · no lean/);
+  assert.doesNotMatch(html, /gb-lean">Lean|Upset alert|Vegas: /, 'no lean, upset call or fair chance from a five-hour-old line');
+  assert.match(html, /class="gb-team pick"/, 'the projected winner still shows');
+  assert.match(html, /DraftKings · 5 hours ago/);
+  assert.match(html, /📈 Opened: spread BAMA -27 → BAMA -28/, 'the move from the opening line is plain history');
+  ctx.state.league = 'NFL';
+  const nfl = unesc(await factory(ctx).games({ tab: 'upcoming' }));
+  assert.match(nfl, /<h2>NFL · 1<\/h2>/);
+  assert.doesNotMatch(nfl, /Alabama/);
 });
 
 test('the game page prints every driver under #why, a note only when a flag fired, and only the staleness line when stale', async () => {

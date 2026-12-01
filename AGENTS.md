@@ -1,3 +1,16 @@
+# December 1 Games board
+
+The owner wants the game section back: projections with leans and highlighted favorites, fun and easy to read.
+Games is back in the main menu (Today, Games, Players, Results, Climb, Join). Its Board tab shows every NFL, CFB,
+NBA and CBB game with our projected score and winner pick (highlighted), the Kook'n and fair Vegas win chances, and
+the book spread, total and moneyline. A lean chip shows where our number differs by at least a point on the spread
+or 1.5 on the total. An upset alert shows when our winner is the market underdog. Each card also lists posted plays
+and ticket legs in that game, NBA rotation players listed Out or Doubtful, and the line move since the first line we
+recorded. Each league shows the real record of every read beside it: football from this season's pregame forecasts,
+basketball replayed over past seasons. Leans and upset alerts need a line checked within four hours, before the
+start; an older line shows its age and no lean. Leans are research, never plays, and are never ranked by gap. This
+replaces the Nov 30 "no leans" display rule for the board only.
+
 # December 1 NBA alternate reads
 
 The owner approved ("yes add the nba alt reads") up to four more free SharpAPI reads per NBA

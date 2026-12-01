@@ -245,3 +245,36 @@ class NBAPrepRoleTests(unittest.TestCase):
    self.assertEqual(build()['prep'],[])
 
 if __name__=='__main__':unittest.main()
+
+
+class GameBoardFieldTests(unittest.TestCase):
+    """The Games board's NBA extras: the first line we recorded and rotation players who are out."""
+
+    def quote(self, at, spread, total):
+        return {'book': 'DraftKings', 'retrievedAt': at, 'current': {'home': {'spreadLine': spread}, 'away': {'spreadLine': -spread},
+                                                                      'total': {'line': total}}}
+
+    def test_first_seen_keeps_only_the_numbers_that_moved(self):
+        first, latest = self.quote('2026-12-01T02:00:00Z', -2.5, 237.5), self.quote('2026-12-01T16:00:00Z', -3.5, 237.5)
+        self.assertEqual(nba_today.first_seen(first, latest),
+                         {'book': 'DraftKings', 'retrievedAt': '2026-12-01T02:00:00Z', 'homeLine': -2.5})
+        self.assertIsNone(nba_today.first_seen(latest, latest), 'one capture is no move')
+        self.assertIsNone(nba_today.first_seen(self.quote('2026-12-01T02:00:00Z', -3.5, 237.5), latest), 'nothing moved')
+        self.assertIsNone(nba_today.first_seen(None, latest))
+
+    def test_missing_rotation_lists_out_and_doubtful_regulars_by_minutes(self):
+        game_ = {'teams': {'home': {'id': '5'}, 'away': {'id': '11'}}}
+        rows = [{'athleteId': 'a', 'name': 'Starter', 'status': 'Out', 'team': '5'},
+                {'athleteId': 'b', 'name': 'Bench', 'status': 'Out', 'team': '5'},
+                {'athleteId': 'c', 'name': 'Wing', 'status': 'Doubtful', 'team': '11'},
+                {'athleteId': 'd', 'name': 'Maybe', 'status': 'Questionable', 'team': '11'},
+                {'athleteId': 'e', 'name': 'Elsewhere', 'status': 'Out', 'team': '9'}]
+        history = lambda team, minutes: [{'team': team, 'stats': {'min': m}} for m in minutes]
+        logs = {(2027, 'a'): history('5', [32, 30, 34]), (2027, 'b'): history('5', [8, 6, 9]),
+                (2027, 'c'): history('11', [20, 22, 24]), (2027, 'd'): history('11', [30, 30, 30]),
+                (2027, 'e'): history('9', [36, 36, 36])}
+        with patch.object(nba_capture, 'availability_for_game', return_value=(rows, {})):
+            out = nba_today.missing_rotation(game_, {}, logs, 2027, NOW)
+        self.assertEqual(out, {'5': [{'name': 'Starter', 'status': 'Out', 'minutes': 32}],
+                               '11': [{'name': 'Wing', 'status': 'Doubtful', 'minutes': 22}]},
+                         'fringe minutes, questionable tags and other teams stay off the board')
