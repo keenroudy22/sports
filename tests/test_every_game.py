@@ -94,8 +94,12 @@ class ResearchRetired(unittest.TestCase):
                 mock.patch.object(research_posts, 'post', return_value=item('research:x')) as research_post, \
                 mock.patch.object(nba_editorial, 'posts', return_value=[item('nba-trends-x')]) as editorial, \
                 mock.patch.object(todays_menu, 'post', return_value=item('menu:x')), \
-                mock.patch.object(e, 'post', return_value=item('list:NBA:x')):
+                mock.patch.object(e, 'post', return_value=item('list:NBA:x')), \
+                mock.patch('prep_list.post', return_value=item('prep:NBA:x')):
             keys = [p['key'] for p in receipts.house_posts({}, {}, {}, {'posts': []}, NOW)]
-        self.assertEqual(keys, ['menu:x', 'list:NBA:x'])
+        # From Dec 2 the Prep List (role changes) takes the hit-rate list's place (owner, Dec 1).
+        import prep_list
+        expected = 'prep:NBA:x' if receipts.eastern_date(NOW) >= prep_list.FROM else 'list:NBA:x'
+        self.assertEqual(keys, ['menu:x', expected])
         for retired in (sheet_post, research_post, editorial):
             retired.assert_not_called()

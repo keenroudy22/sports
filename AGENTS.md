@@ -1,3 +1,10 @@
+# December 1 Prep List replaces the hit-rate list
+
+The owner: "smart calculated plays with real reasons not just because they've been hot." From
+Dec 2 the noon NBA list post is the Prep List (`scripts/prep_list.py`): for each game, the player
+whose last three games ran 4+ minutes over his season average while a rotation teammate is Out or
+Doubtful, with tonight's main line. Names in the words, research only, at most one per team.
+
 # December 1 keenkooks.com and ticket captions
 
 The owner moved the site back to its own domain: https://keenkooks.com/ (Cloudflare DNS, GitHub

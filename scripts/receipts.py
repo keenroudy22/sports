@@ -1265,13 +1265,16 @@ def growth_posts(first, latest, games, log_book, now, log=print):
         log(f"Today's Menu unavailable ({type(error).__name__}: {error})")
     if menu:
         out.append(menu)
-    # Owner, Nov 30: the every-game NBA list, the format that earns saves and follows.
+    # Owner, Nov 30: the every-game NBA list, the format that earns saves and follows. From Dec 2 the
+    # Prep List replaces it: real role changes instead of hit-rate streaks (owner, Dec 1).
     import every_game
+    import prep_list
     try:
-        listing = every_game.post(log_book, now)
+        listing = (prep_list.post(log_book, now) if eastern_date(now) >= prep_list.FROM
+                   else every_game.post(log_book, now))
     except (OSError, KeyError, TypeError, ValueError) as error:
         listing = None
-        log(f'Every-game list unavailable ({type(error).__name__}: {error})')
+        log(f'NBA list unavailable ({type(error).__name__}: {error})')
     if listing:
         out.append(listing)
     # Owner, Nov 30: stories the X editor wrote from the desk's own numbers.
