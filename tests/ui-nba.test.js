@@ -88,11 +88,21 @@ test('NBA board shows both books\' numbers, the fair Vegas chance, leans with da
  const s=load(),api=s.module.exports,stamp=new Date().toISOString(),kickoff=new Date(Date.now()+3600000).toISOString();
  const g={id:'NBA-1',kickoff,status:'scheduled',teams:{home:{id:'2',name:'Home',abbreviation:'HOM'},away:{id:'1',name:'Away',abbreviation:'AWY'}},projection:{home:115,away:110,total:224,margin:5,winProb:.64},
   spreadQuote:{homeLine:-3.5,awayLine:3.5,home:-110,away:-110,book:'DraftKings',retrievedAt:stamp},totalQuote:{line:220.5,over:-115,under:-105,book:'DraftKings',retrievedAt:stamp},moneylineQuote:{home:-150,away:130,book:'DraftKings',retrievedAt:stamp},
-  firstQuote:{book:'DraftKings',retrievedAt:'2026-11-30T21:00:00Z',homeLine:-2.5,total:222.5},out:{'2':[{name:'Star Player',status:'Out',minutes:34}]}};
+  firstQuote:{book:'DraftKings',retrievedAt:'2026-11-30T21:00:00Z',homeLine:-2.5,total:222.5},out:{'2':[{name:'Bench Player',status:'Out',minutes:18}]}};
  const ctx=api.gamesContext({get:async()=>({games:[g],modelCheck:{basis:'replayed',seasons:[2025,2026],side:[1138,1193],total:[1209,1220],winner:[1776,865],upset:[160,197]}})});ctx.state.league='NBA';const views=s.KRGames(ctx);
  let html=(await views.games({tab:'upcoming'})).replace(/&#39;/g,"'");
- for(const word of ['<b>HOM -3.5</b>',"Kook'n HOM -5.0",'Lean HOM -3.5','<b>220.5</b>','Lean Over','<b>AWY +130</b>','HOM -150','Kook\'n: <b>HOM 64%</b>','Vegas: <b>HOM 58%</b>','Star Player <span class="gb-move">34 min</span>','spread HOM -2.5 → HOM -3.5 · total 222.5 → 220.5','<small>Winner picks</small><b>67%</b><i>1,776–865</i>','<small>Upset alerts</small><b>45%</b>','replayed over the 2025–26 seasons'])assert.ok(html.includes(word),word);
+ for(const word of ['<b>HOM -3.5</b>',"Kook'n HOM -5.0",'Lean HOM -3.5','<b>220.5</b>','Lean Over','<b>AWY +130</b>','HOM -150','Kook\'n: <b>HOM 64%</b>','Vegas: <b>HOM 58%</b>','Bench Player <span class="gb-move">18 min</span>','spread HOM -2.5 → HOM -3.5 · total 222.5 → 220.5','<small>Winner picks</small><b>67%</b><i>1,776–865</i>','<small>Upset alerts</small><b>45%</b>','replayed over the 2025–26 seasons'])assert.ok(html.includes(word),word);
  assert.doesNotMatch(html,/Upset alert<\/span>/,'our winner is the Vegas favorite');
+ // A 25-minute player out: the baseline model cannot see it, so the leans and upset call are held (owner, Dec 1).
+ g.out={'1':[{name:'Big Star',status:'Out',minutes:34}]};g.projection={...g.projection,margin:-2,winProb:.45};
+ let held=(await views.games({tab:'upcoming'})).replace(/&#39;/g,"'");
+ assert.ok(held.includes('Held: Star out'),'held chip');assert.ok(held.includes('Leans held: Big Star is out'));
+ assert.ok(!held.includes('Lean HOM')&&!held.includes('Lean AWY')&&!held.includes('Lean Over'));
+ assert.ok(!held.includes('gb-flag up'),'no upset call against Vegas while held');
+ assert.ok(!/gb-badge">PICK/.test(held),'our pick disagrees with Vegas, so no highlight while held');
+ g.projection={...g.projection,margin:5,winProb:.64};held=await views.games({tab:'upcoming'});
+ assert.ok(/gb-badge">PICK/.test(held),'where Vegas agrees, the pick still shows');
+ g.out={'2':[{name:'Bench Player',status:'Out',minutes:18}]};
  g.spreadQuote.retrievedAt=g.totalQuote.retrievedAt=g.moneylineQuote.retrievedAt=new Date(Date.now()-18000000).toISOString();
  html=await views.games({tab:'upcoming'});assert.ok(!html.includes('Lean HOM'));assert.ok(!html.includes('Vegas: '));assert.ok(html.includes('Old line · no lean'));
  g.status='final';g.scores={home:112,away:111};html=await views.games({tab:'final'});

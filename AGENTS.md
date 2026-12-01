@@ -1,3 +1,10 @@
+# December 1 Games board holds leans when a key NBA player is out
+
+Reviewing tonight's board, the owner asked for our favorites. Most NBA leans pointed at teams missing starters,
+because the NBA score model is a baseline that does not adjust for injuries. A game with a player averaging 25 or
+more minutes listed Out or Doubtful now shows "Held: <name> out" instead of a spread or total lean and gets no upset
+alert. The pick is highlighted only where Vegas agrees, and the card says the market already knows who is out.
+
 # December 1 FanDuel NBA alternates and best-book tickets
 
 The owner asked to shop NBA ticket legs ("Whatever you need to do lets get it done") after finding
