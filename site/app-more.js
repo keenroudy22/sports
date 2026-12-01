@@ -9,7 +9,7 @@
     kpiStrip, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague,
     pickVM } = ctx;
   const { rail, clock, minus, slip, etDay } = ctx;
-  const CALENDAR_CSS = `/* The results calendar (owner, Oct 7, item 27). Ink on every fill; a number or word beside every colour. */
+  const CALENDAR_CSS = `.since { margin: 4px 0 16px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--kookd-soft); } .since-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin: 6px 0 8px; } .since-row small { display: block; font-size: 12px; color: var(--dim); } .since-row b { display: block; font: 700 26px/1.1 var(--font-display); } .since-row span { display: block; font-size: 13px; color: var(--dim); } .since-row span.green { color: var(--kookd); font-weight: 700; } .since-row span.red { color: var(--burnt-text); font-weight: 700; } /* The results calendar (owner, Oct 7, item 27). Ink on every fill; a number or word beside every colour. */
 .cal { margin: 0 0 22px; scroll-margin-top: 64px; }
 .cal:focus { outline: none; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -192,6 +192,23 @@ button.cal-day { cursor: pointer; }
       <div class="cal-grid" role="group" aria-label="${esc(cal.label(ym))}: tap a day for its plays">${cells.join('')}</div>
       <p class="cal-legend">Green with a plus is a winning day, red with a minus a losing day, gray is even. A ring marks a day still waiting on a result. ${ledger === 'all' ? 'Every released straight and fun ticket counts once; Best bets keep their own record. Personal tickets without verified unit stakes count in W–L, not net units.' : ledger === 'best' ? 'W–L counts every graded best bet; units use recorded prices only.' : ledger === 'fun' ? 'Each posted parlay counts as one ticket, never one win per leg. Personal stakes and injury-adjusted payouts are not assumed.' : 'The Climb is tracked in dollars from each step\'s ledger, apart from best bets.'}</p>${assumedNote}${voidNote}${slips}${line}</section>`;
   };
+  /* Since the new kitchen opened (owner, Dec 1: "add the since Nov 29 view"). The same ledgers and unit math as the
+     calendar, from Nov 29 Eastern on. A view of the record, never a restart: the season headline stays below. */
+  const SINCE_DAY = '2026-11-29';
+  const sinceRebuild = (every, league = 'ALL', today = etDay()) => {
+    const pick = ledger => cal.ledgerRows(every, ledger).filter(p => (league === 'ALL' || p.league === league) && cal.dayKey(p) >= SINCE_DAY);
+    const best = cal.stats(pick('best'), 'best'), all = cal.stats(pick('all'), 'all'), fun = cal.stats(pick('fun'), 'fun');
+    if (!all.plays && !all.open) return '';
+    const days = Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${SINCE_DAY}T12:00:00Z`)) / 86400000) + 1;
+    const rec = t => `${t.wins}–${t.losses}${t.pushes ? `–${t.pushes}` : ''}`;
+    const net = t => t.priced ? units(t.net) : '–';
+    const tone = t => t.priced && t.net > 0 ? 'green' : t.priced && t.net < 0 ? 'red' : '';
+    const tile = (label, t, note) => `<div><small>${esc(label)}</small><b class="num">${esc(rec(t))}</b><span class="${tone(t)}">${esc(net(t))}</span><span>${esc(note)}</span></div>`;
+    const graded = all.plays;
+    return `<section class="since" aria-labelledby="since-h"><p class="eyebrow" id="since-h">Since the new kitchen opened · Nov 29</p>
+      <div class="since-row">${tile('Best bets', best, `${best.plays} graded`)}${tile('All plays', all, `${all.plays} graded${all.open ? ` · ${all.open} open` : ''}`)}${fun.plays || fun.open ? tile('Fun tickets', fun, `${fun.plays} graded`) : ''}</div>
+      <p class="small muted">${days} day${days === 1 ? '' : 's'}, ${graded} graded play${graded === 1 ? '' : 's'}${graded < 50 ? ': an early sample, so the full season below is the real test' : ''}. Every play before Nov 29 still counts in the season record.</p></section>`;
+  };
   const moreGroup = (title, links) => `<p class="eyebrow more-group">${title}</p><div class="list-links">${links}</div>`;
   /* One sport's research status: a paper trial, data collection or scores only. Shared by Today and Record › Trials. */
   const trialCard = (lg, lab, trials) => {
@@ -211,7 +228,7 @@ button.cal-day { cursor: pointer; }
       <p class="small" style="margin-top:8px"><a href="#games/live?sport=${esc(lg)}">Live scores →</a></p></div>`;
   };
 
-  const views = { trialCard };
+  const views = { trialCard, sinceRebuild };
   /* ---------- player page (lazy since the Kitchen Ticket release, to keep the first-load shell in budget) ---------- */
   views.record = async route => {
     const tab = route.tab || 'official';
@@ -301,7 +318,8 @@ button.cal-day { cursor: pointer; }
       const compact = items => { const t = C.summaryOf(items); return items.length ? `${wl(t)}${t.pending ? ` · ${t.pending} pending` : ''}` : '—'; };
       const archiveRows = [...archiveGroups].sort((a, b) => b[0].localeCompare(a[0])).map(([key, items]) => { const [lg, season, phase] = key.split('|');
         return [`${lg} ${season} · ${phase === 'playoffs' ? 'Playoffs' : 'Regular season'}`, compact(items.filter(p => !C.isParlay(p) && !C.isUnpricedImport(p) && C.isHeadline(p))), compact(items.filter(p => C.isParlay(p) && !C.isLadder(p) && !C.isUnpricedImport(p) && C.countsPublic(p))), compact(items.filter(p => C.isLadder(p) && C.countsPublic(p)))]; });
-      return `${top}${tabs}${pickers}${calendar(every, clvById)}${k.html}${dailyPanel}
+      const since = state.record.season === 'current' && state.record.phase === 'current' ? sinceRebuild(every.filter(inLeague), state.league) : '';
+      return `${top}${tabs}${pickers}${since}${calendar(every, clvById)}${k.html}${dailyPanel}
         ${section('Units over the season', `<div class="card">${unitsChart(points) || '<p class="muted small">Not enough graded plays yet.</p>'}<p class="chart-cap">${esc(wl(rec.captured))} at posted prices · ${esc(units(rec.captured.units))}${rec.captured.roi != null ? ` · ROI ${rec.captured.roi > 0 ? '+' : ''}${rec.captured.roi.toFixed(1)}%` : ''}. ${rec.assumed.wins + rec.assumed.losses ? `${esc(wl(rec.assumed))} more from before prices were recorded, counted at an assumed −115 and kept out of the units line.` : ''}${rec.credits ? ` Promo credits of ${rec.credits}u are not counted as winnings.` : ''}</p></div>`)}
         ${marketPanel}
         ${open.length ? section('Not graded yet', `<div class="receipts">${open.map(p => receipt(p, clvById)).join('')}</div>`, '', 'Graded at the price we posted, even if the price has moved since.') : ''}

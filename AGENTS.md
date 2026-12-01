@@ -1,3 +1,10 @@
+# December 1 Results view since Nov 29
+
+The owner asked for a view of results since the Nov 29 rebuild. Results shows "Since the new kitchen opened · Nov 29"
+above the calendar on the default season view: Best bets, All plays and Fun tickets from Nov 29 Eastern on, using
+the calendar's own ledgers and posted-price unit math, with an early-sample note. It is a view, never a restart:
+every earlier play still counts in the season record, and no record counting changed.
+
 # December 1 Games board
 
 The owner wants the game section back: projections with leans and highlighted favorites, fun and easy to read.
