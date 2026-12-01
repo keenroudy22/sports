@@ -1,3 +1,10 @@
+# November 30 five straights a day, out early
+
+The owner's daily card is five straights across every sport, the Chef's Pick included. Five is the whole
+day, not a floor: from December 1 the reviewed NFL/CFB and NBA admission commands refuse a sixth
+(`daily_checklist.cap_refusal`). A primetime game's play takes one of the five and is chosen with the
+morning card, not added in the evening. Earlier days keep their posted cards unchanged.
+
 # Current rulebook — owner, November 29 (read this first)
 
 The owner replaced the accumulated selection rules with this one-page rulebook. It supersedes every dated

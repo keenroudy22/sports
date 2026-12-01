@@ -136,6 +136,35 @@ class Checklist(unittest.TestCase):
         self.assertEqual(daily_checklist.kind_of({'legs': [{}], 'parlayStyle': 'stored-fun'}), 'parlay')
         self.assertIsNone(daily_checklist.kind_of({'personalTicket': True}))
 
+    def test_five_straights_is_the_whole_day(self):
+        # Owner, Nov 30: "5 straights a day." A primetime play takes one of the five; a sixth is refused.
+        kick = '2026-12-03T01:15:00Z'                       # Wednesday Dec 2, 8:15 PM Eastern
+        now = datetime(2026, 12, 2, 22, tzinfo=timezone.utc)
+        rows = {f's{i}': {'title': f'P{i} over 4.5', 'kickoff': kick} for i in range(5)}
+        rows['dd'] = {'legs': [{}], 'parlayStyle': 'daily-double', 'kickoff': kick}
+        rows['pulled'] = {'title': 'Withdrawn', 'kickoff': kick, 'withdrawn': True}
+        rows['tomorrow'] = {'title': 'Q over 1.5', 'kickoff': '2026-12-04T01:15:00Z'}
+        loaded = (None, {}, rows, {})
+        sixth = {'id': 'nfl-mnf', 'kickoff': kick}
+        self.assertIn('five a day', daily_checklist.cap_refusal(sixth, now, loaded))
+        self.assertIsNone(daily_checklist.cap_refusal({'id': 's4', 'kickoff': kick}, now, loaded))  # same play again
+        self.assertIsNone(daily_checklist.cap_refusal({'id': 'x', 'kickoff': '2026-12-04T01:15:00Z'}, now, loaded))
+        del rows['s4']
+        self.assertIsNone(daily_checklist.cap_refusal(sixth, now, loaded))
+        # Days before the rule keep their posted cards; nothing is rewritten.
+        old = {f'o{i}': {'title': 'P over', 'kickoff': '2026-12-01T01:15:00Z'} for i in range(6)}
+        self.assertIsNone(daily_checklist.cap_refusal({'id': 'n', 'kickoff': '2026-12-01T01:15:00Z'}, now,
+                                                      (None, {}, old, {})))
+
+    def test_a_full_card_says_stop(self):
+        report = {'day': '2026-12-02', 'at': stamp(SATURDAY), 'slate': {'NBA': 8},
+                  'firstStart': stamp(SATURDAY + timedelta(hours=1)),
+                  'card': {'straight': [{'title': f'P{i}', 'odds': -110} for i in range(5)], 'daily-double': [],
+                           'parlay': [], 'lotto': [], 'ladder': []},
+                  'chef': True, 'climb': {'run': 6, 'step': 1, 'stake': 50, 'state': 'paused'},
+                  'weekend': False, 'recapHold': None, 'needed': []}
+        self.assertIn('do not add a sixth', daily_checklist.text(report))
+
     def test_text_lists_what_is_still_needed(self):
         report = {'day': '2026-12-05', 'at': stamp(SATURDAY), 'slate': {'CFB': 9, 'NBA': 3},
                   'firstStart': stamp(SATURDAY + timedelta(hours=1)),

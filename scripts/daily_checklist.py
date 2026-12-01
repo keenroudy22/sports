@@ -13,7 +13,7 @@ Usage: scripts/daily_checklist.py [--json]
 """
 import json
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import gates
@@ -21,6 +21,9 @@ from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parent.parent
 STRAIGHTS = 5
+# Owner, Nov 30: "5 straights a day." Five is the whole day across every sport, not a floor: a sixth is
+# refused at admission. A primetime game's play takes one of the five, chosen with the morning card.
+STRAIGHT_CAP_FROM = date(2026, 12, 1)
 FOOTBALL = ('NFL', 'CFB')
 SUPPORTED = ('NFL', 'CFB', 'NBA')
 
@@ -99,30 +102,54 @@ def climb_status(ctx, today, football_today, now):
             'lastStepDay': last.isoformat() if last else None, 'state': state, 'needed': needed}
 
 
-def checklist(now=None):
+def context(now):
+    """The record, the NBA/CBB ledgers and the private release queue as of now."""
     import prop_ticket_review
-    import receipts
     import release_queue
     import run
-    import staking
-    import x_post
-    now = now or datetime.now(timezone.utc)
-    today = eastern_date(now)
-    stores = gates.Stores()
-    ctx = stores.as_of(now)
+    ctx = gates.Stores().as_of(now)
     results_games = dict(ctx.games)
     release_queue.merge_context(ctx, run.CONF)
     ctx.games.update(prop_ticket_review.nba_fixtures(ROOT))
     games = {**ctx.games, **getattr(ctx, 'risk_games', {})}
     rows = {**getattr(ctx, 'risk_external', {}), **ctx.first}
-    card = {'straight': [], 'daily-double': [], 'parlay': [], 'lotto': [], 'ladder': []}
-    todays = []
+    return ctx, games, rows, results_games
+
+
+def day_rows(rows, games, day):
+    """(key, row, kind) for every standard-card row on the Eastern day, posted or queued."""
+    import staking
     for key, row in rows.items():
-        if staking.day(row, games) != today or row.get('withdrawn') or row.get('status') == 'withdrawn':
+        if staking.day(row, games) != day or row.get('withdrawn') or row.get('status') == 'withdrawn':
             continue
         kind = kind_of(row)
-        if kind is None:
-            continue
+        if kind is not None:
+            yield key, row, kind
+
+
+def cap_refusal(candidate, now, loaded=None):
+    """None while the candidate's day has room; otherwise why a sixth straight is refused."""
+    import staking
+    _, games, rows, _ = loaded or context(now)
+    day = staking.day(candidate, games)
+    if day is None or day < STRAIGHT_CAP_FROM:
+        return None
+    taken = [key for key, _, kind in day_rows(rows, games, day)
+             if kind == 'straight' and key != candidate.get('id')]
+    if len(taken) < STRAIGHTS:
+        return None
+    return f'{day} already has {len(taken)} straights; five a day across every sport is the limit (owner, Nov 30)'
+
+
+def checklist(now=None):
+    import receipts
+    import x_post
+    now = now or datetime.now(timezone.utc)
+    today = eastern_date(now)
+    ctx, games, rows, results_games = context(now)
+    card = {'straight': [], 'daily-double': [], 'parlay': [], 'lotto': [], 'ladder': []}
+    todays = []
+    for key, row, kind in day_rows(rows, games, today):
         todays.append(row)
         card[kind].append({'id': key, 'title': label(row), 'odds': row.get('odds'), 'riskUnits': row.get('riskUnits'),
                            'state': 'queued' if row.get('_pendingRelease') else 'posted',
@@ -183,7 +210,7 @@ def text(report):
         lines.append('Still needed:')
         lines += [f'  - {item}' for item in report['needed']]
     elif report['slate']:
-        lines.append('The standard card is complete. Add more only if a play clearly qualifies.')
+        lines.append('The card is full. Five straights is the whole day: do not add a sixth.')
     return '\n'.join(lines)
 
 

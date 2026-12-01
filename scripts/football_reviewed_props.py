@@ -291,6 +291,10 @@ def main():
         ctx = stores.as_of(now)
         release_queue.merge_context(ctx, run.CONF)
         pick, held = build(spec, ctx, now, records, stores.context_file)
+        if pick:
+            import daily_checklist
+            held = daily_checklist.cap_refusal(pick, now)
+            pick = None if held else pick
         if pick and args.queue:
             pick, held = enqueue(pick, ctx, now, run.CONF)
         return pick, held
