@@ -9,7 +9,7 @@ import voice
 
 RETIRED = re.compile(r'\b(?:PLATES|NO HIDING|Ladder|Not advice|THIS SEASON)\b', re.I)
 FOOTER = '21+ · Entertainment only'
-SITE = 'keenroudy.com/sports'
+SITE = 'keenkooks.com'
 
 
 def text_nodes(svg):

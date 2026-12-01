@@ -3813,7 +3813,7 @@ def buffer_posts(now, ctx, games, closed, status, deploying=False, sleep=time.sl
         status['x']['chosenNotPostedIds'] = missing
         scheduled = {entry['id'] for entry in newly_scheduled}
         for title, message in ladder_schedule_pings([p for p in plans if p[0] in scheduled], ctx, games):
-            alert(title, message, click='https://keenroudy.com/sports/#ladder')
+            alert(title, message, click='https://keenkooks.com/#ladder')
         for title, message in lotto_pings([p for p in plans if p[0] in scheduled], ctx):
             alert(title, message, click=f'https://x.com/{receipts_handle()}', delay='5m')
         feature_scheduled(log_book, ctx, games, now)
@@ -5241,7 +5241,7 @@ def owner_agenda(now, ctx, games):
                f"Extra Climb scans: {extra} ET.\n{climb}\n"
                "A qualifying rung triggers another phone alert with its exact legs, cutoff, Discord time and X time. No forced rung.")
     return alert(f"Kook'n schedule · {day:%a %b} {day.day}", message, priority='default', now=now,
-                 click='https://keenroudy.com/sports/')
+                 click='https://keenkooks.com/')
 
 
 def lotto_pings(plans, ctx):
@@ -5492,7 +5492,7 @@ def live_today_staleness(now, open_url=None):
     import urllib.request
     open_url = open_url or urllib.request.urlopen
     try:
-        with open_url('https://keenroudy.com/sports/data/app/today.json', timeout=5) as response:
+        with open_url('https://keenkooks.com/data/app/today.json', timeout=5) as response:
             generated = json.load(response).get('generatedAt')
         age = now - gates.when(generated)
     except (OSError, ValueError, TypeError, AttributeError, json.JSONDecodeError):

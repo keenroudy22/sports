@@ -33,7 +33,7 @@ DIRECTIONS = ('for', 'against', 'neutral')
 MAX_FACTS = 8
 SPORTSBOOK_DOMAINS = ('draftkings.', 'fanduel.', 'betmgm.', 'caesars.', 'betrivers.', 'bet365.',
                      'fanatics.', 'hardrock.bet', 'espnbet.', 'thescore.bet')
-USER_AGENT = 'KeenRoudySports/1.0 (+https://keenroudy.com/sports/)'
+USER_AGENT = 'KeenRoudySports/1.0 (+https://keenkooks.com/)'
 
 PROMPT = """You are a research assistant for a small football stats site. Find sourced facts about ONE game and return
 them as JSON. You never predict, never recommend, never compute a number, and never invent a source.

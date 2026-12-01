@@ -75,7 +75,7 @@ class TicketCardTests(unittest.TestCase):
         svg = ticket_card.end_zone_svg(choice, fetch=photo)
         for exact in ('END-ZONE WORK', 'BUCS AT COWBOYS', 'Javonte Williams',
                       '21 red-zone opportunities', 'INSIDE THE 10',
-                      'RESEARCH · NOT A BET', 'keenroudy.com/sports'):
+                      'RESEARCH · NOT A BET', 'keenkooks.com'):
             self.assertIn(exact, svg)
         self.assertIn('width="1080" height="1350"', svg)
         self.assertIn('>12</text>', svg)
@@ -100,7 +100,7 @@ class TicketCardTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 svg = ticket_card.research_list_svg(dict(base, kind=kind), art={0: self.image})
                 for exact in ('RESEARCH', 'TRENDS', 'RESEARCH · NOT A BET',
-                              'keenroudy.com/sports', 'width="1080" height="1350"'):
+                              'keenkooks.com', 'width="1080" height="1350"'):
                     self.assertIn(exact, svg)
                 self.assertNotIn('SLATE RESEARCH', svg)
                 self.assertNotIn('>BEST BET<', svg)
@@ -179,7 +179,7 @@ class TicketCardTests(unittest.TestCase):
         self.assertEqual(data['photo'], self.image)
         svg = ticket_card.straight_svg(PROP, GAME, player_side='away',
                                        art={'kind': 'photo', 'uri': self.image}, fetch=lambda _: self.logo)
-        for exact in ('OVER 49.5', 'DRAFTKINGS', '1u', 'keenroudy.com/sports',
+        for exact in ('OVER 49.5', 'DRAFTKINGS', '1u', 'keenkooks.com',
                       'ORDER UP'):
             self.assertIn(exact, svg)
         self.assertNotIn('53.7%', svg)
@@ -357,7 +357,7 @@ class TicketCardTests(unittest.TestCase):
         missed = dict(PROP, result='loss', actualValue=48, units=-1.0)
         svg = ticket_card.burnt_svg(missed, game, art={'kind': 'photo', 'uri': self.image},
                                     fetch=lambda _: self.logo)
-        for text in ('BURNT', 'MISSED BY 1.5', '−1.00u', 'keenroudy.com/sports'):
+        for text in ('BURNT', 'MISSED BY 1.5', '−1.00u', 'keenkooks.com'):
             self.assertIn(text, svg)
         self.assertNotIn('SEASON', svg)
 

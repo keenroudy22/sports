@@ -15,9 +15,9 @@ ROW = ('win', 'TK King over 49.5 receiving yards', '64 receiving yards', 'player
 
 class CardCopyTests(unittest.TestCase):
     def test_visible_nodes_only_and_retired_words_are_rejected(self):
-        svg = '<svg><image href="data:image/png;base64,PLATES"/><text>21+ · Entertainment only</text><text>keenroudy.com/sports</text></svg>'
+        svg = '<svg><image href="data:image/png;base64,PLATES"/><text>21+ · Entertainment only</text><text>keenkooks.com</text></svg>'
         self.assertEqual(check_svg.issues(svg), [])
-        self.assertTrue(check_svg.issues(svg.replace('<text>keenroudy.com/sports</text>', '<text>NO HIDING</text>')))
+        self.assertTrue(check_svg.issues(svg.replace('<text>keenkooks.com</text>', '<text>NO HIDING</text>')))
 
     def test_legacy_and_felt_receipts_keep_clean_public_copy(self):
         for result in ('win', 'loss', 'push'):

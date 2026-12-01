@@ -720,7 +720,7 @@ def owner_slip_image(guid, kind, card_key, items=None, now=None):
     return bool(kind == 'community' and guid.startswith('community:personal-ticket:')
                 and item.get('personalTicket') is True
                 and re.fullmatch(r'img/tickets/[A-Za-z0-9_-]+\.(?:png|jpg)', path)
-                and card_key == x_post.SITE + path)
+                and card_key in (x_post.SITE + path, x_post.LEGACY_SITE + path))
 
 
 def quote_source_id(guid):

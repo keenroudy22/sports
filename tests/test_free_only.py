@@ -17,7 +17,7 @@ class NBAFreeOnlyTests(unittest.TestCase):
                 allowed.update({'ak-static.cms.nba.com','official.nba.com'})
             if name == 'nba_capture.py':
                 # Public contact URI in the identified reader, never a fetch endpoint.
-                allowed.add('keenroudy.com')
+                allowed.update({'keenroudy.com', 'keenkooks.com'})
                 # The league moved the public listing here. Keep the path check
                 # as well as the host allowlist so this doesn't approve its API.
                 allowed.add('www.nba.com')

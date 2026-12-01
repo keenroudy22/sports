@@ -84,6 +84,6 @@ def svg(choice, art=None):
 {text(choice['title'],44,154,745,52,'#f5faff',850)}
 {text(choice['kicker'],46,204,745,19,accent)}
 {''.join(blocks)}
-<text x="44" y="622" fill="{accent}" font-size="23" font-weight="750">keenroudy.com/sports</text>
+<text x="44" y="622" fill="{accent}" font-size="23" font-weight="750">keenkooks.com</text>
 <text x="1156" y="622" text-anchor="end" fill="#a7bdca" font-size="16"></text>
 </svg>'''

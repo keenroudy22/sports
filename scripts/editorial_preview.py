@@ -50,7 +50,7 @@ def build(data, detail, now, logo):
         else:
             schedule.append(row(day.strftime('%a · %b %d'), ' / '.join(f"{g['away']['abbr']} @ {g['home']['abbr']} {when(g['kickoff']).astimezone(EASTERN):%I:%M %p}" for g in games), 'ET'))
     def card(kind, title, subtitle, body, note, tone):
-        return f'<article class="poster {tone}"><header><img src="{logo}" alt="Kook’n chef"><b>KOOK’N</b><span>RESEARCH PREVIEW</span></header><p class="kicker">{kind}</p><h1>{title}</h1><p class="subtitle">{esc(subtitle)}</p><div class="rows">{body}</div><footer><b>{note}</b><p>keenroudy.com/sports · Captured {generated}</p><small>Historical evidence, not guaranteed outcomes. Entertainment only. 21+.</small></footer></article>'
+        return f'<article class="poster {tone}"><header><img src="{logo}" alt="Kook’n chef"><b>KOOK’N</b><span>RESEARCH PREVIEW</span></header><p class="kicker">{kind}</p><h1>{title}</h1><p class="subtitle">{esc(subtitle)}</p><div class="rows">{body}</div><footer><b>{note}</b><p>keenkooks.com · Captured {generated}</p><small>Historical evidence, not guaranteed outcomes. Entertainment only. 21+.</small></footer></article>'
     cards = card('THE MATCHUP MENU', 'Numbers worth<br>a closer look.', game_name, menu,
                  'Main-line research · not additional official plays', 'mint')
     cards += card('END-ZONE RESEARCH', 'Who’s getting<br>the scoring work?', game_name, scorers,

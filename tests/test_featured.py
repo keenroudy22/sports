@@ -201,7 +201,7 @@ class PostTests(unittest.TestCase):
             log_book = buffer_post.schedule([('b', 'play', '🍳 PICK OF THE DAY · GAME TOTAL\nb', NOW, 'b-potd')], 'ch', {'posts': []}, NOW, log=lambda *_: None)
         entry = log_book['posts'][0]
         self.assertEqual((entry['cardKey'], entry['featured']), ('b-potd', True))
-        self.assertEqual(sent[0][3], 'https://keenroudy.com/sports/data/cards/b-potd.png')
+        self.assertEqual(sent[0][3], 'https://keenkooks.com/data/cards/b-potd.png')
 
     def test_the_site_marks_it(self):
         with tempfile.TemporaryDirectory() as folder:

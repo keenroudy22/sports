@@ -909,7 +909,7 @@ def legacy_svg(choice, art=None):
 <text x="44" y="247" fill="{TEXT}" font-size="67" font-weight="950">{esc(choice['title'])}</text>
 {''.join(blocks)}
 <text x="44" y="{footer}" fill="{TEXT}" font-size="25" font-weight="800">DATA WORTH A CLOSER LOOK.</text>
-<text x="44" y="{footer + 42}" fill="{accent}" font-size="24" font-weight="750">keenroudy.com/sports</text>
+<text x="44" y="{footer + 42}" fill="{accent}" font-size="24" font-weight="750">keenkooks.com</text>
 <text x="1036" y="{footer + 42}" text-anchor="end" fill="{DIM}" font-size="19">DATA + CONTEXT</text>
 </svg>'''
 

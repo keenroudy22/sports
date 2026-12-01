@@ -1319,7 +1319,7 @@ class PrecheckTests(unittest.TestCase):
                     pass
             return entry, calls, alerted
         entry, calls, _ = attempt()
-        self.assertEqual(calls, [('create', 'https://keenroudy.com/sports/data/cards/CFB-2026-W4-x.png'), ('delete', 'old')])
+        self.assertEqual(calls, [('create', 'https://keenkooks.com/data/cards/CFB-2026-W4-x.png'), ('delete', 'old')])
         self.assertEqual(entry['bufferPostId'], 'new')
         self.assertNotIn('@Playbook', entry['discord']['text'])
         entry, calls, alerted = attempt(fail_delete={'old'})
@@ -1347,7 +1347,7 @@ class PrecheckTests(unittest.TestCase):
         text, _, _, card = created[0]
         self.assertTrue(text.startswith('🍳 Hot Plate (POTD): '), text)
         self.assertIn('Now 39.5 (-110, FanDuel)', text)
-        self.assertEqual(card, 'https://keenroudy.com/sports/data/cards/CFB-2026-W4-x-potd.png')
+        self.assertEqual(card, 'https://keenkooks.com/data/cards/CFB-2026-W4-x-potd.png')
 
     def test_a_new_pick_of_the_day_already_queued_is_relabeled_once_its_card_is_live(self):
         import buffer_post
@@ -1951,7 +1951,7 @@ class LockedUnitsTests(unittest.TestCase):
         self.assertEqual(entry['bufferPostId'], 'new')
         self.assertTrue(entry['card'])
         self.assertEqual(entry['cardKey'], 'ladder-result-CFB-ladder')
-        self.assertEqual(entry['discord']['image'], 'https://keenroudy.com/sports/data/cards/ladder-result-CFB-ladder.png')
+        self.assertEqual(entry['discord']['image'], 'https://keenkooks.com/data/cards/ladder-result-CFB-ladder.png')
         create.assert_called_once()
         delete.assert_called_once_with('old')
 
@@ -2159,7 +2159,7 @@ class BufferPostsTests(unittest.TestCase):
         from unittest import mock
         now = datetime(2026, 9, 27, 12, 40, tzinfo=timezone.utc)
         ctx = type('Ctx', (), {'first': {}, 'latest': {}, 'player_team': {}})()
-        menu = 'https://keenroudy.com/sports/img/kitchen-menu-approved.png'
+        menu = 'https://keenkooks.com/img/kitchen-menu-approved.png'
         plans = [('menu:day:2026-09-27', 'menu', 'text', now, menu)]
 
         def plan(*a, refused=None, **k):

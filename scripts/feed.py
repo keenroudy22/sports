@@ -37,7 +37,7 @@ WINDOW_OPENS = (9, 30)               # Eastern normal-game publication target; e
 LEAD = timedelta(minutes=45)         # and none inside 45 minutes of kickoff
 RECAP_DAYS = 30
 TITLE = "Kook'n"
-ABOUT = 'Player props, game lines and fun parlays from keenroudy.com/sports, graded in public. Entertainment only.'
+ABOUT = 'Player props, game lines and fun parlays from keenkooks.com, graded in public. Entertainment only.'
 PNG = b'\x89PNG\r\n\x1a\n'
 
 

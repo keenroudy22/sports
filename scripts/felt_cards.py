@@ -25,7 +25,7 @@ BURNT, BURNT_TEXT, TICKET, TICKET_INK, TICKET_DIM, TICKET_RULE = '#F2414E', '#FF
 DISPLAY = "'Barlow Condensed', 'Arial Narrow', sans-serif"
 BODY = "'DM Sans', 'Helvetica Neue', Arial, sans-serif"
 FOOTER = ''
-SITE = 'keenroudy.com/sports'
+SITE = 'keenkooks.com'
 FLOORS = {'hero': 96, 'hook': 64, 'number': 56, 'row': 40, 'label': 30, 'footer': 26}
 FONT_DIR = Path(__file__).with_name('fonts')
 

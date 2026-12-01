@@ -139,7 +139,7 @@ def sheet(rows, day, page, pages, as_of=""):
                 f'<text x="1018" y="{y+59}" text-anchor="end" fill="#56e4ad" font-size="19">Total {round(p["away"])+round(p["home"])}</text>']
     out += [f'<text x="42" y="1202" fill="#a9bcb7" font-size="18">Generated {escape(as_of)} · UTC</text>', '<text x="42" y="1238" font-size="22">Baseline team ratings · not injury/roster adjusted</text>',
             '<text x="42" y="1276" font-size="22">Research, not picks · Scores rounded · 21+ only</text>',
-            '<text x="42" y="1314" fill="#56e4ad" font-size="22">keenroudy.com/sports/#today?sport=CBB</text></g></svg>']
+            '<text x="42" y="1314" fill="#56e4ad" font-size="22">keenkooks.com/#today?sport=CBB</text></g></svg>']
     return ''.join(out)
 
 

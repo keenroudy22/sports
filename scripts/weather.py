@@ -28,7 +28,7 @@ import venues
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / 'data' / 'weather'
 POINTS = 'https://api.weather.gov/points/{lat:.4f},{lon:.4f}'
-USER_AGENT = 'KeenRoudySports/1.0 (+https://keenroudy.com/sports/)'   # the NWS asks every client to identify itself
+USER_AGENT = 'KeenRoudySports/1.0 (+https://keenkooks.com/)'   # the NWS asks every client to identify itself
 HORIZON = timedelta(hours=156)
 WINDY, SOAKED, FRIGID = 15, 60, 25    # mph, per cent chance, degrees F: where a forecast starts to matter for a total
 PAUSE = 0.3

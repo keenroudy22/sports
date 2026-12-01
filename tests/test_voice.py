@@ -56,7 +56,7 @@ class VoiceTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / 'scripts/pick_card.py').read_text()
         self.assertNotIn('Entertainment only. Not advice.', source)
         self.assertNotIn('21+ · Entertainment only', source)
-        self.assertIn('keenroudy.com/sports', source)
+        self.assertIn('keenkooks.com', source)
 
 
 if __name__ == '__main__':

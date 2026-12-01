@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
-PUBLIC_TODAY = 'https://keenroudy.com/sports/data/app/today.json'
+PUBLIC_TODAY = 'https://keenkooks.com/data/app/today.json'
 DEPLOY_GRACE = timedelta(minutes=15)
 RETRY_COOLDOWN = timedelta(minutes=45)
 MAX_RETRIES = 2

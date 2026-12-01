@@ -113,7 +113,7 @@ class FeedTests(unittest.TestCase):
         self.assertEqual(channel.find('title').text, feed.TITLE)
         item = channel.find('item')
         self.assertEqual(item.find('guid').text, 'lean')
-        self.assertEqual(item.find('enclosure').get('url'), 'https://keenroudy.com/sports/data/cards/lean.png')
+        self.assertEqual(item.find('enclosure').get('url'), 'https://keenkooks.com/data/cards/lean.png')
         self.assertEqual(item.find('enclosure').get('type'), 'image/png')
         self.assertIn('over 44.5 (-110, DraftKings)', item.find('description').text)
         self.assertTrue(item.find('pubDate').text.endswith('+0000') or 'GMT' in item.find('pubDate').text or True)
@@ -154,7 +154,7 @@ class FeedTests(unittest.TestCase):
                   'discord': {'state': 'sent', 'sentAt': '2026-11-08T04:00:00Z',
                               'reusedResultReceipt': True, 'text': 'Final: 20-10'}}
         self.assertEqual(feed.posted_card_keys({'posts': [result]}), set())
-        result['discord']['image'] = 'https://keenroudy.com/sports/data/cards/cooked-won.png'
+        result['discord']['image'] = 'https://keenkooks.com/data/cards/cooked-won.png'
         self.assertEqual(feed.posted_card_keys({'posts': [result]}), {'cooked-won'})
         del result['discord']['image']
         result['sentAt'] = '2026-11-08T04:20:00Z'
@@ -167,7 +167,7 @@ class FeedTests(unittest.TestCase):
             {'id': 'discord-first', 'cardKey': 'discord-first', 'card': True,
              'discord': {'state': 'sent', 'sentAt': '2026-10-08T15:01:00Z'}},
             {'id': 'queued', 'cardKey': 'queued', 'card': True},
-            {'id': 'house', 'cardKey': 'https://keenroudy.com/sports/img/house.png', 'card': True,
+            {'id': 'house', 'cardKey': 'https://keenkooks.com/img/house.png', 'card': True,
              'sentAt': '2026-10-07T16:00:05Z'},
         ]}
         self.assertEqual(feed.posted_card_keys(posts), {'old-play-potd', 'discord-first'})
@@ -180,7 +180,7 @@ class FeedTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), original)
             feed.restore_posted_cards(folder, {'old-play-potd'},
                                       fetch=lambda url: self.fail('an existing post must not be re-fetched'))
-            self.assertEqual(calls, ['https://keenroudy.com/sports/data/cards/old-play-potd.png'])
+            self.assertEqual(calls, ['https://keenkooks.com/data/cards/old-play-potd.png'])
             path.unlink()
             with self.assertRaisesRegex(RuntimeError, 'could not be restored'):
                 feed.restore_posted_cards(folder, {'old-play-potd'}, fetch=lambda url: (_ for _ in ()).throw(OSError('offline')))

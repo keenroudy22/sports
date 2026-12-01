@@ -392,6 +392,19 @@ class FunPostTests(unittest.TestCase):
         self.assertEqual(x_post.parlay_head(ticket, 'CFB'), "🎰 +2506 Chef's Special (FanDuel)")
         self.assertEqual(x_post.parlay_head(dict(ticket, odds=583), 'NFL'), "🎰 +583 Chef's Special (FanDuel)")
 
+    def test_new_ticket_captions_leave_the_stake_to_the_card(self):
+        # Owner, Dec 1: "We dont need to put .25u and then put 50 in the pic."
+        ticket = {'id': 'NBA-2026-12-01-dd-x', 'odds': 138, 'parlayType': 'longshot', 'parlayStyle': 'daily-double',
+                  'book': 'DraftKings', 'riskUnits': .25, 'publishedAt': '2026-12-01T16:00:00Z',
+                  'legs': [{'title': 'Peyton Watson 2+ assists'}, {'title': 'OG Anunoby 2+ assists'}]}
+        self.assertTrue(x_post.card_shows_payout(ticket))
+        text = x_post.draft(ticket, {'league': 'NBA'})
+        self.assertNotIn('0.25u', text)
+        self.assertIn('Peyton Watson 2+ assists', text)
+        earlier = dict(ticket, publishedAt='2026-12-01T14:30:00Z')
+        self.assertFalse(x_post.card_shows_payout(earlier))
+        self.assertFalse(x_post.card_shows_payout(dict(ticket, legs=[])))
+
     def test_a_safer_combo_uses_its_own_exact_shape(self):
         ticket = {'id': 'NFL-safer', 'league': 'NFL', 'lane': 'safer_combo', 'parlayType': 'comfort',
                   'book': 'DraftKings', 'odds': -150, 'legs': [

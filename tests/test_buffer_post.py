@@ -148,12 +148,12 @@ class ClientTests(unittest.TestCase):
     def test_create_post_sends_an_exact_time_and_the_card_and_surfaces_refusals(self):
         fake = FakeBuffer()
         due = datetime(2026, 9, 26, 13, 0, tzinfo=timezone.utc)
-        post_id = bp.create_post('hello', 'ch-x', due, 'https://keenroudy.com/sports/data/cards/a.png', key='t', send=fake)
+        post_id = bp.create_post('hello', 'ch-x', due, 'https://keenkooks.com/data/cards/a.png', key='t', send=fake)
         self.assertEqual(post_id, 'bp101')
         sent = fake.calls[-1]['variables']['input']
         self.assertEqual(sent['mode'], 'customScheduled')
         self.assertEqual(sent['dueAt'], '2026-09-26T13:00:00.000Z')
-        self.assertEqual(sent['assets'], [{'image': {'url': 'https://keenroudy.com/sports/data/cards/a.png'}}])
+        self.assertEqual(sent['assets'], [{'image': {'url': 'https://keenkooks.com/data/cards/a.png'}}])
         with self.assertRaises(bp.BufferError):
             bp.create_post('hello', 'ch-x', due, key='t', send=FakeBuffer(fail_create=True))
         with self.assertRaises(bp.BufferError):
@@ -213,7 +213,7 @@ class ClientTests(unittest.TestCase):
             'id': 'cashed:NFL-ladder', 'kind': 'buffer:cashed', 'bufferPostId': 'old',
             'dueAt': '2026-09-26T14:00:00Z', 'card': True,
             'discord': {'state': 'pending', 'destination': 'wins', 'text': 'Step 1 cashed.',
-                        'image': 'https://keenroudy.com/sports/data/cards/ladder-result.png'},
+                        'image': 'https://keenkooks.com/data/cards/ladder-result.png'},
         }
         bp.expedite_cashed(entry, 'ch-x', NOW, key='t', send=fake)
         self.assertEqual(entry['bufferPostId'], 'bp101')
@@ -382,9 +382,9 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(any('dash' in problem for problem in refused[0][1]))
 
     def test_a_house_card_is_found_by_its_address_and_a_play_card_by_its_key(self):
-        self.assertEqual(bp.card_url('https://keenroudy.com/sports/img/kitchen-menu-approved.png'),
-                         'https://keenroudy.com/sports/img/kitchen-menu-approved.png')
-        self.assertEqual(bp.card_url('CFB-2026-W4-x'), 'https://keenroudy.com/sports/data/cards/CFB-2026-W4-x.png')
+        self.assertEqual(bp.card_url('https://keenkooks.com/img/kitchen-menu-approved.png'),
+                         'https://keenkooks.com/img/kitchen-menu-approved.png')
+        self.assertEqual(bp.card_url('CFB-2026-W4-x'), 'https://keenkooks.com/data/cards/CFB-2026-W4-x.png')
 
     def test_x_gets_plays_only(self):
         yesterday = {'id': 'y', 'league': 'NFL', 'kickoff': '2026-09-25T00:15Z', 'home': {'short': 'A'}, 'away': {'short': 'B'}}
@@ -505,10 +505,10 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(log_book['posts'][0]['cardTheme'], 'legacy')
         self.assertEqual(log_book['posts'][0]['discord'], {
             'state': 'pending', 'text': 'text a\n\n21+ only', 'readyAt': '2026-09-26T13:15:00Z',
-            'image': 'https://keenroudy.com/sports/data/cards/a.png'})
+            'image': 'https://keenkooks.com/data/cards/a.png'})
         inputs = [c['variables']['input'] for c in fake.calls if 'createPost' in c['query']]
         self.assertEqual(len(inputs), 1)
-        self.assertEqual(inputs[0]['assets'], [{'image': {'url': 'https://keenroudy.com/sports/data/cards/a.png'}}])
+        self.assertEqual(inputs[0]['assets'], [{'image': {'url': 'https://keenkooks.com/data/cards/a.png'}}])
         self.assertFalse(inputs[0]['needsApproval'])
         self.assertTrue(any('b waits' in line for line in seen))
         text_only = bp.schedule([('r', 'recap', 'text r', NOW + timedelta(hours=1), None)], 'ch-x', {'posts': []}, NOW, key='t', send=FakeBuffer(), log=lambda *_: None)
@@ -517,7 +517,7 @@ class ScheduleTests(unittest.TestCase):
         self.assertNotIn('discord', text_only['posts'][0])
 
     def test_a_new_card_can_bypass_a_cached_canonical_404(self):
-        canonical = 'https://keenroudy.com/sports/data/cards/result.png'
+        canonical = 'https://keenkooks.com/data/cards/result.png'
         seen = []
         def opener(url):
             seen.append(url)

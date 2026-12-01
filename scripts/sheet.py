@@ -336,7 +336,7 @@ def svg(games, league, day, week=None, logos=None, now=None):
             parts.append(f'<text x="{36 + col * (w + 20) + 18}" y="{round(top + row * pitch + h - 48)}" '
                          f'fill="{DIM}" font-size="15">College gap {gap:g} pts · use caution</text>')
     parts += [f'<text x="36" y="{HEIGHT - 52}" fill="{TEXT}" font-size="22" font-weight="700">Graded in public, win or lose. '
-              f'<tspan fill="{DIM}" font-weight="400">keenroudy.com/sports</tspan></text>',
+              f'<tspan fill="{DIM}" font-weight="400">keenkooks.com</tspan></text>',
               f'<text x="36" y="{HEIGHT - 22}" fill="{DIM}" font-size="17">Not picks: our plays go out on their own. '
               f'Green names the line we like.</text>',
               '</svg>']

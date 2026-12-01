@@ -42,7 +42,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CONF = Path(os.environ.get('KEENROUDY_CONF') or (Path.home() / '.config' / 'keenroudy'))
 LOG = ROOT / 'data' / 'x-posted.json'
 API = 'https://api.x.com/2/tweets'
-SITE = 'https://keenroudy.com/sports/'
+# Owner, Dec 1: the site moved back to its own domain. Old keenroudy.com/sports links redirect here.
+SITE = 'https://keenkooks.com/'
+LEGACY_SITE = 'https://keenroudy.com/sports/'
 LIMIT = 280
 URL_LENGTH = 23           # X counts every link as 23 characters
 CRED_KEYS = {'consumer_key': 'X_API_KEY', 'consumer_secret': 'X_API_SECRET', 'token': 'X_ACCESS_TOKEN', 'token_secret': 'X_ACCESS_SECRET'}
@@ -404,6 +406,20 @@ def save_reasons(reasons, path=None):
     target.write_text(json.dumps(dict(sorted(reasons.items())), indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
 
 
+# Tickets published from here show "$50 PAYS $X" on the card (Nov 30), so the caption drops its units line.
+PAYOUT_CARD_FROM = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)
+
+
+def card_shows_payout(pick):
+    """A ticket whose card carries the $50 payout example (published on or after PAYOUT_CARD_FROM)."""
+    try:
+        published = datetime.fromisoformat(str(pick.get('publishedAt') or pick.get('admittedAt')).replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return False
+    return bool(pick.get('legs')) and pick.get('parlayType') != 'ladder' and published.tzinfo is not None \
+        and published >= PAYOUT_CARD_FROM
+
+
 def parlay_head(pick, league):
     """A fun ticket leads with its exact posted price, leg count and public book."""
     odds = int(pick['odds'])
@@ -657,6 +673,10 @@ def draft(pick, game=None, weights=None, reason=None, now_quote=None, featured=F
         payout = 10 * (1 + odds / 100) if odds > 0 else 10 * (1 + 100 / abs(odds))
         import parlay_caption
         stake = (social_units.label(pick['riskUnits']) if pick.get('riskUnits') is not None else '') if social_units.active(pick) else f"$10 → {pick_card.dollars(payout)}"
+        if card_shows_payout(pick):
+            # Owner, Dec 1: "We dont need to put .25u and then put 50 in the pic." The card's
+            # "$50 PAYS" line is the stake example; the caption carries no second one.
+            stake = ''
         if len(legs) >= 6 and pick.get('selectionMethod') == 'sourced-prop-ticket-v1':
             compact = [parlay_caption.compact_prop(leg) for leg in pick['legs']]
             from social_copy import x_ticket_copy

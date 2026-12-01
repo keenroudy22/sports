@@ -1,3 +1,12 @@
+# December 1 keenkooks.com and ticket captions
+
+The owner moved the site back to its own domain: https://keenkooks.com/ (Cloudflare DNS, GitHub
+Pages custom domain on keenroudy22/sports). `x_post.SITE` is the single base for card, feed and
+share links; `x_post.LEGACY_SITE` keeps historical keenroudy.com/sports comparisons working. New
+cards print keenkooks.com; cards already drawn are cached and never redrawn, so posted art keeps
+its original footer. Ticket captions published from Dec 1 15:00Z carry no units line: the card's
+"$50 PAYS $X" is the stake example (owner: "We dont need to put .25u and then put 50 in the pic").
+
 # December 1 daily parlay +300 to +500
 
 The owner: "Think about the parlays I've been hitting, 50->300 and 100->500... those have been
@@ -178,7 +187,7 @@ code at a time.
 ## What this is
 
 An automated sports picks desk for college football (CFB) and the NFL, entertainment only. It publishes plays to
-https://keenroudy.com/sports/ (this repo, GitHub Pages) and posts them to X as @keenkooks through Buffer, and grades
+https://keenkooks.com/ (this repo, GitHub Pages; old keenroudy.com/sports links redirect) and posts them to X as @keenkooks through Buffer, and grades
 every play in public, win or lose. Nobody should read anything here as betting advice, and nothing the desk writes
 may say otherwise.
 

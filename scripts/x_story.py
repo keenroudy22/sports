@@ -34,7 +34,7 @@ from sports_refresh import eastern_date
 
 MAX_PER_DAY = 3
 BANNED = ('lock of the', 'guaranteed', 'can\'t lose', 'free money', 'sure thing', 'http://', 'https://',
-          'keenroudy.com', 'tail me', 'max bet')
+          'keenroudy.com', 'keenkooks.com', 'tail me', 'max bet')
 STALE_AFTER = timedelta(hours=6)
 
 
