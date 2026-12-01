@@ -172,8 +172,12 @@ def checklist(now=None):
             needed.append("the Chef's Pick: the favorite of the five, 2u, \"chef\": true in its spec")
         if not card['daily-double']:
             needed.append('the Daily Double: two favorites near even money (stored_ticket.py --style daily-double)')
-        if not card['parlay']:
+        if not card['parlay'] and not (weekend and football):
             needed.append('the daily parlay: favorites only, +300 to +500, none of the straight players (stored_ticket.py)')
+        if weekend and football and len(card['parlay']) < 3:
+            # Owner, Dec 1: early, midday and late slate parlays on Saturday and Sunday (optional, never forced).
+            needed.append(f"weekend slate parlays: {len(card['parlay'])} of 3 (early, midday, late; each +300 to +500, "
+                          'legs from that window only, posted before its first game)')
         if climb['needed']:
             needed.append(f"a Climb step: {climb['state']} (stored_ticket.py --climb)")
         if weekend and football and not card['lotto']:

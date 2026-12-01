@@ -1,7 +1,7 @@
 """Daily tickets from the desk's own stored leg prices (owner standard, Nov 30).
 
 Three styles, each at most once a day and 0.25u:
-  fun           the daily parlay: three to six heavy favorites (each -200 or shorter), +300 to +500
+  fun           the daily parlay: three to six heavy favorites (-200 or shorter; one conviction leg to -130), +300 to +500
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
   lotto         the weekend full-slate lotto: Saturday/Sunday NFL or CFB, eight or more legs, one per game
 
@@ -55,8 +55,11 @@ STYLES = {
     # Owner, Dec 1: "the parlays I've been hitting, 50->300 and 100->500... those have been the big winners."
     # The daily parlay is +300 to +500 every day; long prices belong to the weekend lotto.
     # Owner's slips, Nov 27-30: every winner was built from legs of -195 or shorter; every loser carried a
-    # coin-flip leg (ECU -137, SMU -136) or too many legs (7 of 8). No leg longer than -200; four to six legs.
-    'fun': {'parlayStyle': 'stored-fun', 'legs': (3, 6), 'price': (300, 500), 'legPrice': (-600, -200),
+    # coin-flip leg (ECU -137, SMU -136) or too many legs (7 of 8). Legs are -200 or shorter, except one
+    # conviction leg down to -130 (owner, Dec 1: "if you have full confidence in a spread or money line
+    # then we can make that a leg. It makes a 3 leg parlay safer and better odds").
+    'fun': {'parlayStyle': 'stored-fun', 'legs': (3, 6), 'price': (300, 500), 'legPrice': (-600, -130),
+            'heavy': -200, 'convictionLegs': 1,
             'word': 'fun ticket', 'slug': 'fun'},
     # Two favorites near even money. Stored NBA prices are main lines only, so the
     # window is a little wider than the old reviewed -115..+115.
@@ -292,6 +295,12 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         return 'The weekend lotto is NFL or CFB'
     if len({leg.get('gameId') for leg in legs}) != len(legs):
         return 'Every leg must come from a different game'
+    if not climb and shape.get('heavy') is not None:
+        light = [leg for leg in legs if type(leg.get('odds')) in (int, float) and leg['odds'] > shape['heavy']]
+        if len(light) > shape['convictionLegs']:
+            prices = ', '.join(format(int(leg['odds']), '+d') for leg in light)
+            return (f"Only {shape['convictionLegs']} conviction leg may be longer than {shape['heavy']}; "
+                    f"{len(light)} are ({prices})")
     if pick.get('book') not in BOOKS or any(leg.get('book') != pick['book'] for leg in legs):
         return 'One book, DraftKings or FanDuel, for every leg'
     if not climb and (pick.get('riskUnits') != STAKE or pick.get('parlayType') != 'longshot'):
@@ -379,6 +388,10 @@ def build(spec, ctx, now, style='fun'):
             'cutoff': 'Each leg is checked against the latest capture before it posts.',
             'sources': sorted({f"https://www.espn.com/{ESPN[league]}/game/_/gameId/"
                                f"{leg['gameId'].split('-')[-1]}" for leg in legs})}
+    slate = gates.weekend_parlay_window(pick)
+    if slate:
+        # Owner, Dec 1: Saturday and Sunday get early, midday and late slate parlays, one each.
+        pick.update(slateWindow=slate, title=f'{slate.title()}-slate parlay at {book}')
     if league == 'NBA':
         # The NBA ticket ledger (data/nba-fun) records these terms; its grader settles them.
         pick.update(league='NBA', kind='parlays', family='NBA-alts', propTicketFingerprint=None)

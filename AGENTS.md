@@ -3,10 +3,14 @@
 The owner: "Think about the parlays I've been hitting, 50->300 and 100->500... those have been
 the big winners", and "I'd rather have alts and be closer to 300 odds to be safer." The daily
 parlay is +300 to +500 every day (stored_ticket `fun` refuses longer); long prices belong only
-to the weekend lotto. Four to six legs, every leg -200 or shorter, from different games: on
-the owner's Nov 27-30 slips every winner used legs of -195 or shorter and every loser carried a
-coin-flip leg (ECU -137, SMU -136) or too many legs. Earlier tickets keep their posted terms.
-Lottos stay on big weekend slates (owner: "worth attempting on big slate days").
+to the weekend lotto. Three to six legs from different games, every leg -200 or shorter except
+one conviction leg down to -130 (owner: "if you have full confidence in a spread or money line
+then we can make that a leg... do what you think to win"): on the owner's Nov 27-30 slips every
+winner used legs of -195 or shorter and every loser carried a coin-flip leg (ECU -137, SMU -136)
+or too many legs. Saturday and Sunday allow up to three slate parlays, early (before 2 PM ET),
+midday (2-6 PM) and late (6 PM on), one per window (`gates.weekend_parlay_window`); a ticket
+spanning windows stays the day's only parlay. Lottos stay on big weekend slates (owner: "worth
+attempting on big slate days"). Earlier tickets keep their posted terms.
 
 # December 1 closing-price tracking
 

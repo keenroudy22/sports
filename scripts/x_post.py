@@ -413,6 +413,9 @@ def parlay_head(pick, league):
         return f"{pick['family']} 1Q parlay {odds:+d} ({public_book(pick.get('book'))})"
     if pick.get('parlayStyle') == 'stored-lotto':
         return f"🎰 {odds:+d} {league} full-slate lotto ({public_book(pick.get('book'))})"
+    if pick.get('slateWindow') in ('early', 'midday', 'late'):
+        # Owner, Dec 1: early, midday and late slate parlays on Saturday and Sunday.
+        return f"🍳 {odds:+d} {league} {pick['slateWindow']}-slate Chef's Special ({public_book(pick.get('book'))})"
     return f"🎰 {odds:+d} Chef's Special ({public_book(pick.get('book'))})"
 
 

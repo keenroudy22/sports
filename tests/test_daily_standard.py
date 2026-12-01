@@ -98,10 +98,51 @@ class DailyParlay(unittest.TestCase):
             for player in record['books']['draftkings']['markets']['rec'].values():
                 player['alternates'][0]['over'] = -220
         self.assertIn('+300 to +500', build(spec(6), long, MONDAY, 'fun')[1] or '')
-        # A coin-flip leg is refused even when the ticket would fit the band (owner's ECU -137, SMU -136).
+        # One conviction leg may be a near coin flip; two may not (owner's ECU -137, SMU -136 losses).
         flip = football(MONDAY, 5)
-        list(flip.prop_odds.values())[0]['books']['draftkings']['markets']['rec']['Player 1']['alternates'][0]['over'] = -140
+        records = list(flip.prop_odds.values())
+        records[0]['books']['draftkings']['markets']['rec']['Player 1']['alternates'][0]['over'] = -140
+        pick, held = build(spec(5), flip, MONDAY, 'fun')                       # four -300 and one -140: +442
+        self.assertIsNone(held)
+        records[1]['books']['draftkings']['markets']['rec']['Player 2']['alternates'][0]['over'] = -150
+        self.assertIn('conviction leg', build(spec(5), flip, MONDAY, 'fun')[1] or '')
+        records[1]['books']['draftkings']['markets']['rec']['Player 2']['alternates'][0]['over'] = -125
         self.assertIn('leg range', build(spec(5), flip, MONDAY, 'fun')[1] or '')
+
+
+class WeekendSlateParlays(unittest.TestCase):
+    """Owner, Dec 1: "Saturdays and Sundays I love early, midday and late slate parlays." """
+    def ticket(self, hours, day=5):
+        base = datetime(2026, 12, day, tzinfo=timezone.utc)
+        legs = [{'kickoff': stamp(base + timedelta(hours=h))} for h in hours]
+        return {'parlayStyle': 'stored-fun', 'legs': legs}
+
+    def test_windows_follow_eastern_kickoffs_on_weekends_only(self):
+        self.assertEqual(gates.weekend_parlay_window(self.ticket([17, 17])), 'early')        # noon ET
+        self.assertEqual(gates.weekend_parlay_window(self.ticket([20.5, 21])), 'midday')     # 3:30 PM ET
+        self.assertEqual(gates.weekend_parlay_window(self.ticket([24.5, 25])), 'late')       # 7:30 PM ET
+        self.assertIsNone(gates.weekend_parlay_window(self.ticket([17, 24.5])))              # spans windows
+        self.assertIsNone(gates.weekend_parlay_window(self.ticket([17, 17], day=8)))         # a Tuesday
+        self.assertIsNone(gates.weekend_parlay_window(dict(self.ticket([17]), parlayStyle='stored-lotto')))
+
+    def test_one_parlay_per_window_and_a_spanning_ticket_blocks_the_rest(self):
+        now = datetime(2026, 12, 5, 16, tzinfo=timezone.utc)
+        early = dict(self.ticket([17, 17]), id='early', publishedAt=stamp(now))
+        ctx = SimpleNamespace(now=now, first={'early': early}, latest={})
+        with mock.patch.object(gates, 'published_today', return_value=[('early', early)]), \
+                mock.patch('stored_ticket.overlap_refusal', return_value=None):
+            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([20.5]), id='mid'), ctx).ok)
+            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([24.5]), id='late'), ctx).ok)
+            second_early = gates.longshot_one_per_day(dict(self.ticket([17.5]), id='early2'), ctx)
+            self.assertFalse(second_early.ok)
+            self.assertIn('early-slate parlay', second_early.reason)
+            self.assertFalse(gates.longshot_one_per_day(dict(self.ticket([17, 24.5]), id='span'), ctx).ok)
+
+    def test_the_caption_names_the_slate(self):
+        import x_post
+        pick = {'odds': 412, 'book': 'DraftKings', 'parlayStyle': 'stored-fun', 'slateWindow': 'early'}
+        self.assertEqual(x_post.parlay_head(pick, 'CFB'), "🍳 +412 CFB early-slate Chef's Special (DraftKings)")
+        self.assertEqual(x_post.parlay_head(dict(pick, slateWindow=None), 'CFB'), "🎰 +412 Chef's Special (DraftKings)")
 
 
 class WeekendLotto(unittest.TestCase):

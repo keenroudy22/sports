@@ -1512,6 +1512,27 @@ def sunday_nfl_short_window(ticket):
     return {13: 'early', 16: 'late'}.get(kickoffs[0].hour)
 
 
+def weekend_parlay_window(ticket):
+    """'early', 'midday' or 'late' for a Saturday or Sunday daily parlay whose legs share one slate window.
+
+    Owner, Dec 1: "Saturdays and Sundays I love early, midday and late slate parlays." Early is
+    before 2 PM Eastern, midday 2 to 6 PM, late from 6 PM. A ticket whose legs span windows, or a
+    weekday ticket, has no window and stays the day's single parlay.
+    """
+    legs = ticket.get('legs') or []
+    if ticket.get('parlayStyle') != 'stored-fun' or not legs:
+        return None
+    try:
+        kickoffs = [when(leg.get('kickoff')).astimezone(EASTERN) for leg in legs]
+    except (AttributeError, TypeError, ValueError):
+        return None
+    day = kickoffs[0].date()
+    if day.weekday() not in (5, 6) or any(k.date() != day for k in kickoffs):
+        return None
+    names = {'early' if k.hour < 14 else 'midday' if k.hour < 18 else 'late' for k in kickoffs}
+    return names.pop() if len(names) == 1 else None
+
+
 def longshot_one_per_day(candidate, ctx):
     """One per style, with separate reviewed Sunday early and late NFL shorts."""
     kind = candidate.get('parlayType') or 'longshot'
@@ -1537,6 +1558,11 @@ def longshot_one_per_day(candidate, ctx):
     if window:
         today = [key for key in today if sunday_nfl_short_window(publications[key]) in (None, window)]
         word = f'Sunday {window} NFL parlay'
+    slate = weekend_parlay_window(candidate)
+    if slate:
+        # One daily parlay per weekend slate window; a ticket spanning windows still blocks the rest.
+        today = [key for key in today if weekend_parlay_window(publications[key]) in (None, slate)]
+        word = f'{slate}-slate parlay'
     if len(today) >= LONGSHOTS_PER_DAY:
         return Decision(False, 'longshot_one_per_day', f"{today[0]} is already today's {word}")
     return Decision(True, 'longshot_one_per_day', f'first {word} today')
