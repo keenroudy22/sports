@@ -1,3 +1,12 @@
+# December 1 searchable names on X
+
+The owner: people search teams and players on X, so posts should name them, with valuable
+information. X search reads the words, not the card. The morning straight recap lists every
+straight by player with its result when the full list fits X (misses always visible), else the
+short summary. Cashed tickets name each leg. NBA picks name the teams as fans search them
+("Pistons at Hawks"), with abbreviations only when the caption would not otherwise fit.
+Every new post names the real players and teams it is about and carries one verified fact.
+
 # November 30 five straights a day, out early
 
 The owner's daily card is five straights across every sport, the Chef's Pick included. Five is the whole

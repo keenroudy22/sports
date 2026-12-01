@@ -51,7 +51,7 @@ class ReceiptTests(unittest.TestCase):
         game=dict(GAMES['sun'],kickoff='2026-11-24T18:00Z')
         plays=[pick(str(i),'sun',posted=True,odds=100,riskUnits=1,publishedAt='2026-11-24T16:00Z') for i in range(5)]
         first={r['id']:r for r in plays};latest={r['id']:{'result':'win' if i<2 else 'loss'} for i,r in enumerate(plays)}
-        with patch.object(receipts,'nba_daily_rows',return_value=[]), patch.object(receipts,'cbb_daily_rows',return_value=[]), patch.object(receipts,'fit_result_rows',return_value='🍳' * 135):
+        with patch.object(receipts,'nba_daily_rows',return_value=[]), patch.object(receipts,'cbb_daily_rows',return_value=[]), patch.object(receipts,'fit_result_rows',return_value='🍳' * 136):
             recap=receipts.day_receipt(day,first,latest,{'sun':game},set(first),now,{'posts':[]})
         self.assertIn('2-3 on straights',recap['text'])
         self.assertIn('Straights -1.00u',recap['text'])
@@ -450,6 +450,43 @@ class CashedTests(unittest.TestCase):
         self.assertIn('VOID',art)
         self.assertIn('STAKE RETURNED',art)
         self.assertNotIn('MISSED BY',art)
+
+    def test_cashed_ticket_names_every_leg_for_search(self):
+        # Owner, Dec 1: people search players and teams on X; the card's names are invisible to search.
+        first, latest, log = self.world()
+        key = 'NFL-2026-W4-c'
+        first[key] = dict(first[key], legs=[{'title': 'Bucky Irving 60+ rush yds'}, {'title': 'Chuba Hubbard 50+ rush yds'},
+                                            {'title': 'Darren Waller 15+ rec yds'}])
+        latest[key] = dict(latest[key], settlementLegResults=['win', 'win', 'void'])
+        posts = {p['key']: p for p in receipts.cashed(first, latest, GAMES, log, self.SUNDAY_EVENING)}
+        text = posts[f'cashed:{key}']['text']
+        self.assertTrue(text.startswith('✅ +600 3-leg parlay cashed (DraftKings)\nBucky Irving 60+ rush yds\n'))
+        self.assertIn('Chuba Hubbard 50+ rush yds', text)
+        self.assertIn('➖ Darren Waller 15+ rec yds', text)
+        self.assertLessEqual(receipts.x_post.tweet_length(text + '\n\n21+ only'), receipts.x_post.LIMIT)
+        # A leg without a saved title, or a list too long for X, leaves the names on the card only.
+        first[key]['legs'][1] = {}
+        self.assertEqual(receipts.cashed_legs(dict(first[key], **latest[key]), 'head'), '')
+        long = dict(first[key], legs=[{'title': f'Player Number {i} over 99.5 receiving yards'} for i in range(9)])
+        self.assertEqual(receipts.cashed_legs(long, 'head'), '')
+
+    def test_straight_recap_names_every_play_when_it_fits(self):
+        day=datetime(2026,11,24).date();now=datetime(2026,11,25,12,tzinfo=timezone.utc)
+        game=dict(GAMES['sun'],kickoff='2026-11-24T18:00Z')
+        names=['Bucky Irving over 59.5 rush yds','Chuba Hubbard over 49.5 rush yds','Bryce Young over 179.5 pass yds',
+               'Darren Waller over 14.5 rec yds','Dyson Daniels over 7.5 rebounds']
+        plays=[pick(str(i),'sun',title=n,marketType='player',athleteId=str(i),market='rushYds',posted=True,odds=100,riskUnits=1,publishedAt='2026-11-24T16:00Z') for i,n in enumerate(names)]
+        first={r['id']:r for r in plays};latest={r['id']:{'result':'loss' if i==3 else 'win'} for i,r in enumerate(plays)}
+        with patch.object(receipts,'nba_daily_rows',return_value=[]), patch.object(receipts,'cbb_daily_rows',return_value=[]):
+            recap=receipts.day_receipt(day,first,latest,{'sun':game},set(first),now,{'posts':[]})
+        text=recap['text']
+        self.assertTrue(text.startswith('Tuesday recap 🍳 4-1 on straights\n'))
+        self.assertIn('❌ Darren Waller over 14.5 rec yds',text)
+        for n in names:
+            self.assertIn(n.split(' over ')[0],text)
+        self.assertIn('Straights +3.00u',text)
+        self.assertNotIn('Full straight breakdown',text)
+        self.assertLessEqual(receipts.x_post.tweet_length(text+'\n\n21+ only'),280)
 
     def test_a_win_that_went_out_is_cashed_with_its_post_quoted(self):
         first, latest, log = self.world()

@@ -316,6 +316,12 @@ def fit(lines, head, tail, head_sep='\n\n'):
         rows.pop()
 
 
+def recap_fits(text):
+    """The outgoing receipt caption, age line included, stays inside X's weighted limit."""
+    from social_copy import x_ticket_copy
+    return x_post.tweet_length(x_ticket_copy(text, 'receipt')) <= x_post.LIMIT
+
+
 def fit_result_rows(rows, head, tail, games=None, *, final_caption=False):
     """Keep every miss visible before shortening a win on a daily recap."""
     from social_copy import x_ticket_copy
@@ -540,9 +546,13 @@ def day_receipt(day, first, latest, games, ids, as_of=None, log_book=None):
                 f"Full card {x_post.summarize(rows)['units']:+g}u")
     text = fit_result_rows(shown, head, tail.strip(), games, final_caption=recap_only)
     if day >= result_display.STRAIGHTS_RECAP_FROM:
-        # The verified card carries every original straight. Keep its summary
-        # deliverable without depending on a code-point count of weighted emoji.
-        text = head + '\n' + tail.strip() + '\n\nFull straight breakdown on the card.'
+        # Owner, Dec 1: people search players and teams on X, and the card's
+        # names are invisible to search. Name every straight in the words when
+        # the complete list fits; misses always stay visible. Otherwise keep
+        # the short summary: the verified card carries every original straight.
+        named = fit_result_rows(straight, head, tail.strip(), games, final_caption=True) if straight else ''
+        summary_text = head + '\n' + tail.strip() + '\n\nFull straight breakdown on the card.'
+        text = named if named and recap_fits(named) else summary_text
     card = f'receipt-day-{day.isoformat()}' + ('-all-sports' if basketball or fun_rows else '')
     if complete and (climb or fun):
         card += '-complete'
@@ -1069,6 +1079,7 @@ def cashed(first, latest, games, log_book, now, fresh_window=None):
             head, what = f"✅ {int(pick['odds']):+d} {label(pick, games)} cashed ({pick.get('book')})", ''
             if repriced_odds(pick) is not None:
                 head = f"✅ My {label(pick, games)} cashed. {fun_final_price(pick)}."
+            what = cashed_legs(pick, head)
         card = (result_card_key(pick) if neutral or fun_final or (not ladder and isinstance(pick.get('actualValue'), (int, float))
                 and pick_card.play_kind(pick) in ('player', 'team')) else None)
         post_key = f'cashed:{key}'
@@ -1114,6 +1125,29 @@ def cashed(first, latest, games, log_book, now, fresh_window=None):
         out.append({'key': post_key, 'kind': 'cashed', 'card': card, 'text': text, 'due': due,
                     'stale': settled_at + fresh})
     return out
+
+
+def cashed_legs(pick, head):
+    """Name each leg of a cashed ticket in the words, as searchable as the card (owner, Dec 1).
+
+    A void or pushed leg is marked as removed. Empty when a leg has no saved
+    title or the full list would not fit X; the card still shows every leg.
+    """
+    legs = pick.get('legs') or []
+    results = pick.get('settlementLegResults')
+    if not isinstance(results, list) or len(results) != len(legs):
+        results = [None] * len(legs)
+    lines = []
+    for leg, result in zip(legs, results):
+        title = leg.get('title') if isinstance(leg, dict) else leg if isinstance(leg, str) else None
+        if not title or not str(title).strip():
+            return ''
+        mark = '➖ ' if result in ('void', 'push') else ''
+        lines.append(f"{mark}{str(title).strip()}")
+    what = '\n'.join(lines)
+    tag = x_post.TAGS.get(str(pick.get('league') or pick.get('id', '')).split('-')[0], '')
+    trial = '\n'.join(x for x in (head, what, tag) if x)
+    return what if lines and recap_fits(trial) else ''
 
 
 def ladder_result(pick):

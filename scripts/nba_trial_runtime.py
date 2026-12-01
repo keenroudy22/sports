@@ -416,9 +416,14 @@ def social_plans(now,log_book,root=nba_trial.STORE,reserved=(),refresh=True):
   teams=play['game']['teams']
   name=lambda side: teams[side].get('displayName') or teams[side].get('name') or teams[side]['abbreviation']
   title=f"{name('away')} at {name('home')}"
+  titles=[title]
   if play.get('marketType')=='player':
    import nba_prop_release
-   title=f"{teams['away']['abbreviation']} at {teams['home']['abbreviation']}"
+   # Owner, Dec 1: people search teams and players on X. Name the teams as fans
+   # search them ("Pistons at Hawks"); the abbreviations stay as the fallback.
+   nick=lambda side: teams[side].get('shortName') or teams[side]['abbreviation']
+   abbr=f"{teams['away']['abbreviation']} at {teams['home']['abbreviation']}"
+   titles=list(dict.fromkeys([f"{nick('away')} at {nick('home')}",abbr]))
    selection=nba_prop_release.selection(play)
   elif play.get('marketType')=='total': selection=f"{play['direction'].upper()} {play['line']:g}"
   else:
@@ -426,7 +431,7 @@ def social_plans(now,log_book,root=nba_trial.STORE,reserved=(),refresh=True):
    selection=f"{team} MONEYLINE" if play['marketType']=='moneyline' else f"{team} {play['line']:+g}"
   projection=''
   text=None
-  for reason in play['reasons']:
+  for title,reason in ((title,reason) for title in titles for reason in play['reasons']):
    from social_copy import projection_free_reason
    reason=projection_free_reason(reason)
    if not reason:continue

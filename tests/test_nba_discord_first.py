@@ -127,6 +127,24 @@ class NBADiscordFirstTests(unittest.TestCase):
    self.assertEqual(send.call_count,2)
    self.assertTrue(send.call_args.args[1].startswith('CORRECTION'))
 
+ def test_player_pick_names_the_teams_fans_search(self):
+  # Owner, Dec 1: people search teams and players on X. "Pistons at Hawks", not "DET at ATL".
+  prop=dict(PLAY,marketType='player',player='Dyson Daniels',stat='reb',direction='over',line=7.5,odds=113,
+            reasons=['Dyson Daniels grabbed 10 and 8 boards in 37 and 35 minutes with CJ McCollum out.'],
+            game={'teams':{'away':{'id':'1','abbreviation':'DET','name':'Detroit Pistons','shortName':'Pistons'},
+                           'home':{'id':'2','abbreviation':'ATL','name':'Atlanta Hawks','shortName':'Hawks'}}})
+  book={'posts':[]}
+  with self.guards(),patch.object(rt,'review_ready',return_value=True),patch.object(rt,'public_rows',return_value=[prop]):
+   [plan]=rt.social_plans(NOW,book,refresh=False)
+  self.assertIn('\nPistons at Hawks\nDyson Daniels',plan[2])
+  self.assertNotIn('DET at ATL',plan[2])
+  # A caption that only fits with the short matchup keeps the abbreviations rather than skipping the post.
+  long=dict(prop,reasons=[' '.join(f'Word{i}' for i in range(22))+' Daniels rebounds well.'],game={'teams':{'away':dict(prop['game']['teams']['away'],shortName='Timberwolves Extra'),
+                                                  'home':dict(prop['game']['teams']['home'],shortName='Trail Blazers Extra')}})
+  with self.guards(),patch.object(rt,'review_ready',return_value=True),patch.object(rt,'public_rows',return_value=[long]):
+   [plan]=rt.social_plans(NOW,book,refresh=False)
+  self.assertIn('\nDET at ATL\n',plan[2])
+
  def test_no_new_discord_first_behavior_for_historical_trial(self):
   old=datetime(2026,10,20,17,tzinfo=timezone.utc)
   with self.guards():self.assertEqual(rt.queue_discord_first(old,{'posts':[]},[PLAN]),0)
