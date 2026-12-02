@@ -1308,6 +1308,15 @@ def growth_posts(first, latest, games, log_book, now, log=print):
         log(f"Tonight's card unavailable ({type(error).__name__}: {error})")
     if tonight:
         out.append(tonight)
+    # Owner, Dec 2: the pinned welcome post, refreshed on listed days with the dated record.
+    import welcome_post
+    try:
+        welcome = welcome_post.post(first, latest, games, log_book, now)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        welcome = None
+        log(f'Welcome post unavailable ({type(error).__name__}: {error})')
+    if welcome:
+        out.append(welcome)
     # Owner, Nov 30: the every-game NBA list, the format that earns saves and follows. From Dec 2 the
     # Prep List replaces it: real role changes instead of hit-rate streaks (owner, Dec 1).
     import every_game
