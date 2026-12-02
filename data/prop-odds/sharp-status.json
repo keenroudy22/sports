@@ -1,16 +1,16 @@
 {
- "at": "2026-12-02T04:55:24Z",
+ "at": "2026-12-02T08:12:50Z",
  "attempted": {
-  "NFL-401873096": "2026-12-02T04:55:24Z"
+  "NFL-401873096": "2026-12-02T08:12:50Z"
  },
  "confirmed": {
-  "NFL-401873096": "2026-12-02T04:56:08Z"
+  "NFL-401873096": "2026-12-02T08:13:34Z"
  },
  "leagues": {
   "NFL": {
    "books": {
-    "draftkings": 723,
-    "fanduel": 534
+    "draftkings": 714,
+    "fanduel": 535
    },
    "eventsListed": 29,
    "eventsMatched": 1,
@@ -27,18 +27,18 @@
     "player_passing_attempts": 4,
     "player_passing_completions": 4,
     "player_passing_touchdowns": 13,
-    "player_passing_yards": 76,
-    "player_receiving_yards": 416,
+    "player_passing_yards": 77,
+    "player_receiving_yards": 413,
     "player_receptions": 227,
     "player_rushing_+_receiving_yards": 16,
     "player_rushing_attempts": 10,
-    "player_rushing_yards": 140,
+    "player_rushing_yards": 138,
     "player_sacks": 18,
-    "player_touchdowns": 96,
-    "point_spread": 179
+    "player_touchdowns": 95,
+    "point_spread": 176
    },
    "requestsLeft": 52,
-   "rows": 1257,
+   "rows": 1249,
    "slateGames": [
     "Kansas City Chiefs at Los Angeles Rams 2026-12-04T01:15Z"
    ],
@@ -182,6 +182,7 @@
        "player_passing_yards",
        "player_receiving_yards",
        "player_receptions",
+       "player_rushing_+_receiving_yards",
        "player_rushing_attempts",
        "player_rushing_yards",
        "player_touchdowns",
@@ -496,6 +497,7 @@
        "2nd_half_both_teams_to_score",
        "2nd_half_moneyline",
        "2nd_half_moneyline_3-way",
+       "2nd_half_player_receptions",
        "2nd_half_player_touchdowns",
        "2nd_half_point_spread",
        "2nd_half_team_total",
@@ -506,6 +508,7 @@
        "2nd_quarter_both_teams_to_score",
        "2nd_quarter_moneyline",
        "2nd_quarter_moneyline_3-way",
+       "2nd_quarter_player_receptions",
        "2nd_quarter_player_touchdowns",
        "2nd_quarter_point_spread",
        "2nd_quarter_team_total",
@@ -516,6 +519,7 @@
        "3rd_quarter_both_teams_to_score",
        "3rd_quarter_moneyline",
        "3rd_quarter_moneyline_3-way",
+       "3rd_quarter_player_receptions",
        "3rd_quarter_player_touchdowns",
        "3rd_quarter_point_spread",
        "3rd_quarter_team_total",
@@ -526,6 +530,7 @@
        "4th_quarter_both_teams_to_score",
        "4th_quarter_moneyline",
        "4th_quarter_moneyline_3-way",
+       "4th_quarter_player_receptions",
        "4th_quarter_player_touchdowns",
        "4th_quarter_point_spread",
        "4th_quarter_team_total",
@@ -546,6 +551,8 @@
        "last_touchdown_scorer",
        "moneyline",
        "moneyline_3-way",
+       "most_receiving_yards_player",
+       "most_receptions_player",
        "most_rushing_yards_player",
        "player_extra_points_made",
        "player_field_goals_made",
@@ -1426,6 +1433,7 @@
       "away_team": "Miami Dolphins",
       "home_team": "Denver Broncos",
       "markets": [
+       "1st_half_anytime_touchdown_scorer",
        "1st_half_both_teams_to_score",
        "1st_half_correct_score",
        "1st_half_double_chance",
@@ -1437,6 +1445,7 @@
        "1st_half_player_receiving_yards",
        "1st_half_player_receptions",
        "1st_half_player_rushing_yards",
+       "1st_half_player_touchdowns",
        "1st_half_point_spread",
        "1st_half_team_total",
        "1st_half_team_total_odd_even",
@@ -1458,10 +1467,12 @@
        "1st_quarter_total_points",
        "1st_quarter_total_points_odd_even",
        "1st_quarter_total_touchdowns",
+       "2nd_half_anytime_touchdown_scorer",
        "2nd_half_both_teams_to_score",
        "2nd_half_moneyline",
        "2nd_half_moneyline_3-way",
        "2nd_half_player_receptions",
+       "2nd_half_player_touchdowns",
        "2nd_half_point_spread",
        "2nd_half_team_total",
        "2nd_half_total_points",
@@ -1513,6 +1524,7 @@
        "highest_scoring_half",
        "highest_scoring_quarter",
        "last_team_to_score",
+       "last_touchdown_scorer",
        "moneyline",
        "moneyline_3-way",
        "most_receiving_yards_player",
@@ -1527,6 +1539,7 @@
        "player_passing_+_rushing_yards",
        "player_passing_attempts",
        "player_passing_completions",
+       "player_passing_rating",
        "player_passing_touchdowns",
        "player_passing_yards",
        "player_receiving_yards",
@@ -1554,6 +1567,7 @@
        "team_total_punts",
        "team_total_rushing_+_receiving_yards",
        "team_total_rushing_touchdowns",
+       "team_total_rushing_yards",
        "team_total_sacks",
        "team_total_touchbacks",
        "team_total_touchdowns",
@@ -1566,6 +1580,7 @@
        "total_points_odd_even",
        "total_punt_touchbacks",
        "total_punts",
+       "total_rushing_yards",
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
@@ -1794,6 +1809,7 @@
       "away_team": "Buffalo Bills",
       "home_team": "New England Patriots",
       "markets": [
+       "1st_half_anytime_touchdown_scorer",
        "1st_half_both_teams_to_score",
        "1st_half_correct_score",
        "1st_half_double_chance",
@@ -1805,6 +1821,7 @@
        "1st_half_player_receiving_yards",
        "1st_half_player_receptions",
        "1st_half_player_rushing_yards",
+       "1st_half_player_touchdowns",
        "1st_half_point_spread",
        "1st_half_team_total",
        "1st_half_team_total_odd_even",
@@ -1812,6 +1829,7 @@
        "1st_half_total_points",
        "1st_half_total_points_odd_even",
        "1st_half_total_touchdowns",
+       "1st_quarter_anytime_touchdown_scorer",
        "1st_quarter_both_teams_to_score",
        "1st_quarter_double_chance",
        "1st_quarter_moneyline",
@@ -1821,6 +1839,7 @@
        "1st_quarter_player_receiving_yards",
        "1st_quarter_player_receptions",
        "1st_quarter_player_rushing_yards",
+       "1st_quarter_player_touchdowns",
        "1st_quarter_point_spread",
        "1st_quarter_team_total",
        "1st_quarter_total_points",
