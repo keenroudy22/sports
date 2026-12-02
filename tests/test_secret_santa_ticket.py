@@ -74,6 +74,19 @@ class SecretSantaTicket(unittest.TestCase):
         self.assertIsNone(held)
         self.assertEqual((entry['format'], entry['odds']), ('single-player-rollover-v1', -115))
 
+    def test_a_player_already_on_the_daily_card_is_refused(self):
+        ticket = {'id': 'NFL-dd', 'legs': [{'gameId': 'NFL-101', 'athleteId': '11'}]}
+        spec = self.spec([self.leg('NFL-101', '11', 'rushYds', 74.5)])
+        self.ctx.risk_external = {'NFL-dd': ticket}
+        entry, held = s.build(spec, self.ctx, NOW)
+        self.assertIsNone(entry)
+        self.assertIn('Ann Able: NFL-dd already has this player today', held)
+        straight = {'id': 'NFL-single', 'gameIds': ['NFL-101'], 'athleteId': '11'}
+        self.ctx.risk_external, self.ctx.first = {}, {'NFL-single': straight}
+        self.assertIn('pick a different player for Secret Santa', s.build(spec, self.ctx, NOW)[1])
+        self.ctx.first = {}
+        self.assertIsNone(s.build(spec, self.ctx, NOW)[1])
+
     def test_open_step_same_game_and_unlisted_line_hold(self):
         self.built.write_text(json.dumps({'run': 3, 'balance': 3851, 'current': {'odds': -250}}))
         self.assertIn('still open', s.build(self.spec([self.leg('NFL-101', '11', 'rushYds', 74.5)]), self.ctx, NOW)[1])

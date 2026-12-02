@@ -96,6 +96,13 @@ def build(spec, ctx, now):
              'legs': out, 'reason': str(spec.get('reason') or '').strip()}
     if len(out) == 1:
         entry = {'format': SINGLE, **entry}
+    # One player, one place: the owner follows Secret Santa beside the daily card and never doubles down.
+    for leg in legs:
+        shared = stored_ticket.overlap_refusal(
+            {'legs': [{'gameId': leg['gameId'], 'athleteId': str(leg['athleteId'])}]}, ctx)
+        if shared:
+            name = next(q['player'] for q in priced if q['athleteId'] == str(leg['athleteId']))
+            return None, f"{name}: {shared.split(';')[0]}; pick a different player for Secret Santa"
     state = json.loads(BUILT.read_text(encoding='utf-8')) if BUILT.is_file() else {}
     if odds < secret_santa.MIN_PAIR_ODDS and not secret_santa.finishes(state.get('balance') or 0, odds):
         return None, (f'Ticket prices {odds:+d}; Secret Santa needs {secret_santa.MIN_PAIR_ODDS:+d} or better '

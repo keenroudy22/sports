@@ -47,6 +47,7 @@ import gates
 import pricing
 
 METHOD = 'stored-price-ticket-v1'
+SANTA = Path(__file__).resolve().parents[1] / 'data' / 'secret-santa.json'
 EFFECTIVE = datetime(2026, 11, 30, 4, 0, tzinfo=timezone.utc)
 LEAGUES = ('NFL', 'CFB')
 NBA_MARKETS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}
@@ -317,6 +318,25 @@ def overlap_refusal(candidate, ctx):
     return None
 
 
+def santa_refusal(candidate):
+    """The same rule against Secret Santa's published steps (owner: never double down).
+
+    Kept apart from overlap_refusal, which also decides whether an earlier ticket used up the
+    day's slot; a Secret Santa step published after a Daily Double must not open a second one.
+    """
+    try:
+        entries = json.loads(SANTA.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    taken = {(str(leg.get('eventId')), str(leg.get('athleteId')))
+             for entry in entries if isinstance(entry, dict)
+             for leg in entry.get('legs') or [entry]
+             if isinstance(leg, dict) and leg.get('eventId') and leg.get('athleteId')}
+    if taken & {(game.rsplit('-', 1)[-1], athlete) for game, athlete in exposures(candidate)}:
+        return 'Secret Santa already has this player today; pick a different player'
+    return None
+
+
 def refusal(pick, ctx, now=None, *, send_recheck=False):
     """Route-specific holds: shape, timing, one league's football legs and current leg prices."""
     now = now or ctx.now
@@ -367,7 +387,7 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
     if not send_recheck and gates.eastern_date(min(starts)) != gates.eastern_date(now):
         return 'Tickets are admitted on game day'
     if not send_recheck:
-        held = overlap_refusal(pick, ctx)
+        held = overlap_refusal(pick, ctx) or santa_refusal(pick)
         if held:
             return held
     if style == 'lotto' and gates.eastern_date(min(starts)).weekday() not in (5, 6):

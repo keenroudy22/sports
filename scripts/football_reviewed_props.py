@@ -254,7 +254,7 @@ def build(spec, ctx, now, records, context_file):
     if held:
         return None, held
     import stored_ticket
-    held = stored_ticket.overlap_refusal(candidate, ctx)
+    held = stored_ticket.overlap_refusal(candidate, ctx) or stored_ticket.santa_refusal(candidate)
     if held:
         return None, held
     ok, decisions = gates.admit(dict(candidate, league=game['league']), ctx)

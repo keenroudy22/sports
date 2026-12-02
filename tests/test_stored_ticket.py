@@ -1,4 +1,6 @@
+import json
 import sys
+import tempfile
 import unittest
 from unittest import mock
 from datetime import datetime, timedelta, timezone
@@ -338,10 +340,31 @@ class OnePlayerOnePlace(unittest.TestCase):
         ctx = SimpleNamespace(risk_external={ticket['id']: dict(ticket, withdrawn=True)}, first={}, latest={})
         self.assertIsNone(t.overlap_refusal(straight, ctx))
 
+    def test_a_secret_santa_player_is_taken_but_never_reopens_a_ticket_slot(self):
+        # Dec 2: John Collins went on the Daily Double at 7 AM and on Secret Santa at 10:15.
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = Path(temp) / 'secret-santa.json'
+            ledger.write_text(json.dumps([
+                {'withdrawBeforeKickoff': '401826999', 'reason': 'old format', 'withdrawnAt': '2026-11-20T15:00:00Z'},
+                {'league': 'NFL', 'eventId': '401873084', 'athleteId': '77'},
+                {'legs': [{'eventId': '401910076', 'athleteId': '3908845'}]}]))
+            straight = {'id': 'x', 'eventId': 'NBA-401910076', 'athleteId': '3908845'}
+            ticket = {'id': 'y', 'legs': [{'gameId': 'NBA-401910076', 'athleteId': '3908845'}]}
+            with mock.patch.object(t, 'SANTA', ledger):
+                for row in (straight, ticket, {'id': 'z', 'gameIds': ['NFL-401873084'], 'athleteId': '77'}):
+                    self.assertIn('Secret Santa already has', t.santa_refusal(row))
+                self.assertIsNone(t.santa_refusal(dict(straight, athleteId='1')))
+                self.assertIsNone(t.santa_refusal(dict(straight, eventId='NBA-401910099')))
+                self.assertIsNone(t.overlap_refusal(ticket, SimpleNamespace(risk_external={}, first={}, latest={})))
+            with mock.patch.object(t, 'SANTA', Path(temp) / 'missing.json'):
+                self.assertIsNone(t.santa_refusal(straight))
+
     def test_every_admission_route_checks_it(self):
         root = Path(__file__).resolve().parents[1] / 'scripts'
         for name in ('nba_reviewed_props.py', 'football_reviewed_props.py'):
-            self.assertIn('stored_ticket.overlap_refusal(', (root / name).read_text(encoding='utf-8'))
+            source = (root / name).read_text(encoding='utf-8')
+            self.assertIn('stored_ticket.overlap_refusal(', source)
+            self.assertIn('stored_ticket.santa_refusal(', source)
 
 
 class ReplacingAnOverlappingTicket(unittest.TestCase):

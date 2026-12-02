@@ -1,3 +1,11 @@
+# December 2 one player, one place covers Secret Santa
+
+Owner: "Im not doubling down." On December 2 the Daily Double took John Collins at 7 a.m. and Secret Santa took the same
+leg at 10:15; only the daily desk's prompt knew the rule. Both commands now check it. `secret_santa_ticket.py` refuses a
+player already on today's straights, Daily Double or parlays, public or pending. New straights and tickets refuse a
+player on a published Secret Santa step (`stored_ticket.santa_refusal`). Whoever posts first keeps the player. Nothing
+already public changes, and a later Secret Santa step never frees a used Daily Double or parlay slot.
+
 # December 2 evening card and post view counts
 
 From December 2, one X post around 5:45 p.m. Eastern lists the day's already
