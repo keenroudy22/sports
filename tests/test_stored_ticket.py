@@ -438,6 +438,19 @@ class StoredNBATicketAtTheBetterBook(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'stored_ticket.py').read_text(encoding='utf-8')
         self.assertIn('return best_book(spec, lambda one: build_climb(one, ctx, now), ctx)', source)
 
+    def test_a_seven_am_nba_ticket_releases_before_its_price_expires(self):
+        # Dec 1 and 2: tickets admitted near 7:05 AM waited for 9:30 and expired at 9:05, unposted.
+        import post_windows
+        admitted = datetime(2026, 12, 2, 12, 5, tzinfo=timezone.utc)
+        kickoff = '2026-12-03T00:00:00Z'
+        ticket = {'family': 'NBA-alts', 'selectionMethod': t.METHOD}
+        target = post_windows.private_play_target('NBA', kickoff, ticket) + timedelta(minutes=6)  # latest jitter
+        self.assertTrue(post_windows.public_release_open(admitted, target))
+        self.assertLess(post_windows.play_due(admitted, target), admitted + t.HOLD)
+        # A straight still waits for its own later window.
+        straight = post_windows.private_play_target('NBA', kickoff, {'selectionMethod': 'sourced-nba-primary-prop-v1'})
+        self.assertEqual(straight, post_windows.target('NBA', kickoff))
+
     def test_ledger_and_grader_take_a_fanduel_ticket(self):
         import nba_fun_record
         legs, _ = t.price_legs(self.legs, 'FanDuel', self.ctx, NOW)

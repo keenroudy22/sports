@@ -43,9 +43,14 @@ def target(league, kickoff):
 
 
 def private_play_target(league, kickoff, pick):
+    """NBA tickets open at 6:45 like football; NBA straights keep the 9:30 target.
+
+    A stored-price ticket's quote lasts two hours. Admitted at 7:00 against a 9:30 target it expired
+    unposted every morning (Dec 1 and 2) and the desk had to build it again at whatever price was left.
+    """
     local = instant(kickoff).astimezone(EASTERN)
     if (local.date() >= date(2026, 11, 27) and league == 'NBA'
-            and pick.get('selectionMethod') == 'sourced-prop-ticket-v1'
+            and pick.get('selectionMethod') in ('sourced-prop-ticket-v1', 'stored-price-ticket-v1')
             and pick.get('family') == 'NBA-alts'):
         return local.replace(hour=6, minute=45, second=0, microsecond=0).astimezone(timezone.utc)
     return target(league, kickoff)
