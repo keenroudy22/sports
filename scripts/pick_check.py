@@ -19,6 +19,33 @@ STATS = ('pts', 'reb', 'ast', 'fg3m', 'pra')
 BOOKS = ('DraftKings', 'FanDuel')
 
 
+def game_log(athlete, now, boxes=None):
+    """{stat: [values, oldest first]} from this season's stored box scores.
+
+    Read straight from the finals, never from the projection row: a held projection (an injury report not filed
+    yet) used to hide the games too, and a leg was picked without them (Tyrese Maxey 25+ points, Dec 2).
+    """
+    import boxscores
+    import nba_player_props
+    if boxes is None:
+        boxes = [r for path in (ROOT / 'data/sport-box').glob('nba-*.jsonl') for r in boxscores.read_store(path)]
+    games = sorted(nba_player_props.history(boxes, str(athlete), now), key=lambda g: g['date'])
+    season = max((g['season'] for g in games), default=None)
+    games = [g for g in games if g['season'] == season and g['stats'].get('min')]
+    return {stat: [g['stats'][stat] for g in games if isinstance(g['stats'].get(stat), (int, float))]
+            for stat in (*STATS, 'min')}
+
+
+def cleared(values, line):
+    """How often he went over: 'over 4 of 10, 13 of 23 season'."""
+    over = lambda sample: f'{sum(v > line for v in sample)} of {len(sample)}'
+    return f'over {over(values[-10:])}, {over(values)} season' if values else 'no games stored this season'
+
+
+def needs(odds):
+    return round(100 * (-odds / (100 - odds) if odds < 0 else 100 / (100 + odds)))
+
+
 def check(who, now=None):
     import nba_capture
     import nba_player_props
@@ -51,6 +78,7 @@ def check(who, now=None):
                 key = (q.get('stat'), q.get('book'))
                 if key not in opening or q['retrievedAt'] < opening[key]['retrievedAt']:
                     opening[key] = q
+    log = game_log(first['athleteId'], now)
     lines = []
     for r in sorted(rows, key=lambda r: (STATS.index(r['stat']) if r['stat'] in STATS else 9, r['book'])):
         if r['stat'] not in STATS:
@@ -58,7 +86,8 @@ def check(who, now=None):
         open_ = opening.get((r['stat'], r['book'])) or {}
         lines.append({'stat': r['stat'], 'book': r['book'], 'line': r.get('line'), 'over': r.get('over'),
                       'under': r.get('under'), 'openedAt': open_.get('line'),
-                      'last10': (r.get('last10') or {}).get('values'), 'hold': r.get('hold')})
+                      'last10': log[r['stat']][-10:], 'cleared': cleared(log[r['stat']], r['line']),
+                      'hold': r.get('hold')})
     ladders = nba_player_props.alternates(nba_capture.STORE, now)
     alternates = []
     for stat in nba_player_props.ALT_STATS:
@@ -71,7 +100,7 @@ def check(who, now=None):
     return {'player': first.get('name'), 'team': first.get('teamAbbr'), 'event': event,
             'tip': first.get('kickoff'), 'minutes': role.get('minutes'), 'starts': role.get('starts'),
             'medianMinutes': role.get('medianMinutes'), 'absent': absent, 'lines': lines,
-            'alternates': alternates}
+            'alternates': alternates, 'games': log}
 
 
 def text(report):
@@ -85,7 +114,7 @@ def text(report):
     out.append('Lines now (opened today):')
     for l in report['lines']:
         moved = f" (opened {l['openedAt']:g})" if isinstance(l['openedAt'], (int, float)) and l['openedAt'] != l['line'] else ''
-        out.append(f"  {l['stat']} {l['book']}: {l['line']:g}{moved} o{l['over']} u{l['under']} · last 10 {l['last10']}"
+        out.append(f"  {l['stat']} {l['book']}: {l['line']:g}{moved} o{l['over']} u{l['under']} · last 10 {l['last10']} · {l['cleared']}"
                    + (f" · hold: {l['hold']}" if l['hold'] else ''))
     for book in BOOKS:
         ladders = [a for a in report.get('alternates') or [] if a.get('book', 'DraftKings') == book]
@@ -93,7 +122,10 @@ def text(report):
             out.append(f'{book} alternate overs (use the line in a ticket leg):')
             for a in ladders:
                 read = gates.when(a['readAt']).astimezone(gates.EASTERN)
-                out.append(f"  {a['stat']}: " + ' · '.join(f'o{line:g} {odds:+d}' for line, odds in a['rungs'])
+                played = (report.get('games') or {}).get(a['stat'])
+                out.append(f"  {a['stat']}: " + ' · '.join(
+                    f'o{line:g} {odds:+d}' + (f' (needs {needs(odds)}%: {cleared(played, line)})' if played else '')
+                    for line, odds in a['rungs'])
                            + f" (read {read:%-I:%M %p} ET)")
         elif book == 'FanDuel':
             out.append(f"FanDuel alternate overs: none stored yet; scripts/nba_alt_shop.py --events {report.get('event')} reads them")
@@ -101,6 +133,8 @@ def text(report):
             out.append(f'{book} alternate overs: none stored for this game yet')
     out.append('A ticket with "book": "best" takes whichever book pays more for the whole ticket.')
     out.append('Answer in the role sentence: the minutes trend, who is out and how the line moved.')
+    out.append('Ticket leg: if he cleared the line less often than the price needs, name what changed in his role or '
+               'pick another leg. A streak alone is not a reason either.')
     return '\n'.join(out)
 
 

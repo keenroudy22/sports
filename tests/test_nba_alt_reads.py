@@ -332,6 +332,29 @@ class PickCheck(unittest.TestCase):
         self.assertIn('reb: o5.5 -182 (read 3:01 PM ET)', out)
         self.assertIn('"book": "best"', out)
 
+    def test_a_held_projection_never_hides_the_real_games(self):
+        # Dec 2: Philadelphia's injury report was not filed, and the check printed "last 10 None" for a ticket leg.
+        def box(number, points, season=2027, dnp=False):
+            return {'eventId': f'NBA-{season}-{number}', 'kickoff': f'{season - 1}-11-{number:02d}T00:00Z',
+                    'retrievedAt': f'{season - 1}-11-{number:02d}T04:00:00Z', 'season': season, 'seasonType': 2, 'league': 'NBA',
+                    'players': [{'id': '9', 'dnp': dnp, 'team': '20', 'stats': {} if dnp else {'pts': points, 'min': 35}}]}
+        boxes = [box(n, p) for n, p in enumerate([30, 24, 27, 27, 24, 17, 22, 30, 14, 17, 29], 1)]
+        boxes += [box(12, 0, dnp=True), box(5, 50, season=2026)]
+        now = datetime(2026, 12, 2, 12, tzinfo=timezone.utc)
+        log = pick_check.game_log('9', now, boxes)
+        self.assertEqual(log['pts'], [30, 24, 27, 27, 24, 17, 22, 30, 14, 17, 29])     # no DNP, no last season
+        self.assertEqual(pick_check.cleared(log['pts'], 24.5), 'over 4 of 10, 5 of 11 season')
+        report = {'player': 'Tyrese Maxey', 'team': 'PHI', 'tip': '2026-12-03T00:00:00Z', 'minutes': [29, 26, 38],
+                  'medianMinutes': 29, 'starts': 3, 'absent': [], 'games': log,
+                  'lines': [{'stat': 'pts', 'book': 'DraftKings', 'line': 27.5, 'over': -113, 'under': -113,
+                             'openedAt': 27.5, 'last10': log['pts'][-10:], 'cleared': pick_check.cleared(log['pts'], 27.5),
+                             'hold': 'Official team report not submitted or not found'}],
+                  'alternates': [{'stat': 'pts', 'book': 'DraftKings', 'readAt': '2026-12-02T11:48:00Z',
+                                  'rungs': [(24.5, -210)]}]}
+        out = pick_check.text(report)
+        self.assertIn('last 10 [24, 27, 27, 24, 17, 22, 30, 14, 17, 29] · over 2 of 10, 3 of 11 season · hold:', out)
+        self.assertIn('o24.5 -210 (needs 68%: over 4 of 10, 5 of 11 season)', out)
+
 
 if __name__ == '__main__':
     unittest.main()
