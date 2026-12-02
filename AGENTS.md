@@ -1,3 +1,15 @@
+# December 2 evening card and post view counts
+
+From December 2, one X post around 5:45 p.m. Eastern lists the day's already
+posted straights that have not started, at their original prices, with the same
+running record as the morning recap (`scripts/tonights_card.py`). It needs at
+least three delivered plays, never adds or promises one, and never drops a play
+to fit. X only. The recap goes out when few people are reading; this puts the
+results in front of them. Read every post's views once, up to 15 a day inside
+the unchanged Buffer monthly stop and delivery reserve. Around December 9,
+compare the evening card's views with the recap's and the menu's, and keep the
+formats people read.
+
 # December 2 dated recaps and the running record
 
 Owner: "People need to see how we are doing" and "put dates on recaps". From the Dec 2 card, the morning recap opens with

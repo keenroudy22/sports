@@ -26,7 +26,9 @@ BUFFER_TEMP_STOP = BUFFER_ESSENTIAL_STOP
 BUFFER_TEMP_START = datetime(2026, 10, 26, 13, 55, tzinfo=timezone.utc)
 BUFFER_TEMP_END = datetime(2026, 11, 6, 13, 5, tzinfo=timezone.utc)
 BUFFER_DELIVERY_RESERVE = 300
-BUFFER_ANALYTICS_PER_DAY = 3  # Sample engagement without crowding out actual publication.
+# Owner, Dec 2: read every post once, not three a day, so post types and times can be compared. The monthly
+# stop and the delivery reserve below still end these optional reads first.
+BUFFER_ANALYTICS_PER_DAY = 15
 SHARP_PER_MINUTE = 12
 BUFFER_PLAN_LIMITS = (1000, 3000)
 

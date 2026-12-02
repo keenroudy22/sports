@@ -58,9 +58,11 @@ class SocialLearningTests(unittest.TestCase):
             calls.append(body['variables']['id'])
             return 200,b'{"data":{"post":{"metrics":[{"type":"impressions","value":100}]}}}'
         book={'posts':entries}
-        self.assertEqual(b.collect_metrics(book,NOW,key='t',send=send),3)
-        self.assertEqual(calls,['deadline','fresh','late'])
-        self.assertEqual(b.collect_metrics(book,NOW+timedelta(minutes=10),key='t',send=send),0)
+        from unittest.mock import patch
+        with patch.object(b.quota,'BUFFER_ANALYTICS_PER_DAY',3):       # the order holds under any tight day
+            self.assertEqual(b.collect_metrics(book,NOW,key='t',send=send),3)
+            self.assertEqual(calls,['deadline','fresh','late'])
+            self.assertEqual(b.collect_metrics(book,NOW+timedelta(minutes=10),key='t',send=send),0)
         self.assertEqual(len(calls),3)
         self.assertNotIn('metricsAt',entries[0])
         self.assertTrue(all(e['metricsHistory'][0]['at']==gates.stamp(NOW) for e in entries[1:]))
@@ -105,7 +107,7 @@ class SocialLearningTests(unittest.TestCase):
         entries=[dict(id=str(i),bufferPostId=str(i),sentAt=gates.stamp(NOW-timedelta(hours=73)),
                metricsAt=gates.stamp(NOW-timedelta(hours=49)),metrics={'impressions':100}) for i in range(10)]
         send=lambda *a:(200,b'{"data":{"post":{"metrics":[{"type":"impressions","value":200}]}}}')
-        self.assertEqual(b.collect_metrics({'posts':entries},NOW,key='t',send=send),3)
+        self.assertEqual(b.collect_metrics({'posts':entries},NOW,key='t',send=send),8)
         self.assertEqual(b.collect_metrics({'posts':entries},NOW,key='t',send=send),0)
 
     def test_failed_reads_are_budgeted_and_first_reads_go_first(self):
@@ -119,7 +121,7 @@ class SocialLearningTests(unittest.TestCase):
         book={'posts':entries}
         self.assertEqual(b.collect_metrics(book,NOW,key='t',send=failed,log=lambda *_:None),0)
         self.assertEqual(calls[0],'first')
-        self.assertEqual(len(calls),3)
+        self.assertEqual(len(calls),9, 'one first read and the eight-a-day follow-ups')
         calls.clear()
         b.collect_metrics(book,NOW,key='t',send=failed,log=lambda *_:None)
         self.assertEqual(calls,[], 'failed first reads have the same retry cooldown')

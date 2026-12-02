@@ -1287,7 +1287,7 @@ RESEARCH_RETIRED_FROM = date(2026, 11, 30)
 
 
 def growth_posts(first, latest, games, log_book, now, log=print):
-    """The daily hub post and the every-game list."""
+    """The daily hub post, the evening card, the Prep List and the weekly market receipt."""
     out = []
     # Owner, Nov 29: the daily Today's Menu hub post, after the recap.
     import todays_menu
@@ -1298,6 +1298,16 @@ def growth_posts(first, latest, games, log_book, now, log=print):
         log(f"Today's Menu unavailable ({type(error).__name__}: {error})")
     if menu:
         out.append(menu)
+    # Owner, Dec 2: the recap posts when few people are on X. One evening post repeats the day's posted
+    # straights with the running record.
+    import tonights_card
+    try:
+        tonight = tonights_card.post(first, latest, games, log_book, now)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        tonight = None
+        log(f"Tonight's card unavailable ({type(error).__name__}: {error})")
+    if tonight:
+        out.append(tonight)
     # Owner, Nov 30: the every-game NBA list, the format that earns saves and follows. From Dec 2 the
     # Prep List replaces it: real role changes instead of hit-rate streaks (owner, Dec 1).
     import every_game
