@@ -105,6 +105,33 @@ def risk_rows(root, posts, now):
 
 
 STORED = 'stored-price-ticket-v1'
+GAME_LINES = ('moneyline', 'spread')
+GAME_LEG_FIELDS = ('gameId', 'team', 'marketType', 'market', 'direction', 'line',
+                   'period', 'book', 'odds', 'alternate', 'kickoff')
+
+
+def team_leg(leg):
+    """Is this ticket leg a side or a moneyline, not a player?"""
+    return leg.get('marketType') in GAME_LINES and not leg.get('athleteId')
+
+
+def public_leg(leg):
+    fields = GAME_LEG_FIELDS if team_leg(leg) else release.PUBLIC_LEG_FIELDS
+    return {key: leg[key] for key in (*fields, 'id', 'title')}
+
+
+def grade_team(leg, final):
+    """(result, the team's winning margin) from the official final, or (None, None)."""
+    teams = (final or {}).get('teams') or {}
+    mine = teams.get(str(leg['team'])) or {}
+    other = next((row for key, row in teams.items() if key != str(leg['team'])), None) or {}
+    scores = [mine.get('score'), other.get('score')]
+    if (len(teams) != 2 or any(type(score) is not int or score <= 0 for score in scores) or scores[0] == scores[1]
+            or mine.get('home') is not (leg['direction'] == 'home')):
+        return None, None
+    margin = scores[0] - scores[1]
+    cover = margin + (float(leg['line']) if leg['marketType'] == 'spread' else 0)
+    return ('win' if cover > 0 else 'push' if cover == 0 else 'loss'), margin
 
 
 def original_row(pick):
@@ -121,11 +148,11 @@ def original_row(pick):
     if (not legs or pick['gameIds'] != list(dict.fromkeys(leg['gameId'] for leg in legs))
             or gates.when(pick['firstKickoff']) != min(gates.when(leg['kickoff']) for leg in legs)
             or any((leg.get('alternate') is not True and not stored) or leg.get('period') != 'full_game'
-                   or leg.get('market') not in review.STATS['NBA'] for leg in legs)):
+                   or not (leg.get('market') in review.STATS['NBA'] and leg.get('athleteId') or stored and team_leg(leg))
+                   for leg in legs)):
         raise ValueError('NBA alternate ticket requires its original full-game fixtures and markets')
     row = {k: pick[k] for k in ORIGINAL_FIELDS}
-    row.update(type='publish', legs=[{k: leg[k] for k in (*release.PUBLIC_LEG_FIELDS, 'id', 'title')}
-                                    for leg in legs])
+    row.update(type='publish', legs=[public_leg(leg) for leg in legs])
     return row
 
 
@@ -187,6 +214,13 @@ def stored_revision(ticket, finals, now, grade=None):
     results, actuals, sources = [], [], []
     for index, leg in enumerate(ticket['legs']):
         final = finals.get(str(leg['gameId']).removeprefix('NBA-'))
+        if team_leg(leg):
+            result, margin = grade_team(leg, final)
+            results.append(result)
+            actuals.append(margin)
+            if result:
+                sources.append(final['source'])
+            continue
         player = next((p for p in (final or {}).get('players') or []
                        if str(p.get('id')) == str(leg['athleteId'])), None)
         row = None
@@ -221,7 +255,11 @@ def stored_revision(ticket, finals, now, grade=None):
     words = review.STATS['NBA']
     parts = []
     for leg, r, a in zip(ticket['legs'], results, actuals):
-        if r is None:
+        if team_leg(leg):
+            parts.append(f"{leg['title']}: not needed (another leg lost)" if r is None else
+                         f"{leg['title']}: {'won' if a > 0 else 'lost'} by {abs(a)}"
+                         + (', removed from the ticket' if r == 'push' else f' ({r})'))
+        elif r is None:
             parts.append(f"{leg['player']}: not needed (another leg lost)")
         elif r in ('void', 'push') or a is None:
             parts.append(f"{leg['player']}: {r}, removed from the ticket")

@@ -37,6 +37,14 @@ NBA legs: gameId "NBA-<event>", athleteId, market pts|reb|ast, direction, reason
 line is optional: the book's current main line, or a lower (or higher) over that the
 book lists as an alternate in the store (pick_check shows both books' rungs; FanDuel's
 arrive when scripts/nba_alt_shop.py reads the legs' games).
+
+A leg can also be a team (owner, Dec 2: "you can take game spreads and ml for parlays too ...
+you can mixmatch them"), at the book's main line, one leg per game like any other:
+    {"gameId": "NBA-...", "team": "LAL", "market": "moneyline", "reason": "why this team"}
+    {"gameId": "NFL-...", "team": "DAL", "market": "spread", "reason": "why this team"}
+DraftKings has every stored moneyline and the NBA spreads. Football spreads come from the stored
+DraftKings or FanDuel line and need a half point, so the leg cannot push. "line" is optional; when
+it is there it has to be the book's current spread.
 """
 import hashlib
 import json
@@ -55,6 +63,7 @@ NBA_HARD_HOLDS = ('Availability: ', 'Availability sources disagree', 'Current ro
                   'Schedule update needed', 'Books disagree sharply')
 BOOKS = {'DraftKings': 'draftkings', 'FanDuel': 'fanduel'}
 BEST = 'best'          # shop both books and keep the better combined price (owner, Dec 1)
+GAME_LINES = ('moneyline', 'spread')
 MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
 STYLES = {
     # Owner standard, Nov 30: "Daily 500-1000 parlay (shoot for higher if you can)".
@@ -216,11 +225,114 @@ def price_nba_leg(index, leg, book, game, ctx, now):
             'observedAt': row['sourceAt'], 'alternate': False}, None
 
 
+def team_side(game, leg):
+    """'home' or 'away' for the team a leg names by abbreviation, name, school or team id, else None."""
+    if leg.get('direction') in ('home', 'away'):
+        return leg['direction']
+    wanted = str(leg.get('team') or '').strip().lower()
+    if not wanted:
+        return None
+    found = [side for side in ('home', 'away')
+             if wanted in {str((game.get(side) or {}).get(key) or '').strip().lower() for key in
+                           ('id', 'abbreviation', 'name', 'short', 'shortName', 'displayName', 'school')}]
+    return found[0] if len(found) == 1 else None
+
+
+def team_name(game, side):
+    """The team as a post and a card say it: "Lakers", "Rams", "Ohio State"."""
+    import pick_card
+    team = game.get(side) or {}
+    if game.get('league') == 'NBA':
+        return team.get('shortName') or team.get('name') or team.get('abbreviation') or ''
+    return pick_card.team_label(team, game.get('league'))
+
+
+def nba_game_lines(ctx):
+    """The newest stored game line per (event, book), read once per context."""
+    lines = getattr(ctx, 'nba_game_lines', None)
+    if lines is None:
+        import nba_capture
+        lines = nba_capture.latest_quotes(nba_capture.STORE / 'quotes', lambda row: (str(row['eventId']), row['book']))
+        ctx.nba_game_lines = lines
+    return lines
+
+
+def game_line_offer(game, market, side, book, ctx, now):
+    """(line, odds, other side's odds, observed at) at the book's stored main line, or None."""
+    other = 'away' if side == 'home' else 'home'
+    if game.get('league') == 'NBA':
+        seen, row = nba_game_lines(ctx).get((str(game['id']).removeprefix('NBA-'), book), (None, {}))
+        current = row.get('current') or {}
+        mine, theirs = current.get(side) or {}, current.get(other) or {}
+        if market == 'moneyline':
+            return 0.0, mine.get('moneyline'), theirs.get('moneyline'), seen
+        if type(mine.get('spreadLine')) not in (int, float) or theirs.get('spreadLine') != -mine['spreadLine']:
+            return None
+        return float(mine['spreadLine']), mine.get('spreadPrice'), theirs.get('spreadPrice'), seen
+    if market == 'moneyline':
+        import build_site
+        quote = build_site.market(game) or {}
+        if quote.get('book') != book:
+            return None
+        return 0.0, quote.get(f'{side}ML'), quote.get(f'{other}ML'), game.get('marketRetrievedAt')
+    entry = ((ctx.odds.get(game['id']) or {}).get('books') or {}).get(BOOKS[book]) or {}
+    offer = entry.get('spread') or {}
+    if type(offer.get('home')) not in (int, float):
+        return None
+    line = float(offer['home']) if side == 'home' else -float(offer['home'])
+    return line, offer.get(f'{side}Price'), offer.get(f'{other}Price'), entry.get('updatedAt')
+
+
+def price_game_leg(index, leg, book, game, ctx, now):
+    """A team's moneyline or spread at that book's stored main line (owner, Dec 2)."""
+    market, side = leg['market'], team_side(game, leg)
+    if book not in BOOKS:
+        return None, 'Tickets use DraftKings or FanDuel'
+    if side is None:
+        return None, f"Leg {index}: name one of the two teams in that game"
+    offer = game_line_offer(game, market, side, book, ctx, now)
+    if not offer or any(type(price) not in (int, float) or abs(price) < 100 for price in offer[1:3]):
+        return None, f'Leg {index}: no stored {book} {market} for that game'
+    line, odds, other, seen = offer
+    try:
+        age = now - gates.when(seen)
+    except (TypeError, ValueError):
+        age = None
+    limit = timedelta(hours=4) if game.get('league') == 'NBA' else CAPTURE_AGE
+    if age is None or not timedelta(minutes=-1) <= age <= limit:
+        return None, f'Leg {index}: the stored {book} {market} needs renewal (read {seen or "never"})'
+    if not .99 <= pricing.break_even(odds) + pricing.break_even(other) <= 1.15:
+        return None, f'Leg {index}: the stored {book} {market} pair does not add up'
+    if market == 'spread' and leg.get('line') is not None and float(leg['line']) != line:
+        return None, f"Leg {index}: {book}'s spread is {line:+g} now, not {float(leg['line']):+g}; re-rank"
+    if market == 'spread' and game.get('league') != 'NBA' and line != int(line) + (0.5 if line > 0 else -0.5):
+        return None, f'Leg {index}: use a half-point spread so the leg cannot push (it is {line:+g})'
+    name = team_name(game, side)
+    return {'id': f"stored-{game['id']}-{market}-{side}" + (f'-{line:g}' if market == 'spread' else ''),
+            'title': f'{name} moneyline' if market == 'moneyline' else f'{name} {line:+g}',
+            'gameId': game['id'], 'team': str((game.get(side) or {}).get('id') or ''), 'marketType': market,
+            'market': market, 'direction': side, 'line': line, 'odds': int(odds), 'book': book,
+            'kickoff': game['kickoff'], 'observedAt': gates.stamp(gates.when(seen)), 'marketWindow': 'Full game',
+            'period': 'full_game', 'alternate': False}, None
+
+
 def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE):
     """Priced legs from the latest stored capture, or (None, reason)."""
     priced = []
     for index, leg in enumerate(legs, 1):
         game = ctx.games.get(leg.get('gameId')) or {}
+        if leg.get('market') in GAME_LINES and game.get('league') in ESPN:
+            quote, held = price_game_leg(index, leg, book, game, ctx, now)
+            if held:
+                return None, held
+            if not leg_range[0] <= quote['odds'] <= leg_range[1]:
+                return None, f"Leg {index}: {quote['odds']:+d} is outside the {leg_range[0]:+d} to {leg_range[1]:+d} leg range"
+            if leg.get('odds') is not None and int(leg['odds']) != quote['odds']:
+                return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {quote['odds']:+d}; re-rank"
+            if not text(leg.get('reason')):
+                return None, f'Leg {index}: a specific reason (matchup, injuries or price) is required'
+            priced.append(dict(quote, reason=leg['reason'].strip()))
+            continue
         if game.get('league') == 'NBA':
             quote, held = price_nba_leg(index, leg, book, game, ctx, now)
             if held:
@@ -281,7 +393,7 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE):
 
 
 def exposures(row):
-    """(game, athlete) pairs a straight or a ticket puts in play."""
+    """(game, athlete) pairs a straight or a ticket puts in play; a side or moneyline is (game, 'line')."""
     out = set()
     for leg in row.get('legs') or [row]:
         if not isinstance(leg, dict):
@@ -291,6 +403,8 @@ def exposures(row):
         athlete = leg.get('athleteId')
         if game and athlete:
             out.add((str(game), str(athlete)))
+        elif game and (leg.get('marketType') in GAME_LINES or leg.get('market') in GAME_LINES):
+            out.add((str(game), 'line'))
     return out
 
 
@@ -314,7 +428,8 @@ def overlap_refusal(candidate, ctx):
             continue                      # two straights are the ordinary card's own rules
         shared = mine & exposures(latest)
         if shared:
-            return f"{key} already has this player today; one player goes on a straight or a ticket, not both"
+            word = 'this game line' if all(who == 'line' for _, who in shared) else 'this player'
+            return f"{key} already has {word} today; one {word.split(' ', 1)[1]} goes on a straight or a ticket, not both"
     return None
 
 
@@ -328,12 +443,16 @@ def santa_refusal(candidate):
         entries = json.loads(SANTA.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return None
-    taken = {(str(leg.get('eventId')), str(leg.get('athleteId')))
+    taken = {(str(leg.get('eventId')), str(leg.get('athleteId') or 'line'))
              for entry in entries if isinstance(entry, dict)
              for leg in entry.get('legs') or [entry]
-             if isinstance(leg, dict) and leg.get('eventId') and leg.get('athleteId')}
-    if taken & {(game.rsplit('-', 1)[-1], athlete) for game, athlete in exposures(candidate)}:
-        return 'Secret Santa already has this player today; pick a different player'
+             if isinstance(leg, dict) and leg.get('eventId')
+             and (leg.get('athleteId') or leg.get('market') in GAME_LINES)}
+    shared = taken & {(game.rsplit('-', 1)[-1], athlete) for game, athlete in exposures(candidate)}
+    if shared:
+        return ('Secret Santa already has this game line today; pick a different game'
+                if all(who == 'line' for _, who in shared)
+                else 'Secret Santa already has this player today; pick a different player')
     return None
 
 

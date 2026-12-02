@@ -270,6 +270,8 @@ def logo_url(team, league):
         logo = str(team.get('logo') or '')
         if re.fullmatch(r'https://a\.espncdn\.com/i/teamlogos/nba/(?:500|500-dark)/[a-z0-9-]+\.png', logo):
             return logo
+        if re.fullmatch(r'[A-Z]{2,4}', str(team.get('abbreviation') or '')):      # the stored slate has no logo address
+            return f"https://a.espncdn.com/i/teamlogos/nba/500/{team['abbreviation'].lower()}.png"
     return None
 
 

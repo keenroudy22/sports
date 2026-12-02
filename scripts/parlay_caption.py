@@ -28,6 +28,8 @@ def owner_ticket(item):
 
 def compact_prop(leg):
     """Keep the full player name and the original half-line on longer tickets."""
+    if not leg.get('player'):
+        return re.sub(r'\bmoneyline\b', 'ML', str(leg['title']), flags=re.I)      # a side or a moneyline
     markets = {'car': 'carries', 'rec': 'rec', 'rushYds': 'rush yds', 'recYds': 'rec yds',
                'passYds': 'pass yds', 'att': 'pass att', 'cmp': 'comp',
                'pts': 'pts', 'reb': 'reb', 'ast': 'ast'}

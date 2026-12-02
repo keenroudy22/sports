@@ -29,6 +29,7 @@ FOOTBALL = {'rec': 'player_receptions', 'recYds': 'player_receiving_yards', 'rus
             'passYds': 'player_passing_yards', 'car': 'player_rushing_attempts', 'att': 'player_passing_attempts',
             'cmp': 'player_passing_completions'}
 TYPES = {'NBA': {stat: market for market, stat in MARKETS.items()}, 'NFL': FOOTBALL, 'CFB': FOOTBALL}
+GAME_TYPES = {'moneyline': 'moneyline', 'spread': 'point_spread'}      # a team instead of a player (owner, Dec 2)
 MAIN_PAGES, ALT_PAGES = 8, 6    # at most this many reads for a whole play
 BUDGET = 60                     # seconds for a single; a slow feed never holds it longer than this
 TICKET_BUDGET = 100             # and for a ticket, which may need two kinds of line
@@ -50,6 +51,19 @@ def wanted(play):
     out = []
     for leg in legs:
         league, book = leg.get('league') or play.get('league'), leg.get('book') or play.get('book')
+        game_line = GAME_TYPES.get(leg.get('marketType')) if not leg.get('athleteId') else None
+        if game_line:
+            name = team(leg)
+            if (book not in BOOKS or league not in LEAGUES or leg.get('direction') not in ('home', 'away') or not name
+                    or leg.get('period') not in (None, 'full_game')):
+                return None
+            try:
+                out.append({'league': league, 'book': book, 'market': game_line, 'side': leg['direction'],
+                            'line': float(leg['line']), 'name': name, 'alternate': bool(leg.get('alternate')),
+                            'start': boxscores.instant(leg.get('kickoff') or play.get('kickoff'))})
+            except (KeyError, TypeError, ValueError, AttributeError):
+                return None
+            continue
         stat, side = leg.get('stat') or leg.get('market'), leg.get('direction')
         name = leg.get('player') or re.split(r'\s+(?:over|under)\s', str(leg.get('title') or ''), flags=re.I)[0]
         market = TYPES.get(league, {}).get(stat)
@@ -65,13 +79,29 @@ def wanted(play):
     return out if len({(leg['league'], leg['book']) for leg in out}) == 1 else None
 
 
+def team(leg):
+    """The team a side or moneyline names: "Lakers -7.5" and "Lakers moneyline" are both "lakers"."""
+    return words(re.sub(r'\s+(?:moneyline|ML|[+-]?\d+(?:\.\d+)?|pick.?em)$', '', str(leg.get('title') or '').strip(), flags=re.I))
+
+
+def words(name):
+    """Whole words, so "Nets" never matches "Hornets"."""
+    return ' '.join(filter(None, (normal(word) for word in str(name).split())))
+
+
+def same_name(row, leg):
+    if leg['market'] in GAME_TYPES.values():
+        return f" {leg['name']} " in f" {words(row[leg['side'] + '_team'])} "     # "lakers" in "los angeles lakers"
+    return normal(row['player_name']) == leg['name']
+
+
 def same_player(row, leg):
-    """Is this feed row this leg's player and stat in this leg's game, at the leg's book?"""
+    """Is this feed row this leg's player and stat (or team) in this leg's game, at the leg's book?"""
     try:
         return (row.get('sportsbook') == BOOKS[leg['book']] and row.get('league') == LEAGUES[leg['league']]
                 and row.get('is_live') is False and row.get('is_active') is True
                 and row.get('market_type') == leg['market'] and market_periods.full_game(row)
-                and normal(row['player_name']) == leg['name']
+                and same_name(row, leg)
                 and abs((boxscores.instant(row['event_start_time']) - leg['start']).total_seconds()) <= 600)
     except (KeyError, TypeError, ValueError, AttributeError):
         return False
@@ -81,7 +111,7 @@ def exact(row, leg):
     """Is it also the same side and line?"""
     try:
         return (same_player(row, leg) and str(row.get('selection_type') or '').lower() == leg['side']
-                and float(row['line']) == leg['line'])
+                and (leg['market'] == 'moneyline' or float(row['line']) == leg['line']))
     except (KeyError, TypeError, ValueError):
         return False
 

@@ -439,6 +439,7 @@ def daily_result_svg(rows, day, running=None):
 
 def fun_final_svg(pick):
     """Render the settled fun ticket through the same art guard as other Finals."""
+    import nba_fun_record
     import receipts
     result = pick.get('result')
     allowed = ('win', 'loss', 'push', 'void') if receipts.supports_neutral_fun_final(pick) else ('win', 'loss')
@@ -455,12 +456,19 @@ def fun_final_svg(pick):
     detailed = (isinstance(actuals, list) and len(actuals) == len(pick.get('legs') or [])
                 and len(marks) == len(actuals)
                 and all(isinstance(leg, dict) and isinstance(leg.get('line'), (int, float))
-                        and leg.get('player') and leg.get('market') for leg in pick['legs']))
+                        and (leg.get('player') or nba_fun_record.team_leg(leg)) and leg.get('market')
+                        for leg in pick['legs']))
     if detailed:
         import prop_ticket_review
         stats = prop_ticket_review.STATS.get(pick.get('league'), {})
         rows = []
         for leg, actual, mark in zip(pick['legs'], actuals, marks):
+            if nba_fun_record.team_leg(leg):
+                shown = (f"Final: {'won' if actual > 0 else 'lost'} by {abs(actual):g}"
+                         if type(actual) in (int, float) and actual else mark.upper())
+                rows.append({'result': {'win': 'hit', 'loss': 'miss', 'push': 'push', 'void': 'void'}[mark],
+                             'title': leg['title'], 'detail': shown, 'hide_units': True})
+                continue
             period = ' · 1Q' if leg.get('period') == '1Q' else ''
             stat = stats.get(leg['market'], leg['market'])
             milestone = leg.get('milestone')
