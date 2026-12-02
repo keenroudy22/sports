@@ -1078,7 +1078,7 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 result_receipt = prior_discord_result(log_book, guid)
                 if result_receipt:
                     entry['discord'] = result_receipt
-                    # This is the original official result in Plays & Results,
+                    # This is the original official result on Discord,
                     # not a new community-win delivery.
                     entry['discord']['destination'] = 'plays'
                     entry['discord']['reusedResultReceipt'] = True

@@ -1,9 +1,13 @@
-# December 2 recaps in their own Discord channel
+# December 2 Discord: #plays is plays only, results go to #recaps
 
-Owner: "Whatever you think to be better." The complete morning recap goes to #recaps once `DISCORD_RECAPS_WEBHOOK_URL` is
-in the private env file, so a day's plays never bury it. Until then it stays in Plays & Results. Plays and their own
-settled results stay in Plays & Results. The saved destination is still `plays`, because the results-first gate and older
-receipts read it; `channel: recaps` on the receipt says where it went, and a correction follows the recap it corrects.
+Owner: "So should the one channel just be plays then? Not results." #plays-and-results is now #plays: plays, tickets and
+updates to them. #recaps holds every result: the complete morning recap and parlay or Daily Double wins, through
+`DISCORD_RECAPS_WEBHOOK_URL` in the private env file. If that is ever blank they fall back to #plays. Saved destinations
+still say `plays`, because the results-first gate and older receipts read them; `channel: recaps` on a receipt says where
+it went, and a recap correction follows the recap it corrects. This replaces older "Plays & Results" routing for results.
+
+#bet-slips is open to members: they paste a play, name a book and tag GamblyBot, which answers people but ignores our
+webhook posts. It has no Administrator access and should not get it back. This does not bring Gambly back to the site.
 
 # December 2 one player, one place covers Secret Santa
 

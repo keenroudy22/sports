@@ -44,7 +44,7 @@ def research_webhook(env=None):
 
 
 def recaps_webhook(env=None):
-    """Dedicated #recaps channel; blank until connected, and recaps then stay in Plays & Results."""
+    """#recaps holds every result: the morning recap and parlay wins. Blank falls back to #plays."""
     return ((env if env is not None else os.environ).get('DISCORD_RECAPS_WEBHOOK_URL') or '').strip()
 
 
@@ -183,7 +183,7 @@ RESULT_UPDATE_FRESH = timedelta(hours=12)
 def queue_results(log_book, first, latest, games, now):
     """Attach one factual settled update to every released official play.
 
-    The original play and its result stay together in Plays & Results. This is
+    The result goes to #recaps; the original play stays in #plays. This is
     independent of the later X receipt, so a delayed card cannot hide a grade.
     """
     import receipts
@@ -410,8 +410,8 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
             if not original or not cbb_picks.current_match(original, now):
                 mirror['lastHold'] = 'CBB exact quote or sourced review needs renewal'
                 continue
-        # The recap keeps its 'plays' destination: the results-first gate and older receipts read it.
-        recap_channel = bool(full_daily and recaps_url)
+        # Results keep their 'plays' destination: the results-first gate and older receipts read it.
+        recap_channel = bool(recaps_url and (full_daily or kind == 'buffer:cashed'))
         target = (wins_url if destination == 'wins' else
                   research_url if destination == 'research' else recaps_url if recap_channel else url)
         if not target:
@@ -505,7 +505,8 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                      or (entry.get('kind')=='buffer:cbb-pick' and entry.get('cbbPick') is True))
         if result.get('state') != 'pending' or not result_kind or mirror.get('state') != 'sent':
             continue
-        if not url:
+        target = recaps_url or url
+        if not target:
             continue
         try:
             text = result.get('text') or ''
@@ -520,10 +521,10 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                 image = buffer_post.card_url(result['cardKey'])
                 # An unavailable hosted image must hold this Final for retry.
                 data = fetch(image)
-                receipt = send_message(url, safe, image, send=send, fetch=lambda _: data, return_receipt=True)
+                receipt = send_message(target, safe, image, send=send, fetch=lambda _: data, return_receipt=True)
             else:
                 challenge = result.get('climbAmounts') or ()
-                receipt = send_message(url, safe, send=send, return_receipt=True,
+                receipt = send_message(target, safe, send=send, return_receipt=True,
                                        **({'challenge': challenge} if challenge else {}))
         except DiscordError as error:
             message = str(error)
@@ -540,6 +541,8 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         result['state'] = 'sent'
         result['sentAt'] = gates.stamp(now)
         result['messageId'] = (receipt or {}).get('id')
+        if recaps_url:
+            result['channel'] = 'recaps'
         if result.get('cardKey'):
             result['attachmentReceipt'] = (receipt or {}).get('image')
             result['attachmentState'] = 'attached' if result['attachmentReceipt'] else 'missing'

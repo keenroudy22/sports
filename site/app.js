@@ -2190,7 +2190,7 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-336859d056b4';
+  const MORE_ASSET = 'app-more.js?v=sha256-1673c3694602';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ef609032d740';
   const GAMES_ASSET = 'app-games.js?v=sha256-cb653f9c2f32';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-16610220fb7a';

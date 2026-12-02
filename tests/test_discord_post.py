@@ -104,6 +104,26 @@ class DiscordPostTests(unittest.TestCase):
                 discord_post.mirror_sent({'posts': [recap]}, now, url='plays', recaps_url=recaps, log=lambda *_: None)
                 self.assertEqual(send.call_args.args[0], recaps or 'plays')
 
+    def test_ticket_wins_go_to_recaps_and_the_play_update_stays_in_plays(self):
+        def rows():
+            return [{'id': 'cashed:a-ticket', 'kind': 'buffer:cashed',
+                     'discord': {'state': 'pending', 'text': 'Daily Double cashed', 'readyAt': '2026-09-28T15:00:00Z'}},
+                    {'id': 'a-ticket', 'kind': 'buffer:play',
+                     'discord': {'state': 'sent', 'messageId': '1', 'result': {'state': 'pending', 'text': 'FINAL · HIT'},
+                                 'followup': {'state': 'pending', 'text': 'Price update'}}}]
+
+        for recaps in ('recaps', ''):
+            cashed, play = rows()
+            with patch.object(discord_post, 'send_message', return_value={'id': '1577700000000000003'}) as send:
+                for _ in range(2):
+                    discord_post.mirror_sent({'posts': [cashed, play]}, NOW, url='plays', recaps_url=recaps,
+                                             log=lambda *_: None)
+            sent = {c.args[1]: c.args[0] for c in send.call_args_list}
+            self.assertEqual(send.call_count, 3)
+            self.assertEqual(sent, {'Daily Double cashed': recaps or 'plays', 'FINAL · HIT': recaps or 'plays',
+                                    'Price update': 'plays'})
+            self.assertEqual(play['discord']['result'].get('channel'), recaps or None)
+
     def test_a_correction_to_an_older_recap_stays_where_that_recap_is(self):
         old = {'id': 'receipt:day:2026-12-01', 'kind': 'buffer:receipt', 'fullDailyRecap': True,
                'discord': {'state': 'sent', 'destination': 'plays',
