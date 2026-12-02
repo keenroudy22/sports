@@ -84,6 +84,7 @@ class ResearchRetired(unittest.TestCase):
         import research_posts
         import sheet
         import todays_menu
+        import x_story
         item = lambda key: {'key': key, 'kind': 'research', 'stale': NOW + timedelta(hours=5)}
         with mock.patch.object(receipts, 'ready', return_value=[]), \
                 mock.patch.object(receipts, 'released_first', return_value={}), \
@@ -95,6 +96,7 @@ class ResearchRetired(unittest.TestCase):
                 mock.patch.object(nba_editorial, 'posts', return_value=[item('nba-trends-x')]) as editorial, \
                 mock.patch.object(todays_menu, 'post', return_value=item('menu:x')), \
                 mock.patch.object(e, 'post', return_value=item('list:NBA:x')), \
+                mock.patch.object(x_story, 'posts', return_value=[]), \
                 mock.patch('prep_list.post', return_value=item('prep:NBA:x')):
             keys = [p['key'] for p in receipts.house_posts({}, {}, {}, {'posts': []}, NOW)]
         # From Dec 2 the Prep List (role changes) takes the hit-rate list's place (owner, Dec 1).
