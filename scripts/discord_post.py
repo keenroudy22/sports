@@ -407,7 +407,13 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         if nba_pick:
             import nba_trial_runtime
             original=next((p for p in nba_trial_runtime.public_rows() if p['id']==entry['id']),None)
-            if not original or not nba_trial_runtime.current_match(original,now):
+            mirror.pop('priceNote', None)
+            clear = bool(original) and nba_trial_runtime.current_match(original,now)
+            if original and not clear and entry.get('sentAt'):
+                clear, note = nba_trial_runtime.on_x(original, now)
+                if note:
+                    mirror['priceNote'] = note
+            if not clear:
                 mirror['lastHold']='NBA current-price or role check did not clear'
                 entry['discord']=mirror
                 continue
@@ -438,6 +444,9 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                 link = str(entry.get('link') or '').strip()
                 suffix = 'RESEARCH · NOT A BEST BET'
                 text = f'{text.rstrip()}\n\n{suffix}' + (f'\n{link}' if link else '')
+            if mirror.get('priceNote'):     # under the play itself, above the reason
+                head, _, rest = text.partition('\n\n')
+                text = f"{head}\n{mirror['priceNote']}\n\n{rest}"
             challenge = entry.get('climbAmounts') or ()
             one_tap = slip(original) if nba_pick and slip else None
             receipt = send_message(target, text, mirror.get('image'), send=send, fetch=fetch, return_receipt=True,

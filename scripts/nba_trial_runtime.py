@@ -563,6 +563,31 @@ def current_match(play,now):
  return False
 
 
+def on_x(play,now,rows=None):
+ """(True, note) when a play already public on X can still go to Discord on its original terms.
+
+ Dec 2: Okongwu under 2.5 assists went out on X at -104, the book moved to -108 and Discord held it, so members
+ never got a play that was already public. Once X has it, a moved price is something to say under the play, not a
+ reason to keep it from them. A player since ruled out, and a game that has started, still hold.
+ """
+ import nba_player_props
+ try:
+  if now>=boxscores.instant(play['kickoff']):return False,None
+ except (KeyError,TypeError,ValueError):return False,None
+ if play.get('marketType')!='player':return False,None
+ rows=nba_player_props.build(now,nba_capture.STORE,limit=None)['rows'] if rows is None else rows
+ row=next((r for r in rows if str(r.get('eventId')).removeprefix('NBA-')==str(play.get('eventId')).removeprefix('NBA-')
+           and str(r.get('athleteId'))==str(play.get('athleteId')) and r.get('stat')==play.get('stat')
+           and r.get('book')==play.get('book')),None)
+ if row is None:return False,None
+ if str(row.get('hold') or '').startswith(('Availability: ','Availability sources disagree')):return False,None
+ odds=row.get(play.get('direction'))
+ if type(odds) not in (int,float) or not nba_player_props.fresh(row.get('sourceAt'),now,4):return True,None
+ if row.get('line')!=play.get('line'):
+  return True,f"{play['book']} has moved to {play['direction']} {row['line']:g} ({int(odds):+d}) since I posted it."
+ return True,f"{play['book']} has it at {int(odds):+d} now." if int(odds)!=play.get('odds') else None
+
+
 def precheck(now,log_book,refresh=True,delete=None):
  import buffer_post
  due=[e for e in log_book.get('posts',[]) if e.get('kind')=='buffer:nba-trial' and e.get('bufferPostId')

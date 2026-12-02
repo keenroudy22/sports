@@ -157,6 +157,36 @@ class DiscordPostTests(unittest.TestCase):
             discord_post.mirror_sent(book,moment,url='plays',wins_url='wins',log=lambda *_:None)
             self.assertEqual(send.call_count,1);self.assertEqual(send.call_args.args[0],'plays')
         self.assertEqual(entry['discord']['result']['state'],'sent')
+
+    def test_a_play_already_on_x_reaches_discord_with_the_price_it_moved_to(self):
+        import nba_trial_runtime as nba
+        now = datetime(2026, 12, 2, 18, 47, tzinfo=timezone.utc)
+        play = {'id': 'NBA-ok', 'eventId': '401910085', 'athleteId': '7', 'stat': 'ast', 'marketType': 'player', 'direction': 'under',
+                'line': 2.5, 'odds': -104, 'book': 'DraftKings', 'kickoff': '2026-12-03T01:00:00Z'}
+        row = {'eventId': 'NBA-401910085', 'athleteId': '7', 'stat': 'ast', 'book': 'DraftKings', 'line': 2.5, 'over': -122,
+               'under': -108, 'hold': None, 'sourceAt': '2026-12-02T18:32:00Z'}
+        self.assertEqual(nba.on_x(play, now, [row]), (True, 'DraftKings has it at -108 now.'))
+        self.assertEqual(nba.on_x(play, now, [dict(row, under=-104)]), (True, None))
+        self.assertEqual(nba.on_x(play, now, [dict(row, line=3.5, under=-160)]),
+                         (True, 'DraftKings has moved to under 3.5 (-160) since I posted it.'))
+        self.assertEqual(nba.on_x(play, now, [dict(row, hold='Availability: Out')]), (False, None))
+        self.assertEqual(nba.on_x(play, now, []), (False, None))
+        self.assertEqual(nba.on_x(play, datetime(2026, 12, 3, 1, 1, tzinfo=timezone.utc), [row]), (False, None))
+
+        def mirror(**entry):
+            post = dict({'id': 'NBA-ok', 'kind': 'buffer:nba-trial', 'nbaPick': True, 'discord': {
+                'state': 'pending', 'destination': 'plays', 'readyAt': '2026-12-02T18:45:17Z',
+                'text': 'Pacers at Hawks\nOkongwu UNDER 2.5 assists (-104, DraftKings)\n\nThe reason.\n\n21+ only'}}, **entry)
+            with patch.object(nba, 'public_rows', return_value=[play]), patch.object(nba, 'current_match', return_value=False), \
+                    patch.object(nba, 'on_x', side_effect=lambda p, at: (True, 'DraftKings has it at -108 now.')), \
+                    patch.object(discord_post, 'send_message', return_value={'id': '1577700000000000003'}) as send:
+                discord_post.mirror_sent({'posts': [post]}, now, url='plays', wins_url='wins', log=lambda *_: None)
+            return send
+        mirror().assert_not_called()
+        self.assertEqual(mirror(sentAt='2026-12-02T18:45:32Z').call_args.args[1],
+                         'Pacers at Hawks\nOkongwu UNDER 2.5 assists (-104, DraftKings)\nDraftKings has it at -108 now.'
+                         '\n\nThe reason.\n\n21+ only')
+
     def test_old_nba_x_post_cannot_bypass_current_discord_relevance(self):
         import nba_editorial
         now = datetime(2026, 10, 23, 19, tzinfo=timezone.utc)
