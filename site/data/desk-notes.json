@@ -1,35 +1,26 @@
 {
   "schemaVersion": 1,
-  "selectedAt": "2026-12-02T11:51:08Z",
+  "selectedAt": "2026-12-02T13:35:29Z",
   "mode": "local",
   "rows": [
     {
-      "gameId": "CBB-401911396",
-      "league": "CBB",
-      "kind": "schedule",
-      "label": "Next up",
-      "kickoff": "2026-12-02T16:00:00Z",
-      "matchup": "BOBJ at GWEB",
-      "title": "BOBJ at GWEB",
-      "text": "Wed 11:00 AM ET \u00b7 Scores and schedule.",
-      "observedAt": "2026-12-02T09:35:55Z",
-      "expiresAt": "2026-12-02T13:35:55Z",
-      "href": "#scores/CBB",
-      "id": "E1"
-    },
-    {
-      "gameId": "EPL-401879218",
-      "league": "EPL",
-      "kind": "schedule",
-      "label": "Next up",
-      "kickoff": "2026-12-02T19:30:00Z",
-      "matchup": "LEE at MNC",
-      "title": "LEE at MNC",
-      "text": "Wed 2:30 PM ET \u00b7 Scores and schedule.",
-      "observedAt": "2026-12-02T09:35:55Z",
-      "expiresAt": "2026-12-02T13:35:55Z",
-      "href": "#scores/EPL",
-      "id": "E3"
+      "gameId": "NFL-401873096",
+      "league": "NFL",
+      "kickoff": "2026-12-04T01:15:00Z",
+      "matchup": "KC at LAR",
+      "href": "#game/NFL-401873096",
+      "kind": "trend",
+      "label": "Season trend",
+      "player": "Xavier Smith",
+      "stat": "rec",
+      "title": "Xavier Smith \u00b7 Over 0.5 receptions",
+      "text": "9/10 recorded games this season. DraftKings -236 captured; history, not a prediction.",
+      "observedAt": "2026-12-02T13:30:56Z",
+      "expiresAt": "2026-12-02T17:30:56Z",
+      "rate": 0.9,
+      "sample": 10,
+      "price": -236,
+      "id": "E0"
     },
     {
       "gameId": "NBA-401910076",
@@ -43,7 +34,21 @@
       "observedAt": "2026-12-02T09:35:55Z",
       "expiresAt": "2026-12-02T13:35:55Z",
       "href": "#scores/NBA",
-      "id": "E0"
+      "id": "E2"
+    },
+    {
+      "gameId": "EPL-401879218",
+      "league": "EPL",
+      "kind": "schedule",
+      "label": "Next up",
+      "kickoff": "2026-12-02T19:30:00Z",
+      "matchup": "LEE at MNC",
+      "title": "LEE at MNC",
+      "text": "Wed 2:30 PM ET \u00b7 Scores and schedule.",
+      "observedAt": "2026-12-02T09:35:55Z",
+      "expiresAt": "2026-12-02T13:35:55Z",
+      "href": "#scores/EPL",
+      "id": "E5"
     }
   ]
 }
