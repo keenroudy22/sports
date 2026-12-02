@@ -1,3 +1,26 @@
+# December 2 longer reasons, uneven timing, team legs and alternate spreads
+
+Reasons. Owner: "I think the reasonings need to be a little better or lengthier maybe ... Im talking on straights." From
+the December 3 card every desk-reviewed straight carries `case`: two or three facts of 90 characters or fewer, each with a
+number that is already in the review. The main post stays short. The case goes under the play in Discord, in our X reply
+above the slip link, and on the site (`scripts/play_case.py`).
+
+Timing on X. Owner: "I dont want people to catch on to when we post plays." Each play waits its own 10 to 18 minutes after
+the one before it, set from the play's id so a retry keeps its slot (`post_windows.play_gap`). Keep the noon window after
+the 11:30 injury report. Don't schedule plays on round times or equal gaps.
+
+Discord. Once a play is public on X it goes to Discord on its original terms. If the price moved, the post says what the
+book has now (`nba_trial_runtime.on_x`). A player since ruled out, or a game that has started, still holds.
+
+Parlays. Owner: "you can take game spreads and ml for parlays too ... you can mixmatch them", then "thunder alt spread would
+be better". A ticket leg can be a team: `{"gameId", "team", "market": "moneyline" or "spread", "line" (optional), "reason"}`.
+Without `line` it is the book's main spread; another number is that book's stored alternate. Football captures already
+store both books' alternates. For NBA run `scripts/nba_alt_shop.py --events <ids> --spreads` first; it prints every rung.
+One leg per game, half points only on alternates and football, and one game line in one place a day, like a player.
+Prefer an alternate spread a team can cover on an ordinary night to a big main number.
+
+A DraftKings SGP or SGPx boost needs picks from the same game. Our own tickets are one pick per game and never qualify.
+
 # December 2 no leans we don't bet, and one-tap slip links in Discord and on X
 
 Leans. Owner, about a lean we were going to post without betting it: "I think this is a great reason to do a straight but
