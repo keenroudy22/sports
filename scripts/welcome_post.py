@@ -23,7 +23,7 @@ def text(running):
         '🍳 Welcome to the kitchen. Free plays every day.', '',
         f"Straights since {running['since']}: {running['record']} ({running['units']:+.2f}u)", '',
         "👨‍🍳 Chef's Pick", '🎯 Up to 5 straights', '🎲 Daily Double', '🎰 Fun parlays', '🏈 Weekend lottos', '',
-        'Every result posted, win or lose.', '',
+        'Recap every morning, wins and losses.', '',
         'Discord gets plays first 👇', INVITE, '', '21+ only'])
 
 
