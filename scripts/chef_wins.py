@@ -83,7 +83,7 @@ def send_file(url, path, send=discord_post.http_send, now=None):
     if not data or len(data) > discord_post.MAX_IMAGE_BYTES:
         raise discord_post.DiscordError('owner slip has an invalid image size')
     payload = {'username': "Kook'n Sports",
-               'avatar_url': 'https://keenkooks.com/kookn-chef.png?v=20261007',
+               'avatar_url': 'https://keenkooks.com/kookn-chef.png?v=20261202',
                'content': TEXT, 'attachments': [{'id': 0, 'filename': path.name}]}
     body, content_type = discord_post.multipart(payload, (data, MIME[path.suffix.lower()], path.name))
     status, raw = send(url, body, {'Content-Type': content_type, 'User-Agent': 'KooknSports/1.0'})

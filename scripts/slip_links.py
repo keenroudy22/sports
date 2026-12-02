@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 import boxscores
 import market_periods
+import play_case
 import sharp_odds
 from nba_player_props import MARKETS, normal
 
@@ -146,15 +147,16 @@ def find(legs, fetch, sleep, clock, secret):
 
 
 def line(play, url=None, **kwargs):
-    """The Discord line under the play, or None."""
+    """What goes under the play in Discord: the case for it, then the link. None when there is neither."""
     url = url or link(play, **kwargs)
-    return WORDS.format(book=book(play), url=url) if url else None
+    parts = [play_case.listed(play_case.facts(play)), WORDS.format(book=book(play), url=url) if url else '']
+    return '\n\n'.join(part for part in parts if part) or None
 
 
 def reply(play, url=None, **kwargs):
-    """Our own reply under the X post, or None."""
+    """Our own reply under the X post: the case, then the link. None when there is neither."""
     url = url or link(play, **kwargs)
-    return REPLY.format(book=book(play), url=url) if url else None
+    return play_case.reply(play, url, book(play)) or (REPLY.format(book=book(play), url=url) if url else None)
 
 
 def book(play):

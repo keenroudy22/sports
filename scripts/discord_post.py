@@ -140,10 +140,10 @@ def send_message(url, text, image_url=None, send=http_send, username="Kook'n Spo
     if x_post.x_style(checked):
         raise DiscordError('outgoing copy fails the public voice check')
     if slip and final_text.endswith(AGE_NOTICE):
-        # The one-tap betslip link is an address, not copy, so it joins after the caption checks.
+        # The case was checked when the play was admitted and the betslip link is an address, so both join here.
         linked = f'{final_text[:-len(AGE_NOTICE)].rstrip()}\n\n{slip}\n\n{AGE_NOTICE}'
         final_text = linked if len(linked) <= 2000 else final_text
-    body = {'username': username, 'avatar_url': 'https://keenkooks.com/kookn-chef.png?v=20261007',
+    body = {'username': username, 'avatar_url': 'https://keenkooks.com/kookn-chef.png?v=20261202',
             'content': final_text}
     headers = {'Content-Type': 'application/json', 'User-Agent': 'KooknSports/1.0'}
     if image_url:
@@ -461,7 +461,7 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         mirror['attachmentState'] = ('attached' if mirror['attachmentReceipt'] else
                                      'missing' if mirror['messageId'] else 'unverified')
         mirror['beforeX'] = not bool(entry.get('sentAt'))
-        if one_tap:
+        if one_tap and 'https://' in one_tap:
             mirror['slipLink'] = True
         if recap_channel:
             mirror['channel'] = 'recaps'

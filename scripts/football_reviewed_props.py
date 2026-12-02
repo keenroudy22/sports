@@ -111,6 +111,15 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
     import social_style
     if social_style.issues(review['why']):
         return 'Reviewed reason fails the current caption policy'
+    reviewed = gates.when(review['reviewedAt'])
+    if not send_recheck and review.get('automated') is not True:
+        import nba_reviewed_props
+        import play_case
+        if reviewed >= play_case.FROM:          # the NBA command's standard for a reason
+            held = nba_reviewed_props.reason_side_refusal(pick, review) or nba_reviewed_props.thin_reason_refusal(pick, review)
+            if held:
+                return held
+        return play_case.refusal(pick, review, reviewed)
     return None
 
 

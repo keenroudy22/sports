@@ -53,6 +53,7 @@ import line_payload
 import market_read
 import model_v2
 import odds_api
+import play_case
 import pricing
 import record_scope
 import sharp_odds
@@ -3016,7 +3017,8 @@ def nba_record_picks(now=None, root=ROOT, *, team_finals=()):
             'gameIds': [row.get('eventId') or game.get('id')], 'posted': True,
             'status': 'settled' if row.get('result') else 'active', 'modelLean': False,
             'selectionPolicy': row.get('selectionMethod'), 'reason': review.get('why') or (row.get('reasons') or [None])[0],
-            'why': review.get('why'), 'risk': review.get('countercase'), 'sources': list(dict.fromkeys(sources)),
+            'why': play_case.after(review.get('why'), row), 'risk': review.get('countercase'),
+            'sources': list(dict.fromkeys(sources)),
             'sourceFacts': pick_source_facts(review, nba_reviewed_props.source),
             'delivery': {'discordAt': stamp(discord_at) if discord_at else None,
                          'xAt': stamp(x_at) if x_at else None,
@@ -3206,7 +3208,7 @@ def board_picks(first, latest, by_id, identities, now=None):
                      'cutoff': pick.get('cutoff'), **cutoff_fields(pick, current_straight=bool(
                          now >= pricing.STRAIGHT_PRICE_MARGIN_FROM and pick.get('lane') in ('best_bet', 'chef_pick')
                          and pick.get('selectionPolicy') and not recent.get('result') and instant(game.get('kickoff'))
-                         and now < instant(game['kickoff']))), 'why': pick.get('why'),
+                         and now < instant(game['kickoff']))), 'why': play_case.after(pick.get('why'), pick),
                      'risk': pick.get('risk'), 'edge': pick.get('edge'), 'quotedAt': pick.get('quotedAt'),
                      'whatChanged': pick.get('whatChanged'),
                      'expiresAt': pick.get('expiresAt'), 'publishedAt': pick.get('publishedAt'),

@@ -97,7 +97,9 @@ def rulebook_refusal(play, now, root, current, send_recheck):
            if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
         return 'The player is listed out or doubtful'
     if not send_recheck:
-        held = role_change_refusal(play, r, rows, root, now) or agreement_refusal(play, r, review)
+        import play_case
+        held = (role_change_refusal(play, r, rows, root, now) or agreement_refusal(play, r, review)
+                or play_case.refusal(play, review, at))
         if held:
             return held
     import social_style

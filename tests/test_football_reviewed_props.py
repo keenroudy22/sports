@@ -106,6 +106,25 @@ class ReviewedFootballProps(unittest.TestCase):
         ordinary = dict(pick, selectionMethod=None)
         self.assertFalse(gates.expiry_ok(ordinary, ctx).ok)
 
+    def test_football_reasons_show_their_numbers_from_december_3(self):
+        now = datetime(2026, 12, 6, 15, 0, tzinfo=timezone.utc)
+        self.game['kickoff'] = stamp(now + timedelta(hours=3))
+        ctx = SimpleNamespace(now=now, games={'NFL-1': self.game})
+        source = {'kind': 'stats', 'url': 'https://www.espn.com/nfl/player/gamelog/_/id/7', 'checkedAt': stamp(now - timedelta(minutes=30)),
+                  'fact': 'Targets the last four: 5, 7, 5, 6. Catches: 4, 5, 4, 5. Tampa Bay allows 6.1 catches a game to tight ends.'}
+
+        def held(**change):
+            review = {**self.pick['sourceReview'], 'reviewedAt': stamp(now - timedelta(minutes=5)), 'sources': [source],
+                      'case': ['He caught 4 or more in all four of them.', 'Tampa Bay allows 6.1 catches a game to tight ends.'], **change}
+            return f.refusal(dict(self.pick, sourceReview=review, why=review['why']), ctx)
+
+        self.assertIsNone(held())
+        self.assertIn('"case"', held(case=None))
+        self.assertIn('number besides the line', held(why='His steady usage in the short game has not been priced in yet.'))
+        self.assertIn('The reason says under 3.5', held(why='Five targets a game and I still like him under 3.5 catches here.'))
+        self.assertIsNone(held(case=None, why='He has 4 or more catches in 4 of the last 4 games, and FanDuel has the over at +124.',
+                               reviewer='kookn-backstop', automated=True))
+
     def test_caption_guard_does_not_require_a_model_chance_for_this_route(self):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'x_post.py').read_text(encoding='utf-8')
         self.assertIn("reviewed_prop = pick.get('selectionMethod') == 'sourced-football-prop-v1'", source)

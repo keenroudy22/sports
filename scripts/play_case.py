@@ -1,0 +1,85 @@
+"""The longer case under a straight (owner, Dec 2: "I think the reasonings need to be a little better or lengthier maybe").
+
+An X post has room for one sentence, so ``why`` stays the hook. ``case`` is the two or three facts behind it, and they go
+where there is room: under the play in Discord, in our own reply on X above the betslip link, and after the reason on the
+site. Every fact carries a number, and that number has to be in the review's own sourced facts, so nothing here is new
+evidence. Tickets and the automated backstop have no case.
+"""
+import difflib
+import re
+from datetime import datetime, timezone
+
+FROM = datetime(2026, 12, 3, 5, tzinfo=timezone.utc)      # the card of Dec 3 is the first that needs one
+FEWEST, MOST = 2, 3
+LENGTH = 90                  # two facts this long still fit on X with the link
+LEAD = 'The case:'
+NUMBER = re.compile(r'\d+(?:\.\d+)?')
+HELP = ('"case": two or three short facts with numbers that back the reason, strongest first, like '
+        '["Nine shots a game since Castle came back, down from 14.", "San Antonio has won its last four by 15 or more."]')
+
+
+def facts(play):
+    """The saved case for a posted straight, or an empty list."""
+    case = (play.get('sourceReview') or {}).get('case') if not play.get('legs') else None
+    if not isinstance(case, list) or not all(isinstance(fact, str) and fact.strip() for fact in case):
+        return []
+    return [fact.strip() for fact in case]
+
+
+def refusal(play, review, at):
+    """Why this review's case is not good enough to admit, or None."""
+    import nba_reviewed_props
+    import social_copy
+    import social_style
+    import x_post
+    if review.get('automated') is True:
+        return None
+    case = review.get('case')
+    if case is None:
+        return f'Add {HELP}' if at >= FROM else None
+    if not isinstance(case, list) or not FEWEST <= len(case) <= MOST or len(facts({'sourceReview': review})) != len(case):
+        return f'The case is {FEWEST} or {MOST} facts. Add {HELP}'
+    why = str(review.get('why') or '')
+    known = {float(n) for n in NUMBER.findall(' '.join(
+        [why, *(str(review.get(key) or '') for key in ('role', 'matchup', 'risk', 'countercase')),
+         *(str(row.get('fact') or '') for row in review.get('sources') or [] if isinstance(row, dict))]))}
+    known.add(float(play['line']))
+    for n, fact in enumerate(case):
+        if len(fact.strip()) > LENGTH:
+            return f'Keep each fact in the case to {LENGTH} characters; "{fact}" is {len(fact.strip())}'
+        if not nba_reviewed_props.COUNTED.search(fact.lower()):
+            return f'Every fact in the case needs a number a reader can check; "{fact}" has none'
+        loose = [number for number in NUMBER.findall(fact) if float(number) not in known]
+        if loose:
+            return f'{", ".join(loose)} in "{fact}" is not in any sourced fact of this review; add the source or drop it'
+        if any(difflib.SequenceMatcher(None, fact.lower(), other.lower()).ratio() > .8 for other in (why, *case[:n])):
+            return f'"{fact}" says the same thing twice; use a different fact'
+        wrong = nba_reviewed_props.reason_side_refusal(play, {'why': fact})
+        if wrong:
+            return wrong
+        if x_post.x_style(fact) or social_style.issues(fact) or social_copy.decimal_projection(fact):
+            return f'"{fact}" fails the public voice check'
+    return None
+
+
+def listed(rows):
+    return '\n'.join(f'• {fact}' for fact in rows)
+
+
+def reply(play, url=None, book=None):
+    """Our own reply on X: as many facts as fit, strongest first, then the link when there is one."""
+    import x_post
+    rows = facts(play)
+    tail = f'👉 Add it on {book}: {url}\nCheck the price first. 21+ only' if url else '21+ only'
+    while rows:
+        text = f'{LEAD}\n{listed(rows)}\n\n{tail}'
+        if x_post.tweet_length(text) <= x_post.LIMIT:
+            return text
+        rows = rows[:-1]
+    return None
+
+
+def after(why, play):
+    """The reason with its case, as one paragraph for the site."""
+    rows = [fact if fact.endswith(('.', '!', '?')) else f'{fact}.' for fact in facts(play)]
+    return ' '.join([str(why).strip(), *rows]) if why and rows else why
