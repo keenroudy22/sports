@@ -57,7 +57,11 @@ def evaluate(offer, rows, now=None, preview_sent=None, calibration_verified=Fals
             problems.append('price freshness hold')
         if offer.get('league')!='NBA' or offer.get('seasonType') not in (2,'regular-season'):problems.append('NBA regular-season only')
         if nba_pick_policy.active(now) and not offer.get('eventId'):problems.append('verified game identity required')
-        if offer.get('marketType') not in ('total','spread','moneyline','player') or offer.get('book')!='DraftKings':problems.append('market/book hold')
+        # A reviewed prop may take whichever of the two captured books has the better number; game lines are DraftKings only.
+        import nba_reviewed_props
+        reviewed=offer.get('marketType')=='player' and offer.get('selectionMethod')==nba_reviewed_props.METHOD
+        if (offer.get('marketType') not in ('total','spread','moneyline','player')
+                or offer.get('book') not in (nba_reviewed_props.BOOKS if reviewed else ('DraftKings',))):problems.append('market/book hold')
         line=espn_props.number(offer['line'])
         market=offer.get('marketType')
         if market!='player' and any(offer.get(k) is not None for k in ('athleteId','stat','propEvidence')):

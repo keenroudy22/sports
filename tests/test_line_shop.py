@@ -13,6 +13,7 @@ import line_shop
 import nba_prop_release
 import nba_prop_settlement
 import nba_reviewed_props as n
+import nba_trial
 
 
 def offer(book, line, over, under, **extra):
@@ -114,6 +115,11 @@ class NBASpec(unittest.TestCase):
         (self.root / 'injuries-current.json').write_text(json.dumps({}))
         with patch.object(n.nba_capture, 'availability_for_game', return_value=([], {})):
             self.assertIsNone(n.refusal(play, self.NOW, root=self.root, current=current))
+        # Dec 2: the review passed and the old DraftKings-only check in the NBA ledger still refused every FanDuel straight.
+        with patch.object(n, 'refusal', return_value=None):
+            self.assertEqual(nba_trial.evaluate(play, [], self.NOW), [])
+            self.assertIn('market/book hold', nba_trial.evaluate(dict(play, book='BetMGM'), [], self.NOW))
+            self.assertIn('market/book hold', nba_trial.evaluate(dict(play, selectionMethod=None), [], self.NOW))
         published = dict(play, publishedAt=(self.NOW + timedelta(minutes=5)).strftime('%Y-%m-%dT%H:%M:%SZ'))
         self.assertTrue(n.audit_original(published))
         self.assertFalse(n.audit_original(dict(published, id=published['id'][:-3] + '-dk')))
