@@ -5091,6 +5091,10 @@ def mirror(args):
             backstop.capture_close_if_due(now, log=log)
         except Exception as error:
             log(f'closing reference unavailable ({type(error).__name__}: {error})')
+        import card_proof
+        card_proof.sweep(observed_posts, lambda: {**gates.Stores().as_of(now).first,
+                                                  **{p['id']: p for p in nba_trial_runtime.public_rows()}},
+                         now, log=log, alert=alert)
     private_waiting = private_release_ready(now)
     if not args.dry_run and not private_waiting and not nba_discord_waiting:
         import release_queue
