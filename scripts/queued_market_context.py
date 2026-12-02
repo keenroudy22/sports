@@ -28,7 +28,8 @@ def update(entry,pick,quote,now):
     image=entry.get('bufferImage') or (buffer_post.card_url(entry.get('cardKey') or entry['id']) if entry.get('card') else None)
     if entry.get('card') and not image:raise buffer_post.BufferError('original card unavailable')
     channel=buffer_post.x_channel(wanted='keenkooks')
-    new=buffer_post.create_post(text,channel['id'],due,image,essential=True)
+    new=buffer_post.create_post(text,channel['id'],due,image,essential=True,
+                                **({'reply':entry['slipReply']} if entry.get('slipReply') else {}))
     old=entry['bufferPostId']
     try:
         current=buffer_post.graphql(buffer_post.STATUS,{'id':old},essential=True).get('post') or {}

@@ -265,6 +265,14 @@ class RulebookNBAProps(unittest.TestCase):
         self.assertIn('reason says over 20.5', self.refusal(why('I like him over 20.5 points as a starter.')))
         self.assertIsNone(self.refusal(why('I like him over 19.5 points as a starter playing under 34 minutes.')))
 
+    def test_the_reason_shows_its_work_and_fits_on_x(self):
+        def why(text):
+            return self.refusal(dict(self.play, reasons=[text], sourceReview=dict(self.play['sourceReview'], why=text)))
+        self.assertIn('Say what changed', why('I like him over 19.5 points because his workload should translate into scoring.'))
+        self.assertIsNone(why("Barrett's out and he went from 14 minutes a night to 30. His number's still 19.5."))
+        self.assertIsNone(why('He has started three straight with Barrett out.'))
+        self.assertIn('so the X post fits', why('He went from 14 minutes a night to 30. ' + 'He keeps finding open looks. ' * 5))
+
     def test_exact_price_and_review_age_still_apply(self):
         self.assertIn('prices changed', self.refusal(current={**self.current, 'over': -120}))
         old = dict(self.play, sourceReview=dict(self.play['sourceReview'],

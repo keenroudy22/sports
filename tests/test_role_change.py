@@ -52,7 +52,7 @@ if __name__ == '__main__':
 class Agreement(unittest.TestCase):
     def test_never_against_our_own_number(self):
         play = {'direction': 'under', 'line': 4.5, 'stat': 'reb'}
-        review = {'why': 'Durant has played fewer minutes and Houston crashes the glass.'}
+        review = {'why': 'Durant is down from 36 minutes to 29 and Houston crashes the glass.'}
         self.assertIn('own number', n.agreement_refusal(play, {'projection': {'value': 5.4}}, review))
         self.assertIsNone(n.agreement_refusal(play, {'projection': {'value': 4.8}}, review))
         self.assertIsNone(n.agreement_refusal(dict(play, direction='over'), {'projection': {'value': 5.4}}, review))

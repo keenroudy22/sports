@@ -1,32 +1,31 @@
-"""Prep List: one NBA player whose job just changed, told as a story with a read (owner, Dec 1 and 2).
+"""Job changes: NBA players whose minutes just moved and whose line may not have. The desk looks here first each day.
 
 The owner, Dec 1: "I want smart calculated plays with real reasons not just because they've been hot the last few
-games." Dec 2, about the first version: "I dont love the 'not a bet' like lets be more reasoning based and show true
-value in them ... yes im here I see the data I see the direction the changes."
+games." Dec 2, about the first posts: "yes im here I see the data I see the direction the changes", and then about a
+lean we were going to post without playing it: "I think this is a great reason to do a straight but if we arent taking
+that bet then why would we post it?"
 
-So each post takes one player and says what changed, who is out if that is really why, what he has done with the
-minutes, where his line was and where it is now, and what Kook'n makes of it: lean over, or the book caught up and here
-is the number worth waiting for. Every number is from stored box scores, the official injury report and captured main
-lines. A teammate is only named as the reason when he has missed every game since the change started. (The first
-version credited Zach Edey for Kris Murray's minutes while Edey was still playing.) A read is a lean, never a play on
-the record, and it never touches a player already on a straight, ticket or Secret Santa step.
+So these are never posts on their own. A change that holds up takes one of the day's five places and its story is the
+play's reason; one we would not bet is not posted. Every number is from stored box scores, the official injury report and
+captured main lines. A teammate is only named as the reason when he has missed every game since the change started (the
+first version credited Zach Edey for Kris Murray's minutes while Edey was still playing), and a player already on a
+straight, ticket or Secret Santa step is left out: one player, one place.
+
+Usage: scripts/prep_list.py   (before ranking the day's NBA plays; read-only)
 """
 import json
 import math
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import gates
 from sports_refresh import eastern_date
 
-FROM = date(2026, 12, 2)
-PREFIX = 'prep:NBA:'
-# (suffix, opens, due, latest) Eastern. The second one only goes out with a lean, about a different player.
-SLOTS = (('', (10, 0), (12, 0), (16, 0)), (':2', (14, 30), (16, 30), (18, 0)))
+FROM = date(2026, 12, 2)         # the nightly NBA list on X ended here
 STATS = ('pts', 'reb', 'ast')
 WORDS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists'}
 BOOKS = ('DraftKings', 'FanDuel')
-JUMP = 4.0               # every game since the change is this many minutes above his earlier average
+JUMP = 4.0               # every game since the change is this many minutes above (or below) his earlier average
 RUN, LONGEST = 3, 10     # games since the change, and how far back to look for it
 NEW = 6                  # older than this many games is his normal job, not news
 MIN_SEASON_GAMES = 5     # games before it, for the old average
@@ -36,12 +35,6 @@ BEFORE = 10              # days back to look for his line from before the change
 OUT = ('out', 'doubtful')
 HARD_HOLDS = ('Availability: ', 'Availability sources disagree', 'Current roster verification needed',
               'Schedule update needed')
-COUNT = {3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten'}
-
-
-def at(day, hm):
-    from every_game import at as every_at
-    return every_at(day, hm)
 
 
 def played(boxes, athlete):
@@ -60,20 +53,23 @@ def mean(values):
 
 
 def change(games):
-    """(games before, games since) at the longest run where every game sits JUMP minutes above what came before."""
+    """(games before, games since, 1 for more minutes or -1 for fewer) at the longest run where every game sits JUMP
+    minutes to the same side of what came before."""
     for size in range(min(LONGEST, len(games) - MIN_SEASON_GAMES), RUN - 1, -1):
         before, since = games[:-size], games[-size:]
         usual = mean([g[3]['min'] for g in before])
-        if all(g[3]['min'] >= usual + JUMP for g in since):
-            return (before, since) if size <= NEW else None
+        for way in (1, -1):
+            if all((g[3]['min'] - usual) * way >= JUMP for g in since):
+                return (before, since, way) if size <= NEW else None
     return None
 
 
 def teammates(boxes, team, athlete, since, rows):
-    """(out because, questionable, coming back) among rotation teammates, by tonight's official report.
+    """(out because, questionable, coming back, newly out) among rotation teammates, by tonight's official report.
 
     Only a teammate at his own position who has missed every game since the change is the reason for it. One who has
-    been missing lately and is not on the report at all is expected back, which puts the new job in doubt.
+    been missing lately and is not on the report at all is expected back, which puts a bigger job in doubt. One at his
+    position who has been playing and is out tonight puts a smaller job in doubt.
     """
     first = since[0][0]
     names, minutes, groups, missed = {}, {}, {}, {}
@@ -91,7 +87,7 @@ def teammates(boxes, team, athlete, since, rows):
                 names[str(player['id'])] = player.get('name')
                 minutes.setdefault(str(player['id']), []).append((box['kickoff'], mins))
     status = {str(r.get('athleteId')): str(r.get('status', '')).lower() for r in rows if str(r.get('team')) == team}
-    because, maybe, back = [], [], []
+    because, maybe, back, newly = [], [], [], []
     for other, log in minutes.items():
         earlier = [m for k, m in log if k < first]
         if len(earlier) < MIN_SEASON_GAMES or mean(earlier) < ROTATION:
@@ -100,11 +96,14 @@ def teammates(boxes, team, athlete, since, rows):
         missed[other] = sum(b['kickoff'] not in there for b in window)
         entry = (mean(earlier), names[other])
         if status.get(other) in OUT:
-            if missed[other] == len(window) and groups.get(other) == groups.get(athlete):
-                because.append(entry)
+            if groups.get(other) == groups.get(athlete):
+                if missed[other] == len(window):
+                    because.append(entry)
+                elif missed[other] * 2 < len(window):
+                    newly.append(entry)
         elif window[-1]['kickoff'] not in there and missed[other] * 2 >= len(window):
             (maybe if status.get(other) else back).append(entry)
-    return tuple([n for _, n in sorted(found, reverse=True)] for found in (because, maybe, back))
+    return tuple([n for _, n in sorted(found, reverse=True)] for found in (because, maybe, back, newly))
 
 
 def line_then(quotes, athlete, stat, book, since, kickoff):
@@ -128,25 +127,26 @@ def margin(line):
     return max(0.5, 0.07 * line)
 
 
-def read(games, since, stat, line):
-    """('over', None), ('wait', better number) or None: his season rate at the new minutes against tonight's line."""
+def read(games, since, stat, line, way=1):
+    """(his usual rate at the new minutes, a better number to wait for or None), or None when there is no read.
+
+    More minutes is only read as an over and fewer only as an under, and only when what he has done since agrees.
+    """
     total = sum(g[3].get(stat) or 0 for g in games)
     expect = total / sum(g[3]['min'] for g in games) * mean([g[3]['min'] for g in since])
     lately = mean([g[3].get(stat) or 0 for g in since])
-    if expect - line > TOO_FAR * line:
+    if abs(expect - line) > TOO_FAR * line or (lately - line) * way <= 0:
         return None
-    if expect - line >= margin(line) and lately > line:
-        return 'over', None, expect
-    if lately <= line:
-        return None
-    want = math.floor(line) - 0.5
-    while want > 0 and expect - want < margin(want):
-        want -= 1
-    return ('wait', want, expect) if want >= max(0.5, line - 3) else None
+    if (expect - line) * way >= margin(line):
+        return expect, None
+    want = math.floor(line) + 0.5 - way
+    while want > 0 and (expect - want) * way < margin(want) and abs(want - line) <= 3:
+        want -= way
+    return (expect, want) if want >= 0.5 and abs(want - line) <= 3 else None
 
 
 def candidates(rows, injuries, boxes, games, quotes, taken, now, day):
-    """Tonight's players whose job changed, leans first, then the biggest change in minutes."""
+    """Tonight's players whose job changed: the ones worth a play now first, then the biggest change in minutes."""
     availability = injuries.get('gameAvailability') or {}
     found = {}
     for row in rows:
@@ -166,26 +166,27 @@ def candidates(rows, injuries, boxes, games, quotes, taken, now, day):
         split = change(log)
         if not split or any(g[1] != team for g in split[1]):
             continue
-        before, since = split
-        view = read(log, since, row['stat'], row['line'])
+        before, since, way = split
+        view = read(log, since, row['stat'], row['line'], way)
         if not view:
             continue
-        because, could, back = teammates(boxes, team, athlete, since, report)
-        if back:
+        because, could, back, newly = teammates(boxes, team, athlete, since, report)
+        if back if way > 0 else newly:
             continue
         then = line_then(quotes, athlete, row['stat'], row['book'], since, row['kickoff'])
         entry = {'event': event, 'team': team, 'athleteId': athlete, 'name': row.get('name'), 'stat': row['stat'],
-                 'line': row['line'], 'book': row['book'], 'price': row.get('over'), 'nickname': nickname(games, event, team) or row.get('teamAbbr'),
+                 'line': row['line'], 'book': row['book'], 'side': 'over' if way > 0 else 'under',
+                 'price': row.get('over' if way > 0 else 'under'), 'nickname': nickname(games, event, team) or row.get('teamAbbr'),
                  'old': round(mean([g[3]['min'] for g in before])), 'new': round(mean([g[3]['min'] for g in since])),
                  'run': len(since), 'starts': all(g[2] for g in since),
-                 'values': [g[3].get(row['stat']) or 0 for g in since], 'because': because, 'could': could,
-                 'then': then, 'read': view[0], 'want': view[1], 'room': (view[2] - row['line']) / row['line'],
-                 'jump': mean([g[3]['min'] for g in since]) - mean([g[3]['min'] for g in before])}
-        rank = (entry['read'] == 'over', -STATS.index(entry['stat']), entry['book'] == 'DraftKings')
+                 'values': [g[3].get(row['stat']) or 0 for g in since], 'minutes': [round(g[3]['min']) for g in since],
+                 'because': because if way > 0 else [], 'could': could if way > 0 else [], 'then': then, 'want': view[1],
+                 'jump': abs(mean([g[3]['min'] for g in since]) - mean([g[3]['min'] for g in before]))}
+        rank = (entry['want'] is None, -STATS.index(entry['stat']), entry['book'] == 'DraftKings')
         best = found.get(athlete)
         if best is None or rank > best[0]:
             found[athlete] = (rank, entry)
-    return sorted((e for _, e in found.values()), key=lambda e: (e['read'] != 'over', bool(e['could']), -e['jump']))
+    return sorted((e for _, e in found.values()), key=lambda e: (e['want'] is not None, bool(e['could']), -e['jump']))
 
 
 def nickname(games, event, team):
@@ -202,63 +203,36 @@ def last_name(name):
     return ' '.join(parts[1:]) if len(parts) > 1 else str(name or '')
 
 
-def joined(names):
-    return names[0] if len(names) == 1 else f'{names[0]} and {names[1]}'
+def why(e):
+    """The play's reason as a person would say it: what changed, who is out if that is why, and what the number did."""
+    last = last_name(e['name'])
+    lead = f"{e['because'][0]}'s out and {last}" if e['because'] else last
+    new, old = e['line'], (e['then'] or (None, None))[1]
+    if old is None:
+        number = f"The number's {new:g}."
+    elif old == new:
+        number = f"His number's still {new:g}."
+    else:
+        number = f"His number's only gone from {old:g} to {new:g}."
+    return f"{lead} went from {e['old']} minutes a night to {e['new']}. {number}"
 
 
-def ago(then, day):
-    days = (day - then).days
-    return f'on {then:%A}' if days < 7 else 'a week ago' if days == 7 else f'on {then:%b} {then.day}'
-
-
-def paragraphs(e, day):
-    """The post in order: the change, the reason and results, the line, the read. Shorter versions come after."""
-    team, word = e['nickname'], WORDS[e['stat']]
-    hook = f"{e['name']} went from {e['old']} minutes a night to {e['new']} 🍳"
-    count = COUNT[e['run']]
-    role = (f'The {team} have started him {count} straight' if e['starts']
-            else f"He's held it {count} straight for the {team}")
-    values = e['values'][-5:]
-    results = (f"{word.capitalize()} in those: " if len(values) == len(e['values']) else f'{word.capitalize()} in his last five: ') \
-        + ', '.join(f'{v:g}' for v in values) + '.'
-    why = []
+def describe(e):
+    price = f" ({e['price']:+d} {e['book']})" if isinstance(e.get('price'), int) else f" ({e['book']})"
+    take = f"{e['side']} {e['line']:g} {WORDS[e['stat']]}"
+    out = [f"{e['name']} ({e['nickname']}) {take}{price}" if e['want'] is None else
+           f"{e['name']} ({e['nickname']}): the book caught up at {e['line']:g}; {e['side']} {e['want']:g} {WORDS[e['stat']]} is the number to wait for",
+           f"  minutes {e['old']} a night before, then {', '.join(map(str, e['minutes']))}"
+           f"{' (starting)' if e['starts'] else ''}; {WORDS[e['stat']]} in those: {', '.join(f'{v:g}' for v in e['values'])}"]
     if e['because']:
-        for names in (e['because'][:2], [last_name(n) for n in e['because'][:2]]):
-            verb = 'is' if len(names) == 1 else 'are'
-            why.append(f'{joined(names)} {verb} out. {role}. {results}')
-    why += [f'{role}. {results}', results]
-    if e['then'] and e['then'][1] != e['line']:
-        line = f"His line was {e['then'][1]:g} {ago(e['then'][0], day)}. Tonight it's {e['line']:g}"
-    elif e['then']:
-        line = f"His line was {e['line']:g} {ago(e['then'][0], day)}. It's still {e['line']:g}"
-    else:
-        line = f"Tonight's line is {e['line']:g} {word}"
-    price = f", {e['price']:+d} at {e['book']}." if isinstance(e.get('price'), int) else '.'
-    lines = [line + price, line + '.']
-    moved = bool(e['then'] and e['line'] > e['then'][1])
-    if e['read'] == 'over' and e['could']:
-        sits = last_name(e['could'][0])
-        take = [f"If {sits} sits again, I lean over. If he's back, I'm off it."]
-    elif e['read'] == 'over':
-        take = (["The number's chasing him and I don't think it's caught up. I lean over.", "It's still short. I lean over."]
-                if moved else ["The minutes moved and the number didn't. I lean over.", "More minutes, same number. I lean over."])
-    else:
-        take = ([f"The book caught up. I'd want {e['want']:g} before I took the over."] if moved
-                else [f"That's about right for these minutes. I'd want {e['want']:g} before I took the over."])
-    return hook, why, lines, take
-
-
-def text(entry, day):
-    """The caption, the fullest version that fits, or None."""
-    from x_post import LIMIT, tweet_length
-    hook, whys, lines, takes = paragraphs(entry, day)
-    for why in whys:
-        for line in lines:
-            for take in takes:
-                body = '\n\n'.join((hook, why, line, take, '21+ only'))
-                if tweet_length(body) <= LIMIT:
-                    return body
-    return None
+        out.append(f"  out since it started: {', '.join(e['because'])}")
+    if e['could']:
+        out.append(f"  only if {' and '.join(e['could'])} sits again (questionable)")
+    if e['then']:
+        out.append(f"  line before it changed: {e['then'][1]:g} on {e['then'][0]:%b} {e['then'][0].day}")
+    if e['want'] is None:
+        out.append(f'  why: "{why(e)}"')
+    return '\n'.join(out)
 
 
 def taken_players(now):
@@ -297,38 +271,18 @@ def stored_quotes(day, days=21):
     return out
 
 
-def post(log_book, now, rows=None, injuries=None, boxes=None, games=None, quotes=None, taken=None):
-    """The next Prep List due today as an X house post, or None."""
-    day = eastern_date(now)
-    if day < FROM:
-        return None
-    live = {e.get('id'): e for e in log_book.get('posts', []) if not e.get('cancelledAt') and not e.get('deletedAt')}
-    key = f'{PREFIX}{day.isoformat()}'
-    slot = next((s for s in SLOTS if key + s[0] not in live and at(day, s[1]) <= now < at(day, s[3])), None)
-    if not slot:
-        return None
-    suffix, _, due, latest = slot
+def leads(now, rows=None, injuries=None, boxes=None, games=None, quotes=None, taken=None):
+    """Tonight's job changes from the stored evidence."""
     import nba_capture
+    day = eastern_date(now)
+    read_json = lambda name: json.loads((Path(nba_capture.STORE) / name).read_text(encoding='utf-8'))
     if games is None:
-        try:
-            games = {g['id']: g for g in json.loads((Path(nba_capture.STORE) / 'slate.json').read_text()).get('games', [])}
-        except (OSError, ValueError, KeyError):
-            games = {}
-    starts = [gates.when(g['kickoff']) for g in games.values()
-              if g.get('kickoff') and eastern_date(gates.when(g['kickoff'])) == day and gates.when(g['kickoff']) > now]
-    if not starts:
-        return None
-    stale = min(at(day, latest), min(starts) - timedelta(minutes=30))
-    if stale <= now:
-        return None
+        games = {g['id']: g for g in read_json('slate.json').get('games', [])}
+    if injuries is None:
+        injuries = read_json('injuries-current.json')
     if rows is None:
         import nba_player_props
         rows = nba_player_props.build(now, nba_capture.STORE, limit=None)['rows']
-    if injuries is None:
-        try:
-            injuries = json.loads((Path(nba_capture.STORE) / 'injuries-current.json').read_text(encoding='utf-8'))
-        except (OSError, ValueError):
-            return None
     if boxes is None:
         import boxscores
         import nba_roles
@@ -336,17 +290,17 @@ def post(log_book, now, rows=None, injuries=None, boxes=None, games=None, quotes
         stored = [r for p in root.glob('nba-*.jsonl') for r in boxscores.read_store(p)]
         newest = max((r.get('season') or 0 for r in stored), default=0)
         boxes = [r for r in nba_roles.available_boxes(stored, now) if r.get('season') == newest]
-    if quotes is None:
-        quotes = stored_quotes(day)
-    if taken is None:
-        taken = taken_players(now)
-    told = ' '.join(str(e.get('queuedText')) for k, e in live.items() if str(k).startswith(key))
-    for entry in candidates(rows, injuries, boxes, games, quotes, taken, now, day):
-        if f"{entry['name']} went from" in told or (suffix and entry['read'] != 'over'):
-            continue
-        body = text(entry, day)
-        if body:
-            return {'key': key + suffix, 'kind': 'list', 'card': None, 'text': body,
-                    'due': max(at(day, due), now + timedelta(minutes=10)), 'stale': stale,
-                    'title': 'Prep List', 'label': 'LIST', 'entries': [entry]}
-    return None
+    return candidates(rows, injuries, boxes, games, stored_quotes(day) if quotes is None else quotes,
+                      taken_players(now) if taken is None else taken, now, day)
+
+
+if __name__ == '__main__':
+    found = leads(datetime.now(timezone.utc))
+    ready = [e for e in found if e['want'] is None]
+    print(f"Job changes the line may not have caught ({len(ready)}). Check each with pick_check.py, then rank it with the rest.")
+    print("If you would not bet it, it is not a post.\n")
+    print('\n\n'.join(describe(e) for e in ready) or 'None tonight.')
+    waiting = [e for e in found if e['want'] is not None]
+    if waiting:
+        print('\nChanged, but priced already:\n')
+        print('\n'.join(describe(e).split('\n')[0] for e in waiting[:6]))

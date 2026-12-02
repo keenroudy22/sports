@@ -4,6 +4,7 @@ Exact current price, exposure, hard news, report schema and caption/art checks
 still execute on every ticket in run.release_private. These regressions protect
 that boundary without running unrelated model experiments under the send lock.
 """
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -29,5 +30,7 @@ def suite(root=ROOT):
 
 
 if __name__ == '__main__':
+    for name in ('SHARP_API', 'SHARP_API_KEY'):
+        os.environ.pop(name, None)      # a check never reads the live price feed for a betslip link
     result = unittest.TextTestRunner(verbosity=1).run(suite())
     raise SystemExit(0 if result.wasSuccessful() else 1)

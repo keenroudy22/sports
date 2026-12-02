@@ -1,18 +1,23 @@
-# December 2 Prep List voice, DraftKings links in Discord, and reasons that match the side
+# December 2 no leans we don't bet, and one-tap slip links in Discord and on X
 
-Prep List. Owner: "I dont love the 'not a bet' like lets be more reasoning based and show true value in them ... yes im
-here I see the data I see the direction the changes." Each post is one NBA player whose job just changed: old and new
-minutes, the teammate who is out only when he has missed every game since the change at the same position, his results,
-where the line was and is with tonight's price, then a read (lean over, or the number worth waiting for). No "not a bet"
-line. A lean is not a play and never enters the record. Noon Eastern, and a second around 4:30 p.m. only for a lean on
-someone else. It skips anyone on the injury report, on a posted play, or whose missing teammate is expected back.
+Leans. Owner, about a lean we were going to post without betting it: "I think this is a great reason to do a straight but
+if we arent taking that bet then why would we post it?" If we like it, it's a play. If it isn't a play, we don't lean on
+it. The nightly NBA list and the standalone Prep List post are retired. `scripts/prep_list.py` is now a command the desk
+reads before it ranks NBA straights: players whose minutes just changed while the book's number barely moved, with the
+old and new minutes, who is out, the results since and the line then and now. Check each lead like any other candidate. A
+lead worth playing takes one of the five places and its story becomes the play's reason; the rest are not posted. The X
+story command refuses to lean on a line unless `play` names that player's straight already on X today. News with no
+side, and "the book caught up, I'm leaving it alone", are fine.
 
-Discord links. Owner: "Should you tag gambly on the plays so it has links?" GamblyBot ignores our webhook, so
-`scripts/slip_links.py` adds a one-tap DraftKings link to NBA straights in #plays, built from the ids in SharpAPI's free
-rows for the exact player, stat, side and line. No exact match means no link, and the play still posts. X never carries
-these links. FanDuel ids differ by state, so FanDuel plays have none.
+Reasons. At admission an NBA straight's written reason needs at least one number besides the line, in 150 characters or
+fewer, and must match the side and line (`nba_reviewed_props.py`). Say what changed.
 
-Reasons. `nba_reviewed_props.py` refuses a play whose written reason names the other side or a different number.
+Links. The owner tapped both test links on a phone: one bet opens as a single and two open as a parlay.
+`scripts/slip_links.py` finds the exact player, stat, side and line in SharpAPI's free rows for NBA, NFL and CFB plays at
+DraftKings and builds the add-to-slip link, including Daily Doubles and cross-game parlays. #plays shows it in the play.
+On X it goes in our own reply under the play, because posts that carry links get fewer views. Any missing or inexact leg,
+a same-game ticket, or a FanDuel play gets no link, and the play still posts. If Buffer refuses the reply, the play goes
+out without it. Our reply never counts as a comment in the learning data. Keep the @Playbook tag.
 
 # December 2 Discord: #plays is plays only, results go to #recaps
 

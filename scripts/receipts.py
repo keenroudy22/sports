@@ -1317,13 +1317,12 @@ def growth_posts(first, latest, games, log_book, now, log=print):
         log(f'Welcome post unavailable ({type(error).__name__}: {error})')
     if welcome:
         out.append(welcome)
-    # Owner, Nov 30: the every-game NBA list, the format that earns saves and follows. From Dec 2 the
-    # Prep List replaces it: real role changes instead of hit-rate streaks (owner, Dec 1).
+    # Owner, Nov 30: the every-game NBA list, until Dec 2. Owner, Dec 2, on the job-change posts that replaced it: "if we
+    # arent taking that bet then why would we post it?" The desk reads prep_list.py when it picks; nothing posts from it.
     import every_game
     import prep_list
     try:
-        listing = (prep_list.post(log_book, now) if eastern_date(now) >= prep_list.FROM
-                   else every_game.post(log_book, now))
+        listing = every_game.post(log_book, now) if eastern_date(now) < prep_list.FROM else None
     except (OSError, KeyError, TypeError, ValueError) as error:
         listing = None
         log(f'NBA list unavailable ({type(error).__name__}: {error})')

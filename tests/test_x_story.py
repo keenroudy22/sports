@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import story_digest
@@ -55,6 +56,22 @@ class XStory(unittest.TestCase):
     def test_text_rules_hold(self):
         self.assertIn('21+ only', self.queue(self.spec(text=TEXT.replace('\n\n21+ only', '')))[1])
         self.assertIn('no links', self.queue(self.spec(text=TEXT.replace("I'm watching", 'https://x.co')))[1])
+
+    def test_a_story_only_leans_on_a_play_we_posted_today(self):
+        import x_post
+        sent = {'posts': [{'id': 'NBA-reviewed-1', 'sentAt': x_story.gates.stamp(NOW), 'queuedText': 'Paul Reed OVER 6.5 rebounds'}]}
+        lean = TEXT.replace("I'm watching", 'I lean over. I was watching')
+        self.assertNotEqual(lean, TEXT)
+        with patch.object(x_post, 'load_log', return_value=sent):
+            self.assertIn("it's a play", self.queue(self.spec(text=lean))[1])
+            self.assertIn("it's a play", self.queue(self.spec(text=lean, play='NBA-reviewed-2'))[1])
+            self.assertIsNone(self.queue(self.spec(text=lean, play='NBA-reviewed-1'))[1])
+        for words in ("More minutes, same number. I lean over.", "I'm on the over.", 'I like the under here.', "I'd take the over",
+                      "I'm taking it"):
+            self.assertTrue(x_story.LEAN.search(words), words)
+        for words in ("The book caught up. I'm leaving 8.5 alone.", 'Anyone still taking the over? 👇', 'I like this matchup.',
+                      "I'm watching his minutes."):
+            self.assertIsNone(x_story.LEAN.search(words), words)
 
     def test_three_a_day_and_one_per_subject(self):
         self.queue(self.spec())

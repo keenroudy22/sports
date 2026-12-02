@@ -29,6 +29,23 @@ def feed(*pages):
     return fetch
 
 
+TICKET = {'id': 'NBA-2026-12-02-fun-1', 'league': 'NBA', 'book': 'DraftKings', 'legs': [
+    {'gameId': 'NBA-1', 'player': 'Cam Spencer', 'market': 'pts', 'direction': 'over', 'line': 7.5, 'alternate': True,
+     'book': 'DraftKings', 'period': 'full_game', 'kickoff': '2026-12-03T00:00:00Z'},
+    {'gameId': 'NBA-2', 'player': 'John Collins', 'market': 'ast', 'direction': 'under', 'line': 1.5, 'alternate': False,
+     'book': 'DraftKings', 'period': 'full_game', 'kickoff': '2026-12-03T00:00:00Z'}]}
+
+
+def leg_row(name, market, side, line, event, game, pick):
+    return dict(ROW, player_name=name, market_type=market, selection_type=side, line=line, external_event_id=event,
+                event_id=game, selection_id=pick, event_start_time='2026-12-03T00:00Z')
+
+
+SPENCER_MAIN = leg_row('Cam Spencer', 'player_points', 'over', 9.5, '35116313', 'game-a', '0QA1#1_1')
+SPENCER = leg_row('Cam Spencer', 'player_points', 'over', 7.5, '35116313', 'game-a', '0QA1#2_2')
+COLLINS = leg_row('John Collins', 'player_assists', 'under', 1.5, '35116314', 'game-b', '0QA2#3_3')
+
+
 def link(fetch, play=PLAY):
     return slip_links.link(play, fetch=fetch, sleep=lambda _: None, secret='k')
 
@@ -49,6 +66,43 @@ class SlipLinks(unittest.TestCase):
         self.assertIsNone(link(feed([ROW, dict(ROW, selection_id='0QA1#2_3')])))          # two answers is no answer
         self.assertIsNone(link(feed([ROW]), dict(PLAY, book='FanDuel')))
         self.assertIsNone(link(feed([ROW]), dict(PLAY, legs=[{}, {}])))
+
+    def test_a_ticket_link_carries_every_leg_or_there_is_no_link(self):
+        fetch = feed([SPENCER_MAIN, COLLINS], [SPENCER])
+        self.assertEqual(link(fetch, TICKET), 'https://sportsbook.draftkings.com/?outcomes=0QA1%232_2+0QA2%233_3')
+        self.assertEqual([(c['is_main_line'], c.get('event_id'), c['market']) for c in fetch.calls],
+                         [('true', None, 'player_assists,player_points'), ('false', 'game-a', 'player_points')])
+        self.assertIsNone(link(feed([SPENCER_MAIN, COLLINS], [dict(SPENCER, line=8.5)]), TICKET))      # one leg is gone
+        self.assertIsNone(link(feed([COLLINS]), TICKET))                                            # his game never turned up
+        same = dict(TICKET, legs=[dict(leg, gameId='NBA-1') for leg in TICKET['legs']])
+        self.assertIsNone(link(feed([SPENCER_MAIN, COLLINS], [SPENCER]), same))                     # a same-game parlay is priced as one
+        mixed = dict(TICKET, legs=[TICKET['legs'][0], dict(TICKET['legs'][1], book='FanDuel')])
+        self.assertIsNone(link(feed([SPENCER_MAIN, COLLINS], [SPENCER]), mixed))
+
+    def test_a_posted_main_number_is_read_to_the_last_page(self):
+        over = dict(ROW, selection_type='over', event_id='game-c')
+        fetch = feed([over], [dict(ROW, event_id='game-c')])
+        self.assertEqual(link(fetch), URL)
+        self.assertEqual([c['is_main_line'] for c in fetch.calls], ['true', 'true'])
+
+    def test_football_straights_use_the_same_link(self):
+        play = {'id': 'NFL-2026-W12-tremble', 'league': 'NFL', 'title': 'Tommy Tremble UNDER 2.5 receptions', 'market': 'rec',
+                'direction': 'under', 'line': 2.5, 'book': 'DraftKings', 'kickoff': '2026-12-04T01:15:00Z'}
+        row = dict(ROW, league='nfl', player_name='Tommy Tremble', market_type='player_receptions', line=2.5,
+                   event_start_time='2026-12-04T01:15Z')
+        fetch = feed([row])
+        self.assertEqual(link(fetch, play), URL)
+        self.assertEqual(fetch.calls[0]['league'], 'nfl')
+
+    def test_the_x_reply_fits_and_says_to_check_the_price(self):
+        import x_post
+        ticket = link(feed([SPENCER_MAIN, COLLINS], [SPENCER]), TICKET)
+        for play, url in ((PLAY, URL), (TICKET, ticket)):
+            text = slip_links.reply(play, url)
+            self.assertIn(url, text)
+            self.assertIn('Check the price', text)
+            self.assertLessEqual(x_post.tweet_length(text), x_post.LIMIT)
+        self.assertIsNone(slip_links.reply(dict(PLAY, book='FanDuel')))
 
     def test_a_broken_feed_never_stops_the_play(self):
         def broken(*_, **__):

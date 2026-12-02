@@ -386,6 +386,8 @@ def engagement(entry):
                            (entry.get('text'), entry.get('caption'), (entry.get('discord') or {}).get('text')))
     if '@playbook' in public_text.lower() and replies:
         replies -= 1
+    if entry.get('slipReply') and replies:
+        replies -= 1                    # our own betslip link under the play
     acts = likes + replies + sum(metrics.get(k) or 0 for k in ('reposts', 'quotes', 'clicks'))
     return (1000.0 * acts / views) if views else None
 

@@ -1,4 +1,4 @@
-"""Prep List (owner, Dec 1 and 2): one NBA player whose job changed, the real reason, the line and a read."""
+"""Job changes (owner, Dec 1 and 2): the NBA players the desk looks at first, and the reason each play would carry."""
 import sys
 import unittest
 from datetime import date, datetime, timedelta, timezone
@@ -6,8 +6,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import prep_list
-import social_style
-import x_post
 
 NOW = datetime(2026, 12, 2, 17, 0, tzinfo=timezone.utc)          # noon Eastern, Wednesday
 KICK = '2026-12-03T00:30:00Z'                                     # 7:30 PM Eastern
@@ -50,32 +48,45 @@ def find(rows=None, boxes=None, injuries=INJURIES, quotes=(), taken=()):
     return prep_list.candidates(rows or [row()], injuries, boxes or season(), GAMES, list(quotes), set(taken), NOW, DAY)
 
 
-class PrepList(unittest.TestCase):
-    def test_the_post_says_what_changed_why_where_the_line_was_and_the_lean(self):
+class JobChanges(unittest.TestCase):
+    def test_it_says_what_changed_why_and_what_the_number_did(self):
         quotes = [quote('2026-11-25T01:00:00Z', 4.5), quote('2026-11-27T01:00:00Z', 5.5)]
         entry, = find([row(8.5)], season(), quotes=quotes)
-        self.assertEqual((entry['because'], entry['read'], entry['then']), (['Cameron Boozer'], 'over', (date(2026, 11, 24), 4.5)))
-        body = prep_list.text(entry, DAY)
-        self.assertEqual(body, 'Kris Murray went from 10 minutes a night to 31 🍳\n\n'
-                               'Cameron Boozer is out. The Grizzlies have started him three straight. Points in those: 12, 9, 11.\n\n'
-                               "His line was 4.5 on Nov 24. Tonight it's 8.5, -110 at DraftKings.\n\n"
-                               "It's still short. I lean over.\n\n21+ only")
-        self.assertLessEqual(x_post.tweet_length(body), x_post.LIMIT)
-        self.assertEqual(x_post.x_style(body) + social_style.issues(body), [])
-        self.assertNotIn('not a bet', body.lower())
+        self.assertEqual((entry['because'], entry['side'], entry['want'], entry['then']),
+                         (['Cameron Boozer'], 'over', None, (date(2026, 11, 24), 4.5)))
+        self.assertEqual(prep_list.why(entry), "Cameron Boozer's out and Murray went from 10 minutes a night to 31. "
+                                               "His number's only gone from 4.5 to 8.5.")
+        self.assertIn('Kris Murray (Grizzlies) over 8.5 points (-110 DraftKings)', prep_list.describe(entry))
+        self.assertIn('minutes 10 a night before, then 32, 29, 33 (starting); points in those: 12, 9, 11', prep_list.describe(entry))
+
+    def test_its_reason_passes_the_play_command(self):
+        import nba_reviewed_props
+        entry, = find([row(8.5)], season(), quotes=[quote('2026-11-25T01:00:00Z', 8.5)])
+        play, review = {'direction': 'over', 'line': 8.5}, {'why': prep_list.why(entry)}
+        self.assertTrue(review['why'].endswith("His number's still 8.5."))
+        self.assertIsNone(nba_reviewed_props.reason_side_refusal(play, review))
+        self.assertIsNone(nba_reviewed_props.thin_reason_refusal(play, review))
 
     def test_when_the_book_caught_up_it_names_the_number_worth_waiting_for(self):
         entry, = find([row(10.5)], quotes=[quote('2026-11-27T01:00:00Z', 5.5)])
-        self.assertEqual(entry['read'], 'wait')
         self.assertEqual(entry['want'], 8.5)
-        self.assertIn("The book caught up. I'd want 8.5 before I took the over.", prep_list.text(entry, DAY))
+        self.assertIn('the book caught up at 10.5; over 8.5 points is the number to wait for', prep_list.describe(entry))
+        self.assertNotIn('why:', prep_list.describe(entry))
+
+    def test_fewer_minutes_is_an_under_until_someone_at_his_spot_goes_out(self):
+        falling = dict(before=(30,) * 8, since=(20, 19, 18), points=(12,) * 8, lately=(6, 7, 8))
+        playing = season(**falling, mate={'100': ('Cameron Boozer', 'F', lambda i: 25)})
+        entry, = find([row(8.5)], playing, injuries={})
+        self.assertEqual((entry['side'], entry['want'], entry['because'], entry['old'], entry['new']), ('under', None, [], 30, 19))
+        self.assertEqual(find([row(8.5)], playing), [])                                     # Boozer out: the minutes may be back
+        self.assertEqual(find([row(8.5)], season(**dict(falling, lately=(12, 11, 13))), injuries={}), [])   # still scoring
 
     def test_a_teammate_who_was_still_playing_is_never_the_reason(self):
         # Dec 2: the first version credited Zach Edey, who played three of the five games since the change.
         mate = {'100': ('Zach Edey', 'F', lambda i: None if i == 10 else 20)}
         entry, = find([row(8.5)], season(mate=mate))
         self.assertEqual(entry['because'], [])
-        self.assertNotIn('Edey', prep_list.text(entry, DAY))
+        self.assertNotIn('Edey', prep_list.why(entry))
         guard = {'100': ('Ja Morant', 'G', lambda i: 30 if i < 8 else None)}
         entry, = find([row(8.5)], season(mate=guard))
         self.assertEqual(entry['because'], [])                    # a guard out does not explain a forward's minutes
@@ -85,7 +96,7 @@ class PrepList(unittest.TestCase):
         self.assertEqual(find([row(8.5)], boxes, injuries={}), [])                         # off the report: expected back
         maybe = {'gameAvailability': {'9': {'rows': [dict(INJURIES['gameAvailability']['9']['rows'][0], status='Questionable')]}}}
         entry, = find([row(8.5)], boxes, injuries=maybe)
-        self.assertIn("If Boozer sits again, I lean over. If he's back, I'm off it.", prep_list.text(entry, DAY))
+        self.assertIn('only if Cameron Boozer sits again', prep_list.describe(entry))
 
     def test_no_change_old_news_a_hold_his_own_listing_or_a_posted_play_means_no_row(self):
         good = season()
@@ -96,21 +107,6 @@ class PrepList(unittest.TestCase):
         self.assertEqual(find([row(8.5)], good, injuries=listed), [])
         self.assertEqual(find([row(8.5)], good, taken={('9', '1')}), [])
         self.assertEqual(find([row(2.5)], good), [])                                       # too far from the book
-
-    def test_one_post_per_slot_and_the_second_needs_a_lean_on_someone_else(self):
-        def post(log, now=NOW, line=8.5):
-            return prep_list.post(log, now, rows=[row(line)], injuries=INJURIES, boxes=season(), games=GAMES, quotes=[],
-                                  taken=set())
-        made = post({'posts': []})
-        self.assertEqual((made['key'], made['kind']), ('prep:NBA:2026-12-02', 'list'))
-        sent = {'posts': [{'id': made['key'], 'queuedText': made['text']}]}
-        later = datetime(2026, 12, 2, 20, 0, tzinfo=timezone.utc)                          # 3 PM Eastern
-        self.assertIsNone(post(sent))                                                      # the second is not open yet
-        self.assertIsNone(post(sent, later))                                               # same player
-        other = {'posts': [{'id': made['key'], 'queuedText': 'Allen Graves went from 14 minutes a night to 30'}]}
-        self.assertEqual(post(other, later)['key'], 'prep:NBA:2026-12-02:2')
-        self.assertIsNone(post(other, later, line=10.5))                          # no lean, no second post
-        self.assertIsNone(post({'posts': []}, datetime(2026, 12, 1, 17, tzinfo=timezone.utc)))
 
 
 if __name__ == '__main__':

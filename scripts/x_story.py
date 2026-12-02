@@ -14,6 +14,10 @@ one whose lead changed or vanished is dropped, never posted.
 Other checks: the post check every caption passes, the X length, one "21+ only" ending, no website links or
 promises, at most three stories a day and no subject twice in a day.
 
+If we like it, it's a play (owner, Dec 2, about a lean we were about to post without betting it: "if we arent taking that
+bet then why would we post it?"). A story may lean over or under only on the subject's own play already on X today, named
+by its id in "play"; otherwise it tells the news or says why we are leaving the number alone.
+
 Usage (through the standard wrapper):
     scripts/x_story.py --spec PATH            # check only
     scripts/x_story.py --spec PATH --queue    # add to today's story queue
@@ -22,6 +26,7 @@ Spec JSON:
     {"subject": "Paul Reed", "angle": "injury ripple",
      "text": "the post, ending with 21+ only",
      "leads": ["out:4433134:401910064", "move:4278562:reb:FanDuel"],
+     "play": "NBA-reviewed-..." only when the story backs that posted play,
      "post_at": "now" or an ISO time today (optional)}
 """
 import json
@@ -36,6 +41,8 @@ MAX_PER_DAY = 3
 BANNED = ('lock of the', 'guaranteed', 'can\'t lose', 'free money', 'sure thing', 'http://', 'https://',
           'keenroudy.com', 'keenkooks.com', 'tail me', 'max bet')
 STALE_AFTER = timedelta(hours=6)
+LEAN = re.compile(r"\bI(?:['’]m|['’]d|['’]ll| am| would)?\s+(?:still |also )?(?:lean(?:ing)?|like|love|want|take|taking|play(?:ing)?|"
+                  r"ride|riding|on|back(?:ing)?)\s+(?:the\s+|on\s+the\s+)?(?:over|under|it\b|him\b|that one|this one)", re.I)
 
 
 def conf():
@@ -77,6 +84,23 @@ def verify(text, cited, digest):
     return None
 
 
+def lean_refusal(spec, now, log_book=None):
+    """A read on a line is only for a line we bet."""
+    if not LEAN.search(str(spec.get('text') or '')):
+        return None
+    if log_book is None:
+        import x_post
+        log_book = x_post.load_log()
+    last = str(spec.get('subject') or '').lower().split()[-1:]
+    for entry in log_book.get('posts', []):
+        if (spec.get('play') and entry.get('id') == spec['play'] and entry.get('sentAt')
+                and eastern_date(gates.when(entry['sentAt'])) == eastern_date(now)
+                and last and last[0] in str(entry.get('queuedText') or '').lower()):
+            return None
+    return ("If we like it, it's a play: a story can't lean on a line we haven't posted. Back a play already on X today "
+            '(put its id in "play"), tell the news without a side, or say why we are leaving the number alone')
+
+
 def refusal(spec, book, now, digest=None):
     import x_post
     if digest is None:
@@ -97,7 +121,7 @@ def refusal(spec, book, now, digest=None):
         return 'Post check: ' + '; '.join(problems)
     if x_post.tweet_length(text) > x_post.LIMIT:
         return f'{x_post.tweet_length(text)} characters; X allows {x_post.LIMIT}'
-    held = verify(text, spec.get('leads'), digest)
+    held = verify(text, spec.get('leads'), digest) or lean_refusal(spec, now)
     if held:
         return held
     day = eastern_date(now).isoformat()

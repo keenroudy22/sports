@@ -98,12 +98,10 @@ class ResearchRetired(unittest.TestCase):
                 mock.patch.object(todays_menu, 'post', return_value=item('menu:x')), \
                 mock.patch.object(e, 'post', return_value=item('list:NBA:x')), \
                 mock.patch.object(x_story, 'posts', return_value=[]), \
-                mock.patch.object(tonights_card, 'post', return_value=None), \
-                mock.patch('prep_list.post', return_value=item('prep:NBA:x')):
+                mock.patch.object(tonights_card, 'post', return_value=None):
             keys = [p['key'] for p in receipts.house_posts({}, {}, {}, {'posts': []}, NOW)]
-        # From Dec 2 the Prep List (role changes) takes the hit-rate list's place (owner, Dec 1).
+        # From Dec 2 there is no nightly NBA list: a read we like is a play, not a post of its own (owner).
         import prep_list
-        expected = 'prep:NBA:x' if receipts.eastern_date(NOW) >= prep_list.FROM else 'list:NBA:x'
-        self.assertEqual(keys, ['menu:x', expected])
+        self.assertEqual(keys, ['menu:x'] + (['list:NBA:x'] if receipts.eastern_date(NOW) < prep_list.FROM else []))
         for retired in (sheet_post, research_post, editorial):
             retired.assert_not_called()

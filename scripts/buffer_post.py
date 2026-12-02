@@ -287,8 +287,12 @@ def stamp(moment):
 
 
 def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_send, essential=False,
-                quote_tweet_id=None):
-    """Schedule one post for an exact time. Returns Buffer's post id."""
+                quote_tweet_id=None, reply=None):
+    """Schedule one post for an exact time. Returns Buffer's post id.
+
+    ``reply`` is our own second post, published right under the first (the one-tap betslip link). If Buffer refuses the
+    pair, the post itself is still scheduled without it.
+    """
     text = with_age_notice(text)
     if x_post.tweet_length(text) > x_post.LIMIT:
         raise BufferError('complete caption including age notice exceeds X limit')
@@ -303,8 +307,16 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
         # Buffer's current X metadata turns this into a native quote post. The
         # caption intentionally contains no visible x.com URL.
         payload['metadata'] = {'twitter': {'retweet': {'id': quote_tweet_id, 'comment': text}}}
+    elif reply and x_post.tweet_length(reply) <= x_post.LIMIT:
+        # Buffer publishes the thread items, so the first one repeats the post with its card.
+        payload['metadata'] = {'twitter': {'thread': [{'text': text, 'assets': payload['assets']},
+                                                      {'text': reply, 'assets': []}]}}
     data = graphql(CREATE, {'input': payload}, key=key, send=send, essential=essential)
     result = data.get('createPost') or {}
+    if (reply and result.get('message') and not result.get('post') and payload.pop('metadata', None)
+            and result['message'] != 'Scheduled time must be in the future'):
+        data = graphql(CREATE, {'input': payload}, key=key, send=send, essential=essential)
+        result = data.get('createPost') or {}
     if result.get('message') == 'Scheduled time must be in the future' and not result.get('post'):
         raise BufferPastDue(f"createPost refused: {result['message']}")
     if result.get('message') == 'Invalid post: Twitter / X posts cannot exceed 280 characters.' and not result.get('post'):
@@ -767,6 +779,16 @@ def prior_discord_result(log_book, guid):
     return None
 
 
+def slip_reply(guid, kind, send):
+    """Our one-tap DraftKings reply for a straight going to X, or None (real sends only)."""
+    if send is not http_send:
+        return None
+    import nba_trial_runtime
+    import slip_links
+    play = next((p for p in nba_trial_runtime.public_rows() if p['id'] == guid), None)
+    return slip_links.reply(play) if play else None
+
+
 def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=None, log=print, stats=None, items=None, clock=None):
     """Create the planned posts in Buffer and record each in the log; a play whose card is not live yet is left
     for the next run, never posted bare. Returns the log."""
@@ -1006,9 +1028,10 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 log(f'buffer: {guid} held: {problem}')
                 continue
         try:
+            reply = slip_reply(guid, kind, send) if kind == 'nba-trial' and not native_quote_id else None
             post_id = create_post(text, channel_id, due, image, key=key, send=send,
                                   essential=kind in BUFFER_DELIVERY_ESSENTIAL,
-                                  quote_tweet_id=native_quote_id)
+                                  quote_tweet_id=native_quote_id, **({'reply': reply} if reply else {}))
         except BufferError as error:
             if cbb_regular:
                 cbb_picks.delivery_failed(guid, now)
@@ -1028,6 +1051,8 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
         entry = {'id': guid, 'postedAt': gates.stamp(now), 'dueAt': gates.stamp(due), 'bufferPostId': post_id,
                  'textHash': x_post.text_hash(text), 'kind': f'buffer:{kind}', 'card': bool(image),
                  'cardTheme': card_theme}
+        if reply:
+            entry['slipReply'] = reply
         if native_quote_id:
             entry['quoteTweetId'] = native_quote_id
             entry['quoteSourceId'] = quote_source_id(guid)

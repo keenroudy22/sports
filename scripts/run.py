@@ -4405,6 +4405,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                 continue
             release_queue.update(CONF, key, precheckedAt=stamp(now))
 
+        import slip_links
         import social_voice
         from social_copy import x_ticket_copy
         caption = social_voice.finish(str(row.get('caption') or '').strip())
@@ -4457,9 +4458,11 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                 if refusal:
                     log(f'discord: {key} held at send: {refusal}')
                     continue
+            one_tap = slip_links.line(dict(pick, league=row['league'], kickoff=stamp(kickoff)))
             receipt = discord_post.send_message(
                 discord_post.webhook(), text, f'private:{key}',
                 fetch=lambda _url, p=row['card']: _private_card(p), return_receipt=True,
+                **({'slip': one_tap} if one_tap else {}),
                 **({'challenge': challenge} if (challenge := social_style.challenge_amounts(pick)) else {}))
             discord_at = now + timedelta(seconds=clock() - started)
             row = release_queue.update(CONF, key, discordSentAt=stamp(discord_at), discordReceipt=receipt or {},
@@ -4573,7 +4576,11 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
             if settings:
                 entry['bufferAttemptAt'] = stamp(submit_at)
                 x_post.save_log(log_book)
-            post_id = buffer_post.create_post(text, channel['id'], due, image, essential=True)
+            reply = slip_links.reply(dict(pick, league=row['league'], kickoff=stamp(kickoff)))
+            post_id = buffer_post.create_post(text, channel['id'], due, image, essential=True,
+                                              **({'reply': reply} if reply else {}))
+            if reply:
+                entry['slipReply'] = reply
             row = release_queue.update(CONF, key, bufferPostId=post_id, dueAt=stamp(due), bufferImage=image)
 
         entry.update(dueAt=row['dueAt'], bufferPostId=row['bufferPostId'], bufferImage=row.get('bufferImage'))
@@ -5396,7 +5403,8 @@ def requote(entry, pick, game, ctx, now, log=log):
         return False
     # The new post first, then the old one out: a failed create leaves the post as scheduled, and a failed delete
     # takes the new one back, so the play goes out once either way.
-    new_id = buffer_post.create_post(text, channel['id'], due, card)
+    new_id = buffer_post.create_post(text, channel['id'], due, card,
+                                     **({'reply': entry['slipReply']} if entry.get('slipReply') else {}))
     try:
         buffer_post.delete_post(entry['bufferPostId'])
     except buffer_post.BufferError:

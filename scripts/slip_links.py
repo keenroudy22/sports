@@ -1,10 +1,14 @@
-"""One-tap sportsbook links for plays posted in Discord (owner, Dec 2: "tag gambly on the plays so it has links?").
+"""One-tap sportsbook links for our plays (owner, Dec 2: "tag gambly on the plays so it has links?", then "That would be
+cool if we could post those links in the tweets too").
 
 GamblyBot only answers people, so the link is built here instead. SharpAPI's free rows name each price's own event and
-selection at DraftKings; the book's public address with those two ids opens the slip with the play on it. The link is
-made as the play goes out, and only for the same player, stat, side, line and book still on offer. Anything else (a moved
-line, a name that does not match, a slow or missing feed) means no link, and the play posts without one. The reader still
-checks the price and places it. X posts never carry these links, and nothing here touches a play's terms.
+selection at DraftKings; the book's public address with those ids opens the slip with the play, or every leg of the
+ticket, already on it (the owner tapped both kinds on Dec 2). In Discord the link sits under the play. On X it is our own
+reply under the play, because posts with an outside link in them tend to be shown to fewer people.
+
+The link is made as the play goes out, and only for the same player, stat, side, line and book still on offer. Anything
+else (a moved line, a name that does not match, one leg missing, a slow or missing feed) means no link, and the play posts
+without one. The reader still checks the price and places it. Nothing here touches a play's terms.
 
 FanDuel is left out: its ids differ by state, so one address does not work for every reader.
 """
@@ -19,10 +23,16 @@ import sharp_odds
 from nba_player_props import MARKETS, normal
 
 BOOKS = {'DraftKings': 'draftkings'}
-TYPES = {stat: market for market, stat in MARKETS.items()}
-PAGES = 3                       # at most this many reads for one market at one book
-BUDGET = 60                     # seconds for a whole play; a slow feed never holds it longer than this
+LEAGUES = {'NBA': 'nba', 'NFL': 'nfl', 'CFB': 'ncaaf'}
+FOOTBALL = {'rec': 'player_receptions', 'recYds': 'player_receiving_yards', 'rushYds': 'player_rushing_yards',
+            'passYds': 'player_passing_yards', 'car': 'player_rushing_attempts', 'att': 'player_passing_attempts',
+            'cmp': 'player_passing_completions'}
+TYPES = {'NBA': {stat: market for market, stat in MARKETS.items()}, 'NFL': FOOTBALL, 'CFB': FOOTBALL}
+MAIN_PAGES, ALT_PAGES = 8, 6    # at most this many reads for a whole play
+BUDGET = 60                     # seconds for a single; a slow feed never holds it longer than this
+TICKET_BUDGET = 100             # and for a ticket, which may need two kinds of line
 WORDS = '👉 [Open it in {book}](<{url}>) and check the price before you place it.'
+REPLY = '👉 One tap puts it on your {book} slip:\n{url}\n\nCheck the price before you place it. 21+ only'
 SAFE_ID = re.compile(r'[0-9A-Za-z#_.\-]{3,120}')
 
 
@@ -30,59 +40,122 @@ def key():
     return os.environ.get('SHARP_API') or os.environ.get('SHARP_API_KEY')
 
 
-def url_for(row):
-    """The book's own add-to-slip address for one feed row, or None when its ids are missing or odd."""
-    event, selection = str(row.get('external_event_id') or ''), str(row.get('selection_id') or '')
-    if row.get('sportsbook') != 'draftkings' or not SAFE_ID.fullmatch(selection) or not re.fullmatch(r'\d{5,12}', event):
-        return None
-    return f'https://sportsbook.draftkings.com/event/{event}?outcomes={quote(selection, safe="")}'
+def wanted(play):
+    """The exact prices a link must carry, one per leg, or None when the play is not one we can link."""
+    legs = play.get('legs') or [play]
+    games = [leg.get('gameId') for leg in legs]
+    if len(legs) > 12 or (len(legs) > 1 and (None in games or len(set(games)) != len(games))):
+        return None                         # same-game legs are priced as one bet at the book, not as separate picks
+    out = []
+    for leg in legs:
+        league, book = leg.get('league') or play.get('league'), leg.get('book') or play.get('book')
+        stat, side = leg.get('stat') or leg.get('market'), leg.get('direction')
+        name = leg.get('player') or re.split(r'\s+(?:over|under)\s', str(leg.get('title') or ''), flags=re.I)[0]
+        market = TYPES.get(league, {}).get(stat)
+        if (book not in BOOKS or not market or side not in ('over', 'under') or not name
+                or leg.get('period') not in (None, 'full_game')):
+            return None
+        try:
+            out.append({'league': league, 'book': book, 'market': market, 'side': side, 'line': float(leg['line']),
+                        'name': normal(name), 'alternate': bool(leg.get('alternate')),
+                        'start': boxscores.instant(leg.get('kickoff') or play.get('kickoff'))})
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return None
+    return out if len({(leg['league'], leg['book']) for leg in out}) == 1 else None
 
 
-def matches(row, play):
-    """Is this feed row exactly the posted price: player, stat, side, line, book, full game and tip time?"""
+def same_player(row, leg):
+    """Is this feed row this leg's player and stat in this leg's game, at the leg's book?"""
     try:
-        return (row.get('sportsbook') == BOOKS[play['book']] and row.get('league') == 'nba'
+        return (row.get('sportsbook') == BOOKS[leg['book']] and row.get('league') == LEAGUES[leg['league']]
                 and row.get('is_live') is False and row.get('is_active') is True
-                and row.get('market_type') == TYPES[play['stat']] and market_periods.full_game(row)
-                and str(row.get('selection_type') or '').lower() == play['direction']
-                and float(row['line']) == float(play['line'])
-                and normal(row['player_name']) == normal(play['player'])
-                and abs((boxscores.instant(row['event_start_time'])
-                         - boxscores.instant(play['kickoff'])).total_seconds()) <= 600)
+                and row.get('market_type') == leg['market'] and market_periods.full_game(row)
+                and normal(row['player_name']) == leg['name']
+                and abs((boxscores.instant(row['event_start_time']) - leg['start']).total_seconds()) <= 600)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
+def exact(row, leg):
+    """Is it also the same side and line?"""
+    try:
+        return (same_player(row, leg) and str(row.get('selection_type') or '').lower() == leg['side']
+                and float(row['line']) == leg['line'])
     except (KeyError, TypeError, ValueError):
         return False
 
 
+def ids(row):
+    """(event, selection) at the book for one feed row, or None when either is missing or odd."""
+    event, selection = str(row.get('external_event_id') or ''), str(row.get('selection_id') or '')
+    return (event, selection) if SAFE_ID.fullmatch(selection) and re.fullmatch(r'\d{5,12}', event) else None
+
+
+def address(found):
+    """The book's own add-to-slip address: the game's page for one pick, its home page for several."""
+    picks = '+'.join(quote(selection, safe='') for _, selection in found)
+    path = f'event/{found[0][0]}' if len(found) == 1 else ''
+    return f'https://sportsbook.draftkings.com/{path}?outcomes={picks}'
+
+
 def link(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
-    """The one-tap link for a posted NBA single, or None. Never raises."""
-    secret = secret or key()
-    if (not secret or play.get('legs') or play.get('league') != 'NBA' or play.get('book') not in BOOKS
-            or play.get('stat') not in TYPES or play.get('direction') not in ('over', 'under')
-            or play.get('period') not in (None, 'full_game')):
-        return None
-    fetch = fetch or sharp_odds.fetch
-    cursor, found, end = None, set(), clock() + BUDGET
+    """The one-tap link for a posted single or ticket, or None. Never raises."""
     try:
-        for page in range(PAGES):
-            if clock() >= end:
-                return None
-            if page:
-                sleep(sharp_odds.GAP)
-            payload = fetch('/odds', secret, league='nba', market=TYPES[play['stat']], sportsbook=BOOKS[play['book']],
-                            is_live='false', is_main_line='true', limit=200, cursor=cursor)
-            found |= {url_for(r) for r in payload.get('data') or [] if matches(r, play)}
-            pages = payload.get('pagination') or {}
-            following = pages.get('next_cursor')
-            if found or not pages.get('has_more') or not following or following == cursor:
-                break
-            cursor = following
+        secret, legs = secret or key(), wanted(play)
+        if not secret or not legs:
+            return None
+        return find(legs, fetch or sharp_odds.fetch, sleep, clock, secret)
     except Exception:                       # a link is a courtesy; the play goes out either way
         return None
-    found.discard(None)
-    return found.pop() if len(found) == 1 else None
 
 
-def line(play, **kwargs):
+def find(legs, fetch, sleep, clock, secret):
+    end = clock() + (BUDGET if len(legs) == 1 else TICKET_BUDGET)
+    found, events, reads = [set() for _ in legs], [set() for _ in legs], 0
+    for main, limit in (('true', MAIN_PAGES), ('false', ALT_PAGES)):
+        missing = [i for i in range(len(legs)) if not found[i]]
+        if main == 'false' and not all(events[i] for i in missing):
+            return None
+        cursor = None
+        for _ in range(limit if missing else 0):
+            if clock() >= end:
+                return None
+            if reads:
+                sleep(sharp_odds.GAP)
+            reads += 1
+            extra = {} if main == 'true' else {'event_id': ','.join(sorted(set().union(*(events[i] for i in missing))))}
+            payload = fetch('/odds', secret, league=LEAGUES[legs[0]['league']], sportsbook=BOOKS[legs[0]['book']],
+                            market=','.join(sorted({legs[i]['market'] for i in missing})), is_live='false',
+                            is_main_line=main, limit=200, cursor=cursor, **extra)
+            for row in payload.get('data') or []:
+                for i in missing:
+                    if same_player(row, legs[i]):
+                        events[i].add(str(row.get('event_id')))
+                        if exact(row, legs[i]):
+                            found[i].add(ids(row))
+            pages = payload.get('pagination') or {}
+            following = pages.get('next_cursor')
+            # A main-line read also says which feed game an alternate leg's player is in; that is all it needs here.
+            done = all(found[i] or (main == 'true' and legs[i]['alternate'] and events[i]) for i in missing)
+            if done or not pages.get('has_more') or not following or following == cursor:
+                break
+            cursor = following
+    if any(len(hit) != 1 or None in hit for hit in found):
+        return None
+    return address([next(iter(hit)) for hit in found])
+
+
+def line(play, url=None, **kwargs):
     """The Discord line under the play, or None."""
-    url = link(play, **kwargs)
-    return WORDS.format(book=play['book'], url=url) if url else None
+    url = url or link(play, **kwargs)
+    return WORDS.format(book=book(play), url=url) if url else None
+
+
+def reply(play, url=None, **kwargs):
+    """Our own reply under the X post, or None."""
+    url = url or link(play, **kwargs)
+    return REPLY.format(book=book(play), url=url) if url else None
+
+
+def book(play):
+    return play.get('book') or (play.get('legs') or [{}])[0].get('book')

@@ -176,6 +176,24 @@ def reason_side_refusal(play, review):
     return None
 
 
+REASON_LENGTH = 150          # what fits on X with the game, the play and the price
+COUNTED = re.compile(r'\d|\b(?:two|three|four|five|six|seven|eight|nine|ten)\b')
+
+
+def thin_reason_refusal(play, review):
+    """Owner, Dec 2, on the story that beat our play captions: say what changed and show it.
+
+    "Steady wing workload has not translated" could be said about anyone. A reason names something a reader can check.
+    """
+    why = str(review.get('why') or '')
+    if not COUNTED.search(re.sub(rf"(?<!\d){float(play['line']):g}(?!\d)", '', why.lower())):
+        return ('Say what changed and show it with a number besides the line: minutes, shots, games, or where the line was. '
+                '"RJ Barrett\'s out and Graves went from 14 minutes a night to 30. His number\'s still 8.5."')
+    if len(why) > REASON_LENGTH:
+        return f'Keep the reason to {REASON_LENGTH} characters so the X post fits; this one is {len(why)}'
+    return None
+
+
 def agreement_refusal(play, row, review):
     """Owner, Nov 30 (Kevin Durant under 4.5 with our number at 5.4): never bet against our own number,
     and the reason has to be more than the hit rate."""
@@ -185,7 +203,7 @@ def agreement_refusal(play, row, review):
                 "Kook'n does not bet against its own number")
     if CANNED_WHY.fullmatch(str(review.get('why') or '').strip()):
         return 'Write a real reason (role, matchup or price), not only the hit rate'
-    return reason_side_refusal(play, review)
+    return reason_side_refusal(play, review) or thin_reason_refusal(play, review)
 
 
 def source(url):

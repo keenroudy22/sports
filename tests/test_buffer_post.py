@@ -163,6 +163,26 @@ class ClientTests(unittest.TestCase):
         with self.assertRaises(bp.MissingToken):
             bp.token({})
 
+    def test_a_play_carries_its_betslip_link_as_our_own_reply(self):
+        due = datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc)
+        fake = FakeBuffer()
+        bp.create_post('hello', 'ch-x', due, 'https://keenkooks.com/data/cards/a.png', key='t', send=fake, reply='the link')
+        sent = fake.calls[-1]['variables']['input']
+        first, second = sent['metadata']['twitter']['thread']
+        self.assertEqual((first['text'], first['assets']), (sent['text'], sent['assets']))
+        self.assertEqual(second, {'text': 'the link', 'assets': []})
+
+    def test_the_play_still_goes_out_when_buffer_refuses_the_reply(self):
+        due = datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc)
+        sent = []
+
+        def graphql(query, variables, **_):
+            sent.append(dict(variables['input']))
+            return {'createPost': {'message': 'Threads are not available'} if len(sent) == 1 else {'post': {'id': 'p1'}}}
+        with mock.patch.object(bp, 'graphql', side_effect=graphql):
+            self.assertEqual(bp.create_post('hello', 'ch-x', due, key='t', reply='the link'), 'p1')
+        self.assertEqual(['metadata' in row for row in sent], [True, False])
+
     def test_create_post_uses_native_quote_metadata_without_a_visible_url(self):
         fake = FakeBuffer()
         due = datetime(2026, 11, 7, 2, 30, tzinfo=timezone.utc)
