@@ -17,6 +17,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import os
 import secrets
 import sys
@@ -916,14 +917,15 @@ def units_for(pick):
 
 def summarize(picks):
     counts = {'win': 0, 'loss': 0, 'push': 0, 'void': 0}
-    units = 0.0
+    units = []
     for pick in picks:
         if pick.get('result') in counts:
             counts[pick['result']] += 1
         value = units_for(pick)
         if value is not None:
-            units += value
-    return {**counts, 'units': round(units, 2)}
+            units.append(value)
+    # An exact sum, so the order of the plays never moves a half-hundredth: Dec 1 read +3.38u in the post, +3.39u on the card.
+    return {**counts, 'units': round(math.fsum(units), 2)}
 
 
 def recap(day, first, latest, games, now):

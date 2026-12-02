@@ -1,5 +1,6 @@
 """Map immutable published plays into the reviewed Kitchen Ticket artwork."""
 import base64
+import math
 import re
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -374,7 +375,7 @@ def final_data(rows, day, running=None):
         when = None
     dated = when is not None and when >= receipts.DATED_RECAP_FROM
     # The caption rounds through summarize; the card must show the same net.
-    net = x_post.summarize(straight)['units'] if dated else sum(x_post.units_for(pick) or 0 for pick in straight)
+    net = x_post.summarize(straight)['units'] if dated else math.fsum(x_post.units_for(pick) or 0 for pick in straight)
     body = [{'result': result_names[pick['result']], 'title': re.sub(r'\s+', ' ', receipts.label(pick)).strip(),
              'detail': ((f"{pick['odds']:+g} {x_post.public_book(pick['book'])} · {pick['riskUnits']:g}u · "
                          if pick.get('combinedOriginalTerms') else '') + final_detail(pick)), 'unit_text':
@@ -416,12 +417,12 @@ def daily_result_svg(rows, day, running=None):
         for label, group in (('STRAIGHTS', ('player', 'team')), ('PARLAYS', ('parlay',)), ('CLIMB', ('ladder',))):
             unit_rows = [value for kind, value, hide in zip(kinds, values, private) if kind in group and not hide]
             if unit_rows and all(value is not None for value in unit_rows):
-                totals.append(f"{label} {sum(unit_rows):+.2f}u")
+                totals.append(f"{label} {math.fsum(unit_rows):+.2f}u")
     card = ticket_cards.final_card({
         'headline': 'DAILY FINAL', 'row_label': 'PLAYS',
         'subheading': (f'{len(rows)} PLAYS TOTAL · {receipts.record_text(x_post.summarize(rows))}'
                        if len(shown) < len(rows) else None),
-        'net_units': (sum(public_values) if public_values and all(value is not None for value in public_values) else None),
+        'net_units': (math.fsum(public_values) if public_values and all(value is not None for value in public_values) else None),
         'net_label': 'STRAIGHTS + PARLAYS NET' if any(private) else 'NET',
         'category_units': ' · '.join(totals),
         'rows': [{'result': {'win': 'hit', 'loss': 'miss', 'push': 'push', 'void': 'void'}[row['result']],

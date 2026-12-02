@@ -156,7 +156,7 @@ def linked(log_book, day, latest):
         merged['combinedOriginalTerms'] = True
         rows.append(merged)
     summary = x_post.summarize(rows)
-    net = sum(x_post.units_for(r) or 0 for r in rows)
+    net = math.fsum(x_post.units_for(r) or 0 for r in rows)
     detail = f"Card: {summary['win']}W/{summary['loss']}L/{summary['push']}P/{summary['void']}V · {net:+.2f}u"
     return {'rows': rows, 'link': link, 'text': detail + '\n' + link}
 

@@ -527,6 +527,13 @@ class CashedTests(unittest.TestCase):
         self.assertNotIn('running', old)
         self.assertNotIn('SINCE', ticket_card.daily_result_svg(rows, '2026-11-29', old.get('running')))
 
+    def test_the_graphic_and_the_post_round_a_half_hundredth_the_same_way(self):
+        # Dec 1 went out as +3.38u in the post and +3.39u on the card: the same plays added in another order.
+        units = [-1, -1, -1, -1, 0.575, 1.7]
+        self.assertNotEqual(round(sum(units), 2), round(sum(reversed(units)), 2))
+        rows = [{'result': 'win' if u > 0 else 'loss', 'odds': 100, 'units': u} for u in units]
+        self.assertEqual(receipts.x_post.summarize(rows), receipts.x_post.summarize(rows[::-1]))
+
     def test_running_record_reads_basketball_across_its_days(self):
         play = {'id': 'NBA-reviewed-1', 'marketType': 'player', 'kickoff': '2026-12-01T01:00:00Z',
                 'publishedAt': '2026-11-30T15:00:00Z', 'result': 'win', 'settledAt': '2026-12-01T05:00:00Z', 'stat': 'pts',
