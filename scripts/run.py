@@ -5066,7 +5066,9 @@ def mirror(args):
     # current clock so those valid captures are not mistaken for future data.
     if not args.now:
         now = datetime.now(timezone.utc)
-    chef_waiting = bool(chef_wins.pending())
+    # A raw slip waits for a privacy-checked graphic; it must not take the run lock every five minutes until then.
+    import social_style
+    chef_waiting = any(social_style.current_png(path) for path in chef_wins.pending())
     social_ready = bool(os.environ.get('BUFFER_TOKEN', '').strip() and
                         (discord_post.webhook() or discord_post.wins_webhook()))
     if not social_ready and not chef_waiting:
