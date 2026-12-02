@@ -217,7 +217,7 @@ def paragraphs(e, day):
     hook = f"{e['name']} went from {e['old']} minutes a night to {e['new']} 🍳"
     count = COUNT[e['run']]
     role = (f'The {team} have started him {count} straight' if e['starts']
-            else f"He's held it {count} straight games for the {team}")
+            else f"He's held it {count} straight for the {team}")
     values = e['values'][-5:]
     results = (f"{word.capitalize()} in those: " if len(values) == len(e['values']) else f'{word.capitalize()} in his last five: ') \
         + ', '.join(f'{v:g}' for v in values) + '.'
@@ -241,7 +241,7 @@ def paragraphs(e, day):
         take = [f"If {sits} sits again, I lean over. If he's back, I'm off it."]
     elif e['read'] == 'over':
         take = (["The number's chasing him and I don't think it's caught up. I lean over.", "It's still short. I lean over."]
-                if moved else ["The minutes moved and the number didn't. I lean over.", 'I lean over.'])
+                if moved else ["The minutes moved and the number didn't. I lean over.", "More minutes, same number. I lean over."])
     else:
         take = ([f"The book caught up. I'd want {e['want']:g} before I took the over."] if moved
                 else [f"That's about right for these minutes. I'd want {e['want']:g} before I took the over."])
