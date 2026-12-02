@@ -1,3 +1,19 @@
+# December 2 Prep List voice, DraftKings links in Discord, and reasons that match the side
+
+Prep List. Owner: "I dont love the 'not a bet' like lets be more reasoning based and show true value in them ... yes im
+here I see the data I see the direction the changes." Each post is one NBA player whose job just changed: old and new
+minutes, the teammate who is out only when he has missed every game since the change at the same position, his results,
+where the line was and is with tonight's price, then a read (lean over, or the number worth waiting for). No "not a bet"
+line. A lean is not a play and never enters the record. Noon Eastern, and a second around 4:30 p.m. only for a lean on
+someone else. It skips anyone on the injury report, on a posted play, or whose missing teammate is expected back.
+
+Discord links. Owner: "Should you tag gambly on the plays so it has links?" GamblyBot ignores our webhook, so
+`scripts/slip_links.py` adds a one-tap DraftKings link to NBA straights in #plays, built from the ids in SharpAPI's free
+rows for the exact player, stat, side and line. No exact match means no link, and the play still posts. X never carries
+these links. FanDuel ids differ by state, so FanDuel plays have none.
+
+Reasons. `nba_reviewed_props.py` refuses a play whose written reason names the other side or a different number.
+
 # December 2 Discord: #plays is plays only, results go to #recaps
 
 Owner: "So should the one channel just be plays then? Not results." #plays-and-results is now #plays: plays, tickets and

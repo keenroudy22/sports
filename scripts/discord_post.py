@@ -16,7 +16,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import gates
-from social_copy import without_playbook, with_age_notice, decimal_projection
+from social_copy import AGE_NOTICE, without_playbook, with_age_notice, decimal_projection
 
 
 class DiscordError(RuntimeError):
@@ -120,7 +120,7 @@ def multipart(payload, image):
 
 
 def send_message(url, text, image_url=None, send=http_send, username="Kook'n Sports", fetch=download_image,
-                 return_receipt=False, *, challenge=()):
+                 return_receipt=False, *, challenge=(), slip=None):
     """Send one webhook message without ever putting the secret URL in an error or log.
 
     Cards are uploaded to Discord so an old post cannot break when the generated site card rolls out of the
@@ -139,6 +139,10 @@ def send_message(url, text, image_url=None, send=http_send, username="Kook'n Spo
     checked = str(final_text or '').replace('Come on!', 'Come on.')
     if x_post.x_style(checked):
         raise DiscordError('outgoing copy fails the public voice check')
+    if slip and final_text.endswith(AGE_NOTICE):
+        # The one-tap betslip link is an address, not copy, so it joins after the caption checks.
+        linked = f'{final_text[:-len(AGE_NOTICE)].rstrip()}\n\n{slip}\n\n{AGE_NOTICE}'
+        final_text = linked if len(linked) <= 2000 else final_text
     body = {'username': username, 'avatar_url': 'https://keenkooks.com/kookn-chef.png?v=20261007',
             'content': final_text}
     headers = {'Content-Type': 'application/json', 'User-Agent': 'KooknSports/1.0'}
@@ -319,7 +323,7 @@ def recoverable_complete_recap(entry):
 
 def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                 send=http_send, fetch=download_image, log=print,
-                hold_new_plays=None, recaps_url=None):
+                hold_new_plays=None, recaps_url=None, slip=None):
     """Deliver each Discord payload once.
 
     Confirmed plays carry ``readyAt`` and go to Discord before X. House, news and engagement posts keep the old
@@ -332,6 +336,9 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
     if not url and not wins_url and not research_url:
         return []
     import receipts
+    if slip is None and send is http_send:
+        import slip_links
+        slip = slip_links.line
     failed = []
     for entry in log_book.get('posts', []):
         mirror = entry.get('discord') or {}
@@ -432,8 +439,10 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                 suffix = 'RESEARCH · NOT A BEST BET'
                 text = f'{text.rstrip()}\n\n{suffix}' + (f'\n{link}' if link else '')
             challenge = entry.get('climbAmounts') or ()
+            one_tap = slip(original) if nba_pick and slip else None
             receipt = send_message(target, text, mirror.get('image'), send=send, fetch=fetch, return_receipt=True,
-                                   **({'challenge': challenge} if challenge else {}))
+                                   **({'challenge': challenge} if challenge else {}),
+                                   **({'slip': one_tap} if one_tap else {}))
         except DiscordError as error:
             message = str(error)
             changed = mirror.get('error') != message
@@ -452,6 +461,8 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         mirror['attachmentState'] = ('attached' if mirror['attachmentReceipt'] else
                                      'missing' if mirror['messageId'] else 'unverified')
         mirror['beforeX'] = not bool(entry.get('sentAt'))
+        if one_tap:
+            mirror['slipLink'] = True
         if recap_channel:
             mirror['channel'] = 'recaps'
         mirror.pop('error', None)

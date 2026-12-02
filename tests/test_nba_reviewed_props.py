@@ -257,6 +257,14 @@ class RulebookNBAProps(unittest.TestCase):
         with patch.object(n.nba_capture, 'availability_for_game', return_value=([], {'1': 'not submitted'})):
             self.assertIsNone(self.refusal())
 
+    def test_the_reason_must_argue_for_the_side_and_number_being_bet(self):
+        # Dec 2: a draft took Fox over 14.5 with a reason that said under 14.5.
+        def why(text):
+            return dict(self.play, reasons=[text], sourceReview=dict(self.play['sourceReview'], why=text))
+        self.assertIn('reason says under 19.5', self.refusal(why('I like him under 19.5 points as a starter.')))
+        self.assertIn('reason says over 20.5', self.refusal(why('I like him over 20.5 points as a starter.')))
+        self.assertIsNone(self.refusal(why('I like him over 19.5 points as a starter playing under 34 minutes.')))
+
     def test_exact_price_and_review_age_still_apply(self):
         self.assertIn('prices changed', self.refusal(current={**self.current, 'over': -120}))
         old = dict(self.play, sourceReview=dict(self.play['sourceReview'],

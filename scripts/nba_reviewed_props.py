@@ -160,6 +160,22 @@ def against_projection(direction, line, projection, stat):
     return projection - line >= margin if direction == 'under' else line - projection >= margin
 
 
+SIDE_LINE = re.compile(r'\b(over|under)\s+(\d+\.5)\b')
+
+
+def reason_side_refusal(play, review):
+    """The written reason has to argue for the side and number being bet.
+
+    Dec 2: a draft took De'Aaron Fox over 14.5 points with a reason that said "I like Fox under 14.5".
+    It was caught by eye; from now on the command catches it.
+    """
+    for side, number in SIDE_LINE.findall(str(review.get('why') or '').lower()):
+        if side != play['direction'] or float(number) != float(play['line']):
+            return (f"The reason says {side} {number} but the play is {play['direction']} {play['line']:g}; "
+                    'fix whichever one is wrong')
+    return None
+
+
 def agreement_refusal(play, row, review):
     """Owner, Nov 30 (Kevin Durant under 4.5 with our number at 5.4): never bet against our own number,
     and the reason has to be more than the hit rate."""
@@ -169,7 +185,7 @@ def agreement_refusal(play, row, review):
                 "Kook'n does not bet against its own number")
     if CANNED_WHY.fullmatch(str(review.get('why') or '').strip()):
         return 'Write a real reason (role, matchup or price), not only the hit rate'
-    return None
+    return reason_side_refusal(play, review)
 
 
 def source(url):
