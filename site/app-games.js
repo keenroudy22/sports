@@ -585,7 +585,7 @@
   /* The reads. The winner pick is the side of the projected margin; an upset call is a pick against the market's
      favorite (fair moneyline, or the spread when there is no moneyline). Leans need a point of daylight on the spread
      and a point and a half on the total; smaller gaps say "close to Vegas". */
-  const HELD_MINUTES = 25;
+  const OUT_MINUTES = 25;
   const boardReads = (b, now = Date.now()) => {
     const p = b.proj, sp = current(b.spread, b.kickoff, now) ? b.spread : null, tt = current(b.total, b.kickoff, now) ? b.total : null;
     const pick = isNum(p.margin) && p.margin !== 0 ? (p.margin > 0 ? 'home' : 'away') : null;
@@ -595,14 +595,12 @@
       : sp && sp.home ? (sp.home < 0 ? 'home' : 'away') : null;
     const spreadDiff = sp && isNum(p.margin) ? p.margin + sp.home : null;
     const totalDiff = tt && isNum(p.total) ? p.total - tt.line : null;
-    /* Owner, Dec 1 ("whats your favorite picks here"): the NBA score model is a baseline that does not adjust for
-       injuries, so a game missing a 25-minute player gets no lean and no upset call, and the pick is only
-       highlighted where Vegas agrees. The market already knows who is out; our number does not. */
-    const held = Object.values(b.out || {}).flat().filter(o => isNum(o.minutes) && o.minutes >= HELD_MINUTES)
-      .sort((x, y) => y.minutes - x.minutes)[0] || null;
-    if (held) return { pick, chance, vegasHome, vegasFav, held, upset: false, spreadLean: null, totalLean: null,
-      pickShown: Boolean(pick && (!vegasFav || vegasFav === pick)) };
-    return { pick, chance, vegasHome, vegasFav, pickShown: Boolean(pick), upset: Boolean(pick && vegasFav && pick !== vegasFav),
+    /* The NBA score model does not adjust for injuries. Dec 1 we replayed about 2,700 NBA games (2024-25 to now):
+       an injury-adjusted number moved closer to Vegas but picked no more winners, and its leans still landed about
+       half the time, so the baseline stays. Games missing a 25-minute player went like any other night (68% winners
+       either way, leans near 50%), so their reads stay on; the card names who is out and the note says what we checked. */
+    const missing = Object.values(b.out || {}).flat().some(o => isNum(o.minutes) && o.minutes >= OUT_MINUTES);
+    return { pick, chance, vegasHome, vegasFav, missing, pickShown: Boolean(pick), upset: Boolean(pick && vegasFav && pick !== vegasFav),
       spreadLean: spreadDiff != null && Math.abs(spreadDiff) >= 1 ? (spreadDiff > 0 ? 'home' : 'away') : null,
       totalLean: totalDiff != null && Math.abs(totalDiff) >= 1.5 ? (totalDiff > 0 ? 'over' : 'under') : null };
   };
@@ -647,7 +645,6 @@
     return out;
   };
   const sideName = (b, side) => b[side].abbr || b[side].short;
-  const lastName = name => { const parts = String(name || '').split(' '); return parts.length > 1 ? parts.slice(1).join(' ') : String(name || ''); };
   const boardCard = (b, posted) => {
     const r = boardReads(b), p = b.proj, H = sideName(b, 'home'), A = sideName(b, 'away');
     const on = posted.get(b.id) || [];
@@ -664,9 +661,9 @@
       <p><span>Kook'n: <b>${esc(r.pick ? sideName(b, r.pick) : 'even')}${r.chance != null ? ` ${shown(r.chance)}%` : ''}</b></span>${r.vegasHome != null ? `<span>Vegas: <b>${esc(sideName(b, r.vegasHome >= .5 ? 'home' : 'away'))} ${shown(Math.max(r.vegasHome, 1 - r.vegasHome))}%</b></span>` : r.vegasFav ? `<span>Vegas favorite: <b>${esc(sideName(b, r.vegasFav))}</b></span>` : ''}</p></div>`;
     const sp = b.spread, tt = b.total, ml = b.ml;
     const bookSpread = sp ? favSpread(H, A, sp.home) : 'No line';
-    const old = r.held ? `<em class="gb-lean none">Held: ${esc(lastName(r.held.name))} out</em>` : '<em class="gb-lean none">Old line · no lean</em>';
-    const leanSpread = !sp ? '' : r.held || !current(sp, b.kickoff) ? old : r.spreadLean ? `<em class="gb-lean">Lean ${esc(C.spreadText(sideName(b, r.spreadLean), r.spreadLean === 'home' ? sp.home : -sp.home))}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
-    const leanTotal = !tt ? '' : r.held || !current(tt, b.kickoff) ? old : r.totalLean ? `<em class="gb-lean">Lean ${r.totalLean === 'over' ? 'Over' : 'Under'}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
+    const old = '<em class="gb-lean none">Old line · no lean</em>';
+    const leanSpread = !sp ? '' : !current(sp, b.kickoff) ? old : r.spreadLean ? `<em class="gb-lean">Lean ${esc(C.spreadText(sideName(b, r.spreadLean), r.spreadLean === 'home' ? sp.home : -sp.home))}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
+    const leanTotal = !tt ? '' : !current(tt, b.kickoff) ? old : r.totalLean ? `<em class="gb-lean">Lean ${r.totalLean === 'over' ? 'Over' : 'Under'}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
     const lines = `<div class="gb-lines">
       <div class="gb-line"><small>Spread</small><b>${esc(bookSpread)}</b><span>Kook'n ${esc(C.modelSpread(H, A, p.margin))}</span>${leanSpread}</div>
       <div class="gb-line"><small>Total${tt?.opened && b.league === 'CBB' ? ' · opened' : ''}</small><b>${tt ? esc(tt.line) : 'No line'}</b><span>Kook'n ${isNum(p.total) ? esc(C.fixed(p.total, 1)) : '–'}</span>${leanTotal}</div>
@@ -682,7 +679,7 @@
       <div class="gb-teams">${team('away')}${team('home')}</div>${meter}${lines}
       ${on.length ? `<p class="gb-list gb-on">🍳 ${on.map(esc).join(' · ')}</p>` : ''}
       ${outs.length ? `<p class="gb-list gb-out"><b>OUT</b> · ${outs.join(' · ')}</p>` : ''}
-      ${r.held ? `<p class="gb-list gb-move">⚠️ Leans held: ${esc(r.held.name)} is out, and our number doesn't adjust for injuries yet. Vegas already has.</p>` : ''}
+      ${r.missing ? '<p class="gb-list gb-move">🩹 Our number doesn\'t adjust for injuries. Replayed over 2,700 NBA games, it picked 68% of winners with a 25-minute player out, the same as other nights.</p>' : ''}
       ${moves.length ? `<p class="gb-list gb-move">📈 ${moveWord}: ${moves.join(' · ')}</p>` : ''}
       <p class="gb-foot"><span>${checked ? `${esc(bookLabel((sp || tt || ml).book) || 'Book')} · ${esc(ago(checked))}` : 'No current line'}</span><a href="#game/${esc(b.id)}">Game page ›</a></p></article>`;
   };

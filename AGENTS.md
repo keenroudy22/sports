@@ -1,9 +1,14 @@
-# December 1 Games board holds leans when a key NBA player is out
+# December 1 injury nights on the Games board: tested, reads stay on
 
-Reviewing tonight's board, the owner asked for our favorites. Most NBA leans pointed at teams missing starters,
-because the NBA score model is a baseline that does not adjust for injuries. A game with a player averaging 25 or
-more minutes listed Out or Doubtful now shows "Held: <name> out" instead of a spread or total lean and gets no upset
-alert. The pick is highlighted only where Vegas agrees, and the card says the market already knows who is out.
+The owner asked us to make the NBA game number injury-aware "if we should". We replayed about 2,700 NBA games
+(2024-25 through Nov 30, 2026, with ESPN box scores) two ways. An injury-adjusted number (each missing player's recent
+Game Score above replacement, scaled to points and tuned on 2024-25) moved closer to Vegas and trimmed the spread miss
+by about 0.2-0.3 points, but it picked no more winners (2025-26: 70.0% to 70.1-70.5%; this season 67.1% to 65-66%) and
+its spread leans still landed about 50%. Our injury-blind number already picks winners about as often as the closing
+line. Games missing a 25-minute player went like any other night: 68% winners either way, spread leans about 49%,
+totals about 51% over the close. So the baseline stays, and the board no longer holds leans or upset alerts on injury
+nights. The card lists who is out and says our number does not adjust for injuries and has not been hurt by it. Do
+not rebuild an injury adjustment without new evidence that it picks more winners or beats the close.
 
 # December 1 FanDuel NBA alternates and best-book tickets
 

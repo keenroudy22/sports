@@ -170,7 +170,31 @@ only with a calibration fitted on it.
 
 - The model knows scores only. No injuries or rest (both are large in the NBA and priced by the
   market), no travel, no lineups, no pace or shot-quality inputs. These are the obvious next terms,
-  each to be shipped only by the holdout rule.
+  each to be shipped only by the holdout rule. An injury term was tried on Dec 1, 2026 (below) and not adopted.
+
+## Injury adjustment study (Dec 1, 2026): not adopted
+
+Data: the NBA walk-forward rows above for 2024-25, 2025-26 and 2026-27 through Nov 30, joined to ESPN final
+box scores (2,728 regular-season games; the 2024-25 and early 2025-26 boxes were read once for the study and
+not stored). For each team and game, every player with three or more earlier games was valued at his last
+15 games' mean Game Score minus 0.2-0.3 per minute (replacement), and the adjustment was
+value x (played tonight - his recency-weighted share of the team's earlier games this season, 45-day half-life,
+the margin fit's), so a long absence the ratings already reflect counts for little and a return counts.
+Adjusted margin = baseline + k x (home - away), k fitted on 2024-25 (0.20-0.23 from results; 0.24-0.31 from
+the close). Played tonight is the box score, so this flatters the adjustment slightly (late scratches known).
+
+| Season | Winners, baseline -> adjusted | Spread miss (Vegas) | Spread leans vs close |
+|---|---|---|---|
+| 2024-25 (tuned) | 66.2% -> 67.8% | 11.09 -> 10.89-10.93 (10.55) | 49.7% -> 47.8-48.0% |
+| 2025-26 | 70.0% -> 70.1-70.5% | 11.35 -> 11.02-11.06 (10.83) | 47.0% -> 49.4-49.7% |
+| 2026-27 to Nov 30 | 67.1% -> 64.9-65.8% | 11.25 -> 11.20-11.29 (10.81) | 51.4% -> 48.6-50.6% |
+
+The adjusted number sits closer to Vegas but picks no more winners and its leans stay near 50%. The
+baseline already picks winners about as often as the close (2025-26: 70.0% against 70.2%). Games where a
+25-minute player sat (843) went like the rest (1,885): winners 67.9% against 67.7%, spread leans 48.7%
+against 49.2%, total leans 51.2% against 47.6%, over the close 51.0% against 50.6%; upset calls 43.2%
+against 45.1%. The Games board therefore shows reads on injury nights instead of holding them. Revisit
+only with a term that picks more winners or beats the close on a held-out season.
 - The standard deviations come from in-sample residuals and run 4 to 10% under the walk-forward misses
   (2025-26 NBA margin 13.4 against 14.7; college total 15.8 against 17.5).
 - One season of 2024-25 closes is a single book (ESPN BET); 2025-26 is DraftKings. Consensus lines

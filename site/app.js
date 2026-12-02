@@ -2192,7 +2192,7 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-336859d056b4';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ef609032d740';
-  const GAMES_ASSET = 'app-games.js?v=sha256-8b9ba7e4e782';
+  const GAMES_ASSET = 'app-games.js?v=sha256-cb653f9c2f32';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-16610220fb7a';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
   const RESEARCH_CSS = 'research.css?v=sha256-ca7bb23525a8';
