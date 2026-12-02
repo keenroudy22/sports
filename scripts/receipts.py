@@ -502,7 +502,7 @@ RUNNING_FROM = date(2026, 11, 29)
 
 def running_record(through, first, latest, games, ids, as_of, log_book):
     """Graded straights from RUNNING_FROM through ``through``, from the same rows each daily recap counts."""
-    if as_of is None or through < DATED_RECAP_FROM:
+    if as_of is None or through < RUNNING_FROM:
         return None
     rows = plays_between(first, latest, games, ids, RUNNING_FROM, through)
     rows += nba_daily_rows(through, as_of, log_book or {}, start=RUNNING_FROM)

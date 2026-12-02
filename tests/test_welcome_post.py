@@ -12,7 +12,7 @@ import todays_menu
 import welcome_post as welcome
 import x_post
 
-NOW = datetime(2026, 12, 3, 13, 0, tzinfo=timezone.utc)       # 8:00 AM Eastern
+NOW = datetime(2026, 12, 2, 13, 0, tzinfo=timezone.utc)       # 8:00 AM Eastern
 RUN = {'since': 'Nov 29', 'record': '18-5', 'units': 12.41}
 
 
@@ -37,8 +37,8 @@ class WelcomePost(unittest.TestCase):
         self.assertIsNone(self.post(now=NOW.replace(day=4)))
         self.assertIsNone(self.post(now=NOW.replace(hour=22)))
         self.assertIsNone(self.post(running=None))
-        self.assertIsNone(self.post(log={'posts': [{'id': 'welcome:2026-12-03'}]}))
-        self.assertTrue(receipts.waits_for_morning_results('welcome:2026-12-03', 'menu', NOW.date()))
+        self.assertIsNone(self.post(log={'posts': [{'id': 'welcome:2026-12-02'}]}))
+        self.assertTrue(receipts.waits_for_morning_results('welcome:2026-12-02', 'menu', NOW.date()))
 
 
 if __name__ == '__main__':

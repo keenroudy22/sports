@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 import gates
 from sports_refresh import eastern_date
 
-DAYS = (date(2026, 12, 3),)
+DAYS = (date(2026, 12, 2),)
 DUE, GONE = (9, 0), (17, 0)       # Eastern
 PREFIX = 'welcome:'
 INVITE = 'discord.gg/ZnjubjsBPM'
