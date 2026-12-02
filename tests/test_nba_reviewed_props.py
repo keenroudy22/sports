@@ -152,7 +152,8 @@ class ReviewedNBAProps(unittest.TestCase):
         with patch.object(nba_trial_runtime,'review_ready',return_value=True),patch.object(nba_trial_runtime,'public_rows',return_value=[p]),patch.object(nba_trial_runtime,'current_match',return_value=True):
             plans=nba_trial_runtime.social_plans(now,{'posts':[]},refresh=False)
         self.assertEqual(len(plans),1)
-        self.assertEqual(plans[0][3],now+timedelta(minutes=15))
+        self.assertGreaterEqual(plans[0][3],now+timedelta(minutes=15))
+        self.assertLess(plans[0][3],now+timedelta(minutes=22))
 
     def test_chef_caption_keeps_verified_reason_when_optional_hashtag_overflows(self):
         import buffer_post, social_voice, x_post

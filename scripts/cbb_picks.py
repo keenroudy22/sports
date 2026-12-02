@@ -175,7 +175,7 @@ def plans(now,log_book,root=STORE,reserved=(), *, for_discord=False):
         text=caption(p)
         if x_post.x_style(text) or x_post.tweet_length(text)>x_post.LIMIT:continue
         expires=min(boxscores.instant(p['game']['kickoff'])-timedelta(minutes=15),boxscores.instant(p['quote']['checkedAt'])+timedelta(hours=1))
-        due=buffer_post.play_slot(post_windows.play_due(now,now),busy,expires)
+        due=buffer_post.play_slot(post_windows.play_due(now,now),busy,expires,key=p['id'])
         if due >= expires:
             if not for_discord or now >= expires:
                 continue

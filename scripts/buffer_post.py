@@ -403,8 +403,10 @@ def free_slot(due, busy, spacing=SPACING):
     return due
 
 
-def play_slot(due, busy, deadline, spacing=PLAY_SPACING):
-    """A play's X slot: normal spacing first, ten minutes when that would miss its deadline."""
+def play_slot(due, busy, deadline, spacing=PLAY_SPACING, key=None):
+    """A play's X slot: its own uneven gap first, ten minutes when that would miss its deadline."""
+    if key:
+        spacing = post_windows.play_gap(key)
     slot = free_slot(due, busy, spacing=spacing)
     if slot >= deadline and spacing > PLAY_TIGHT_SPACING:
         slot = free_slot(due, busy, spacing=PLAY_TIGHT_SPACING)
@@ -641,13 +643,15 @@ def plan(first, latest, games, now, log_book, player_team=None, soon=None, quote
     out, last, busy, counts = [], None, taken(log_book, now), {}
     for target, _, deadline, key, text, kind, card in plays:
         priority = early_daily_receipt(key)
-        spacing = RESULT_SPACING if kind == 'cashed' else PLAY_SPACING if kind == 'play' else SPACING
+        spacing = RESULT_SPACING if kind == 'cashed' else post_windows.play_gap(key) if kind == 'play' else SPACING
         if not priority:
             target += post_windows.jitter(key)
         due = max(target, now + soon)
         if kind == 'play':
             due = max(due, post_windows.late_card_due(now) if key in late_card_recoveries else discord_first_due(now))
         earliest = due
+        if kind == 'play' and key not in late_card_recoveries:
+            due = max(due, discord_first_due(now) + post_windows.jitter(key))   # never on the same clock tick
         if last is not None:
             due = max(due, last + spacing)
         due = free_slot(due, busy, spacing=spacing)
@@ -1011,9 +1015,11 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if clock:
                 occupied = {'posts': [entry for entry in log_book.get('posts', [])
                                       if not entry.get('nbaDiscordOnly')]}
-                due = free_slot(max(due, attempt_at + SOON), taken(occupied, attempt_at))
                 original = next((play for play in nba_trial_runtime.public_rows() if play['id'] == guid), None)
-                if not original or due >= gates.when(original['kickoff']) - timedelta(minutes=15):
+                cutoff = gates.when(original['kickoff']) - timedelta(minutes=15) if original else None
+                if original:
+                    due = play_slot(max(due, attempt_at + SOON), taken(occupied, attempt_at), cutoff, key=guid)
+                if not original or due >= cutoff:
                     log(f'buffer: {guid} held: no remaining NBA pregame slot')
                     continue
             reserved = (nba_trial_runtime.reserve_delivery(guid, attempt_at, cancelled=prior) if prior

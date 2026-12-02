@@ -73,6 +73,17 @@ def jitter(post_id):
     return timedelta(minutes=int(hashlib.sha1(str(post_id).encode('utf-8')).hexdigest(), 16) % 7)
 
 
+def play_gap(post_id):
+    """The wait after the post before this one: 10 to 18 minutes, different for every play.
+
+    Owner, Dec 2: "I dont want people to catch on to when we post plays." That day's five
+    straights went out exactly twenty minutes apart, to the second. The play's own id sets the
+    gap, so a retry keeps the same slot while tomorrow's plays get different ones.
+    """
+    value = int(hashlib.sha1(f'gap:{post_id}'.encode('utf-8')).hexdigest(), 16)
+    return timedelta(minutes=10 + value % 8, seconds=(value // 8) % 60)
+
+
 def delivery_ready(now):
     """First twenty-minute X slot with time for the delivery worker."""
     earliest = instant(now).astimezone(timezone.utc) + discord_play_lead(now) + DISCORD_DELIVERY_CADENCE + SOON

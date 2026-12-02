@@ -411,7 +411,8 @@ def social_plans(now,log_book,root=nba_trial.STORE,reserved=(),refresh=True):
   retry=next((e for e in reversed(log_book.get('posts',[])) if e.get('id')==play['id'] and retryable_cancelled(e,now)),None)
   earliest=post_windows.play_due(now,now,retry['discord']['sentAt'] if retry else None)
   cutoff=boxscores.instant(play['kickoff'])-timedelta(minutes=15)
-  due=buffer_post.play_slot(max(target,earliest),busy,cutoff)
+  due=buffer_post.play_slot(max(target,earliest+post_windows.jitter(play['id'])),busy,cutoff,key=play['id'])
+  if due>=cutoff:due=buffer_post.play_slot(max(target,earliest),busy,cutoff)
   if due>=cutoff:continue
   teams=play['game']['teams']
   name=lambda side: teams[side].get('displayName') or teams[side].get('name') or teams[side]['abbreviation']

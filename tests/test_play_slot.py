@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import buffer_post
+import post_windows
 
 T = datetime(2026, 11, 29, 22, 25, tzinfo=timezone.utc)
 
@@ -27,6 +28,26 @@ class PlaySlot(unittest.TestCase):
         busy = [T, T + timedelta(minutes=10)]
         slot = buffer_post.play_slot(T + timedelta(minutes=1), busy, T + timedelta(minutes=15))
         self.assertGreaterEqual(slot, T + timedelta(minutes=20))
+
+    def test_gaps_between_plays_are_uneven_but_stable(self):
+        # Dec 2: five straights went out exactly twenty minutes apart, to the second.
+        ids = [f'NBA-reviewed-40191008{n}-{n}-pts-under-dk' for n in range(12)]
+        gaps = [post_windows.play_gap(key) for key in ids]
+        self.assertEqual(gaps, [post_windows.play_gap(key) for key in ids], 'a retry keeps its slot')
+        self.assertTrue(all(timedelta(minutes=10) <= gap < timedelta(minutes=18) for gap in gaps))
+        self.assertGreater(len(set(gaps)), 8)
+        busy = [T]
+        for key in ids[:5]:
+            busy.append(buffer_post.play_slot(T + timedelta(minutes=1), busy, T + timedelta(hours=4), key=key))
+        steps = [later - earlier for earlier, later in zip(busy, busy[1:])]
+        self.assertEqual(len(set(steps)), 5)
+        self.assertTrue(all(step >= timedelta(minutes=10) for step in steps))
+
+    def test_an_uneven_gap_never_costs_a_play_its_x_slot(self):
+        key = next(f'p{n}' for n in range(100) if post_windows.play_gap(f'p{n}') > timedelta(minutes=15))
+        cutoff = T + timedelta(minutes=12)
+        self.assertEqual(buffer_post.play_slot(T + timedelta(minutes=2), [T], cutoff, key=key),
+                         T + timedelta(minutes=10))
 
     def test_every_play_planner_uses_the_fallback(self):
         root = Path(__file__).resolve().parents[1] / 'scripts'
