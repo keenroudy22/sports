@@ -14,7 +14,8 @@ def number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def parse(rows, now):
+def parse(rows, now, resolve=None):
+    """{game: {book: ladder}}. resolve(game, row) names the team a row prices; the default reads football names."""
     groups = {}
     for game, row in rows:
         if not market_periods.full_game(row):
@@ -32,7 +33,8 @@ def parse(rows, now):
         side = str(row.get('selection_type') or '').lower()
         # Resolve the actual team name, not the provider's possibly reversed home axis.
         import sharp_odds
-        names = [s for s in ('home', 'away') if sharp_odds.team_matches(game[s], row.get('selection'))]
+        names = resolve(game, row) if resolve else [
+            s for s in ('home', 'away') if sharp_odds.team_matches(game[s], row.get('selection'))]
         if len(names) != 1 or side not in ('home', 'away'):
             continue
         side = names[0]

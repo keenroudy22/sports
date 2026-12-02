@@ -39,12 +39,15 @@ book lists as an alternate in the store (pick_check shows both books' rungs; Fan
 arrive when scripts/nba_alt_shop.py reads the legs' games).
 
 A leg can also be a team (owner, Dec 2: "you can take game spreads and ml for parlays too ...
-you can mixmatch them"), at the book's main line, one leg per game like any other:
+you can mixmatch them"), one leg per game like any other:
     {"gameId": "NBA-...", "team": "LAL", "market": "moneyline", "reason": "why this team"}
     {"gameId": "NFL-...", "team": "DAL", "market": "spread", "reason": "why this team"}
-DraftKings has every stored moneyline and the NBA spreads. Football spreads come from the stored
-DraftKings or FanDuel line and need a half point, so the leg cannot push. "line" is optional; when
-it is there it has to be the book's current spread.
+    {"gameId": "NBA-...", "team": "OKC", "market": "spread", "line": -5.5, "reason": "why this team"}
+Without "line" a spread is the book's main one. With it, a different number is the book's own stored
+alternate ("I feel like thunder alt spread would be better"). Football captures store alternates at
+both books; for NBA run scripts/nba_alt_shop.py --events <id> --spreads first, which prints every
+rung. DraftKings has every stored moneyline and the NBA main spreads. Alternates and football
+spreads need a half point, so the leg cannot push.
 """
 import hashlib
 import json
@@ -266,6 +269,9 @@ def game_line_offer(game, market, side, book, ctx, now):
         mine, theirs = current.get(side) or {}, current.get(other) or {}
         if market == 'moneyline':
             return 0.0, mine.get('moneyline'), theirs.get('moneyline'), seen
+        if not row:                         # the captures keep DraftKings; an alternate read stores FanDuel's main line too
+            rungs, read = spread_ladder(game, side, book, ctx, now, alternates=False)
+            return (*rungs[0], read) if rungs else None
         if type(mine.get('spreadLine')) not in (int, float) or theirs.get('spreadLine') != -mine['spreadLine']:
             return None
         return float(mine['spreadLine']), mine.get('spreadPrice'), theirs.get('spreadPrice'), seen
@@ -283,8 +289,50 @@ def game_line_offer(game, market, side, book, ctx, now):
     return line, offer.get(f'{side}Price'), offer.get(f'{other}Price'), entry.get('updatedAt')
 
 
+def spread_ladder(game, side, book, ctx, now, alternates=True):
+    """(rungs, read at) for one team at one book: [(line, odds, other side's odds)], main line included, easiest first.
+
+    Football captures carry both books' alternate spreads; scripts/nba_alt_shop.py --spreads reads the NBA ones.
+    """
+    import nba_alt_spreads
+    if game.get('league') == 'NBA':
+        stored = getattr(ctx, 'nba_alt_spreads', None)
+        if stored is None:
+            stored = ctx.nba_alt_spreads = nba_alt_spreads.latest(now=now)
+        seen, row = stored.get((str(game['id']).removeprefix('NBA-'), book), (None, {}))
+        spread = row.get('spread') or {}
+    else:
+        record = ctx.prop_odds.get(game['id']) or {}
+        markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
+        spread, seen = markets.get('spread') or {}, record.get('retrievedAt')
+        if markets.get('schemaVersion') != 1:
+            spread = {}
+    if not spread:
+        return [], None
+    return nba_alt_spreads.rungs(spread if alternates else dict(spread, alternates=[]), side), seen
+
+
+def alternate_offer(index, game, side, line, book, main, ctx, now):
+    """An alternate spread at the book's own stored price: ((line, odds, other, read at), None) or (None, reason)."""
+    rungs, seen = spread_ladder(game, side, book, ctx, now)
+    usable = [rung for rung in rungs if rung[0] % 1 == .5]
+    found = next((rung for rung in usable if rung[0] == line), None)
+    if not found:
+        offered = ', '.join(f'{at:+g} {int(odds):+d}' for at, odds, _ in usable if -600 <= odds <= 150)
+        how = ('run scripts/nba_alt_shop.py --spreads for this game' if game.get('league') == 'NBA'
+               else 'the football captures read them')
+        return None, (f"Leg {index}: no stored {book} spread at {line:+g} (main {main[0]:+g}; "
+                      + (f'alternates {offered})' if offered else f'no alternates stored yet, {how})'))
+    # More points must cost more and fewer points less than the main line does right now; otherwise one of them is old.
+    easier, now_price = line > main[0], pricing.break_even(main[1])
+    if line != main[0] and (pricing.break_even(found[1]) > now_price) != easier:
+        return None, (f"Leg {index}: {line:+g} at {int(found[1]):+d} does not fit the current main spread {main[0]:+g} at "
+                      f"{int(main[1]):+d}; read the alternates again")
+    return (*found, seen), None
+
+
 def price_game_leg(index, leg, book, game, ctx, now):
-    """A team's moneyline or spread at that book's stored main line (owner, Dec 2)."""
+    """A team's moneyline, main spread or alternate spread at that book's stored price (owner, Dec 2)."""
     market, side = leg['market'], team_side(game, leg)
     if book not in BOOKS:
         return None, 'Tickets use DraftKings or FanDuel'
@@ -293,18 +341,17 @@ def price_game_leg(index, leg, book, game, ctx, now):
     offer = game_line_offer(game, market, side, book, ctx, now)
     if not offer or any(type(price) not in (int, float) or abs(price) < 100 for price in offer[1:3]):
         return None, f'Leg {index}: no stored {book} {market} for that game'
+    held = game_offer_hold(index, market, offer, book, game, now)
+    if held:
+        return None, held
+    alternate = False
+    if market == 'spread' and leg.get('line') is not None and float(leg['line']) != offer[0]:
+        offer, held = alternate_offer(index, game, side, float(leg['line']), book, offer, ctx, now)
+        held = held or game_offer_hold(index, 'alternate spread', offer, book, game, now)
+        if held:
+            return None, held
+        alternate = True
     line, odds, other, seen = offer
-    try:
-        age = now - gates.when(seen)
-    except (TypeError, ValueError):
-        age = None
-    limit = timedelta(hours=4) if game.get('league') == 'NBA' else CAPTURE_AGE
-    if age is None or not timedelta(minutes=-1) <= age <= limit:
-        return None, f'Leg {index}: the stored {book} {market} needs renewal (read {seen or "never"})'
-    if not .99 <= pricing.break_even(odds) + pricing.break_even(other) <= 1.15:
-        return None, f'Leg {index}: the stored {book} {market} pair does not add up'
-    if market == 'spread' and leg.get('line') is not None and float(leg['line']) != line:
-        return None, f"Leg {index}: {book}'s spread is {line:+g} now, not {float(leg['line']):+g}; re-rank"
     if market == 'spread' and game.get('league') != 'NBA' and line != int(line) + (0.5 if line > 0 else -0.5):
         return None, f'Leg {index}: use a half-point spread so the leg cannot push (it is {line:+g})'
     name = team_name(game, side)
@@ -313,7 +360,22 @@ def price_game_leg(index, leg, book, game, ctx, now):
             'gameId': game['id'], 'team': str((game.get(side) or {}).get('id') or ''), 'marketType': market,
             'market': market, 'direction': side, 'line': line, 'odds': int(odds), 'book': book,
             'kickoff': game['kickoff'], 'observedAt': gates.stamp(gates.when(seen)), 'marketWindow': 'Full game',
-            'period': 'full_game', 'alternate': False}, None
+            'period': 'full_game', 'alternate': alternate}, None
+
+
+def game_offer_hold(index, market, offer, book, game, now):
+    """Why a stored team price cannot be used: too old, or its two sides do not add up."""
+    line, odds, other, seen = offer
+    try:
+        age = now - gates.when(seen)
+    except (TypeError, ValueError):
+        age = None
+    limit = timedelta(hours=4) if game.get('league') == 'NBA' else CAPTURE_AGE
+    if age is None or not timedelta(minutes=-1) <= age <= limit:
+        return f'Leg {index}: the stored {book} {market} needs renewal (read {seen or "never"})'
+    if not .99 <= pricing.break_even(odds) + pricing.break_even(other) <= 1.15:
+        return f'Leg {index}: the stored {book} {market} pair does not add up'
+    return None
 
 
 def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE):

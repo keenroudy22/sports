@@ -12,11 +12,13 @@ Usage (through the standard wrapper, from the production checkout):
     scripts/nba_alt_shop.py --players "Kris Murray,Jalen Brunson"
     scripts/nba_alt_shop.py --events 401910071 --stats pts,reb       # fewer markets, more games per read
     scripts/nba_alt_shop.py --events 401910071 --book draftkings     # a game the captures have not reached
+    scripts/nba_alt_shop.py --events 401910071 --spreads             # alternate spreads, both books (Dec 2)
 """
 import argparse
 import json
 from datetime import datetime, timezone
 
+import nba_alt_spreads
 import nba_capture
 import nba_player_props
 
@@ -39,6 +41,7 @@ def main(argv=None):
     parser.add_argument('--players', default='', help='player names or ESPN athlete ids, comma-separated')
     parser.add_argument('--book', choices=sorted(nba_player_props.BOOKS), default='fanduel')
     parser.add_argument('--stats', default=','.join(nba_player_props.ALT_STATS))
+    parser.add_argument('--spreads', action='store_true', help="the games' alternate spreads at both books, not player rungs")
     args = parser.parse_args(argv)
     events = [e.strip() for e in args.events.split(',') if e.strip()]
     players = [p.strip() for p in args.players.split(',') if p.strip()]
@@ -56,9 +59,14 @@ def main(argv=None):
         return 1
     with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):
         run.sync()
-        result = nba_player_props.shop(events, book=args.book, stats=stats)
-        if result.get('alternatesCaptured'):
-            result['commit'] = run.commit_log(datetime.now(timezone.utc), paths=('data/nba-capture/alt-quotes/',))
+        if args.spreads:
+            result = nba_alt_spreads.shop(events)
+            if result.get('captured'):
+                result['commit'] = run.commit_log(datetime.now(timezone.utc), paths=('data/nba-capture/alt-spreads/',))
+        else:
+            result = nba_player_props.shop(events, book=args.book, stats=stats)
+            if result.get('alternatesCaptured'):
+                result['commit'] = run.commit_log(datetime.now(timezone.utc), paths=('data/nba-capture/alt-quotes/',))
     if unknown:
         result['unknownPlayers'] = unknown
     print(json.dumps(dict({'state': 'read'}, **result)))

@@ -1,12 +1,16 @@
 """Sides and moneylines on tickets, mixed with player props (owner, Dec 2)."""
+import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import boxscores
 import gates
+import nba_alt_spreads as alt
 import nba_fun_record
 import parlay_caption
 import slip_links
@@ -36,7 +40,7 @@ class NBATeamLegs(unittest.TestCase):
                       currentRole={'games': 6, 'medianMinutes': 34}, hold=None)]
         self.ctx = SimpleNamespace(now=NOW, games=self.games, names={}, prop_odds={}, nba_rows=props, nba_game_lines={
             ('401910001', 'DraftKings'): (gates.when(row['retrievedAt']), row),
-            ('401910002', 'DraftKings'): (gates.when(row['retrievedAt']), second)})
+            ('401910002', 'DraftKings'): (gates.when(row['retrievedAt']), second)}, nba_alt_spreads={})
         self.legs = [{'gameId': 'NBA-401910001', 'team': 'LAL', 'market': 'moneyline', 'reason': REASON},
                      {'gameId': 'NBA-401910002', 'team': 'Lakers', 'market': 'spread', 'reason': REASON},
                      {'gameId': 'NBA-401910003', 'athleteId': '9', 'market': 'ast', 'direction': 'over', 'reason': REASON}]
@@ -56,12 +60,54 @@ class NBATeamLegs(unittest.TestCase):
 
     def test_a_wrong_team_old_price_or_moved_spread_is_refused(self):
         self.assertIn('one of the two teams', self.price(dict(self.legs[0], team='BOS'))[1])
-        self.assertIn('-8.5 now, not -7.5', self.price(dict(self.legs[1], line=-7.5))[1])
+        self.assertIn('no alternates stored yet, run scripts/nba_alt_shop.py --spreads',
+                      self.price(dict(self.legs[1], line=-7.5))[1])
         self.assertIn('specific reason', self.price(dict(self.legs[0], reason='Good team'))[1])
         self.assertIn('no stored FanDuel moneyline', t.price_legs(self.legs[:1], 'FanDuel', self.ctx, NOW)[1])
         seen, row = self.ctx.nba_game_lines[('401910001', 'DraftKings')]
         self.ctx.nba_game_lines[('401910001', 'DraftKings')] = (NOW - timedelta(hours=5), row)
         self.assertIn('needs renewal', self.price(self.legs[0])[1])
+
+    def ladder(self, minutes=20, book='DraftKings'):
+        seen = stamp(NOW - timedelta(minutes=minutes))
+        spread = {'home': 8.5, 'homePrice': -113, 'awayPrice': -107, 'observedAt': seen, 'alternates': [
+            {'home': 5.5, 'homePrice': 145, 'awayPrice': -190, 'observedAt': seen},
+            {'home': 6.0, 'homePrice': 138, 'awayPrice': -180, 'observedAt': seen},
+            {'home': 3.5, 'homePrice': 210, 'awayPrice': -277, 'observedAt': seen},
+            {'home': 11.5, 'homePrice': -168, 'awayPrice': 130, 'observedAt': seen}]}
+        self.ctx.nba_alt_spreads[('401910002', book)] = (gates.when(seen), {'eventId': '401910002', 'book': book,
+                                                                           'spread': spread})
+
+    def test_an_alternate_spread_uses_the_books_own_stored_price(self):
+        self.ladder()
+        legs, held = self.price(dict(self.legs[1], line=-3.5))
+        self.assertIsNone(held)
+        self.assertEqual((legs[0]['title'], legs[0]['odds'], legs[0]['line'], legs[0]['alternate']),
+                         ('Lakers -3.5', -277, -3.5, True))
+        self.assertEqual(t.price_legs([dict(legs[0], odds=None)], 'DraftKings', self.ctx, NOW), (legs, None))
+        self.assertEqual(self.price(dict(self.legs[1], team='Pelicans', line=11.5))[0][0]['odds'], -168)
+        self.assertFalse(self.price(dict(self.legs[1], line=-8.5))[0][0]['alternate'], 'the main number is not an alternate')
+        wanted = slip_links.wanted({'league': 'NBA', 'book': 'DraftKings', 'legs': legs})
+        self.assertEqual((wanted[0]['line'], wanted[0]['alternate']), (-3.5, True))
+
+    def test_an_alternate_that_is_missing_whole_old_or_off_the_main_line_is_refused(self):
+        self.ladder()
+        self.assertIn('-3.5 -277, -5.5 -190', self.price(dict(self.legs[1], line=-4.5))[1], 'the desk sees what is offered')
+        self.assertIn('no stored DraftKings spread at -6', self.price(dict(self.legs[1], line=-6))[1])
+        seen, row = self.ctx.nba_game_lines[('401910002', 'DraftKings')]
+        moved = {'away': {'spreadLine': -2.5, 'spreadPrice': -110}, 'home': {'spreadLine': 2.5, 'spreadPrice': -110}}
+        self.ctx.nba_game_lines[('401910002', 'DraftKings')] = (seen, dict(row, current=moved))
+        self.assertIn('read the alternates again', self.price(dict(self.legs[1], line=-3.5))[1])
+        self.ctx.nba_game_lines[('401910002', 'DraftKings')] = (seen, row)
+        self.ladder(minutes=300)
+        self.assertIn('alternate spread needs renewal', self.price(dict(self.legs[1], line=-3.5))[1])
+
+    def test_fanduel_is_priced_from_its_own_read(self):
+        self.ladder(book='FanDuel')
+        price = lambda **leg: t.price_legs([dict(self.legs[1], **leg)], 'FanDuel', self.ctx, NOW)
+        self.assertEqual(price()[0][0]['title'], 'Lakers -8.5')
+        self.assertEqual(price(line=-5.5)[0][0]['odds'], -190)
+        self.assertIn('no stored FanDuel spread', price(gameId='NBA-401910001')[1])
 
     def test_one_game_line_goes_in_one_place_a_day(self):
         legs, _ = self.price()
@@ -159,6 +205,16 @@ class FootballTeamLegs(unittest.TestCase):
         self.assertEqual((legs[0]['title'], legs[0]['odds']), ('Rams moneyline', -140))
         self.assertIn('no stored FanDuel moneyline', self.price('FanDuel', market='moneyline')[1])
 
+    def test_an_alternate_football_spread_comes_from_the_same_capture(self):
+        seen = stamp(NOW - timedelta(minutes=30))
+        self.ctx.prop_odds['NFL-1'] = {'retrievedAt': seen, 'books': {'fanduel': {'gameMarkets': {'schemaVersion': 1, 'spread': {
+            'home': -2.5, 'homePrice': -112, 'awayPrice': -108, 'observedAt': seen, 'alternates': [
+                {'home': -7.5, 'homePrice': 200, 'awayPrice': -255, 'observedAt': seen}]}}}}}
+        legs, held = self.price('FanDuel', market='spread', line=7.5)
+        self.assertIsNone(held)
+        self.assertEqual((legs[0]['title'], legs[0]['odds'], legs[0]['alternate']), ('Cowboys +7.5', -255, True))
+        self.assertIn('main +2.5; alternates +7.5 -255', self.price('FanDuel', market='spread', line=9.5)[1])
+
     def test_a_whole_number_football_spread_could_push(self):
         self.ctx.odds['NFL-1']['books']['fanduel']['spread']['home'] = -3
         self.assertIn('half-point', self.price('FanDuel', market='spread')[1])
@@ -169,6 +225,73 @@ class FootballTeamLegs(unittest.TestCase):
         game = {'home': {'short': 'Rams', 'score': 24}, 'away': {'short': 'Cowboys', 'score': 22}}
         self.assertEqual(run.grade_game_pick(run.leg_pick(leg), game)[0], 'win')
         self.assertEqual(run.grade_game_pick(run.leg_pick(self.price('DraftKings', market='moneyline')[0][0]), game)[0], 'loss')
+
+
+class ReadingAlternateSpreads(unittest.TestCase):
+    """scripts/nba_alt_shop.py --spreads, against rows shaped like the feed's on Dec 2."""
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.root, self.calls = Path(self.folder.name), []
+        self.kick = stamp(NOW + timedelta(hours=4))
+        game = lambda event, home, away: {
+            'providerId': event, 'id': f'NBA-{event}', 'kickoff': self.kick, 'status': 'scheduled', 'season': 2027,
+            'seasonType': 'regular-season', 'teams': {'home': home, 'away': away}}
+        team = lambda name, short, number: {'id': number, 'name': name, 'shortName': short, 'abbreviation': short[:3].upper()}
+        (self.root / 'slate.json').write_text(json.dumps({'games': [
+            game('1', team('Oklahoma City Thunder', 'Thunder', '25'), team('Brooklyn Nets', 'Nets', '17')),
+            game('2', team('Charlotte Hornets', 'Hornets', '30'), team('LA Clippers', 'Clippers', '12'))]}))
+        (self.root / 'alt-coverage.json').write_text(json.dumps({'events': {'1': {'sharpEventId': 'okc'}, '2': {'sharpEventId': 'cha'}}}))
+
+    def rows(self, book, home, away, names, rungs, main, event):
+        out = []
+        for line, home_price, away_price in rungs:
+            for side, price, number in (('home', home_price, line), ('away', away_price, -line)):
+                out.append({'league': 'nba', 'sportsbook': book, 'event_id': event, 'market_type': 'point_spread',
+                            'home_team': home, 'away_team': away, 'selection': names[side == 'away'], 'selection_type': side,
+                            'odds_american': price, 'line': number, 'event_start_time': self.kick, 'is_live': False,
+                            'is_active': True, 'is_main_line': line == main, 'timestamp': stamp(NOW - timedelta(minutes=1))})
+        return out
+
+    def test_both_books_are_stored_from_one_read_and_price_a_leg(self):
+        okc = [(-12.5, -110, -110), (-9.5, -160, 125), (-5.5, -277, 210), (-4.5, -240, 190)]    # the last one is out of order
+        rows = (self.rows('draftkings', 'Oklahoma City Thunder', 'Brooklyn Nets', ('OKC Thunder', 'BKN Nets'), okc, -12.5, 'okc')
+                + self.rows('fanduel', 'Oklahoma City Thunder', 'Brooklyn Nets', ('Oklahoma City Thunder', 'Brooklyn Nets'),
+                            okc[:3], -12.5, 'okc')
+                + self.rows('draftkings', 'Charlotte Hornets', 'Los Angeles Clippers', ('CHA Hornets', 'LA Clippers'),
+                            [(3.5, -110, -110), (7.5, -210, 160)], 3.5, 'cha'))
+
+        def fetch(path, key, **params):
+            self.calls.append(params)
+            return {'data': rows, 'pagination': {}}
+        result = alt.shop(['NBA-1', '2', '9'], NOW, self.root, fetch, lambda seconds: None, 'k')
+        self.assertEqual((result['requests'], result['captured'], result['unread']), (1, 3, []))
+        self.assertEqual(result['held'], {'9': 'not an upcoming NBA game on the stored slate'})
+        self.assertEqual((self.calls[0]['event_id'], self.calls[0]['sportsbook']), ('okc,cha', 'draftkings,fanduel'))
+        self.assertEqual(result['spreads']['1 DraftKings']['home'], '-5.5 -277, -9.5 -160, -12.5 -110')
+        stored = alt.latest(self.root, NOW)
+        self.assertEqual(set(stored), {('1', 'DraftKings'), ('1', 'FanDuel'), ('2', 'DraftKings')})
+        self.assertEqual(boxscores.verify(self.root / alt.FOLDER), [])
+        slate = json.loads((self.root / 'slate.json').read_text())['games'][0]
+        ctx = SimpleNamespace(now=NOW, games={'NBA-1': dict(slate, league='NBA', **slate['teams'])}, nba_game_lines={},
+                              nba_alt_spreads=stored)
+        leg = {'gameId': 'NBA-1', 'team': 'OKC', 'direction': 'home', 'market': 'spread', 'line': -5.5, 'reason': REASON}
+        self.assertEqual([t.price_legs([leg], book, ctx, NOW)[0][0]['title'] for book in t.BOOKS], ['Thunder -5.5'] * 2)
+
+    def test_a_read_cut_short_drops_the_half_read_book(self):
+        first = self.rows('draftkings', 'Oklahoma City Thunder', 'Brooklyn Nets', ('OKC Thunder', 'BKN Nets'),
+                          [(-12.5, -110, -110), (-5.5, -277, 210)], -12.5, 'okc')
+        second = self.rows('fanduel', 'Oklahoma City Thunder', 'Brooklyn Nets', ('Oklahoma City Thunder', 'Brooklyn Nets'),
+                           [(-12.5, -110, -110), (-5.5, -277, 210)], -12.5, 'okc')
+
+        def fetch(path, key, **params):
+            self.calls.append(params)
+            return {'data': first + second, 'pagination': {'has_more': True, 'next_cursor': str(len(self.calls))}}
+        result = alt.shop(['1'], NOW, self.root, fetch, lambda seconds: None, 'k')
+        self.assertEqual(result['requests'], alt.READS)
+        self.assertEqual(list(result['spreads']), ['1 DraftKings'])
+        self.assertEqual(alt.shop(['1'], NOW, self.root, fetch, lambda seconds: None, '')['requests'], 0)
 
 
 if __name__ == '__main__':
