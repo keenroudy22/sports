@@ -1,7 +1,7 @@
 """Map immutable published plays into the reviewed Kitchen Ticket artwork."""
 import base64
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -359,7 +359,7 @@ def final_detail(pick):
     return base
 
 
-def final_data(rows, day):
+def final_data(rows, day, running=None):
     """One settled day, best bets only; fun tickets and Climb are tracked apart."""
     import receipts
     straight = [pick for pick in rows if pick_card.play_kind(pick) not in ('parlay', 'ladder')]
@@ -368,7 +368,13 @@ def final_data(rows, day):
     wins = sum(pick['result'] == 'win' for pick in straight)
     losses = sum(pick['result'] == 'loss' for pick in straight)
     result_names = {'win': 'hit', 'loss': 'miss', 'push': 'push', 'void': 'void'}
-    net = sum(x_post.units_for(pick) or 0 for pick in straight)
+    try:
+        when = date.fromisoformat(str(day))
+    except ValueError:
+        when = None
+    dated = when is not None and when >= receipts.DATED_RECAP_FROM
+    # The caption rounds through summarize; the card must show the same net.
+    net = x_post.summarize(straight)['units'] if dated else sum(x_post.units_for(pick) or 0 for pick in straight)
     body = [{'result': result_names[pick['result']], 'title': re.sub(r'\s+', ' ', receipts.label(pick)).strip(),
              'detail': ((f"{pick['odds']:+g} {x_post.public_book(pick['book'])} · {pick['riskUnits']:g}u · "
                          if pick.get('combinedOriginalTerms') else '') + final_detail(pick)), 'unit_text':
@@ -377,25 +383,26 @@ def final_data(rows, day):
             for pick in straight]
     return {'headline': f'{wins}-{losses}', 'day': day, 'rows': body, 'net_units': net,
             'combined': any(pick.get('combinedOriginalTerms') for pick in straight),
-            'row_label': 'BEST BETS' if all(record_scope.is_headline(pick) for pick in straight) else 'PLAYS'}
+            'row_label': 'BEST BETS' if all(record_scope.is_headline(pick) for pick in straight) else 'PLAYS',
+            **({'when': f'{when:%a, %b %-d}'.upper(), 'running': running} if dated else {})}
 
 
-def final_svg(rows, day):
-    card = ticket_cards.final_card(final_data(rows, day))
+def final_svg(rows, day, running=None):
+    card = ticket_cards.final_card(final_data(rows, day, running))
     problems = ticket_kit.qa(card, 'final')
     if problems:
         raise ValueError('; '.join(problems))
     return card.svg()
 
 
-def daily_result_svg(rows, day):
+def daily_result_svg(rows, day, running=None):
     """Keep every new unit-backed fun result on mixed and fun-only daily cards."""
     import receipts
     complete = str(day) >= receipts.COMPLETE_CARD_FROM.isoformat()
     shown = rows if complete else [row for row in rows if not receipts.quiet_parlay_result(row)]
     if len(shown) == len(rows) and not any(row.get('settlementBasis') == 'published-unit-stake-v1' or row.get('family') == 'NBA-alts'
                                          or (complete and pick_card.play_kind(row) in ('ladder', 'parlay')) for row in rows):
-        return final_svg(rows, day)
+        return final_svg(rows, day, running)
     if not rows or any(row.get('result') not in receipts.MARKS for row in rows):
         raise ValueError('Complete graded daily card required')
     from result_display import DAILY_RECAP_ONLY_FROM

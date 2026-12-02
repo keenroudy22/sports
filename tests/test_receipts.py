@@ -488,6 +488,56 @@ class CashedTests(unittest.TestCase):
         self.assertNotIn('Full straight breakdown',text)
         self.assertLessEqual(receipts.x_post.tweet_length(text+'\n\n21+ only'),280)
 
+    def test_recaps_are_dated_and_carry_the_running_record_win_or_lose(self):
+        # Owner, Dec 2: put dates on recaps and show how the straights are doing.
+        import ticket_card
+        def world(results_by_day):
+            first, latest, games = {}, {}, {}
+            for day, results in results_by_day.items():
+                games[day] = dict(GAMES['sun'], id=day, kickoff=f'{day}T18:00Z')
+                for i, result in enumerate(results):
+                    row = pick(f'{day}-{i}', day, title=f'Player {i} over 59.5 rush yds', marketType='player', athleteId=str(i),
+                               market='rushYds', posted=True, odds=100, riskUnits=1, publishedAt=f'{day}T15:00Z')
+                    first[row['id']], latest[row['id']] = row, {'result': result}
+            return first, latest, games
+        def recap(day, first, latest, games):
+            with patch.object(receipts, 'nba_daily_rows', return_value=[]), \
+                    patch.object(receipts, 'cbb_daily_rows', return_value=[]):
+                return receipts.day_receipt(day, first, latest, games, set(first),
+                                            datetime(2026, 12, 4, 11, tzinfo=timezone.utc), {'posts': []})
+        # Nov 28 is before the running record starts; Dec 3 is after the recap's own day.
+        plays = world({'2026-11-28': ['loss'] * 3, '2026-11-29': ['win', 'win', 'loss'], '2026-12-02': ['win', 'win', 'loss'],
+                       '2026-12-03': ['loss']})
+        up = recap(datetime(2026, 12, 2).date(), *plays)
+        self.assertTrue(up['text'].startswith('Wed Dec 2 recap 🍳 2-1 on straights (+1.00u)\n'))
+        self.assertTrue(up['text'].endswith('\n\nSince Nov 29: 4-2 (+2.00u)'))
+        self.assertEqual(up['running'], {'since': 'Nov 29', 'record': '4-2', 'units': 2.0})
+        self.assertLessEqual(receipts.x_post.tweet_length(up['text'] + '\n\n21+ only'), 280)
+        rows = [dict(plays[0][key], **plays[1][key]) for key in up['pickIds']]
+        svg = ticket_card.daily_result_svg(rows, '2026-12-02', up['running'])
+        for words in ('WED, DEC 2', 'SINCE NOV 29', '4-2', '+2.00u', 'NET +1.00u'):
+            self.assertIn(words, svg)
+        # A losing stretch prints the same way.
+        down = recap(datetime(2026, 12, 2).date(), *world({'2026-11-29': ['loss', 'loss'], '2026-12-02': ['loss']}))
+        self.assertIn('Since Nov 29: 0-3 (-3.00u)', down['text'])
+        # Recaps already posted keep their words and art.
+        old = recap(datetime(2026, 11, 29).date(), *plays)
+        self.assertTrue(old['text'].startswith('Sunday recap 🍳 2-1 on straights\n'))
+        self.assertNotIn('running', old)
+        self.assertNotIn('SINCE', ticket_card.daily_result_svg(rows, '2026-11-29', old.get('running')))
+
+    def test_running_record_reads_basketball_across_its_days(self):
+        play = {'id': 'NBA-reviewed-1', 'marketType': 'player', 'kickoff': '2026-12-01T01:00:00Z',
+                'publishedAt': '2026-11-30T15:00:00Z', 'result': 'win', 'settledAt': '2026-12-01T05:00:00Z', 'stat': 'pts',
+                'player': 'A B', 'direction': 'over', 'line': 9.5, 'odds': 100, 'riskUnits': 1}
+        log = {'posts': [{'id': play['id'], 'kind': 'buffer:nba-trial', 'nbaPick': True, 'sentAt': '2026-11-30T16:00:00Z'}]}
+        now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
+        nov29, nov30, dec2 = (datetime(2026, m, d).date() for m, d in ((11, 29), (11, 30), (12, 2)))
+        with patch('nba_trial_runtime.public_rows', return_value=[play]):
+            self.assertEqual(len(receipts.nba_daily_rows(nov30, now, log)), 1)
+            self.assertEqual(receipts.nba_daily_rows(dec2, now, log), [])
+            self.assertEqual(len(receipts.nba_daily_rows(dec2, now, log, start=nov29)), 1)
+
     def test_a_win_that_went_out_is_cashed_with_its_post_quoted(self):
         first, latest, log = self.world()
         posts = {p['key']: p for p in receipts.cashed(first, latest, GAMES, log, self.SUNDAY_EVENING)}

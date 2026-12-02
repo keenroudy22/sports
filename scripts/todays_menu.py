@@ -79,7 +79,15 @@ def yesterday(first, latest, games, log_book, now):
     return summary, links.get(best['id']) if best else None
 
 
-def text(day, today, summary, link):
+def running(first, latest, games, log_book, now):
+    """The dated running record through yesterday, exactly as yesterday's recap printed it."""
+    import receipts
+    released = receipts.released_first(first, log_book, games)
+    return receipts.running_record(eastern_date(now) - timedelta(days=1), released, latest, games,
+                                   receipts.counted(released, latest), now, log_book)
+
+
+def text(day, today, summary, link, running=None):
     import receipts
     lines = [f"🍳 Today's Menu · {day:%a %b} {day.day}", '']
     if summary:
@@ -87,6 +95,8 @@ def text(day, today, summary, link):
         mark = ' SWEEP 🔥' if summary['win'] >= 2 and not summary['loss'] and not summary['push'] else (
             ' ✅' if summary['units'] > 0 else '')
         lines.append(f"Yesterday: {record} on straights ({summary['units']:+.2f}u){mark}")
+    if running:
+        lines.append(receipts.running_line(running))
     lines.append(f"On the stove: {slate_line(today, day)}")
     lines += ['', 'Plays drop before every game. Turn on notifications 🔔']
     if link:
@@ -116,5 +126,6 @@ def post(first, latest, games, log_book, now, nba_games=None):
     if stale <= now:
         return None
     summary, link = yesterday(first, latest, games, log_book, now)
-    return {'key': key, 'kind': 'menu', 'card': None, 'text': text(day, today, summary, link),
+    return {'key': key, 'kind': 'menu', 'card': None,
+            'text': text(day, today, summary, link, running(first, latest, games, log_book, now)),
             'due': at(day, DUE), 'stale': stale, 'title': "Today's Menu", 'label': 'MENU'}

@@ -377,7 +377,8 @@ def unit_fun_rows(as_of, day=None, log_book=None, root=None):
     return out
 
 
-def nba_daily_rows(day, as_of, log_book):
+def nba_daily_rows(day, as_of, log_book, start=None):
+    """Delivered NBA straights on ``day``, or from ``start`` through ``day``."""
     if day < date(2026, 11, 10) or as_of is None:
         return []
     import nba_trial_runtime
@@ -396,7 +397,7 @@ def nba_daily_rows(day, as_of, log_book):
     published = []
     for play in nba_trial_runtime.public_rows():
         if (play['id'] not in delivered or play.get('marketType') != 'player'
-                or eastern_date(gates.when(play['kickoff'])) != day
+                or not (start or day) <= eastern_date(gates.when(play['kickoff'])) <= day
                 or gates.when(play['publishedAt']) > as_of):
             continue
         # Keep the actual grade separate from the immutable offered terms.
@@ -409,7 +410,7 @@ def nba_daily_rows(day, as_of, log_book):
     return published
 
 
-def cbb_daily_rows(day, as_of, log_book):
+def cbb_daily_rows(day, as_of, log_book, start=None):
     """Carry released CBB originals and their grades into the full daily card."""
     if day < date(2026, 11, 17) or as_of is None:
         return []
@@ -426,7 +427,8 @@ def cbb_daily_rows(day, as_of, log_book):
             delivered.add(entry['id'])
     published = []
     for play in cbb_picks.public_rows():
-        if (play['id'] not in delivered or eastern_date(gates.when(play['kickoff'])) != day
+        if (play['id'] not in delivered
+                or not (start or day) <= eastern_date(gates.when(play['kickoff'])) <= day
                 or gates.when(play['publishedAt']) > as_of):
             continue
         teams = play['game']['teams']
@@ -492,6 +494,31 @@ def daily_climb_row(row, include_units=True):
     return dict(row, units=net / OWNER_UNIT, dailyActual=detail)
 
 
+# Owner, Dec 2: date the recaps and let people see how the card is doing. The running record starts where the
+# site's "since" view starts and prints on every recap, winning or losing; it never replaces the season record.
+DATED_RECAP_FROM = date(2026, 12, 2)
+RUNNING_FROM = date(2026, 11, 29)
+
+
+def running_record(through, first, latest, games, ids, as_of, log_book):
+    """Graded straights from RUNNING_FROM through ``through``, from the same rows each daily recap counts."""
+    if as_of is None or through < DATED_RECAP_FROM:
+        return None
+    rows = plays_between(first, latest, games, ids, RUNNING_FROM, through)
+    rows += nba_daily_rows(through, as_of, log_book or {}, start=RUNNING_FROM)
+    rows += cbb_daily_rows(through, as_of, log_book or {}, start=RUNNING_FROM)
+    rows = [row for row in daily_scope(through, rows) if row.get('result') in MARKS]
+    if not rows:
+        return None
+    summary = x_post.summarize(rows)
+    return {'since': f'{RUNNING_FROM:%b} {RUNNING_FROM.day}', 'record': record_text(summary),
+            'units': summary['units']}
+
+
+def running_line(running):
+    return f"Since {running['since']}: {running['record']} ({running['units']:+.2f}u)"
+
+
 def day_receipt(day, first, latest, games, ids, as_of=None, log_book=None):
     basketball = nba_daily_rows(day, as_of, log_book or {}) + cbb_daily_rows(day, as_of, log_book or {})
     fun_rows = (unit_fun_rows(as_of, day=day, log_book=log_book or {})
@@ -512,7 +539,7 @@ def day_receipt(day, first, latest, games, ids, as_of=None, log_book=None):
     late = as_of is not None and as_of > due + timedelta(minutes=30)
     opener = f"Late, but here's {name}.\n\n" if late else ''
     head = f"{opener}{name}: {headline(rows)}."
-    tail = leagues(rows)
+    tail, running = leagues(rows), None
     straight = [r for r in rows if pick_card.play_kind(r) not in ('parlay', 'ladder') and record_scope.is_headline(r)]
     fun = [r for r in rows if pick_card.play_kind(r) == 'parlay']
     climb = [r for r in rows if pick_card.play_kind(r) == 'ladder']
@@ -530,6 +557,11 @@ def day_receipt(day, first, latest, games, ids, as_of=None, log_book=None):
             summary = x_post.summarize(straight)
             head = f"{name} recap 🍳 {record_text(summary)} on straights" + (' SWEEP 🔥' if sweep else '')
             parts = [f"Straights {summary['units']:+.2f}u"]
+            if day >= DATED_RECAP_FROM:
+                head = (f"{day:%a %b} {day.day} recap 🍳 {record_text(summary)} on straights "
+                        f"({summary['units']:+.2f}u)" + (' SWEEP 🔥' if sweep else ''))
+                running = running_record(day, first, latest, games, ids, as_of, log_book)
+                parts = [running_line(running)] if running else []
         elif recap_only:
             head = f"{name} recap 🍳 {record_text(x_post.summarize(straight))} on straights"
             net = x_post.summarize(straight + fun)['units']
@@ -563,6 +595,7 @@ def day_receipt(day, first, latest, games, ids, as_of=None, log_book=None):
     return {'key': f'receipt:day:{day.isoformat()}', 'card': card, 'kind': 'receipt',
             'title': headline(rows), 'label': 'FINAL',
             'when': f'{day:%A, %b %-d}',
+            **({'running': running} if running else {}),
             # Retained art keeps the record followers saw when the receipt became
             # due, even when its image is rebuilt several days later.
             'season': record_scope.text(season_as_of(first, latest, due)),

@@ -860,10 +860,23 @@ def final_card(p):
     footer = 146 if p.get('category_units') else 96
     card = kit.Card(perf + footer + 154)
     inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(760, 300))
-    chip, _ = kit.series_chip(card, COL_X, 204, 'FINAL')
+    chip, chip_width = kit.series_chip(card, COL_X, 204, 'FINAL')
     inner += chip
+    if p.get('when'):
+        inner += card.text(COL_X + chip_width + 20, 248, p['when'], 44, CHALK, tracking=1)
     head = p['headline'].upper()
-    size = fit(head, 140, PANEL_X2 - 24 - COL_X, floor=96)
+    running = p.get('running')
+    if running:
+        # Right half of the header: how the straights have gone since the date shown, win or lose.
+        left, right = 600, PANEL_X2 - 28
+        middle = (left + right) / 2
+        units = f"{running['units']:+.2f}u".replace('-', MINUS)
+        inner += f'<line x1="{left - 26}" y1="212" x2="{left - 26}" y2="{panel_bottom - 92}" stroke="{CHALK}" stroke-opacity=".28" stroke-width="3"/>'
+        inner += card.text(middle, 246, f"SINCE {running['since']}".upper(), 40, CHALK, anchor='middle', tracking=2)
+        record_size = fit(running['record'], 104, right - left, floor=64)
+        inner += card.text(middle, 340, running['record'], record_size, GREEN if running['units'] > 0 else CHALK, anchor='middle')
+        inner += card.text(middle, panel_bottom - 92, units, 44, CHALK, anchor='middle')
+    size = fit(head, 140, (560 if running else PANEL_X2 - 24) - COL_X, floor=96)
     inner += card.text(COL_X - 4, 268 + round(size * CAP) + 18, head, size, CHALK)
     wins = sum(r['result'] == 'hit' for r in p['rows'])
     misses = sum(r['result'] == 'miss' for r in p['rows'])

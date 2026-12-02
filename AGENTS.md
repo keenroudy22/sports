@@ -1,3 +1,11 @@
+# December 2 dated recaps and the running record
+
+Owner: "People need to see how we are doing" and "put dates on recaps". From the Dec 2 card, the morning recap opens with
+its date, record and units ("Wed Dec 2 recap 🍳 4-1 on straights (+3.38u)") and closes with the running record
+("Since Nov 29: 15-3 (+11.36u)"). The recap card prints both, and Today's Menu repeats the running line. It starts where
+the site's Since Nov 29 view starts and counts every released straight once (`receipts.running_record`). It prints every
+day, winning or losing: never hide it on a bad stretch or move its start date. Earlier recaps keep their words and art.
+
 # December 1 injury nights on the Games board: tested, reads stay on
 
 The owner asked us to make the NBA game number injury-aware "if we should". We replayed about 2,700 NBA games

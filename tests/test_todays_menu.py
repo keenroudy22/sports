@@ -42,6 +42,13 @@ class TodaysMenu(unittest.TestCase):
         self.assertIn('SWEEP 🔥', sweep)
         losing = menu.text(MONDAY, {'NBA': [NOW]}, dict(summary, win=1, loss=3, units=-2.1), None)
         self.assertIn('1-3 on straights (-2.10u)\n', losing)
+        # Owner, Dec 2: the menu repeats the recap's running record, up or down.
+        run = {'since': 'Nov 29', 'record': '15-3', 'units': 11.36}
+        dated = menu.text(MONDAY, {'NBA': [NOW]}, summary, None, run)
+        self.assertIn('(+2.40u) ✅\nSince Nov 29: 15-3 (+11.36u)\nOn the stove:', dated)
+        self.assertEqual(social_style.issues(dated) + x_post.x_style(dated), [])
+        self.assertIn('Since Nov 29: 9-12 (-4.10u)', menu.text(MONDAY, {'NBA': [NOW]}, summary, None,
+                                                                dict(run, record='9-12', units=-4.1)))
 
     def test_post_once_a_day_only_with_games_and_before_the_first_start(self):
         with mock.patch.object(menu, 'yesterday', return_value=(None, None)):

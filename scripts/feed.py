@@ -331,7 +331,7 @@ def render_cards(items, folder=CARDS, log=print, games=None, player_team=None, p
                     receipt = item['receipt']
                     # Weekly category summaries are not individual settled plays; retain their existing
                     # reviewed renderer until a category-specific Kitchen receipt has been reviewed.
-                    svg = (ticket_card.daily_result_svg(item['receiptPicks'], item['receiptDay'])
+                    svg = (ticket_card.daily_result_svg(item['receiptPicks'], item['receiptDay'], receipt.get('running'))
                            if ticket and item.get('receiptPicks') else
                            pick_card.receipt_svg(receipt))
                     pick_card.render(svg, path)
