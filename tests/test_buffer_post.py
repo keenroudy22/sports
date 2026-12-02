@@ -692,6 +692,9 @@ class ScheduleTests(unittest.TestCase):
         self.assertNotIn('@Playbook',entry['discord']['text'])
         self.assertEqual(entry['discord']['destination'],'plays')
         self.assertEqual(entry['discord']['readyAt'],bp.gates.stamp(due-bp.DISCORD_PLAY_LEAD))
+        # From Dec 2 the whole card reaches Discord at once; only X is spread out.
+        late=datetime(2026,12,3,17,20,tzinfo=timezone.utc)
+        self.assertEqual(bp.post_windows.nba_discord_ready(late,late+timedelta(minutes=85)),late)
         self.assertTrue(entry['discord']['image'].endswith('/nba-new.png'))
         self.assertFalse(bp.essential_kind('nba-trial',NOW))
 

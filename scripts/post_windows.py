@@ -10,6 +10,7 @@ SPACING = timedelta(minutes=20)
 SOON = timedelta(minutes=2)
 DISCORD_PLAY_LEAD = timedelta(minutes=15)
 SAME_CYCLE_FROM = datetime(2026, 11, 12, 18, 6, tzinfo=timezone.utc)
+DISCORD_AT_ONCE_FROM = datetime(2026, 12, 2, 20, tzinfo=timezone.utc)
 DISCORD_DELIVERY_CADENCE = timedelta(minutes=5)
 LATE_CARD_X_DELAY = timedelta(minutes=10)
 LATE_CARD_LEAD = timedelta(minutes=15)
@@ -22,6 +23,16 @@ def instant(value):
 
 def discord_play_lead(now):
     return timedelta(0) if instant(now) >= SAME_CYCLE_FROM else DISCORD_PLAY_LEAD
+
+
+def nba_discord_ready(now, due):
+    """When a new NBA play may reach Discord.
+
+    Members get the whole card as soon as it is chosen, then X spreads it out. Dec 2: three straights reached Discord
+    at 12:17 and the last two waited for their X slots, so one missed Discord when its price moved in between.
+    """
+    current = instant(now)
+    return current if current >= DISCORD_AT_ONCE_FROM else max(current, instant(due) - discord_play_lead(now))
 
 
 def international(league, kickoff):

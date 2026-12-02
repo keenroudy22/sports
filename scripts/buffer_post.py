@@ -1069,7 +1069,7 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
         if nba_regular:
             entry['nbaPick'] = True
             entry['discord'] = {'state':'pending','destination':'plays','text':without_playbook(text),
-                                'readyAt':gates.stamp(max(now,due-post_windows.discord_play_lead(now)))}
+                                'readyAt':gates.stamp(post_windows.nba_discord_ready(now,due))}
         if nba_regular and prior and nba_trial_runtime.retryable_cancelled(prior, now):
             entry['discord'] = dict(prior['discord'])
             entry['replacesBufferPostId'] = prior['bufferPostId']
