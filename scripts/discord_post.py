@@ -43,6 +43,11 @@ def research_webhook(env=None):
     return ((env if env is not None else os.environ).get('DISCORD_RESEARCH_WEBHOOK_URL') or '').strip()
 
 
+def recaps_webhook(env=None):
+    """Dedicated #recaps channel; blank until connected, and recaps then stay in Plays & Results."""
+    return ((env if env is not None else os.environ).get('DISCORD_RECAPS_WEBHOOK_URL') or '').strip()
+
+
 def community_type(guid, items=None):
     """Separate an exact registered ticket from an explicitly verified result.
 
@@ -314,7 +319,7 @@ def recoverable_complete_recap(entry):
 
 def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                 send=http_send, fetch=download_image, log=print,
-                hold_new_plays=None):
+                hold_new_plays=None, recaps_url=None):
     """Deliver each Discord payload once.
 
     Confirmed plays carry ``readyAt`` and go to Discord before X. House, news and engagement posts keep the old
@@ -323,6 +328,7 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
     url = url if url is not None else webhook()
     wins_url = wins_url if wins_url is not None else wins_webhook()
     research_url = research_url if research_url is not None else research_webhook()
+    recaps_url = recaps_url if recaps_url is not None else recaps_webhook()
     if not url and not wins_url and not research_url:
         return []
     import receipts
@@ -404,8 +410,10 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
             if not original or not cbb_picks.current_match(original, now):
                 mirror['lastHold'] = 'CBB exact quote or sourced review needs renewal'
                 continue
+        # The recap keeps its 'plays' destination: the results-first gate and older receipts read it.
+        recap_channel = bool(full_daily and recaps_url)
         target = (wins_url if destination == 'wins' else
-                  research_url if destination == 'research' else url)
+                  research_url if destination == 'research' else recaps_url if recap_channel else url)
         if not target:
             message = 'Discord destination is not configured'
             changed = mirror.get('error') != message
@@ -444,6 +452,8 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         mirror['attachmentState'] = ('attached' if mirror['attachmentReceipt'] else
                                      'missing' if mirror['messageId'] else 'unverified')
         mirror['beforeX'] = not bool(entry.get('sentAt'))
+        if recap_channel:
+            mirror['channel'] = 'recaps'
         mirror.pop('error', None)
         mirror.pop('lastAttemptAt', None)
         entry['discord'] = mirror
@@ -459,7 +469,8 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         if (entry.get('kind') not in ('buffer:play', 'buffer:community') and not recap_correction) \
                 or mirror.get('state') != 'sent':
             continue
-        target = wins_url if mirror.get('destination') == 'wins' else url
+        target = (wins_url if mirror.get('destination') == 'wins' else
+                  recaps_url if mirror.get('channel') == 'recaps' and recaps_url else url)
         if not target:
             continue
         try:

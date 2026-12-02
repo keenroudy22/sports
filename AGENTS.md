@@ -1,3 +1,10 @@
+# December 2 recaps in their own Discord channel
+
+Owner: "Whatever you think to be better." The complete morning recap goes to #recaps once `DISCORD_RECAPS_WEBHOOK_URL` is
+in the private env file, so a day's plays never bury it. Until then it stays in Plays & Results. Plays and their own
+settled results stay in Plays & Results. The saved destination is still `plays`, because the results-first gate and older
+receipts read it; `channel: recaps` on the receipt says where it went, and a correction follows the recap it corrects.
+
 # December 2 one player, one place covers Secret Santa
 
 Owner: "Im not doubling down." On December 2 the Daily Double took John Collins at 7 a.m. and Secret Santa took the same

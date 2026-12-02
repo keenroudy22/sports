@@ -78,6 +78,40 @@ class DiscordPostTests(unittest.TestCase):
             send.assert_called_once()
         self.assertEqual(recap['discord']['messageId'], '1573300000000000001')
 
+    def test_the_recap_uses_its_own_channel_once_it_is_connected(self):
+        now = datetime(2026, 12, 3, 12, tzinfo=timezone.utc)
+
+        def rows():
+            return [{'id': 'receipt:day:2026-12-02', 'kind': 'buffer:receipt', 'fullDailyRecap': True,
+                     'cardKey': 'receipt-day-2026-12-02-all-sports-complete',
+                     'discord': {'state': 'pending', 'destination': 'plays', 'readyAt': now.isoformat(),
+                                 'text': 'Wednesday results'}},
+                    {'id': 'a-play', 'kind': 'buffer:play',
+                     'discord': {'state': 'pending', 'readyAt': now.isoformat(), 'text': 'New play'}}]
+
+        for recaps, channel in (('recaps', 'recaps'), ('', None)):
+            recap, play = rows()
+            with patch.object(discord_post, 'send_message', return_value={'id': '1577700000000000000'}) as send:
+                for _ in range(2):
+                    discord_post.mirror_sent({'posts': [recap, play]}, now, url='plays', recaps_url=recaps,
+                                             log=lambda *_: None)
+                self.assertEqual([c.args[0] for c in send.call_args_list], [recaps or 'plays', 'plays'])
+            self.assertEqual(recap['discord']['destination'], 'plays')
+            self.assertEqual(recap['discord'].get('channel'), channel)
+            self.assertNotIn('channel', play['discord'])
+            recap['discord']['followup'] = {'state': 'pending', 'correction': True, 'text': 'Correction: 4-1.'}
+            with patch.object(discord_post, 'send_message', return_value={'id': '1577700000000000001'}) as send:
+                discord_post.mirror_sent({'posts': [recap]}, now, url='plays', recaps_url=recaps, log=lambda *_: None)
+                self.assertEqual(send.call_args.args[0], recaps or 'plays')
+
+    def test_a_correction_to_an_older_recap_stays_where_that_recap_is(self):
+        old = {'id': 'receipt:day:2026-12-01', 'kind': 'buffer:receipt', 'fullDailyRecap': True,
+               'discord': {'state': 'sent', 'destination': 'plays',
+                           'followup': {'state': 'pending', 'correction': True, 'text': 'Correction: 4-1.'}}}
+        with patch.object(discord_post, 'send_message', return_value={'id': '1577700000000000002'}) as send:
+            discord_post.mirror_sent({'posts': [old]}, NOW, url='plays', recaps_url='recaps', log=lambda *_: None)
+        self.assertEqual(send.call_args.args[0], 'plays')
+
     def test_regular_nba_checks_original_then_sends_play_and_real_result_once(self):
         import nba_trial_runtime as nba
         now=datetime(2026,10,28,19,tzinfo=timezone.utc)
@@ -422,6 +456,10 @@ class DiscordPostTests(unittest.TestCase):
     def test_wins_webhook_never_falls_back(self):
         self.assertEqual(discord_post.wins_webhook({'DISCORD_WINS_WEBHOOK_URL': 'wins'}), 'wins')
         self.assertEqual(discord_post.wins_webhook({'DISCORD_WEBHOOK_URL': 'plays'}), '')
+
+    def test_recaps_webhook_is_blank_until_connected(self):
+        self.assertEqual(discord_post.recaps_webhook({'DISCORD_RECAPS_WEBHOOK_URL': ' recaps '}), 'recaps')
+        self.assertEqual(discord_post.recaps_webhook({'DISCORD_WEBHOOK_URL': 'plays'}), '')
 
     def test_research_webhook_never_falls_back(self):
         self.assertEqual(discord_post.research_webhook({'DISCORD_RESEARCH_WEBHOOK_URL': 'research'}), 'research')
