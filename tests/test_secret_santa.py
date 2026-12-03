@@ -178,6 +178,23 @@ class SecretSantaPairTests(unittest.TestCase):
                                   [self.gilmer_loss,self.fb_game],{'NBA':[self.nba_game]},
                                   self.now,[self.box] if boxes is None else boxes)
 
+    def test_a_late_stat_correction_keeps_the_step_that_followed(self):
+        follow = '2026-11-26T00:30:00Z'
+        review = dict(self.pair['legs'][0]['review'], checkedAt=follow)
+        leg = dict(self.pair['legs'][0], eventId='700', startsAt='2026-11-26T02:00:00Z', odds=-200, review=review)
+        second = dict(self.pair, format='single-player-rollover-v1', legs=[leg], checkedAt=follow, odds=-200)
+        entries = self.prefix + [self.pair, second]
+        fixed = dict(self.fb_game, retrievedAt='2026-11-26T04:00Z', players=[dict(id='3', team='1', rushYds=47)])
+        football, nba = [self.gilmer_loss, fixed], {'NBA': [self.nba_game]}
+
+        def view(first):
+            return secret_santa.build(entries, football, nba, self.now, [self.box], [first, fixed, self.nba_game, self.box])
+        self.assertEqual((view(self.fb_game)['current']['step'], view(self.fb_game)['wins']), (2, 1))
+        with self.assertRaises(ValueError):                 # it read as a loss until the correction
+            view(dict(self.fb_game, players=[dict(id='3', team='1', rushYds=39)]))
+        with self.assertRaises(ValueError):                 # nothing shows the earlier final
+            secret_santa.build(entries, football, nba, self.now, [self.box], [fixed])
+
     def test_pair_plan_and_legacy_history(self):
         v=self.view([]); self.assertEqual((v['balance'],v['run'],v['history'][0]['result']), (2000,2,'loss'))
         balance=v['balance']

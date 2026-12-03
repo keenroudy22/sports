@@ -2406,6 +2406,22 @@ def build_research(context, reports, now, depth_charts=None):
 
 # ------------------------------------------------------------------ build
 
+def santa_revisions(entries):
+    """Every stored line of the games Secret Santa has used, oldest first, so a step keeps its first settlement time."""
+    import hoops_store
+    used = {(leg['league'], str(leg['eventId'])) for row in entries for leg in row.get('legs') or [row]
+            if leg.get('league') and leg.get('eventId')}
+    out = []
+    for league in sorted({league for league, _ in used}):
+        events = {event for name, event in used if name == league}
+        folders = (hoops_store.STORE, ROOT / 'data' / 'sport-box') if league in ('NBA', 'CBB') else (boxscores.STORE,)
+        for folder in folders:
+            for path in sorted(folder.glob(f'{league.lower()}-*.jsonl')):
+                rows = (json.loads(text) for text in boxscores.read_lines(path) if any(event in text for event in events))
+                out += [row for row in rows if str(row['eventId']).split('-')[-1] in events]
+    return out
+
+
 def build(now=None):
     asset_versions.sync(ROOT / 'site', check=True)
     now = now or datetime.now(timezone.utc)
@@ -2809,15 +2825,13 @@ def build(now=None):
     import secret_santa
     santa_entries = read(ROOT / 'data' / 'secret-santa.json', [])
     santa_finals = {'NBA': nba_finals, 'CBB': hoops_store.load('CBB')} if santa_entries else {}
-    santa_revisions = []
-    for league in ('CFB', 'NFL'):
-        originals = [entry for entry in santa_entries if entry.get('league') == league]
-        events = {entry['eventId'] for entry in originals}
-        for year in sorted({entry['startsAt'][:4] for entry in originals}):
-            path = boxscores.STORE / f'{league.lower()}-{year}.jsonl'
-            santa_revisions.extend(row for row in boxscores.read_store(path) if str(row['eventId']) in events)
-    write(OUT / 'secret-santa.json', secret_santa.build(santa_entries, records, santa_finals, now,
-          nba_boxes + cbb_boxes, santa_revisions))
+    try:
+        santa = secret_santa.build(santa_entries, records, santa_finals, now, nba_boxes + cbb_boxes,
+                                   santa_revisions(santa_entries))
+    except ValueError as error:                 # an unlisted page must never hold back the public site
+        print(f'secret santa: HELD - {error}')
+        santa = {'held': True}
+    write(OUT / 'secret-santa.json', santa)
     cbb_index, cbb_shards, cbb_season = build_basketball_players(cbb_boxes, 'CBB')
     write(OUT / 'players' / 'CBB.json', {'keys': list(NBA_LOG_KEYS), 'shards': SHARDS['CBB'],
                                          'players': cbb_index, 'season': cbb_season,

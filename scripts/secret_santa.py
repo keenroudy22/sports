@@ -313,6 +313,31 @@ def pair_leg_final(leg, finals, player_boxes, now):
     return dict(result=result, score=detail, resultUrl=source, observed=max(clocks))
 
 
+def settled_at(leg, final, finals, boxes, revisions, now):
+    """When this leg's result was first known. A league can correct a box score days later; the same result saved again
+    must not push the settlement past the step that already followed it. A result that changed keeps the later time."""
+    league, event = leg['league'], leg['eventId']
+    key, parts = (league, event), {False: [], True: []}
+    for row in revisions:                                  # stored oldest first; a basketball leg has a final and a box
+        name = str(row['eventId'])
+        if row['league'] == league and name.split('-')[-1] == event:
+            parts['-' in name].append(row)
+    times = []
+    for boxed, rows in parts.items():
+        first = None
+        for row in reversed(rows):
+            seen = (pair_leg_final(leg, finals, {key: row}, now) if boxed
+                    else pair_leg_final(leg, {key: row}, boxes, now))
+            if not seen or seen['result'] != final['result']:
+                break
+            at = boxscores.instant(row['retrievedAt'])
+            first = at if first is None else min(first, at)
+        if first:
+            times.append(first)
+    complete = len(times) == (2 if league in ('NBA', 'CBB') else 1)
+    return min(final['observed'], max(times)) if complete else final['observed']
+
+
 def build(entries, football, basketball, now, basketball_boxes=(), football_revisions=()):
     split = next((i for i, p in enumerate(entries) if p.get('format') == PAIR_FORMAT), len(entries))
     old = build_singles(entries[:split], football, basketball, now, football_revisions)
@@ -362,7 +387,7 @@ def build(entries, football, basketball, now, basketball_boxes=(), football_revi
             after = return_on_win(balance, play['legs'][results.index('win')]['odds'])
         else:
             result, after = 'push', balance
-        ready = max(g['observed'] for g in grades)
+        ready = max(settled_at(leg, g, finals, boxes, football_revisions, now) for leg, g in zip(play['legs'], grades))
         for public, grade_row in zip(ticket['legs'], grades):
             public.update({k: grade_row[k] for k in ('result', 'score', 'resultUrl')})
         history.append(dict(ticket, result=result, after=after))
