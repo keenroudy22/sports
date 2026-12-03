@@ -650,6 +650,114 @@
           "athleteId": "4832955"
         }
       ]
+    },
+    {
+      "id": "community:personal-ticket:2026-12-03-tnf-six",
+      "league": "NFL",
+      "kind": "parlays",
+      "parlayType": "community",
+      "personalTicket": true,
+      "displayTitle": "Chiefs at Rams · six alts",
+      "title": "Chiefs at Rams six-leg parlay at DraftKings",
+      "odds": 321,
+      "book": "DraftKings",
+      "kickoff": "2026-12-04T01:15Z",
+      "status": "active",
+      "riskUnits": 0.25,
+      "card": "img/tickets/tnf-kc-lar-2026-12-03-321.png",
+      "legs": [
+        {
+          "gameId": "NFL-401873096",
+          "athleteId": "4429096",
+          "player": "Blake Corum",
+          "market": "rushYds",
+          "period": "full_game",
+          "direction": "over",
+          "line": 49.5,
+          "milestone": 50,
+          "alternate": true,
+          "book": "DraftKings",
+          "odds": -357,
+          "kickoff": "2026-12-04T01:15Z",
+          "title": "Blake Corum 50+ rushing yards"
+        },
+        {
+          "gameId": "NFL-401873096",
+          "athleteId": "4430737",
+          "player": "Kyren Williams",
+          "market": "rushYds",
+          "period": "full_game",
+          "direction": "over",
+          "line": 24.5,
+          "milestone": 25,
+          "alternate": true,
+          "book": "DraftKings",
+          "odds": -366,
+          "kickoff": "2026-12-04T01:15Z",
+          "title": "Kyren Williams 25+ rushing yards"
+        },
+        {
+          "gameId": "NFL-401873096",
+          "athleteId": "3139477",
+          "player": "Patrick Mahomes",
+          "market": "passYds",
+          "period": "full_game",
+          "direction": "over",
+          "line": 199.5,
+          "milestone": 200,
+          "alternate": true,
+          "book": "DraftKings",
+          "odds": -359,
+          "kickoff": "2026-12-04T01:15Z",
+          "title": "Patrick Mahomes 200+ passing yards"
+        },
+        {
+          "gameId": "NFL-401873096",
+          "athleteId": "4710855",
+          "player": "Konata Mumpfield",
+          "market": "recYds",
+          "period": "full_game",
+          "direction": "over",
+          "line": 24.5,
+          "milestone": 25,
+          "alternate": true,
+          "book": "DraftKings",
+          "odds": -293,
+          "kickoff": "2026-12-04T01:15Z",
+          "title": "Konata Mumpfield 25+ receiving yards"
+        },
+        {
+          "gameId": "NFL-401873096",
+          "athleteId": "4428331",
+          "player": "Rashee Rice",
+          "market": "rec",
+          "period": "full_game",
+          "direction": "over",
+          "line": 2.5,
+          "milestone": 3,
+          "alternate": true,
+          "book": "DraftKings",
+          "odds": -428,
+          "kickoff": "2026-12-04T01:15Z",
+          "title": "Rashee Rice 3+ receptions"
+        },
+        {
+          "gameId": "NFL-401873096",
+          "athleteId": "4567048",
+          "player": "Kenneth Walker III",
+          "market": "rec",
+          "period": "full_game",
+          "direction": "over",
+          "line": 1.5,
+          "milestone": 2,
+          "alternate": true,
+          "book": "DraftKings",
+          "odds": -392,
+          "kickoff": "2026-12-04T01:15Z",
+          "title": "Kenneth Walker III 2+ receptions"
+        }
+      ],
+      "quotedAt": "2026-12-03T19:49:00+00:00"
     }
   ]
 }
