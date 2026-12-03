@@ -246,15 +246,17 @@ test('NBA milestone board groups verified history by matchup and keeps milestone
  const keys=['pts','reb','ast','fg3m','pra','pa','pr','ra','min','fgm','fga','ftm','fta','stl','blk','tov','plusMinus'];
  const values=[12,4,3,1,19,15,16,7,30,4,8,3,4,1,0,1,5];
  const rows=Array.from({length:6},(_,i)=>[`g${i}`,`2026-11-${String(i+1).padStart(2,'0')}`,2027,0,2,'1','2',i%2,'BBB',...values]);
- const index={season:2027,shards:2,players:[['1','Example Guard','G','1','AAA','2026-11-12',6,{games:6,minutes:30,values:{pts:12,ast:3}}]]};
+ const index={season:2027,shards:2,players:[['1','Example Guard','G','1','AAA','2026-11-12',6,{games:6,minutes:30,values:{pts:17.3,ast:8.6}}]]};
  const games={games:[{id:'NBA-77',providerId:'77',kickoff,status:'scheduled',teams:{away:{id:'1',name:'Alpha Aces',shortName:'Aces',abbreviation:'AAA'},home:{id:'2',name:'Beta Bears',shortName:'Bears',abbreviation:'BBB'}}}]};
- const props={rows:[{eventId:'77',athleteId:'1',stat:'pts',kickoff,line:11.5,over:-110,under:100,book:'DraftKings',sourceAt:checked,projection:{value:12}}]};
+ const props={rows:[{eventId:'77',athleteId:'1',stat:'pts',kickoff,line:11.5,over:-110,under:100,book:'DraftKings',sourceAt:checked,projection:{value:17.3}}]};
  const ctx=api.moreContext({get:async path=>path==='app/players/NBA.json'?index:path==='app/nba.json'?games:path==='app/nba-props.json'?props:path==='app/players/NBA/1.json'?{keys,players:{1:{name:'Example Guard',pos:'G',projection:index.players[0][7],rows}}}:null,
    maybe:async path=>path==='app/nba-props.json'?props:null});
  ctx.state.league='NBA';
  const html=await factory(ctx).basketballMilestones({league:'NBA'});
  assert.match(html,/Alpha Aces/);assert.match(html,/Example Guard/);assert.match(html,/10\+ PTS/);
- assert.match(html,/L5[\s\S]*5\/5/);assert.match(html,/Book main line 11\.5/);assert.match(html,/Kook’n 12/);
+ assert.match(html,/L5[\s\S]*5\/5/);assert.match(html,/Book main line 11\.5/);
+ const noModel=(page,where)=>assert.doesNotMatch(page,/17\.3|8\.6|18\.4|Kook’n|projection/i,`${where}: the page shows what he has done, never our number for him`);
+ noModel(html,'milestones');
  assert.match(html,/line=9\.5/);assert.match(html,/Historical hit rate · not a probability/);
  assert.match(html,/line=9\.5&amp;direction=over&amp;game=NBA-77/);
  assert.match(html,/Milestone price not verified/);assert.doesNotMatch(html,/90% chance|best bet/i);
@@ -263,11 +265,14 @@ test('NBA milestone board groups verified history by matchup and keeps milestone
  assert.match(chart,/<small>Chart line<\/small><b class="num">9\.5/);
  assert.match(chart,/6 of 6 over 9\.5 in the games shown/);
  assert.doesNotMatch(chart,/DraftKings|11\.5 -110/);
+ noModel(chart,'milestone chart');
  ctx.state.player.key=null;
  const exact=await views.player({league:'NBA',id:'1',stat:'pts',line:'11.5',direction:'under'});
  assert.match(exact,/<small>Book line<\/small><b class="num">11\.5/);
  assert.match(exact,/Under 11\.5 \+100<\/b> at DraftKings/);
  assert.match(exact,/0 of 6 under 11\.5 in the games shown/);
+ assert.doesNotMatch(exact,/Availability:/);
+ noModel(exact,'book line chart');
  props.rows.push({ ...props.rows[0], book:'FanDuel', under:-115, sourceAt:new Date(Date.now()-1000).toISOString() });
  ctx.state.player.key=null;
  const selectedBook=await views.player({league:'NBA',id:'1',stat:'pts',line:'11.5',direction:'under',book:'FanDuel'});
@@ -275,23 +280,26 @@ test('NBA milestone board groups verified history by matchup and keeps milestone
  props.rows.pop();
  const laterKickoff = new Date(Date.parse(kickoff) + 86400000).toISOString();
  games.games.push({ ...games.games[0], id:'NBA-78', providerId:'78', kickoff:laterKickoff });
- props.rows.push({ ...props.rows[0], eventId:'78', kickoff:laterKickoff, under:-125, projection:{value:10} });
+ props.rows.push({ ...props.rows[0], eventId:'78', kickoff:laterKickoff, under:-125, projection:{value:18.4} });
  ctx.state.player.key=null;
  const selectedGame=await views.player({league:'NBA',id:'1',stat:'pts',line:'11.5',direction:'under',book:'DraftKings',game:'NBA-78'});
  assert.match(selectedGame,/Under 11\.5 -125<\/b> at DraftKings/);
- assert.match(selectedGame,/<small>Kook’n projection<\/small><b class="num">10/);
+ assert.doesNotMatch(selectedGame,/Under 11\.5 \+100/,'the other game keeps its own price');
+ noModel(selectedGame,'second game');
  props.rows.pop();
  games.games.pop();
  props.rows[0].hold='Availability: Questionable';
  props.rows[0].projection=null;
  ctx.state.player.key=null;
  const held=await views.player({league:'NBA',id:'1',stat:'pts',line:'11.5',direction:'under'});
- assert.match(held,/<small>Kook’n projection<\/small><b class="num">Held/);
- assert.match(held,/Projection held:<\/b> Availability: Questionable/);
+ assert.match(held,/<b>Status:<\/b> Availability: Questionable/,'an injury status stays beside the line');
+ noModel(held,'questionable player');
  assert.match(held,/0 of 6 under 11\.5 in the games shown/);
  const milestoneHold=await views.basketballMilestones({league:'NBA'});
- assert.match(milestoneHold,/Book main line 11\.5[^<]*Projection held/);
- assert.doesNotMatch(milestoneHold,/Kook’n 12|Kook’n 3/);
+ assert.match(milestoneHold,/Book main line 11\.5[^<]*Check his status/);
+ assert.equal((milestoneHold.match(/Check his status/g)||[]).length,(milestoneHold.match(/class="milestone-row"/g)||[]).length,'every row for a questionable player says so, priced or not');
+ assert.doesNotMatch(html,/Check his status/);
+ noModel(milestoneHold,'questionable milestones');
 });
 
 
@@ -316,13 +324,12 @@ test('NBA charts use the selected matchup file and keep an unrecorded stat on it
   assert.match(linked,/href="#game\/NBA-77">‹ Matchup/);
   assert.match(linked,/id="nba-stat">Assists/);
   assert.match(linked,/Over 4\.5 -114<\/b> at FanDuel/);
-  assert.match(linked,/Kook’n range:<\/b> 2–8/);
-  assert.match(linked,/Kook’n minutes:<\/b> 27\.5/);
   assert.match(linked,/Recent workload:<\/b> 22 \/ 28 \/ 27 minutes/);
   ctx.state.player.key=null;
   const moved=await views.player({league:'NBA',id:'1',stat:'ast',line:'4.5',direction:'over',book:'DraftKings',game:'NBA-77'});
-  assert.match(moved,/The exact matchup quote and projection are unavailable/);
-  assert.doesNotMatch(moved,/Kook’n range:|5\.2|Over 4\.5 -114/);
+  assert.match(moved,/<small>Chart line<\/small><b class="num">4\.5/,'a book with no quote here leaves a chart line, never another book\'s price');
+  assert.doesNotMatch(moved,/-114|at FanDuel|at DraftKings|Book line/);
+  assert.doesNotMatch(linked+moved,/Kook’n (?:range|minutes|projection)|5\.2|27\.5|2–8/,'our number, its range and its minutes are on neither');
   assert.match(linked,/No recorded values for this stat/);
   assert.doesNotMatch(linked,/figcaption|0 of 0/);
   assert.deepEqual(seen.filter(path=>path.includes('nba-props')),['app/nba-props/77.json','app/nba-props/77.json']);
@@ -334,7 +341,7 @@ test('NBA charts use the selected matchup file and keep an unrecorded stat on it
   assert.ok(!seen.some(path=>path.includes('nba-props')));
 });
 
-test('a completed matchup chart uses the pregame sample and holds the current projection', async () => {
+test('a completed matchup chart uses the pregame sample and no projection', async () => {
   const {api,factory}=loadBrowserApi();
   const game={id:'CBB-77',kickoff:'2026-11-10T03:00:00Z',status:'final',
     teams:{away:{id:'1',name:'Alpha'},home:{id:'2',name:'Beta'}}};
@@ -351,9 +358,9 @@ test('a completed matchup chart uses the pregame sample and holds the current pr
   const views=factory(api.moreContext({get:async path=>files[path],maybe:async path=>files[path]}));
   const html=await views.player({league:'CBB',id:'1',stat:'pts',line:'16.5',game:'CBB-77'});
   assert.match(html,/at Beta/);
-  assert.match(html,/Pregame projection is unavailable for this matchup/);
   assert.match(html,/Points: 12 against 16\.5/);
-  assert.doesNotMatch(html,/gameId\/(77|81)|<b class="num">22<\/b>/);
+  assert.match(html,/<small>Season average<\/small><b class="num">12</,'the game itself and later games stay out of the averages');
+  assert.doesNotMatch(html,/gameId\/(77|81)|<b class="num">22<\/b>|Kook’n|projection/i);
 });
 
 test('NBA Prop Finder search uses the complete matchup quotes and keeps the unfiltered preview small', async () => {
@@ -395,8 +402,7 @@ test('basketball prop finder links short histories and exact saved prices withou
  assert.match(html, /Over \+102 · Under -120 · DraftKings · Earlier quote/);
  assert.match(html, /Saved line/);
  assert.match(html, /<b class="num">48%<\/b><span>Fair chance, over<\/span>/, 'the book\'s own prices with the margin removed');
- assert.match(html, /Our number 13\.2 · reference, not a pick/);
- assert.doesNotMatch(html, /Research lean|vs line/);
+ assert.doesNotMatch(html, /13\.2|Our number|Research lean|vs line/, 'the finder shows the book\'s line and prices, not ours');
  row.sourceAt = new Date(now).toISOString();
  assert.doesNotMatch(await views.basketballPlayers({ league:'NBA' }), /Research lean/, 'a fresh favorite is still not styled as a lean');
  props.rows.push({ ...row, stat:'ast', hold:'Availability: Questionable', projection:null });

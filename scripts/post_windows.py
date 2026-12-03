@@ -95,6 +95,16 @@ def play_gap(post_id):
     return timedelta(minutes=10 + value % 8, seconds=(value // 8) % 60)
 
 
+def uneven(key, minutes):
+    """A stable wait of up to `minutes`, to the second, for posts that go out every day.
+
+    The recap went out at 6:45:00 and the menu at 10:20:00 every single morning. The date in
+    the key moves them around; a retry on the same day keeps the same time.
+    """
+    value = int(hashlib.sha1(f'uneven:{key}'.encode('utf-8')).hexdigest(), 16)
+    return timedelta(minutes=value % minutes, seconds=(value // minutes) % 60)
+
+
 def delivery_ready(now):
     """First twenty-minute X slot with time for the delivery worker."""
     earliest = instant(now).astimezone(timezone.utc) + discord_play_lead(now) + DISCORD_DELIVERY_CADENCE + SOON

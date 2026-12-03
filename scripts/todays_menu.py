@@ -9,10 +9,12 @@ morning recap through the ordinary results-first hold.
 from datetime import date, datetime, timedelta, timezone
 
 import gates
+import post_windows
 from sports_refresh import eastern_date
 
 FROM = date(2026, 11, 30)
-DUE = (10, 15)            # Eastern: after the 6 AM recap, before the first window's deadline
+DUE = (9, 50)             # Eastern: after the morning recap; the day's own wait is added to this
+SPREAD = 55               # minutes, so it never lands at the same time two days running
 LATEST = (14, 0)          # never after 2 PM Eastern
 PREFIX = 'menu:'
 LEAGUE_WORDS = {'NFL': ('NFL game', 'NFL games'), 'CFB': ('college football game', 'college football games'),
@@ -128,4 +130,4 @@ def post(first, latest, games, log_book, now, nba_games=None):
     summary, link = yesterday(first, latest, games, log_book, now)
     return {'key': key, 'kind': 'menu', 'card': None,
             'text': text(day, today, summary, link, running(first, latest, games, log_book, now)),
-            'due': at(day, DUE), 'stale': stale, 'title': "Today's Menu", 'label': 'MENU'}
+            'due': at(day, DUE) + post_windows.uneven(key, SPREAD), 'stale': stale, 'title': "Today's Menu", 'label': 'MENU'}

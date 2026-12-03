@@ -54,7 +54,7 @@ class TodaysMenu(unittest.TestCase):
         with mock.patch.object(menu, 'yesterday', return_value=(None, None)):
             post = menu.post({}, {}, self.games(), {'posts': []}, NOW, nba_games={})
             self.assertEqual((post['key'], post['kind'], post['card']), ('menu:2026-11-30', 'menu', None))
-            self.assertEqual(post['due'], menu.at(MONDAY, menu.DUE))
+            self.assertTrue(menu.at(MONDAY, menu.DUE) <= post['due'] < menu.at(MONDAY, menu.DUE) + timedelta(minutes=menu.SPREAD))
             self.assertIsNone(menu.post({}, {}, self.games(), {'posts': [{'id': 'menu:2026-11-30'}]}, NOW, nba_games={}))
             self.assertIsNone(menu.post({}, {}, {}, {'posts': []}, NOW, nba_games={}))
             late = NOW + timedelta(hours=6)          # 3 PM Eastern

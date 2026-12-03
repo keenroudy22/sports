@@ -2,54 +2,59 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const C=require('../site/core.js'),L=require('../site/live.js'),P=require('../site/personal.js');
 function views(get){const s={module:{exports:{}},exports:{},KRCore:C,KRLive:L,KRPersonal:P,document:{querySelector:()=>null},localStorage:{getItem:()=>null,setItem:()=>{}},console,URL,URLSearchParams,Intl,Date,Math,Map,Set,Promise,AbortController,TextEncoder,TextDecoder,setTimeout,clearTimeout,setInterval,clearInterval};s.window=s;s.self=s;s.globalThis=s;vm.runInNewContext(fs.readFileSync('site/app.js','utf8'),s);vm.runInNewContext(fs.readFileSync('site/app-games.js','utf8'),s);return s.KRGames(s.module.exports.gamesContext({get,maybe:path=>get(path).catch(()=>null)}));}
-test('CBB research separates prior season stats and historical quote from live bets',async()=>{
- const g={id:'CBB-1',date:'2099-11-02',kickoff:'2099-11-02T23:00Z',teams:{home:{name:'Home'},away:{name:'Away'}},projection:{home:72,away:68,total:140,winProb:.62,neutral:true,sparse:true},stats:{home:{current:{season:2027,games:0},prior:{season:2026,games:30,wins:20,losses:10,ppg:80,allowed:70}}},firstTotal:{line:145.5,book:'DraftKings',capturedAt:'2026-11-01T15:00Z'}};
- const v=views(async path=>path==='app/cbb.json'?{scheduleFresh:true,note:'Research, not picks.',games:[g],sheets:[{file:'cbb-sheet-2099-11-02-1.svg',date:g.date,page:1,pages:1}]}:{players:[]});
+test('a college game page keeps last season, an old total and an unplayed record out of tonight\'s numbers',async()=>{
+ const g={id:'CBB-1',date:'2099-11-02',kickoff:'2099-11-02T23:00Z',teams:{home:{id:'1',name:'Home'},away:{id:'2',name:'Away'}},projection:{home:72,away:68,total:140,winProb:.62,neutral:true,sparse:true},
+  stats:{home:{current:{season:2027,games:0,wins:0,losses:0,ppg:0,allowed:0},prior:{season:2026,games:30,wins:20,losses:10,ppg:80,allowed:70}},away:{current:{season:2027,games:3,wins:2,losses:1,ppg:77.3,allowed:0}}},firstTotal:{line:145.5,book:'DraftKings',capturedAt:'2026-11-01T15:00Z'}};
+ const v=views(async path=>path==='app/cbb.json'?{scheduleFresh:true,note:'Research, not picks.',games:[g],sheets:[{file:'cbb-sheet-2099-11-02-1.svg',date:g.date,page:1,pages:1}]}:{game:g,players:[]});
  const slate=await v.cbbToday();
- assert.match(slate,/cbb-slate[\s\S]*Projection sheets[\s\S]*Sheet 1\/1/);
- assert.doesNotMatch(slate,/Historical quote|pc-bar/);
+ assert.match(slate,/today-game-list[\s\S]*Projection sheets[\s\S]*Sheet 1\/1/);
+ assert.doesNotMatch(slate,/145\.5|pc-bar/);
  const html=await v.game({id:g.id});
- for(const t of ['2026–27','2025–26','No recorded games','Historical quote, not a live offer','Neutral court','pc-bar','Baseline model win chance','38%','62%'])assert.ok(html.includes(t),t);
- assert.doesNotMatch(html,/Best Bet|positive EV|\b0 scored/);
+ assert.match(html,/College · neutral site/);
+ assert.match(html,/This season[\s\S]*Away<\/p><p><b>2–1<\/b> · scores 77\.3, gives up 0 a game/);
+ assert.doesNotMatch(html,/0–0|20–10|scores 80|scores 0,/,'a team with no games yet has no record line');
+ assert.match(html,/No book line yet\./);
+ assert.doesNotMatch(html,/145\.5|pc-bar|62%|Best Bet|positive EV/);
 });
-test('CBB cards show the projected favorite and keep missing book spreads explicit', async () => {
- const teams={home:{name:'Butler',abbreviation:'BTLR'},away:{name:'Pitt',abbreviation:'PITT'}};
+test('a college game without a book line shows no line, and my number only in the closed fold', async () => {
+ const teams={home:{id:'1',name:'Butler',abbreviation:'BTLR'},away:{id:'2',name:'Pitt',abbreviation:'PITT'}};
  const game={id:'CBB-1',kickoff:'2099-11-02T23:00Z',teams,projection:{home:82.5,away:75.5,total:157.9,margin:7.1},
    firstTotal:{line:157.5,book:'DraftKings',capturedAt:'2026-11-12T23:00Z'}};
- const v=views(async path=>path==='app/cbb.json'?{games:[game],scheduleFresh:true}:{players:[]});
+ const v=views(async path=>path==='app/cbb.json'?{games:[game],scheduleFresh:true}:{game,players:[]});
  for (const [margin, expected] of [[7.1,'BTLR -7.1'],[-3.2,'PITT -3.2'],[0,'Even']]) {
    game.projection.margin=margin;
    const slate=await v.cbbToday();
-   assert.ok(slate.includes(`<small>Kook’n spread</small><b>${expected}</b>`));
-   const html=await v.game({id:game.id});
-   assert.ok(html.includes(`<span class="k">Spread</span><span>${expected}</span><span>Unavailable</span><span>—</span>`));
-   assert.match(html, /Total<\/span><span>157\.9<\/span><span>157\.5/);
+   assert.match(slate,/<a class="today-game-row" href="#game\/CBB-1">[\s\S]*Pitt[\s\S]*Butler/);
+   assert.doesNotMatch(slate,/7\.1|3\.2|O\/U|157/,'the list never fills a missing line with my number');
+   const [card,fold]=(await v.game({id:game.id})).split('<summary>My projected score');
+   assert.match(card,/No book line yet\./);
+   assert.doesNotMatch(card,/7\.1|3\.2|157\.9|mk-c/);
+   assert.ok(fold.includes(`<td>Spread</td><td class="n">${expected}</td><td class="n">–</td>`),expected);
+   assert.match(fold, /<td>Total<\/td><td class="n">157\.9<\/td><td class="n">–<\/td>/,'an old total is not the book\'s line');
  }
 });
 
-test('fresh CBB spreads compare the same side and show exact odds on Today and game pages', async () => {
+test('a fresh college spread keeps its side and both prices, and an old or future one is not a line', async () => {
  const now = Date.now();
  const game = {id:'CBB-1', kickoff:new Date(now + 3600000).toISOString(),
-   teams:{home:{name:'Butler',abbreviation:'BTLR'},away:{name:'Pitt',abbreviation:'PITT'}},
+   teams:{home:{id:'1',name:'Butler',abbreviation:'BTLR'},away:{id:'2',name:'Pitt',abbreviation:'PITT'}},
    projection:{home:82.5,away:75.5,total:157.9,margin:7.0},
    spreadQuote:{homeLine:-3.5,awayLine:3.5,homeOdds:-108,awayOdds:-112,book:'DraftKings',
      observedAt:new Date(now - 60000).toISOString()}};
- const v=views(async path=>path==='app/cbb.json'?{games:[game],scheduleFresh:true}:{players:[]});
- for (const [margin, difference] of [[7, '3.5 toward BTLR'], [0, '3.5 toward PITT'], [3.5, 'Same number']]) {
-   game.projection.margin = margin;
-   const slate=await v.cbbToday();
-   assert.match(slate, /Book spread<\/small><b>BTLR -3\.5 · [−-]108/);
-   const html=await v.game({id:game.id});
-   assert.ok(html.includes(`<span>BTLR -3.5</span><span>${difference}</span>`));
-   assert.match(html, /DraftKings via ESPN · checked/);
-   assert.match(html, /BTLR -3\.5 \([−-]108\) · PITT \+3\.5 \([−-]112\)/);
- }
+ const v=views(async path=>path==='app/cbb.json'?{games:[game],scheduleFresh:true}:{game,players:[]});
+ assert.match(await v.cbbToday(), /<b class="num">BTLR −3\.5<\/b>/);
+ const html=await v.game({id:game.id});
+ assert.match(html, /<b class="num">\+3\.5<\/b><small class="num">−112<\/small>[\s\S]*Butler[\s\S]*<b class="num">−3\.5<\/b><small class="num">−108<\/small>/);
+ assert.match(html, /DraftKings · checked/);
+ assert.match(html, /<td>Spread<\/td><td class="n">BTLR -7\.0<\/td><td class="n">BTLR -3\.5<\/td>/);
+ game.spreadQuote={...game.spreadQuote,homeLine:3.5,awayLine:-3.5};
+ assert.match(await v.cbbToday(), /<b class="num">PITT −3\.5<\/b>/,'the favorite is named, whoever is home');
  for (const observedAt of [now - 14460000, now + 60000]) {
    game.spreadQuote.observedAt = new Date(observedAt).toISOString();
-   const html = await v.game({id:game.id});
-   assert.match(html, /<span>Unavailable<\/span>/);
-   assert.doesNotMatch(html, /DraftKings via ESPN|PITT \+3\.5/);
-   assert.match(await v.cbbToday(), /Book spread<\/small><b>Unavailable/);
+   const page = await v.game({id:game.id});
+   assert.match(page, /No book line yet\./);
+   assert.doesNotMatch(page, /3\.5|DraftKings/);
+   assert.doesNotMatch(await v.cbbToday(), /3\.5/);
  }
 });
 
@@ -59,20 +64,21 @@ test('CBB Today previews six matchups and Games keeps the complete slate', async
    teams:{home:{name: `Home ${i}`}, away:{name: `Away ${i}`}}}));
  const v = views(async () => ({games, scheduleFresh:true}));
  const today = await v.cbbToday({preview:true});
- assert.equal((today.match(/class="cbb-slate-row"/g) || []).length, 6);
+ assert.equal((today.match(/class="today-game-row"/g) || []).length, 6);
  assert.match(today, /#games\/upcoming\?sport=CBB">View all 9 matchups/);
- assert.match(today, /Compare spreads[\s\S]*Player charts[\s\S]*class="cbb-slate-row"/);
+ assert.match(today, /Compare spreads[\s\S]*Player charts[\s\S]*class="today-game-row"/);
  assert.doesNotMatch(today, /#game\/CBB-9/);
  const complete = await v.cbbToday({gamesPage:true});
- assert.equal((complete.match(/class="cbb-slate-row"/g) || []).length, 9);
+ assert.equal((complete.match(/class="today-game-row"/g) || []).length, 9);
  assert.match(complete, /#game\/CBB-9/);
 });
 test('CBB research handles missing payload instead of football fallback',async()=>{const html=await views(async()=>{throw Error('offline');}).cbbToday();assert.match(html,/CBB research could not be loaded/);assert.doesNotMatch(html,/NFL/);});
 
-test('CBB score-only payload does not fabricate a probability bar',async()=>{
- const g={id:'CBB-old',kickoff:'2099-11-02T23:00Z',teams:{home:{name:'Home'},away:{name:'Away'}},projection:{home:72,away:68,total:140,neutral:false},stats:{}};
- const html=await views(async()=>({scheduleFresh:true,games:[g]})).game({id:g.id});
- assert.doesNotMatch(html,/class="pc-bar"|NaN%|undefined%/);assert.match(html,/72.0/);
+test('a college game with only a projected score never shows a made-up win chance',async()=>{
+ const g={id:'CBB-9',kickoff:'2099-11-02T23:00Z',teams:{home:{id:'1',name:'Home'},away:{id:'2',name:'Away'}},projection:{home:72,away:68,neutral:false},stats:{}};
+ const html=await views(async path=>path==='app/today.json'?{games:[],picks:[]}:{game:g}).game({id:g.id});
+ assert.doesNotMatch(html,/class="pc-bar"|NaN|undefined|null|Win chance|>Total</);
+ assert.match(html.split('<summary>My projected score')[1],/Away 68, Home 72[\s\S]*Home -4\.0/,'the spread comes from the score, and a missing total has no row');
 });
 
 test('CBB posted picks retain exact terms, result and source separation',async()=>{
@@ -87,65 +93,62 @@ test('basketball cards open matchup details and NBA props stay in their own game
   const teams = {home:{id:'1',name:'Home',abbreviation:'HOM'},away:{id:'2',name:'Away',abbreviation:'AWY'}};
   const cbb = {id:'CBB-1',kickoff,teams,projection:{home:72,away:68,total:140}};
   const nba = {id:'NBA-2',providerId:'2',kickoff,teams,status:'scheduled',projection:{home:112,away:108,total:220}};
-  const prop = {eventId:'2',athleteId:'42',team:'1',teamName:'Home',name:'Matched player',kickoff,stat:'pts',statName:'Points',line:15.5,over:-110,under:-110,book:'FanDuel',side:'over',sourceAt:new Date().toISOString(),projection:{value:17.2,low:11,high:23}};
+  const prop = {eventId:'2',athleteId:'42',team:'1',teamName:'Home',name:'Matched player',kickoff,stat:'pts',statName:'Points',line:15.5,over:-110,under:-114,book:'FanDuel',side:'over',sourceAt:new Date().toISOString(),projection:{value:17.2,low:11,high:23}};
   const v = views(async path => {
     if (path === 'app/cbb.json') return {games:[cbb],scheduleFresh:true};
-    if (path === 'app/nba.json') return {games:[nba]};
+    if (path === 'app/games/CBB-1.json') return {game:cbb,players:[['43','College player','G','2','AWY','2099-10-31',5]],recentValues:{'43':{pts:[14,16],reb:[5,5],ast:[3,3],fg3m:[1,1],min:[28,31]}}};
+    if (path === 'app/games/NBA-2.json') return {game:nba,players:[['42','Matched player','G','1','HOM','2099-10-31',5]]};
     if (path === 'app/nba-props.json') return {rows:[prop,{...prop,eventId:'3',name:'Other game player'}]};
-    if (path === 'app/players/NBA.json') return {players:[['42','Matched player','G','1','HOM','2099-10-31',5,{minutes:31,values:{pts:17.2}}]]};
-    if (path === 'app/players/CBB.json') return {players:[['43','College player','G','2','AWY','2099-10-31',5,{minutes:30,recentMinutes:[28,31,30],values:{pts:14.1,reb:5.2,ast:3.1},recent:{pts:13.8}}]]};
     throw Error(path);
   });
   assert.match(await v.cbbToday(), /href="#game\/CBB-1"/);
   const college = await v.game({id:'CBB-1'});
-  assert.match(college, /Away at Home/);
-  assert.match(college, /College player[\s\S]*prop-vs-label">Book<\/span><b aria-label="Book line unavailable">—<\/b>[\s\S]*prop-vs-label">Kook’n<\/span><b>14\.1/);
-  assert.match(college, /#player\/CBB\/43\?stat=pts/);
+  assert.match(college, /<h1>Away at Home<\/h1>/);
+  assert.match(college, /<a href="#player\/CBB\/43">College player<\/a><\/td><td class="n">30<\/td><td class="n">15\.0<\/td>/);
+  assert.doesNotMatch(college, /Matched player|pr-line|No price/, 'college has no player prices, so none are shown');
   const matchup = await v.game({id:'NBA-2'});
-  assert.match(matchup, /Matched player/);
-  assert.match(matchup, /prop-vs-label">Book<\/span><b>15\.5[\s\S]*prop-vs-label">Kook’n<\/span><b>17\.2[\s\S]*Projection gap[\s\S]*Kook’n range 11\.0–23\.0/);
+  assert.match(matchup, /Matched player[\s\S]*<b class="num">15\.5<\/b> points<\/span><span class="pr-o num">O −110 · U −114<\/span>/);
   assert.match(matchup, /#player\/NBA\/42\?stat=pts&amp;line=15\.5&amp;direction=over&amp;book=FanDuel&amp;game=NBA-2/);
-  assert.doesNotMatch(matchup, /Other game player/);
+  assert.doesNotMatch(matchup, /Other game player|17\.2|Kook’n range|Projection gap/);
 });
 
-test('NBA matchup stat keeps the first ranked comparison and checks team IDs', async () => {
+test('an NBA prop row is one book\'s whole quote, DraftKings first, and team ids decide who is on the page', async () => {
   const kickoff = new Date(Date.now()+3600000).toISOString(), sourceAt = new Date().toISOString();
   const nba = {id:'NBA-2',providerId:'2',kickoff,status:'scheduled',teams:{
     home:{id:'1',name:'Home',abbreviation:'HOM'},away:{id:'2',name:'Away',abbreviation:'AWY'}}};
   const quote = {eventId:'2',athleteId:'42',team:'1',name:'Matched player',kickoff,sourceAt,stat:'pts',
-    line:15.5,book:'FanDuel',over:-110,under:-110,side:'over',projection:{value:17.2}};
-  const rows = [quote,{...quote,line:17.5,book:'DraftKings',under:-115},
-    {...quote,athleteId:'43',team:'999',teamName:'Home',name:'Wrong roster'},
-    {...quote,athleteId:'44',team:'1',name:'Research player'},
-    {...quote,athleteId:'44',team:'1',name:'Research player',line:30.5,book:'DraftKings'}];
+    line:15.5,book:'FanDuel',over:-110,under:-112,side:'over',projection:{value:17.2}};
+  const rows = [quote,{...quote,line:17.5,book:'DraftKings',over:105,under:-135},{...quote,stat:'reb',line:6.5,over:null},
+    {...quote,athleteId:'43',team:'999',teamName:'Home',name:'Wrong roster'}];
   const v = views(async path => {
-    if (path === 'app/nba.json') return {games:[nba],generatedAt:'same',matchupPropEvents:['2']};
+    if (path === 'app/games/NBA-2.json') return {game:nba,generatedAt:'same',matchupPropEvents:['2'],players:[]};
     if (path === 'app/nba-props/2.json') return {rows,generatedAt:'same'};
-    if (path === 'app/players/NBA.json') return {players:[]};
     throw Error(path);
   });
-  const first = await v.game({id:nba.id});
-  assert.match(first, /NBA\/42\?stat=pts&amp;line=15\.5&amp;direction=over&amp;book=FanDuel/);
-  assert.doesNotMatch(first,/Wrong roster|line=30\.5/);
+  const page = await v.game({id:nba.id});
+  const lines = page.match(/<a class="pr-line[\s\S]*?<\/a>/g);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /line=17\.5&amp;direction=over&amp;book=DraftKings&amp;game=NBA-2"[\s\S]*17\.5<\/b> points<\/span><span class="pr-o num">O \+105 · U −135</);
+  assert.match(lines[1], /line=6\.5&amp;direction=over&amp;book=FanDuel[\s\S]*6\.5<\/b> rebounds<\/span><span class="pr-o num">U −112</, 'a missing over price is left off');
+  assert.doesNotMatch(page, /Wrong roster|line=15\.5/);
 });
-test('basketball matchup links retain verified scores and charts when a game leaves pregame research', async () => {
+test('a basketball game page keeps the final score and players after tip, and never a 0–0 while the feed is late', async () => {
   const kickoff = new Date(Date.now() - 4 * 3600000).toISOString();
   const teams = {home:{id:'1',name:'Home',abbreviation:'HOM'},away:{id:'2',name:'Away',abbreviation:'AWY'}};
-  const game = {id:'CBB-3',providerId:'3',status:'final',kickoff,teams,scores:{home:82,away:74}};
+  const game = {id:'CBB-3',providerId:'3',status:'final',kickoff,teams,scores:{home:82,away:74},projection:{home:70,away:75,total:145}};
   const heldGame = {id:'CBB-4',status:'scheduled',kickoff,teams,scores:{home:0,away:0}};
   const v = views(async path => {
-    if (path === 'app/cbb.json') return {games:[]};
+    if (path === 'app/games/CBB-3.json') return {game,players:[['43','College player','G','2','AWY']],recentValues:{'43':{pts:[13,15],reb:[1,1],ast:[1,1],fg3m:[1,1],min:[30,30]}}};
     if (path === 'sports.json') return {leagues:{CBB:{games:[game,heldGame]}}};
-    if (path === 'app/players/CBB.json') return {players:[['43','College player','G','2','AWY',kickoff.slice(0,10),5,{minutes:30,values:{pts:14.1},recent:{pts:13.8}}]]};
     throw Error(path);
   });
   const final = await v.game({id:game.id});
-  assert.match(final, /Away at Home/);
-  assert.match(final, /Final<\/small><b class="num">74<i> – <\/i>82/);
-  assert.match(final, /#player\/CBB\/43\?stat=pts&amp;game=CBB-3/);
-  assert.match(final, /L5 avg 13\.8/);
-  assert.doesNotMatch(final, /14\.1|Kook’n minutes 30|Matchup unavailable/);
+  assert.match(final, /<h1>Away at Home<\/h1>/);
+  assert.match(final, /Final · [\s\S]*<span class="mk-team is-down">[\s\S]*<b class="mk-score num">74<\/b>[\s\S]*<b class="mk-score num">82<\/b>/);
+  assert.match(final, /href="#player\/CBB\/43">College player/);
+  assert.doesNotMatch(final, /Matchup unavailable|No play from me|My projected score|No book line yet/);
   const waiting = await v.game({id:heldGame.id});
-  assert.match(waiting, /Score update pending/);
-  assert.doesNotMatch(waiting, />0<i> – /);
+  assert.match(waiting, /Away at Home[\s\S]*Tip time has passed\. The score shows here once it updates\./);
+  assert.doesNotMatch(waiting, /mk-score|Final/);
+  assert.match(await v.game({id:'CBB-99'}), /Matchup unavailable/);
 });

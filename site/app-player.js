@@ -3,11 +3,11 @@
 (function (root, factory) {
   root.KRPlayer = factory;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (ctx) {
-  const { C, P, state, esc, head, section, empty, seg, teamDirectory, maybe, get, defenseRows, teamMark,
-    when, whenShort, bookLabel, ago, lineData, saved, oddsText, rate, receipt, isNum, FOOTBALL } = ctx;
+  const { C, state, esc, head, empty, seg, teamDirectory, maybe, get, defenseRows, teamMark,
+    whenShort, bookLabel, ago, lineData, oddsText, isNum, FOOTBALL } = ctx;
   const { GAMES, HEADSHOT, MARK, STAT_UNITS, clock, defGames, defenseVerdict, disc, filtersFold,
-    hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen,
-    toneFor, watchButton, HOUSE, holdOf, heldWords, opponentTrendText } = ctx;
+    lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, teamPanel, ticketWhen,
+    watchButton, HOUSE, opponentTrendText } = ctx;
   const PLAYER_CSS = `/* Player page (lazy with app-player.js; kept out of the first-load shell). */
 .kt-sheet { margin: 18px 0 0; }
 .kt-sheet .kt-order { margin: 0; }
@@ -120,6 +120,11 @@
 .line-lab-table tr.book th { color: #70e9aa; }
 .line-lab-tag { display: inline-block; margin-left: 5px; color: var(--kookd); font: 700 9px/1 var(--font-body); text-transform: uppercase; letter-spacing: .07em; vertical-align: 2px; }
 .line-lab-note { margin-top: 9px; color: var(--dim); font: 500 12px/1.4 var(--font-body); }
+.player-mine { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 12px; padding: 11px 13px; border-radius: 12px; background: #20C774; color: var(--ticket-ink); text-decoration: none; }
+.player-mine span { font: 700 12px/1 var(--font-body); }
+.player-mine b { font: 700 19px/1 var(--font-display); letter-spacing: .02em; }
+.player-mine i { font-style: normal; }
+.player-mine small { margin-left: auto; font: 600 12.5px/1 var(--font-body); }
 .player-insights { max-width: 720px; display: grid; gap: 12px; margin-top: 12px; }
 .player-insight { min-width: 0; padding: 15px 16px; border: 1px solid rgba(169,192,179,.2); border-radius: 16px; background: rgba(5,15,10,.46); }
 .player-insight.wide { grid-column: 1 / -1; }
@@ -135,7 +140,6 @@
 .player-window-row.hit .player-window-track i { background: var(--kookd); }
 .player-window-row.miss .player-window-track i { background: var(--burnt); }
 .player-compare-row.book .player-compare-track i { background: var(--chalk); }
-.player-compare-row.kookn .player-compare-track i { background: #70e9aa; }
 .player-role-bars { height: 94px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(22px,1fr); align-items: end; gap: 6px; padding: 8px 4px 0; border-bottom: 1px solid rgba(242,247,244,.55); }
 .player-role-bar { min-width: 0; display: grid; align-items: end; height: 100%; }
 .player-role-bar i { display: block; min-height: 2px; border-radius: 4px 4px 0 0; background: #879b90; }
@@ -165,7 +169,7 @@
   .player-window-row, .player-compare-row { grid-template-columns: 50px minmax(0,1fr) auto; gap: 7px; }
 }
 /* Matchup-grouped basketball milestones. One compact row answers what hit, how often,
-   how large the role was, and whether Kook'n has a current comparison. */
+   how large the role was, and the play we posted on them, if there is one. */
 .milestone-intro { max-width: 920px; display: grid; gap: 10px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid rgba(32,199,116,.3); border-radius: 14px; background: rgba(32,199,116,.055); }
 .milestone-intro p { margin: 0; }
 .milestone-games { max-width: 920px; display: grid; gap: 14px; }
@@ -213,7 +217,6 @@
   const LOG_COLS = { QB: ['cmp', 'att', 'passYds', 'passTD', 'int', 'car', 'rushYds', 'rushTD'],
     RB: ['car', 'rushYds', 'anyTD', 'targets', 'rec', 'recYds', 'rzCar'], FB: ['car', 'rushYds', 'anyTD', 'targets', 'rec', 'recYds', 'rzCar'],
     WR: ['targets', 'rec', 'recYds', 'anyTD', 'recLong', 'rzTgt'], TE: ['targets', 'rec', 'recYds', 'anyTD', 'recLong', 'rzTgt'], PK: ['fgm', 'fga', 'xpm', 'kPts'] };
-  const PROJ_KEY = { rec: 'receptions', car: 'carries' };
   /* The mock's short tab words, so five tabs fit at 375 px; the full name stays the accessible label. */
   const TAB_SHORT = { cmp: 'Comp', att: 'Att', rec: 'Rec', car: 'Car', targets: 'Tgt' };
   const PLAYER_LABEL = { ...C.LABEL, q1_passYds: '1Q pass yds', q1_cmp: '1Q completions', q1_att: '1Q attempts', q1_rushYds: '1Q rush yds', q1_car: '1Q carries', q1_recYds: '1Q rec yds', q1_rec: '1Q receptions' };
@@ -232,7 +235,7 @@
       const width = Math.max(2, Math.min(100, 100 * average / maxAverage));
       return `<div class="player-window-row"><span>${esc(label)}</span><div class="player-window-track" aria-hidden="true"><i style="width:${width.toFixed(1)}%"></i></div><b>${esc(format(average))} avg</b></div>`;
     }).join('');
-    return `<section class="player-insight" aria-labelledby="player-windows"><div class="player-insight-head"><div><p class="eyebrow">Recent form</p><h2 id="player-windows">Trend windows</h2></div><span>${line == null ? 'Averages' : esc(dir)}</span></div>${rows}<p class="player-insight-note">${line == null ? 'Recorded-game averages for each window.' : `Results against ${esc(format(line))}. Historical hit rates, not probabilities.`}</p></section>`;
+    return `<section class="player-insight" aria-labelledby="player-windows"><div class="player-insight-head"><div><p class="eyebrow">Recent form</p><h2 id="player-windows">Trend windows</h2></div><span>${line == null ? 'Averages' : esc(dir)}</span></div>${rows}<p class="player-insight-note">${line == null ? 'Recorded-game averages for each window.' : `Results against ${esc(format(line))}. What happened before, not a chance.`}</p></section>`;
   };
   const playerRoleChart = ({ title, entries, format, note }) => {
     const clean = entries.filter(entry => isNum(entry.value)), top = Math.max(1, ...clean.map(entry => entry.value));
@@ -244,8 +247,13 @@
     const clean = items.filter(item => isNum(item.value));
     if (clean.length < 2) return '';
     const top = Math.max(1, ...clean.map(item => Math.max(0, item.value)));
-    return `<section class="player-insight wide" aria-labelledby="player-compare"><div class="player-insight-head"><div><p class="eyebrow">Same scale</p><h2 id="player-compare">Prop comparison</h2></div><span>${clean.length} numbers</span></div>${clean.map(item => `<div class="player-compare-row ${esc(item.kind || '')}"><span>${esc(item.label)}</span><div class="player-compare-track" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, 100 * Math.max(0, item.value) / top)).toFixed(1)}%"></i></div><b>${esc(format(item.value))}</b></div>`).join('')}<p class="player-insight-note">Book and Kook’n numbers are current only when labeled above. Recent averages and opponent allowance are historical context.</p></section>`;
+    return `<section class="player-insight wide" aria-labelledby="player-compare"><div class="player-insight-head"><div><p class="eyebrow">Same scale</p><h2 id="player-compare">Line against averages</h2></div></div>${clean.map(item => `<div class="player-compare-row ${esc(item.kind || '')}"><span>${esc(item.label)}</span><div class="player-compare-track" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, 100 * Math.max(0, item.value) / top)).toFixed(1)}%"></i></div><b>${esc(format(item.value))}</b></div>`).join('')}</section>`;
   };
+  /* Our posted play on this player leads the board (owner, Dec 3: the page must not argue with the play). */
+  const myPlay = (picks, id, stat, gameId) => (picks || []).filter(p => p && !p.result && p.posted !== false && p.status !== 'withdrawn' && String(p.athleteId) === String(id)
+    && (p.stat === stat || C.marketKey(p) === stat) && (!gameId || String(p.gameId || '') === String(gameId)) && Date.parse(p.kickoff) > Date.now())[0] || null;
+  const myPlayLine = p => p ? `<a class="player-mine" href="#pick/${esc(p.id)}"><span>My play</span><b>${esc(String(p.direction).toLowerCase() === 'under' ? 'Under' : 'Over')} ${esc(p.line)} <i class="num">${esc(oddsText(p.odds))}</i></b><small>${esc(bookLabel(p.book))} · ${esc(C.stakeOf(p))}u ›</small></a>` : '';
+  const numberTiles = tiles => `<div class="kt-number-grid kt-player-numbers">${tiles.map(([label, value]) => `<span><small>${esc(label)}</small><b class="num">${esc(value)}</b></span>`).join('')}</div>`;
   const chartWindows = (rows, window) => {
     if (!rows.length) return [];
     if (window !== 'last20') return [rows.slice(-10)];
@@ -289,7 +297,7 @@
     const back = `<a class="kt-back" href="${matchupBack ? `#game/${esc(matchupBack)}` : `#research/players?sport=${league}`}">‹ ${matchupBack ? 'Matchup' : `${league} player research`}</a>`;
     if (!profile) return head('', 'Player not found', `No stored ${league} games for this player.`, back);
     const { data, season: baseSeason, team: [teamId, teamAbbr] } = profile;
-    const basketball = await get(league === 'NBA' ? 'app/nba.json' : 'app/cbb.json').catch(() => ({ games: [] }));
+    const [basketball, card] = await Promise.all([get(league === 'NBA' ? 'app/nba.json' : 'app/cbb.json').catch(() => ({ games: [] })), maybe('app/today.json')]);
     const belongs = game => Object.values(game.teams || {}).some(team => String(team.id) === String(teamId));
     const now = Date.now();
     const upcoming = game => (!game.status || game.status === 'scheduled') && Date.parse(game.kickoff) > now;
@@ -320,7 +328,7 @@
     const regular = rows.filter(row => row[4] === 2 && (scope === 'all' || Number(row[2]) === Number(scope === 'current' ? season : scope)))
       .sort((a, b) => String(a[1]).localeCompare(String(b[1])));
     const limit = state.player.window === 'all' ? regular.length : Number(state.player.window.replace('last', ''));
-    const recent = regular.slice(-limit), values = recent.map(row => value(row, stat)).filter(isNum);
+    const recent = regular.slice(-limit);
     const last5 = regular.slice(-5).map(row => value(row, stat)).filter(isNum);
     const last10 = regular.slice(-10).map(row => value(row, stat)).filter(isNum);
     const side = matchup && Object.entries(matchup.teams).find(([, team]) => String(team.id) === String(teamId));
@@ -330,10 +338,9 @@
     const typedLine = state.player.line !== '' && isNum(Number(state.player.line)) && Number(state.player.line) >= 0 ? Number(state.player.line) : null;
     const selectedSide = state.player.direction === 'under' ? 'under' : 'over';
     const linkedBook = typedLine != null && route.stat === stat && Number(route.line) === typedLine ? bookLabel(route.book) : null;
-    const posted = (basketball.trial?.plays || []).filter(play => (!route.game || String(play.gameId || `${league}-${play.eventId}`) === route.game) && !play.result && String(play.athleteId) === String(route.id)
-      && (typedLine == null || (play.line === typedLine && String(play.direction || 'over').toLowerCase() === selectedSide))
-      && (!linkedBook || bookLabel(play.book) === linkedBook)
-      && play.stat === stat && Date.parse(play.kickoff) > Date.now()).sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))[0];
+    const mine = myPlay(card?.picks, route.id, stat, route.game);
+    const posted = [mine].filter(play => play && (typedLine == null
+      || (play.line === typedLine && String(play.direction || 'over').toLowerCase() === selectedSide)) && (!linkedBook || bookLabel(play.book) === linkedBook))[0];
     const eventId = next?.providerId || String(next?.id || '').replace(/^(NBA|CBB)-/, '');
     const gameRows = next ? (props.rows || []).filter(row => String(row.athleteId) === String(route.id)
       && String(row.eventId) === String(eventId) && Date.parse(row.kickoff) > Date.now()) : [];
@@ -342,27 +349,26 @@
     const comparison = bookComparisons.find(row => typedLine == null || row.line === typedLine)
       || (!linkedBook ? gameComparisons[0] : null);
     const dir = typedLine != null ? selectedSide : String(posted?.direction || comparison?.side || 'over').toLowerCase() === 'under' ? 'under' : 'over';
-    const quoteRow = bookComparisons.find(row => isNum(row.line) && isNum(row[dir]) && Math.abs(row[dir]) >= 100
+    const quotes = bookComparisons.filter(row => isNum(row.line) && isNum(row[dir]) && Math.abs(row[dir]) >= 100
       && (typedLine == null || row.line === typedLine));
+    const quoteRow = posted && (quotes.find(row => row.line === posted.line && bookLabel(row.book) === bookLabel(posted.book))
+      || quotes.find(row => row.line === posted.line)) || quotes[0];
     const capturedLine = isNum(posted?.line) ? posted.line : quoteRow?.line ?? null;
     const line = typedLine ?? capturedLine;
     const lineLabel = capturedLine != null ? 'Book line' : 'Chart line';
     const quoteStatus = quoteRow && C.quoteStatus({ state: 'open', ...quoteRow, observedAt: quoteRow.sourceAt, odds: quoteRow[dir] }, next?.kickoff);
-    const projectionInfo = data.projection || null;
-    const hold = linkedGame && !next ? 'Pregame projection is unavailable for this matchup.'
-      : comparison?.hold || gameRows.find(C.basketballAvailabilityHold)?.hold
-        || (linkedBook && !comparison ? 'The exact matchup quote and projection are unavailable.' : null);
-    const projection = hold ? null : comparison ? comparison.projection?.value : projectionInfo?.values?.[stat];
+    const status = comparison?.hold || gameRows.find(C.basketballAvailabilityHold)?.hold || null;
     const hits = list => line == null ? { hits: null, games: list.length } : { hits: list.filter(v => dir === 'over' ? v > line : v < line).length, games: list.length };
-    const h5 = hits(last5);
+    const hitText = list => { const x = hits(list); return line == null || !x.games ? '–' : `${x.hits} of ${x.games}`; };
     const team = side ? side[1] : { id: teamId, abbreviation: teamAbbr, name: comparison?.teamName || teamAbbr };
     const photoLeague = league === 'NBA' ? 'nba' : 'mens-college-basketball';
     const photo = `https://a.espncdn.com/i/headshots/${photoLeague}/players/full/${encodeURIComponent(route.id)}.png`;
     const metric = PLAYER_LABEL[stat] || 'Player stats';
     const average = list => list.length ? list.reduce((sum, number) => sum + number, 0) / list.length : null;
     const fmt = number => number == null ? '–' : C.statValue(number, stat, Number.isInteger(number) ? 0 : 1);
-    const quote = posted ? `<b>Kook’n play:</b> ${esc(dir)} ${esc(line)} at ${esc(oddsText(posted.odds))} ${esc(bookLabel(posted.book))} · ${esc(C.stakeOf(posted))}u`
-      : quoteRow ? `<b>${esc(dir === 'over' ? 'Over' : 'Under')} ${esc(line)} ${esc(oddsText(quoteRow[dir]))}</b> at ${esc(bookLabel(quoteRow.book))} · ${quoteStatus.current ? `checked ${esc(ago(quoteRow.sourceAt))}` : 'earlier quote · recheck price'}` : '';
+    const bothPrices = quoteRow && isNum(quoteRow.over) && isNum(quoteRow.under) && typedLine == null;
+    /* A line that has moved off the posted one says its own number, so its prices never read as prices for ours. */
+    const quote = quoteRow ? `${quoteRow.line !== line ? `The line is ${esc(quoteRow.line)} now. ` : ''}${bothPrices ? `<b>Over ${esc(oddsText(quoteRow.over))}</b> · <b>Under ${esc(oddsText(quoteRow.under))}</b>` : `<b>${esc(dir === 'over' ? 'Over' : 'Under')} ${esc(line)} ${esc(oddsText(quoteRow[dir]))}</b>`} at ${esc(bookLabel(quoteRow.book))} · ${quoteStatus.current ? `checked ${esc(ago(quoteRow.sourceAt))}` : 'earlier quote, recheck the price'}` : '';
     const windows = chartWindows(recent, state.player.window);
     const top = Math.max(1, line || 0, ...windows.flat().map(row => value(row, stat)).filter(isNum));
     const multiplePanels = windows.length > 1;
@@ -371,7 +377,7 @@
       const shownValues = shown.map(row => value(row, stat));
       const label = multiplePanels ? chartWindowLabel(i ? windows[0].length : 0, shown.length, recent.length)
         : recent.length > shown.length ? `Last ${shown.length} of ${recent.length} games` : '';
-      return `<figure class="kt-chart" role="img" aria-label="${esc(`${metric}: ${shownValues.map(v => isNum(v) ? v : 'not recorded').join(', ')}${line != null ? ` against ${line}` : ''}`)}"><div class="kt-bars" aria-hidden="true">${shownValues.map(v => `<div class="col"><div class="bar ${result(v)}" style="height:${(Math.max(2, 132 * Math.max(0, v || 0) / top)).toFixed(1)}px"></div></div>`).join('')}${line != null ? `<div class="line" style="bottom:${(132 * line / top).toFixed(1)}px"><span>${esc(line)}</span></div>` : ''}</div><div class="kt-x" aria-hidden="true">${shown.map((row, i) => `<span><em class="${result(shownValues[i])}">${esc(fmt(shownValues[i]))}</em><b>${row[7] ? 'vs' : '@'} ${esc(row[8] || row[6])}</b>${esc(new Date(`${row[1]}T12:00:00Z`).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'}))}</span>`).join('')}</div><figcaption class="kt-cap">${label ? `${esc(label)}. ` : ''}${line == null ? 'Recorded game results.' : `<b>${shownValues.filter(v => result(v) === 'hit').length} of ${shownValues.filter(isNum).length} ${esc(dir)} ${esc(line)} in the games shown.</b> History, not a probability.`}</figcaption></figure>`;
+      return `<figure class="kt-chart" role="img" aria-label="${esc(`${metric}: ${shownValues.map(v => isNum(v) ? v : 'not recorded').join(', ')}${line != null ? ` against ${line}` : ''}`)}"><div class="kt-bars" aria-hidden="true">${shownValues.map(v => `<div class="col"><div class="bar ${result(v)}" style="height:${(Math.max(2, 132 * Math.max(0, v || 0) / top)).toFixed(1)}px"></div></div>`).join('')}${line != null ? `<div class="line" style="bottom:${(132 * line / top).toFixed(1)}px"><span>${esc(line)}</span></div>` : ''}</div><div class="kt-x" aria-hidden="true">${shown.map((row, i) => `<span><em class="${result(shownValues[i])}">${esc(fmt(shownValues[i]))}</em><b>${row[7] ? 'vs' : '@'} ${esc(row[8] || row[6])}</b>${esc(new Date(`${row[1]}T12:00:00Z`).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'}))}</span>`).join('')}</div><figcaption class="kt-cap">${label ? `${esc(label)}. ` : ''}${line == null ? 'Recorded game results.' : `<b>${shownValues.filter(v => result(v) === 'hit').length} of ${shownValues.filter(isNum).length} ${esc(dir)} ${esc(line)} in the games shown.</b>`}</figcaption></figure>`;
     }).join('') : '<p class="small muted">No recorded values for this stat in the selected games.</p>';
     const seasonStatValues = regular.map(row => value(row, stat)).filter(isNum);
     const nbaWindow = playerWindowChart({ values: seasonStatValues, line, dir, format: fmt, scopeLabel: scope === 'all' ? 'All' : 'Season' });
@@ -379,7 +385,7 @@
     const minuteTrend = stat === 'min' ? '' : playerRoleChart({ title: 'Minutes trend', entries: minuteEntries,
       format: number => C.statValue(number, 'min', Number.isInteger(number) ? 0 : 1), note: 'Minutes show whether the recent role is holding.' });
     const nbaComparison = playerComparisonChart({ items: [
-      { label: capturedLine != null ? 'Book' : 'Chart line', value: line, kind: 'book' }, { label: 'Kook’n', value: isNum(projection) ? Number(projection) : null, kind: 'kookn' },
+      { label: capturedLine != null ? 'Book' : 'Chart line', value: line, kind: 'book' },
       { label: 'L5 avg', value: average(last5) }, { label: 'L10 avg', value: average(last10) }, { label: scope === 'all' ? 'All avg' : 'Season', value: average(seasonStatValues) }
     ], format: fmt });
     const positionPanel = next && opponent ? opponentPositionPanel({
@@ -388,18 +394,11 @@
     }) : '';
     const nbaInsights = `<div class="player-insights">${nbaWindow}${minuteTrend}${nbaComparison}</div>`;
     const thresholds = line == null ? [] : [...new Set([-2, -1, 0, 1, 2].map(step => Math.max(0, line + step)))];
-    const ladder = thresholds.length ? `<section class="line-lab" aria-labelledby="nba-ladder"><div class="line-lab-head"><div><p class="eyebrow">What-if research</p><h2 id="nba-ladder">Line ladder</h2><p>How often did ${esc(data.name)} ${dir === 'over' ? 'clear' : 'stay below'} nearby numbers?</p></div><span class="line-lab-direction">${esc(dir)}</span></div><table class="line-lab-table"><thead><tr><th>Line</th><th>L5</th><th>L10</th><th>Season</th></tr></thead><tbody>${thresholds.map(threshold => { const count = list => ({hits:list.filter(v => dir === 'over' ? v > threshold : v < threshold).length,games:list.length}); const a=count(last5),b=count(last10),c=count(regular.map(row => value(row,stat)).filter(isNum)); const cell=x=>`<td>${x.games ? Math.round(100*x.hits/x.games)+'%' : '–'}<span>${x.hits}/${x.games}</span></td>`; return `<tr${threshold===line?' class="book"':''}><th>${esc(threshold)}${threshold===line?`<span class="line-lab-tag">${capturedLine != null ? 'Book' : 'Chart'}</span>`:''}</th>${cell(a)}${cell(b)}${cell(c)}</tr>`; }).join('')}</tbody></table><p class="line-lab-note">${isNum(projection) ? `Kook’n projects ${esc(fmt(projection))}. ` : ''}Historical thresholds—not offered alternate prices or probabilities.</p></section>` : '';
+    const ladder = thresholds.length ? `<section class="line-lab" aria-labelledby="nba-ladder"><div class="line-lab-head"><div><p class="eyebrow">What-if research</p><h2 id="nba-ladder">Line ladder</h2><p>How often did ${esc(data.name)} ${dir === 'over' ? 'clear' : 'stay below'} nearby numbers?</p></div><span class="line-lab-direction">${esc(dir)}</span></div><table class="line-lab-table"><thead><tr><th>Line</th><th>L5</th><th>L10</th><th>Season</th></tr></thead><tbody>${thresholds.map(threshold => { const count = list => ({hits:list.filter(v => dir === 'over' ? v > threshold : v < threshold).length,games:list.length}); const a=count(last5),b=count(last10),c=count(regular.map(row => value(row,stat)).filter(isNum)); const cell=x=>`<td>${x.games ? Math.round(100*x.hits/x.games)+'%' : '–'}<span>${x.hits}/${x.games}</span></td>`; return `<tr${threshold===line?' class="book"':''}><th>${esc(threshold)}${threshold===line?`<span class="line-lab-tag">${capturedLine != null ? 'Book' : 'Chart'}</span>`:''}</th>${cell(a)}${cell(b)}${cell(c)}</tr>`; }).join('')}</tbody></table><p class="line-lab-note">How often he got there. These are not offered lines or prices.</p></section>` : '';
     const hero = `<div class="page-head" style="display:flex;gap:14px;align-items:center;margin-top:28px"><span class="ava xl" style="--tc:#15301F" aria-hidden="true"><img src="${esc(photo)}" alt=""></span><div><p class="eyebrow">${teamMark(team, 'sm', league)} ${esc(team.name || team.displayName || team.abbreviation || teamAbbr)} · ${esc(data.pos || '')}</p><h1>${esc(data.name)}</h1><p class="sub">${opponent ? `${side[0] === 'home' ? 'vs' : 'at'} ${esc(opponent.name || opponent.displayName || opponent.abbreviation)} · ${esc(whenShort(matchup.kickoff))}` : `${esc(regular.length)} regular-season games recorded`}</p></div></div>`;
     const tabs = `<nav class="kt-tabs" aria-label="Stat">${available.map(key => `<button type="button" data-set="pstat:${esc(key)}" aria-pressed="${key === stat}">${esc({pts:'PTS',reb:'REB',ast:'AST',fg3m:'3PM',pra:'PRA',pa:'P+A',pr:'P+R',ra:'R+A',min:'MIN'}[key] || PLAYER_LABEL[key] || key)}</button>`).join('')}</nav>`;
     const seasonSelect = `<label class="sr" for="psea">Season</label><select id="psea" class="select" data-select="playerSeason"><option value="current"${scope === 'current' ? ' selected' : ''}>This season · ${esc(season)}</option>${seasons.filter(x => x !== season).map(x => `<option value="${x}"${String(x) === String(scope) ? ' selected' : ''}>${x}</option>`).join('')}<option value="all"${scope === 'all' ? ' selected' : ''}>All seasons</option></select>`;
-    /* A displayed gap is always Kook'n minus the book. Direction belongs in the price and hit-rate rows;
-       flipping the sign for unders made the same two numbers disagree between matchup and player pages. */
-    const projectionGap = isNum(projection) && isNum(line) ? projection - line : null;
     const lineEntry = capturedLine == null ? `<div class="player-line-entry"><label>Set chart line<input class="search" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(state.player.line || '')}" placeholder="e.g. 14.5" data-input="playerLine"></label>${seg('pdir', [['over','Over'],['under','Under']], dir)}<p class="small muted">Choose a number to compare with past games.</p></div>` : '';
-    const range = !hold && isNum(comparison?.projection?.low) && isNum(comparison?.projection?.high)
-      ? `<p class="kt-prices"><b>Kook’n range:</b> ${esc(fmt(comparison.projection.low))}–${esc(fmt(comparison.projection.high))}</p>` : '';
-    const estimateNote = hold ? `<p class="kt-prices"><b>Projection held:</b> ${esc(hold)}</p>` : !comparison && projectionInfo?.status ? `<p class="kt-prices"><b>${projectionInfo.status === 'ready' ? 'Kook’n baseline' : projectionInfo.status === 'early' ? 'Early Kook’n baseline' : 'Projection held'}:</b> ${projectionInfo.status === 'held' ? esc(projectionInfo.reason || 'Not enough stable role evidence') : `${esc(projectionInfo.games)} current-season games · ${esc(projectionInfo.minutes)} projected minutes.`} ${projectionInfo.status === 'early' && projectionInfo.reason ? esc(projectionInfo.reason) + '.' : ''}</p>` : '';
-    const projectedMinutes = hold ? null : comparison?.projection?.minutes ?? projectionInfo?.minutes;
     const roleMinutes = comparison?.currentRole?.minutes;
     const boxPath = league === 'NBA' ? 'nba' : 'mens-college-basketball';
     const resultWords = { hit: 'Hit', miss: 'Miss', push: 'Push', unknown: '—' };
@@ -411,7 +410,7 @@
     }).join('');
     const gameLog = logRows ? `<table class="kt-log basketball-log"><thead><tr><th scope="col">Game</th><th scope="col">${esc(metric)}</th>${stat === 'min' ? '' : '<th scope="col">Min</th>'}${line == null ? '' : `<th scope="col">${esc(dir === 'under' ? 'U' : 'O')} ${esc(line)}</th>`}</tr></thead><tbody>${logRows}</tbody></table>`
       : '<p class="small muted">No games in this window.</p>';
-    return `${back}${hero}${tabs}${filtersFold('player', `${scope === 'all' ? 'All seasons' : season + ' season'} · ${recent.length} games · ${esc(metric)}`, `${seasonSelect}${seg('pwin', [['last5','Last 5'],['last10','Last 10'],['last20','Last 20'],['all','All games']], state.player.window)}`)}<section class="player-board" aria-labelledby="nba-stat"><div class="player-board-head"><div><p class="eyebrow">${capturedLine != null ? posted ? 'Posted line' : quoteStatus?.current ? 'Current line' : 'Earlier line' : line != null ? 'Chart line' : 'Season snapshot'}</p><h2 id="nba-stat">${esc(metric)}</h2></div><span class="player-board-mode">${capturedLine != null ? 'Kook vs Book' : 'Player history'}</span></div>${lineEntry}<div class="kt-number-grid kt-player-numbers"><span><small>${lineLabel}</small><b class="num">${esc(line == null ? '–' : line)}</b></span><span><small>Kook’n projection</small><b class="num">${esc(isNum(projection) ? fmt(projection) : 'Held')}</b></span><span><small>Kook’n − line</small><b class="num">${projectionGap == null ? '–' : `${projectionGap > 0 ? '+' : ''}${esc(fmt(projectionGap))}`}</b></span><span><small>Last 5 average</small><b class="num">${esc(fmt(average(last5)))}</b></span><span><small>Last 5 hits</small><b class="num">${line == null ? '–' : `${h5.hits}/${h5.games}`}</b></span></div>${quote ? `<p class="kt-prices">${quote}</p>` : ''}${estimateNote}${range}${isNum(projectedMinutes) && comparison ? `<p class="kt-prices"><b>Kook’n minutes:</b> ${esc(C.fixed(projectedMinutes))}</p>` : ''}${roleMinutes?.length ? `<p class="kt-prices"><b>Recent workload:</b> ${roleMinutes.map(m => esc(m)).join(' / ')} minutes</p>` : ''}<div class="player-chart-legend"><span class="hit"><i></i>Cleared line</span><span class="miss"><i></i>Missed line</span><span><i></i>Push or unknown</span></div>${chart}</section>${nbaInsights}${ladder}<section class="kt-page-sec"><div class="kt-sec-head"><h2 class="kt-tape">Game log</h2><span class="kt-kind">Official box scores</span></div>${gameLog}<p class="small muted" style="margin-top:8px">Last 5, Last 10 and the full season use recorded regular-season appearances. A one-minute appearance counts as an appearance; minutes are shown so role changes stay visible. Kook’n minus the book is not a probability or proof that a price is valuable.</p></section>${positionPanel}`;
+    return `${back}${hero}${tabs}${filtersFold('player', `${scope === 'all' ? 'All seasons' : scope === 'current' || Number(scope) === season ? 'This season' : scope + ' season'} · ${recent.length} games · ${esc(metric)}`, `${seasonSelect}${seg('pwin', [['last5','Last 5'],['last10','Last 10'],['last20','Last 20'],['all','All games']], state.player.window)}`)}<section class="player-board" aria-labelledby="nba-stat"><div class="player-board-head"><div><p class="eyebrow">${capturedLine != null ? posted ? 'Posted line' : quoteStatus?.current ? 'Current line' : 'Earlier line' : line != null ? 'Chart line' : 'Season snapshot'}</p><h2 id="nba-stat">${esc(metric)}</h2></div></div>${myPlayLine(mine)}${lineEntry}${numberTiles([[lineLabel, line == null ? '–' : line], [line == null ? 'Last 5 average' : `${dir === 'under' ? 'Under' : 'Over'}, last 5`, line == null ? fmt(average(last5)) : hitText(last5)], [line == null ? 'Last 10 average' : `${dir === 'under' ? 'Under' : 'Over'}, season`, line == null ? fmt(average(last10)) : hitText(seasonStatValues)], ['Season average', fmt(average(seasonStatValues))]])}${quote ? `<p class="kt-prices">${quote}</p>` : ''}${status ? `<p class="kt-prices"><b>Status:</b> ${esc(status)}</p>` : ''}${roleMinutes?.length ? `<p class="kt-prices"><b>Recent workload:</b> ${roleMinutes.map(m => esc(m)).join(' / ')} minutes</p>` : ''}<div class="player-chart-legend"><span class="hit"><i></i>Cleared line</span><span class="miss"><i></i>Missed line</span><span><i></i>Push or unknown</span></div>${chart}</section>${nbaInsights}${ladder}<section class="kt-page-sec"><div class="kt-sec-head"><h2 class="kt-tape">Game log</h2><span class="kt-kind">Official box scores</span></div>${gameLog}<p class="small muted" style="margin-top:8px">Regular-season games only. A one-minute appearance counts as a game, so check the minutes.</p></section>${positionPanel}`;
   };
   views.player = async route => {
     const league = route.league;
@@ -462,7 +461,9 @@
     const values = recent.map(r => read(r, stat));
 
     /* The line: the board's priced quote first, else the captured reference line from the game feed. */
-    const pricedRows = !isQuarter && next && lines ? (lines.lines || []).filter(r => String(r.athleteId) === String(route.id) && r.gameId === next.id && C.marketKey(r) === stat) : [];
+    const bothSides = r => { const other = String(r.direction).toLowerCase() === 'under' ? 'over' : 'under'; return isNum(r.pair?.[other]) ? [r, { ...r, direction: other, odds: r.pair[other] }] : [r]; };
+    const pricedRows = !isQuarter && next && lines ? (lines.lines || []).filter(r => String(r.athleteId) === String(route.id) && r.gameId === next.id && C.marketKey(r) === stat).flatMap(bothSides) : [];
+    const posted = isQuarter ? null : myPlay(today.picks, route.id, stat, next?.id);
     const linkedLine = !isQuarter && state.player.line !== '' && isNum(Number(state.player.line)) && Number(state.player.line) >= 0 ? Number(state.player.line) : null;
     const linkedBook = linkedLine != null && route.stat === stat && Number(route.line) === linkedLine
       && (!route.direction || route.direction === state.player.direction) ? bookLabel(route.book) : null;
@@ -480,9 +481,8 @@
     const line = quote && isNum(Number(quote.line)) ? Number(quote.line) : null;
     const lineStatus = quote ? C.quoteStatus(quote, next?.kickoff, now) : null;
     const lineLabel = quote?.book ? 'Book line' : 'Chart line';
-    /* The side a priced row is graded on; with no priced row the line reads as an over, never a held row's side. */
-    const dir = linkedLine != null ? state.player.direction : String((priced ? priced.src : {}).direction || 'over').toLowerCase() === 'under' ? 'under' : 'over';
-    const h = line != null ? C.hits(values, line) : null;
+    /* Our posted side first, then the side a priced row is graded on; otherwise the line reads as an over, never a held row's side. */
+    const dir = linkedLine != null ? state.player.direction : String((posted || (priced ? priced.src : {})).direction || 'over').toLowerCase() === 'under' ? 'under' : 'over';
 
     const opp = next ? (side === 'home' ? next.away : next.home) : null;
     const positionPanel = opp && !isQuarter ? opponentPositionPanel({
@@ -492,20 +492,14 @@
     const group = C.POS_GROUP[pos];
     const dRows = teams ? defenseRows(teams, league) : {};
     const allow = !isQuarter && opp && group && teams ? C.rankOf(dRows, opp.id, group, stat) : null;
-    const tone = allow ? toneFor(allow.rank, allow.of, stat) : 'neutral';
     const verdict = allow && line != null ? defenseVerdict(C.rankTone(allow.rank, allow.of), dir, defGames(dRows, opp.id, group, stat)) : null;
     const vs = opp ? C.splits(recent, keys, stat, opp.id, (row, k, s2) => read(row, s2)).vs : null;
-    const proj = side && nextDetail && nextDetail.forecast ? ((((nextDetail.forecast.players || {})[side] || {}).players || []).find(p => String(p.id) === String(route.id)) || null) : null;
     const availability = side && nextDetail ? ((((nextDetail.teams || {})[side] || {}).injuries || [])
       .find(player => String(player.id || '') === String(route.id) || String(player.name || '') === String(data.name)) || null) : null;
     const availabilityHeld = Boolean(availability && /out|doubtful|suspension|reserve/i.test(availability.status || ''));
-    const projectionField = PROJ_KEY[stat] || stat;
-    const projectionReview = Boolean(proj && (proj.underReview || []).includes(projectionField));
-    const projV = proj && !projectionReview ? proj[projectionField] : null;
     const summary = C.summarize(values);
     const split = C.splits(recent, keys, stat, null, (row, k, s2) => read(row, s2));
     const valueText = v => C.statValue(v, stat, Number.isInteger(v) ? 0 : 1);
-    const rangeText = v => C.statValue(stat === 'snapPct' ? v : Math.round(v), stat);
     const word = (PLAYER_LABEL[stat] || stat).toLowerCase();
     const seasonSummary = C.summarize(thisSeason.map(r => read(r, stat)));
     const last5Summary = C.summarize(recent.slice(-5).map(r => read(r, stat)));
@@ -521,15 +515,11 @@
 
     /* The player page in the Kitchen Ticket look: the team panel with the two-pass photo, text stat tabs, Tonight's
        line on paper, one big figure, the matchup sentence and the game log in chalk on the felt. Unavailable
-       (decision 9): no projection, chance or edge anywhere; only the real recent volumes the build saved. */
-    const heldRow = pricedRows.find(r => r.roleSuspect || r.priceSuspect) || null;
-    const held = availabilityHeld || projectionReview || Boolean(heldRow);
+       (decision 9): the line and his games only. */
+    const held = availabilityHeld;
     const opponentTrend = (data.upcomingTrends || []).find(row => row.gameId === next?.id && row.stat === stat
       && (line == null || Number(row.line) === Number(line)) && row.direction === dir);
-    /* The same words as the play page and the Today ticket (app.js heldWords), from the same hold rule. */
-    const heldText = availabilityHeld
-      ? `${data.name} is listed ${availability.status}. Kook’n projection and edge are held unless the official status changes.`
-      : held ? `No grade from me tonight. ${heldWords(holdOf(pricedRows) || { kind: 'role' })}` : '';
+    const heldText = held ? `${data.name} is listed ${String(availability.status).toLowerCase()}. The line is here for reference.` : '';
     const g = next ? GAMES.get(next.id) || next : null, mine = g ? g[side] : null;
     const colours = mine ? teamPanel(mine.color, mine.alt) : team.color ? teamPanel(team.color) : HOUSE;
     const photo = HEADSHOT[league] ? HEADSHOT[league](route.id) : null, img = photo ? `<img src="${esc(photo)}" alt="">` : '';
@@ -549,17 +539,7 @@
     const pricesText = sides[0] && sides[1] && sides[0].odds === sides[1].odds && sides[0].book === sides[1].book ? `Both sides <b class="num">${esc(odd(sides[0].odds))}</b> at ${esc(sides[0].book)}.`
       : held ? (line != null ? `Main line <b class="num">${esc(valueText(line))}</b>${quoteBook ? ` at ${esc(quoteBook)}` : ''}.` : '')
       : sides.filter(Boolean).map(x => `${x.dir === 'over' ? 'Over' : 'Under'} <b class="num">${esc(odd(x.odds))}</b> at ${esc(x.book)}`).join(', ') + (sides.some(Boolean) ? '.' : '');
-    const projectionValue = Array.isArray(projV) && isNum(projV[0]) ? projV[0] : null;
-    const projectionDelta = projectionValue != null && line != null ? projectionValue - line : null;
-    const projectionLabel = held ? 'Held' : projectionValue == null ? 'Not posted' : valueText(projectionValue);
-    const edgeLabel = held || projectionDelta == null ? '–' : `${projectionDelta > 0 ? '+' : ''}${C.fixed(projectionDelta)}`;
-    const projectionAgrees = projectionDelta == null || (dir === 'under' ? projectionDelta < 0 : projectionDelta > 0);
-    const priceComparison = priced && priced.calibrated && priced.chance != null && priced.needs != null
-      ? `<p class="kt-prices">${esc(dir === 'over' ? 'Over' : 'Under')} ${esc(valueText(line))} ${esc(odd(priced.odds))} at ${esc(priced.book)} · checked ${esc(ago(priced.src.observedAt))}</p><p class="kt-lead kt-chance" style="margin-top:8px"><span>Kook’n chance<b class="num">${pctOne(priced.chance)}</b></span><i></i><span>Break-even win rate<b class="num">${pctOne(priced.needs)}</b></span></p>${hasValue(priced) ? '<p class="kt-prices">✓ clears my price</p>' : ''}`
-      : priced && projectionDelta != null
-        ? `<p class="kt-prices"><b>${projectionAgrees ? 'Direction only.' : 'No Kook’n lean at this line.'}</b> ${projectionAgrees ? `The projection points ${esc(dir)}, but this price did not clear the model checks.` : `The projection is ${projectionDelta < 0 ? 'below' : 'above'} the ${esc(dir)} line.`}</p>`
-        : '';
-    const hitLabel = h && h.n ? `${h[dir]}/${h.n}` : '–';
+    const hitText = list => { const x = line == null ? null : C.hits(list, line); return x && x.n ? `${x[dir]} of ${x.n}` : '–'; };
     const unitFor = STAT_UNITS[isQuarter ? stat.slice(3) : stat] || [String(PLAYER_LABEL[stat] || stat).toUpperCase()];
     const windows = chartWindows(recent, win);
     const top = Math.max(1, line || 0, ...windows.flat().map(row => read(row, stat)).filter(isNum));
@@ -577,18 +557,17 @@
       <div class="kt-x" aria-hidden="true">${shown.map((r, i) => `<span><em class="${res(sv[i])}">${isNum(sv[i]) ? esc(valueText(sv[i])) : '–'}</em><b>${r[7] === 0 ? '@' : ''}${esc(abbr(r[6]))}</b>${res(sv[i]) === 'hit' ? '✓ ' : res(sv[i]) === 'miss' ? '✗ ' : ''}${esc(md(r))}</span>`).join('')}</div>
       <figcaption class="kt-cap">${sample && line != null ? `<b>${hits} of ${sample} ${dir} ${esc(valueText(line))}.</b> ` : ''}${esc(label)}</figcaption></figure>`;
     }).join('') : '<p class="kt-cap">No stored games in this selection.</p>';
-    const bettingNumbers = `<span><small>${lineLabel}</small><b class="num">${esc(valueText(line))}</b></span><span><small>Kook’n projection</small><b class="num">${esc(projectionLabel)}</b></span><span><small>Projection vs line</small><b class="num">${esc(edgeLabel)}</b></span><span><small>Recent hits</small><b class="num">${esc(hitLabel)}</b></span>`;
-    const historyNumbers = `<span><small>Season average</small><b class="num">${seasonSummary ? esc(valueText(seasonSummary.avg)) : '–'}</b></span><span><small>Last 5 average</small><b class="num">${last5Summary ? esc(valueText(last5Summary.avg)) : '–'}</b></span><span><small>Season high</small><b class="num">${seasonHigh == null ? '–' : esc(valueText(seasonHigh))}</b></span><span><small>Games recorded</small><b class="num">${esc(seasonValues.length)}</b></span>`;
+    const sideWord = dir === 'under' ? 'Under' : 'Over';
+    const bettingNumbers = [[lineLabel, valueText(line)], [`${sideWord}, last 5`, hitText(seasonValues.slice(-5))], [`${sideWord}, season`, hitText(seasonValues)], ['Season average', seasonSummary ? valueText(seasonSummary.avg) : '–']];
+    const historyNumbers = [['Season average', seasonSummary ? valueText(seasonSummary.avg) : '–'], ['Last 5 average', last5Summary ? valueText(last5Summary.avg) : '–'], ['Season high', seasonHigh == null ? '–' : valueText(seasonHigh)], ['Games recorded', seasonValues.length]];
     const boardTitle = isQuarter ? `${PLAYER_LABEL[stat]} trend` : PLAYER_LABEL[stat] || stat;
     const boardEyebrow = isQuarter ? `${PLAYER_LABEL[stat]} · history` : line != null ? (held ? 'Unavailable · reference line' : lineStatus && lineStatus.current ? 'Current line' : 'Reference line') : 'Season snapshot';
-    const sheet = `<section class="player-board" aria-labelledby="line-h"><div class="player-board-head"><div><p class="eyebrow">${esc(boardEyebrow)}</p><h2 id="line-h">${esc(boardTitle)}</h2></div><span class="player-board-mode">${line != null ? 'Book vs Kook’n' : 'Trend view'}</span></div>
-      <div class="kt-number-grid kt-player-numbers">${line != null ? bettingNumbers : historyNumbers}</div>
+    const sheet = `<section class="player-board" aria-labelledby="line-h"><div class="player-board-head"><div><p class="eyebrow">${esc(boardEyebrow)}</p><h2 id="line-h">${esc(boardTitle)}</h2></div></div>
+      ${myPlayLine(posted)}${numberTiles(line != null ? bettingNumbers : historyNumbers)}
       ${held ? `<span class="kt-stamp hold kt-player-hold" role="img" aria-label="Unavailable">${MARK.hold}UNAVAILABLE</span>` : ''}
       ${pricesText ? `<p class="kt-prices">${pricesText}</p>` : ''}
-      ${!isQuarter && line == null ? `<p class="kt-prices"><b>Historical stats are available.</b> No current book line has been captured for ${next ? 'this matchup' : 'an upcoming game'} yet, so there is no line-based Kook’n projection to compare.</p>` : ''}
-      ${held ? `<p class="kt-held">${esc(heldText)}</p>`
-        : `${priceComparison}
-          ${Array.isArray(projV) && isNum(projV[1]) && isNum(projV[2]) ? `<p class="kt-prices">Projected range ${esc(rangeText(projV[1]))}–${esc(rangeText(projV[2]))}.</p>` : ''}`}
+      ${!isQuarter && line == null ? `<p class="kt-prices"><b>Historical stats are available.</b> No current book line has been captured for ${next ? 'this matchup' : 'an upcoming game'} yet.</p>` : ''}
+      ${held ? `<p class="kt-held">${esc(heldText)}</p>` : ''}
       ${line != null ? '<div class="player-chart-legend" aria-label="Chart legend"><span class="hit"><i></i>Cleared line</span><span class="miss"><i></i>Missed line</span><span><i></i>Push or unknown</span></div>' : ''}
       ${chart}<div class="kt-stubrow"><p class="kt-season" style="font-size:13px">${esc(!isQuarter && lineStatus ? `${held && quote?.observedAt ? 'Reference line checked' : lineStatus.label}${quote && quote.observedAt ? ` · ${clock(quote.observedAt)}` : ''}` : showing)}</p></div></section>`;
     const insightRows = C.playerHistory(rows, currentSeason, scope, 'all');
@@ -608,7 +587,7 @@
     const footballRole = roleKey && roleKey !== stat ? playerRoleChart({ title: roleTitles[roleKey], entries: roleEntries, format: roleFormat,
       note: isQuarter ? 'First-quarter workload only.' : 'Recent opportunity helps separate role changes from box-score noise.' }) : '';
     const footballComparison = playerComparisonChart({ items: [
-      { label: quote?.book ? 'Book' : 'Chart line', value: line, kind: 'book' }, { label: 'Kook’n', value: held ? null : projectionValue, kind: 'kookn' },
+      { label: quote?.book ? 'Book' : 'Chart line', value: line, kind: 'book' },
       { label: 'L5 avg', value: meanOf(insightValues.slice(-5)) }, { label: 'L10 avg', value: meanOf(insightValues.slice(-10)) },
       { label: scope === 'all' ? 'All avg' : scope === 'current' ? 'Season' : String(scope), value: meanOf(insightValues) },
       { label: 'Opp vs pos', value: !isQuarter && allow ? allow.value : null }
@@ -620,8 +599,7 @@
     const ladderValues = ladderRows.map(r => read(r, stat)).filter(isNum);
     const ladderStep = /passYds/.test(stat) ? 25 : /(?:rushYds|recYds)/.test(stat) ? 10 : /Long/.test(stat) ? 5
       : /(?:cmp|att)/.test(stat) ? 2 : 1;
-    const ladderMiddle = line != null ? line : !held && projectionValue != null ? Math.max(.5, Math.round(projectionValue) - .5)
-      : summary && isNum(summary.median) ? Math.max(.5, Math.floor(summary.median) + .5) : null;
+    const ladderMiddle = line != null ? line : summary && isNum(summary.median) ? Math.max(.5, Math.floor(summary.median) + .5) : null;
     const ladderLines = ladderMiddle == null ? [] : [...new Set([-2, -1, 0, 1, 2].map(n => Math.max(.5, ladderMiddle + n * ladderStep)))].sort((a, b) => a - b);
     const ladderWindow = (list, threshold) => { const sample = list.filter(isNum), counts = C.hits(sample, threshold), hits = counts[dir];
       return { hits, games: counts.n, pct: counts.n ? Math.round(100 * hits / counts.n) : null }; };
@@ -630,10 +608,10 @@
     const lineLab = ladderLines.length && ladderValues.length ? `<section class="line-lab" aria-labelledby="line-lab-h"><div class="line-lab-head"><div><p class="eyebrow">What-if research</p><h2 id="line-lab-h">Line ladder</h2><p>How often did ${esc(data.name)} ${dir === 'under' ? 'stay below' : 'clear'} nearby numbers?</p></div><span class="line-lab-direction">${esc(dir)}</span></div>
       <table class="line-lab-table"><thead><tr><th scope="col">Line</th><th scope="col">L5</th><th scope="col">L10</th><th scope="col">${esc(scopeHead)}</th></tr></thead><tbody>${ladderLines.map(threshold => { const isBook = line != null && Number(threshold) === Number(line);
         return `<tr${isBook ? ' class="book"' : ''}><th scope="row">${esc(valueText(threshold))}${isBook ? '<span class="line-lab-tag">Book</span>' : ''}</th>${ladderCell(ladderWindow(ladderValues.slice(-5), threshold))}${ladderCell(ladderWindow(ladderValues.slice(-10), threshold))}${ladderCell(ladderWindow(ladderValues, threshold))}</tr>`; }).join('')}</tbody></table>
-      <p class="line-lab-note">${projectionValue != null && !held ? `Kook’n projects ${esc(valueText(projectionValue))}. ` : ''}History at hypothetical thresholds—not offered lines, prices, or betting probabilities.</p></section>` : '';
+      <p class="line-lab-note">How often he got there. These are not offered lines or prices.</p></section>` : '';
     const tds = recent.reduce((n, r) => n + (read(r, 'passTD') || 0), 0), ints = recent.reduce((n, r) => n + (read(r, 'int') || 0), 0), any = recent.reduce((n, r) => n + (read(r, 'anyTD') || 0), 0);
     const big = summary ? `<div class="kt-big"><p><b class="num">${esc(valueText(summary.avg))}</b>${esc(word)} a game</p><p class="rest">Median ${esc(valueText(summary.median))}.${!isQuarter && pos === 'QB' ? ` ${tds} TD, ${ints} INT.` : !isQuarter && any ? ` ${any} TD.` : ''}</p></div>` : '';
-    const matchup = allow ? `<p class="kt-matchup"><b>${esc(opp.abbr || opp.name)} allows ${esc(valueText(allow.value))} ${esc(word)} a game</b> to ${esc(group)}s, over ${esc(defGames(dRows, opp.id, group, stat))} games: ${allow.rank} of ${allow.of}${league === 'CFB' ? ' FBS defenses' : ''}, 1 allows the least.${verdict && !held ? ` That ${verdict === 'supports' ? 'supports' : 'works against'} the ${dir}.` : ''}${vs && vs.summary ? ` He averaged ${esc(valueText(vs.summary.avg))} in ${vs.summary.n} meeting${vs.summary.n === 1 ? '' : 's'} with them.` : ''}</p>` : '';
+    const matchup = allow ? `<p class="kt-matchup"><b>${esc(opp.abbr || opp.name)} allows ${esc(valueText(allow.value))} ${esc(word)} a game</b> to ${esc(group)}s, over ${esc(defGames(dRows, opp.id, group, stat))} games: ${allow.rank} of ${allow.of}${league === 'CFB' ? ' FBS defenses' : ''}, 1 allows the least.${verdict && !held ? ` That ${verdict === 'supports' ? 'helps' : 'hurts'} the ${dir}.` : ''}${vs && vs.summary ? ` He averaged ${esc(valueText(vs.summary.avg))} in ${vs.summary.n} meeting${vs.summary.n === 1 ? '' : 's'} with them.` : ''}</p>` : '';
     const LOG_VIEW = { QB: [['C/A', r => `${read(r, 'cmp') ?? '–'}/${read(r, 'att') ?? '–'}`], ['TD-INT', r => `${read(r, 'passTD') ?? '–'}-${read(r, 'int') ?? '–'}`]],
       RB: [['Car', r => read(r, 'car')], ['Rec', r => read(r, 'rec')]], WR: [['Tgt', r => read(r, 'targets')], ['Rec', r => read(r, 'rec')]], PK: [['FG', r => `${read(r, 'fgm') ?? '–'}/${read(r, 'fga') ?? '–'}`], ['XP', r => read(r, 'xpm')]] };
     const quarterView = pos === 'QB' ? [['C/A', r => `${read(r,'q1_cmp') ?? '–'}/${read(r,'q1_att') ?? '–'}`]] : [['Car', r => read(r,'q1_car')], ['Rec', r => read(r,'q1_rec')]];
@@ -654,17 +632,17 @@
     const q1Games = n => `${n} game${n === 1 ? '' : 's'}`;
     const q1 = league === 'NFL' ? `<section class="kt-quarter" id="first-quarter" aria-labelledby="q1-heading">
       <div class="kt-sec-head"><h2 class="kt-tape" id="q1-heading">First quarter</h2><span class="kt-kind">${esc(scopeLabel)}</span></div>
-      <p class="kt-quarter-coverage">${q1Rows.length ? `${q1Rows.length} of ${recent.length} selected games available` : 'No first-quarter games available yet'}<span>Game stats · not projections</span></p>
+      <p class="kt-quarter-coverage">${q1Rows.length ? `${q1Rows.length} of ${recent.length} selected games available` : 'No first-quarter games available yet'}<span>Game stats</span></p>
       ${q1Shown.length ? `<div class="kt-quarter-summary">${q1Cols.map(([count, yards, label, unit]) => `<div><span class="kt-quarter-label">${label} · 1Q average</span><p><b class="num">${esc(q1Average(yards))}</b> yards</p><small>${esc(q1Average(count))} ${unit} per game${count === 'cmp' ? ` · ${esc(q1Average('att'))} attempts` : ''}</small><span class="kt-quarter-sample">Yards: ${q1Games(q1Sample(yards))} · ${unit}: ${q1Games(q1Sample(count))}</span></div>`).join('')}</div>
       <table class="kt-log kt-quarter-log"><thead><tr><th scope="col">Game</th>${q1Cols.map(([, , label]) => `<th scope="col">${label === 'Passing' ? 'Pass' : label === 'Rushing' ? 'Rush' : 'Rec'} yards</th>`).join('')}</tr></thead><tbody>
       ${q1Shown.slice().reverse().map(r => `<tr><th scope="row"><a class="plain-link" href="${esc(r.source)}" target="_blank" rel="noopener"><b>${esc(abbr(r.opp))} ↗</b></a><span>${esc(new Date(r.date + 'T16:00:00Z').toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'}))}</span></th>${q1Cols.map(([count, yards, , unit]) => `<td><b>${isNum(r.stats?.[yards]) ? esc(r.stats[yards]) : '–'}</b><span>${isNum(r.stats?.[count]) ? esc(r.stats[count]) : '–'} ${count === 'cmp' ? `/${isNum(r.stats?.att) ? esc(r.stats.att) : '–'} comp/att` : r.stats?.[count] === 1 ? (unit === 'carries' ? 'carry' : 'catch') : unit}</span></td>`).join('')}</tr>`).join('')}
       </tbody></table>` : '<p class="kt-cap">Verified rushing and receiving stats will appear here as games are added.</p>'}
-      <details class="plain-fold kt-quarter-source"><summary>Coverage &amp; sources</summary><p class="small muted">First quarter only. Passing, rushing and receiving. nflverse and ESPN play-by-play checked against full-game player and team totals. Missing stats show a dash, never zero. Averages use only available games for each stat; season and game filters apply. These are not projections or betting probabilities.${q1Rows.length ? ` Latest source check ${esc(clock(q1Rows[q1Rows.length - 1].checkedAt))}.` : ''}</p></details></section>` : '';
+      <details class="plain-fold kt-quarter-source"><summary>Coverage &amp; sources</summary><p class="small muted">First quarter only. Passing, rushing and receiving. nflverse and ESPN play-by-play checked against full-game player and team totals. Missing stats show a dash, never zero. Averages use only available games for each stat; season and game filters apply. ${q1Rows.length ? ` Latest source check ${esc(clock(q1Rows[q1Rows.length - 1].checkedAt))}.` : ''}</p></details></section>` : '';
 
     return `<a class="kt-back" href="#research/players?pl=${esc(league)}">‹ Research</a>${hero}${tabs}${sheet}${footballInsights}${lineLab}
       ${filtersFold('player', showing, `${seasonSelect}${seg('pwin', [['all', 'All games'], ['last5', 'Last 5'], ['last10', 'Last 10'], ['last20', 'Last 20']], win)}`)}
       ${!recent.length ? `<p class="btn-row">${seasons.filter(x => x !== Number(currentSeason)).slice(0, 1).map(x => `<button type="button" class="btn small" data-set="pseason:${x}">Show ${x}</button>`).join('')}<button type="button" class="btn small" data-set="pseason:all">All seasons</button></p>` : ''}
-      <details class="plain-fold kt-player-detail" data-box="player-context"><summary>Why this number</summary>${big}${matchup}${opponentTrend && opponentTrendText(opponentTrend) ? `<p class="kt-matchup ${opponentTrend.opponentAdjustment?.against ? 'red' : ''}">${esc(opponentTrendText(opponentTrend))}</p>` : ''}</details>
+      <details class="plain-fold kt-player-detail" data-box="player-context"><summary>Averages and matchup</summary>${big}${matchup}${opponentTrend && opponentTrendText(opponentTrend) ? `<p class="kt-matchup ${opponentTrend.opponentAdjustment?.against ? 'red' : ''}">${esc(opponentTrendText(opponentTrend))}</p>` : ''}</details>
       <div class="btn-row" style="margin-top:14px">${watchButton({ type: 'player', key: `player:${league}:${route.id}`, title: data.name, league, href: `#player/${league}/${route.id}` })}<a class="btn small" href="${esc(shareHref)}" data-copy-link>Copy link</a></div>
       <section class="kt-page-sec"><div class="kt-sec-head"><h2 class="kt-tape">Game log</h2><span class="kt-kind">${esc(scope === 'current' ? 'Regular season' : scopeLabel)}</span></div>${chalkLog}
       <details class="plain-fold" data-box="player-every"><summary>${isQuarter ? 'Every full-game stat' : 'Every stat'}</summary>${log.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Game</th>${cols.map(k => `<th class="n">${esc(PLAYER_LABEL[k] || k)}</th>`).join('')}</tr></thead><tbody>${log.map(r =>
@@ -690,7 +668,6 @@
     const shardIds = [...new Set(eligible.map(entry => C.shardOf(entry[0], index.shards)))];
     const shards = await Promise.all(shardIds.map(id => get(`app/players/${league}/${id}.json`)));
     const shardById = new Map(shardIds.map((id, i) => [id, shards[i]]));
-    const entryById = new Map(eligible.map(entry => [String(entry[0]), entry]));
     const STAT = {
       pts: { label: 'PTS', word: 'points', steps: [5, 10, 15, 20, 25, 30] },
       reb: { label: 'REB', word: 'rebounds', steps: [2, 4, 6, 8, 10, 12] },
@@ -723,8 +700,7 @@
         const threshold = meta.steps.filter(step => count(season, step).hits / season.length >= .9).pop();
         if (threshold == null) continue;
         const seasonResult = count(season, threshold), l10 = count(season.slice(-10), threshold), l5 = count(season.slice(-5), threshold);
-        candidates.push({ id, entry, data, stat, meta, threshold, season: seasonResult, l10, l5, minuteAvg, projectedMinutes,
-          projection: isNum(data.projection?.values?.[stat]) ? Number(data.projection.values[stat]) : null });
+        candidates.push({ id, entry, data, stat, meta, threshold, season: seasonResult, l10, l5, minuteAvg, projectedMinutes });
       }
       candidates.sort((a, b) => (b.threshold / b.meta.steps[b.meta.steps.length - 1]) - (a.threshold / a.meta.steps[a.meta.steps.length - 1])
         || b.season.hits / b.season.games - a.season.hits / a.season.games);
@@ -741,12 +717,11 @@
         const playerKey = `${game.providerId || String(game.id || '').replace(/^\w+-/, '')}|${item.id}`;
         const price = prices.get(`${playerKey}|${item.stat}`);
         const held = price?.hold || availabilityHolds.has(playerKey);
-        const projection = held ? null : price ? price.projection?.value : item.projection;
         const chartLine = item.threshold - .5;
         const odds = isNum(price?.over) ? oddsText(price.over) : null;
         const fresh = price && Date.now() - Date.parse(price.sourceAt) >= 0 && Date.now() - Date.parse(price.sourceAt) <= 4 * 3600000;
-        const comparison = price ? `<b>${price.line === chartLine ? 'Book' : 'Book main line'} ${esc(price.line)} ${odds ? `· ${esc(odds)}` : ''}${isNum(projection) ? ` · Kook’n ${esc(C.statValue(projection, item.stat))}` : held ? ' · Projection held' : ''}</b><span>${price.line !== chartLine ? 'Milestone price not verified · ' : ''}${fresh ? `Checked ${esc(ago(price.sourceAt))}` : 'Earlier quote · recheck price'}</span>`
-          : `<b>${isNum(projection) ? `Kook’n ${esc(C.statValue(projection, item.stat))}` : held ? 'Projection held' : 'No current comparison'}</b><span>Milestone price not verified</span>`;
+        const comparison = price ? `<b>${price.line === chartLine ? 'Book' : 'Book main line'} ${esc(price.line)} ${odds ? `· ${esc(odds)}` : ''}${held ? ' · Check his status' : ''}</b><span>${price.line !== chartLine ? 'Milestone price not verified · ' : ''}${fresh ? `Checked ${esc(ago(price.sourceAt))}` : 'Earlier quote · recheck price'}</span>`
+          : `<b>${held ? 'Check his status' : 'No book line yet'}</b><span>Milestone price not verified</span>`;
         const href = esc(C.playerLineHref({ league, athleteId: item.id, stat: item.stat, line: chartLine, direction: 'over',
           book: price?.line === chartLine && odds ? bookLabel(price.book) : null, gameId: game.id }));
         const role = `${item.entry[2] || ''}${isNum(item.minuteAvg) ? ` · L5 ${item.minuteAvg.toFixed(1)} MIN` : ''}`;
@@ -756,7 +731,7 @@
       return `<details class="milestone-game"${open ? ' open' : ''}><summary class="milestone-game-head"><h2>${esc(game.teams?.away?.shortName || game.teams?.away?.name || 'Away')} at ${esc(game.teams?.home?.shortName || game.teams?.home?.name || 'Home')}</h2><span>${esc(whenShort(game.kickoff))}</span></summary>${sides.map(teamBlock).join('')}</details>`;
     }).filter(Boolean);
     if (!renderedGames.length) return empty(`No ${league} 90% thresholds passed the checks`, 'Players need at least five current-season games and a recent role of 12 or more minutes. The board will fill in as the sample grows.', 'research');
-    return `<div class="milestone-intro"><p><b>Historical hit rate · not a probability.</b> Each row shows the highest common threshold that landed in at least 90% of this season’s recorded games.</p><p class="small muted">A 10+ milestone is charted against 9.5 so an exact 10 counts correctly. Book lines are separate current comparisons—not prices for the milestone. Verify every line, price, injury and role in your sportsbook.</p></div><div class="milestone-games">${renderedGames.join('')}</div><div class="card on-felt milestone-foot"><p class="small"><b>How to use this:</b> Tap any threshold for the player’s recent-game bar chart, exact line, game log, minutes trend and Kook’n projection. Trivial low-minute results are filtered out; a player still appearing here does not make the next game certain.</p></div>`;
+    return `<div class="milestone-intro"><p><b>Historical hit rate · not a probability.</b> Each row shows the highest common threshold that landed in at least 90% of this season’s recorded games.</p><p class="small muted">A 10+ milestone is charted against 9.5 so an exact 10 counts correctly. Book lines are separate current comparisons—not prices for the milestone. Verify every line, price, injury and role in your sportsbook.</p></div><div class="milestone-games">${renderedGames.join('')}</div><div class="card on-felt milestone-foot"><p class="small"><b>How to use this:</b> Tap any threshold for the player’s recent-game bar chart, exact line, game log and minutes trend. Trivial low-minute results are filtered out; a player still appearing here does not make the next game certain.</p></div>`;
   };
 
   views.basketballPlayers = async route => {
@@ -777,8 +752,7 @@
     const holds = new Set(available.filter(C.basketballAvailabilityHold).map(playerGameKey));
     const common = new Set(['pts','reb','ast','fg3m','pra','pa','pr','ra']);
     /* The market leads (owner, Nov 30: real, accurate data): the over at the book's line with both prices and its fair
-       (no-vig) chance, then the player's record at that number. Rows run by start time and minutes, never by our
-       projection's gap; our number stays a small reference. */
+       (no-vig) chance, then the player's record at that number. Rows run by start time and minutes. */
     const implied = odds => isNum(odds) && Math.abs(odds) >= 100 ? (odds < 0 ? -odds / (100 - odds) : 100 / (odds + 100)) : null;
     /* How often the over cleared this exact line: the last ten recorded games, and the season count read from the
        stored side (a stored under count flips to the over, pushes left out). */
@@ -796,31 +770,27 @@
     const comparisons = available.filter(row => common.has(row.stat) && isNum(row.line)
       && C.researchMatches(query, row.name, row.teamAbbr, row.teamName, statName(row.stat))).map(row => {
       const held = Boolean(row.hold || holds.has(playerGameKey(row)));
-      const projection = held ? null : row.projection?.value;
       const paired = isNum(implied(row.over)) && isNum(implied(row.under));
       const direction = paired ? 'over' : row.side === 'under' ? 'under' : 'over';
       const fair = paired ? implied(row.over) / (implied(row.over) + implied(row.under)) : null;
       const quote = C.quoteStatus({ ...row, observedAt: row.sourceAt, odds: row[direction], state: 'open' }, row.kickoff, now);
-      const gap = isNum(projection) ? projection - row.line : null;
-      return { row, held, projection, gap, direction, quote, fair, minutes: row.currentRole?.medianMinutes };
+      return { row, held, direction, quote, fair, minutes: row.currentRole?.medianMinutes };
     }).sort((a, b) => Number(b.quote.current) - Number(a.quote.current) || String(a.row.kickoff).localeCompare(String(b.row.kickoff))
       || (isNum(b.minutes) ? b.minutes : -1) - (isNum(a.minutes) ? a.minutes : -1) || String(a.row.name).localeCompare(String(b.row.name))).slice(0, 18);
     const photo = (id, label) => `<span class="ava sm" aria-hidden="true"><img src="https://a.espncdn.com/i/headshots/${league === 'NBA' ? 'nba' : 'mens-college-basketball'}/players/full/${encodeURIComponent(id)}.png" loading="lazy" alt=""><em>${esc(label || '')}</em></span>`;
-    const board = comparisons.map(({ row, held, projection, gap, direction, quote, fair }) => {
+    const board = comparisons.map(({ row, held, direction, quote, fair }) => {
       const odds = row[direction];
       const price = [fair != null ? `Over ${oddsText(row.over)} · Under ${oddsText(row.under)}` : isNum(odds) ? `${direction === 'under' ? 'Under' : 'Over'} ${oddsText(odds)}` : 'Odds unavailable', bookLabel(row.book)].filter(Boolean).join(' · ');
       const checked = quote.current ? `Checked ${ago(row.sourceAt)}` : quote.label;
       const history = held ? '' : fair != null ? overHistory(row) : C.nbaPropHistory(row, direction);
       const href = esc(C.playerLineHref({ league, athleteId: row.athleteId, stat: row.stat, line: row.line, direction,
         book: bookLabel(row.book), gameId: row.eventId ? `NBA-${row.eventId}` : null }));
-      return `<a class="receipt plain-link" style="grid-template-columns:42px minmax(0,1fr) auto" href="${href}">${photo(row.athleteId, row.teamAbbr)}<div><b>${esc(row.name)} · ${esc(statName(row.stat))}</b><span>${esc(row.teamAbbr || '')} · ${esc(whenShort(row.kickoff))}</span><span>${esc(price)} · ${esc(checked)}</span>${history ? `<span>History · ${esc(history)}</span>` : ''}${held ? `<span>${esc(row.hold || 'Availability review')}</span>` : ''}${isNum(projection) ? `<span class="muted">Our number ${esc(C.statValue(projection, row.stat))} · reference, not a pick</span>` : ''}</div><div class="n"><b class="num">${esc(row.line)}</b><span>${quote.current ? 'Book line' : 'Saved line'}</span><b class="num">${fair == null ? '–' : `${Math.round(100 * fair)}%`}</b><span>${fair == null ? 'One price only' : 'Fair chance, over'}</span></div></a>`;
+      return `<a class="receipt plain-link" style="grid-template-columns:42px minmax(0,1fr) auto" href="${href}">${photo(row.athleteId, row.teamAbbr)}<div><b>${esc(row.name)} · ${esc(statName(row.stat))}</b><span>${esc(row.teamAbbr || '')} · ${esc(whenShort(row.kickoff))}</span><span>${esc(price)} · ${esc(checked)}</span>${history ? `<span>History · ${esc(history)}</span>` : ''}${held ? `<span>${esc(row.hold || 'Availability review')}</span>` : ''}</div><div class="n"><b class="num">${esc(row.line)}</b><span>${quote.current ? 'Book line' : 'Saved line'}</span><b class="num">${fair == null ? '–' : `${Math.round(100 * fair)}%`}</b><span>${fair == null ? 'One price only' : 'Fair chance, over'}</span></div></a>`;
     }).join('');
     const directory = players.slice().sort((a, b) => String(b[5]).localeCompare(String(a[5]))
       || String(a[1]).localeCompare(String(b[1]))).slice(0, 24);
     const browse = directory.map(entry => {
-      const baseline = league === 'CBB' ? entry[7] : null;
-      const values = baseline?.values;
-      return `<a class="receipt plain-link" style="grid-template-columns:42px minmax(0,1fr) auto" href="#player/${league}/${esc(entry[0])}?stat=pts">${photo(entry[0], entry[4])}<div><b>${esc(entry[1])}</b><span>${esc(entry[4] || league)} · ${esc(entry[2] || 'Position unavailable')}</span><span>${esc(entry[6])} recorded game${entry[6] === 1 ? '' : 's'} · through ${esc(entry[5] || '–')}</span></div><div class="n">${values ? `<b>${baseline.status === 'early' ? 'Early Kook’n' : 'Kook’n'}</b>${['pts','reb','ast'].filter(stat => isNum(values[stat])).map(stat => `<span>${esc(C.statValue(values[stat], stat))} ${stat.toUpperCase()}</span>`).join('')}` : '<b>Game log</b><span>L5/L10 · minutes</span>'}</div></a>`;
+      return `<a class="receipt plain-link" style="grid-template-columns:42px minmax(0,1fr) auto" href="#player/${league}/${esc(entry[0])}?stat=pts">${photo(entry[0], entry[4])}<div><b>${esc(entry[1])}</b><span>${esc(entry[4] || league)} · ${esc(entry[2] || 'Position unavailable')}</span><span>${esc(entry[6])} recorded game${entry[6] === 1 ? '' : 's'} · through ${esc(entry[5] || '–')}</span></div><div class="n"><b>Game log</b><span>L5/L10 · minutes</span></div></a>`;
     }).join('');
     const directoryBody = browse ? `<div class="receipts">${browse}</div>${players.length > directory.length ? `<p class="small muted">Showing ${directory.length} of ${players.length}. Search to narrow the list.</p>` : ''}`
       : '<p class="small muted">No recorded player matches this search.</p>';

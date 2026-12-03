@@ -206,6 +206,7 @@ def normalize(event, league):
             'provider': odds.get('provider', {}).get('displayName', odds.get('provider', {}).get('name')),
             'spread': home_spread.get('close', {}).get('line'),
             'spreadOdds': home_spread.get('close', {}).get('odds'),
+            'awaySpreadOdds': odds.get('pointSpread', {}).get('away', {}).get('close', {}).get('odds'),
             'spreadOpen': home_spread.get('open', {}).get('line'),
             'total': odds.get('overUnder'),
             'totalOpen': total.get('over', {}).get('open', {}).get('line'),

@@ -21,7 +21,6 @@
     const clear = row.clearsPrice === true || (g.calibrated === true && ['lean', 'strong'].includes(g.view || g.tier) && !g.thin && !g.limited && !g.unproven && g.edge > 0);
     return `Kook’n chance ${pctText(chance)}. Break-even win rate ${pctText(needs)}. ${clear ? 'Passes the price check.' : 'Price check did not pass.'}`;
   };
-  const matchupSignals = (row, trend, defense) => Number(row.clearsPrice === true) + Number(Boolean(trend)) + Number(Boolean(defense));
   const priceMatch = (row, lines, now = Date.now()) => (lines || []).find(line => officialKey(line) === officialKey(row) && Number(line.line) === Number(row.line)
     && bookLabel(line.book) === bookLabel(row.book) && Number(line.odds) === Number(row.odds) && line.state === 'open'
     && Date.parse(line.observedAt) <= now && now - Date.parse(line.observedAt) <= 4 * 3600000) || null;
@@ -301,8 +300,6 @@
   const WHY_SKIP = /\braw\b|adjust|needed at|is needed|percentage points|projection is|reads \d|estimate|guarantee|confidence \d|\bedge is\b|units per unit|percentile|^Our (number|projection) is/i;
   /* Never a reason, whatever its prefix: uncalibrated chances and untested numbers. */
   const NEVER_WHY = /\d+(\.\d+)?% likely|tested against a line|uncalibrated|probably lower|true chance is|breaks even at|\b\d+ of (his|her|their|its)?\s*last \d+\b|\bin \d+ of (his|her|their|its) last \d+/i;
-  /* Context, not support: shown with a neutral bullet, never a green check. */
-  const CONTEXT = /^(Role|Defense|Matchup|Weather|Injury|Volume|Usage|Checked before publishing):/;
   const WATCH_SKIP = /not a guarantee|does not take the field|confidence \d+ of 10|games? this season\.?$|voided|in-game injury|handful of touches|estimated chance/i;
   const whyLines = pick => {
     if (pick?.modelLean && !pick.athleteId) return ((pick.reasoning || {}).context || []).filter(s => !NEVER_WHY.test(s)).slice(0, 2);
@@ -640,7 +637,7 @@
   const propSport = league => PROP_SPORTS.has(String(league || '').toUpperCase()) ? String(league).toUpperCase() : 'NFL';
   const propsHref = league => `#research/players?sport=${propSport(league)}`;
 
-  const model = { splitColours, ledeSize, goodTo, latestPickQuote, entryOpen, holdOf, pickHold, heldWords, heldShort, heldQuote, afterPostingWords, priceMatch, averageGap, researchPrice, matchupSignals, breakEven, fairAmerican, edgePoints, pctText, pctOne, oddsText, upsetChanceLine, quoteAge, bookLabel, postedBook, marketLabel, niceTitle, sentences,
+  const model = { splitColours, ledeSize, goodTo, latestPickQuote, entryOpen, holdOf, pickHold, heldWords, heldShort, heldQuote, afterPostingWords, priceMatch, averageGap, researchPrice, breakEven, fairAmerican, edgePoints, pctText, pctOne, oddsText, upsetChanceLine, quoteAge, bookLabel, postedBook, marketLabel, niceTitle, sentences,
     whyLines, watchLine, historyLine, pickProjection, howWeGotIt, pickVM, lineVM, officialKey, onBoard, hasValue, defenseVerdict, collapse, SORTS, heavyFavorite, trendText, opponentTrendText, gapScore,
     cumulativeUnits, clvSummary, parseHash, resolve, canonical, TAB_OF, MORE_PAGES, propSport, propsHref, isParlayLike, climbWords, heroBets,
     teamPanel, STAT_UNITS, betParts, nameSize, betSize, ledeTitle, dateLine, resultLine, minus, todayMarketRank };
@@ -809,13 +806,14 @@
   };
   /* Team logos and player photos (owner's call, 2026-10-06): ESPN art as on the old site, with the team-color badge
      underneath as the fallback whenever an image is missing or fails to load. */
-  const HEADSHOT = { NFL: id => `https://a.espncdn.com/i/headshots/nfl/players/full/${encodeURIComponent(id)}.png`,
-    CFB: id => `https://a.espncdn.com/i/headshots/college-football/players/full/${encodeURIComponent(id)}.png` };
+  const HEADSHOT = Object.fromEntries([['NFL', 'nfl'], ['CFB', 'college-football'], ['NBA', 'nba'], ['CBB', 'mens-college-basketball']]
+    .map(([league, path]) => [league, id => `https://a.espncdn.com/i/headshots/${path}/players/full/${encodeURIComponent(id)}.png`]));
   const logoUrl = (team, league) => {
+    const dark = path => `https://a.espncdn.com/i/teamlogos/${path}`;      // ESPN's own versions for a dark page
     if (!team) return null;
-    if (/^https:\/\/a\.espncdn\.com\//.test(team.logo || '')) return team.logo;
-    if (league === 'NFL' && (team.abbr || team.abbreviation)) return `https://a.espncdn.com/i/teamlogos/nfl/500/${encodeURIComponent(String(team.abbr || team.abbreviation).toLowerCase())}.png`;
-    if (league === 'CFB' && /^\d+$/.test(String(team.id || ''))) return `https://a.espncdn.com/i/teamlogos/ncaa/500/${encodeURIComponent(team.id)}.png`;
+    if (/^https:\/\/a\.espncdn\.com\//.test(team.logo || '')) return team.logo.replace('/500/', '/500-dark/');
+    if (league === 'NFL' && (team.abbr || team.abbreviation)) return dark(`nfl/500-dark/${encodeURIComponent(String(team.abbr || team.abbreviation).toLowerCase())}.png`);
+    if (league === 'CFB' && /^\d+$/.test(String(team.id || ''))) return dark(`ncaa/500-dark/${encodeURIComponent(team.id)}.png`);
     return null;
   };
   const teamMark = (team, size = '', league = null) => {
@@ -831,6 +829,11 @@
     const color = fallbackTeam && /^#[0-9a-f]{6}$/i.test(fallbackTeam.color || '') ? fallbackTeam.color : '#15301F';
     return `<span class="ava ${size}" style="--tc:${esc(color)}" aria-hidden="true">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}<em>${esc(label)}</em></span>`;
   };
+  /* Who is hurt: the status, the player and the injury, starters first. */
+  const injuryList = players => [['Starters', 'starter'], ['Backups', 'depth'], ['Others', 'unknown']].map(([label, role]) => {
+    const rows = players.filter(p => (['starter', 'depth'].includes(p.depthRole) ? p.depthRole : 'unknown') === role);
+    return rows.length ? `<p class="inj-h">${label}</p>${rows.map(p => `<p class="inj"><span class="badge ${/out|reserve|doubtful/i.test(p.status) ? 'warn' : 'research'}">${esc(p.status)}</span><b>${esc(p.name)}</b> <span class="muted">${esc([p.position, p.injury && String(p.injury).toLowerCase()].filter(Boolean).join(' · '))}</span></p>`).join('')}` : '';
+  }).join('');
   /* A pick or line's art: the player's photo on a prop, both teams' logos on a game line. */
   const GAMES = new Map();
   const indexGames = today => { (today && today.games || []).forEach(g => GAMES.set(g.id, g)); gameLookup = id => GAMES.get(id); };
@@ -890,19 +893,45 @@
     if (!h || !(h.v || []).length || !isNum(Number(line))) return '';
     const max = Math.max(...h.v, Number(line)) || 1, px = v => Math.max(2, 34 * Math.max(0, v) / max);
     const res = v => C.thresholdResult(v, Number(line), dir === 'under' ? 'under' : 'over', false);
-    const cap = `${h.season[0]} of ${h.season[1]} this season`;
+    const cap = `${dir === 'under' ? 'Under' : 'Over'} ${line} in ${h.season[0]} of ${h.season[1]} this season`;
     return `<figure class="kt-strip" role="img" aria-label="This season: ${esc(h.v.join(', '))} against the ${esc(line)} line. ${esc(cap)}.">
       <div class="kt-bars" aria-hidden="true">${h.v.map(v => `<div class="col"><div class="bar ${res(v)}" style="height:${px(v).toFixed(1)}px"></div><b class="v ${res(v)}">${esc(v)}</b></div>`).join('')}
       <div class="line" style="bottom:${px(Number(line)).toFixed(1)}px"><span>${esc(line)}</span></div></div>
       <figcaption><b>${esc(cap)}</b>${h.last10 && h.last10[1] >= 6 ? `${esc(h.last10[0])} of his last ${esc(h.last10[1])}` : ''}</figcaption></figure>`;
   };
-  // Render the published ticket on Today or its individual play page.
+  const tierOf = (pick, vm) => isChefPick(pick) ? `Chef's Pick · ${C.stakeOf(pick)}u`
+    : pick.selectionPolicy === '2026-10-19-1u-2u' && pick.lane === 'best_bet' ? `Best Bet · ${C.stakeOf(pick)}u`
+      : vm.featured ? 'Hot Plate (POTD)'
+        : vm.kind === 'climb' ? `${(pick.ladder || {}).fullRollover ? 'Climb' : '80/20 Climb'}${(pick.ladder || {}).run ? ` #${pick.ladder.run}` : ''}`
+          : vm.kind === 'fun' ? funTicketLabel(pick)
+            : { gut_call: 'Full Send', upset: 'Upset pick', safer_combo: 'Safer combo', special: "Chef's Special", nba: 'NBA picks',
+              soccer: 'Soccer Trial', cbb: 'College hoops Trial' }[pick.lane] || 'Best bet';
+  /* Where a play stands now: a hold, the latest price at the same book, and one plain line about it. */
+  const standing = (pick, vm, rows) => {
+    const best = vm.kind === 'best', info = pick.ladder || {};
+    const hold = best && !pick.result ? pickHold(pick, rows) : null;
+    const latest = !pick.result && best && !hold ? latestPickQuote(pick, rows) : null;
+    const afterHold = Boolean(hold?.afterPosting), holdPrice = afterHold ? heldQuote(pick, rows) : null;
+    const good = isNum(pick.cutoffOdds) ? `Still good to ${odd(pick.cutoffOdds)}.` : '';
+    const now = pick.result ? resultLine(pick) : afterHold
+      ? `${afterPostingWords(hold)}${holdPrice ? ` Latest ${odd(holdPrice.odds)} at ${clock(holdPrice.observedAt)} at ${vm.book}.` : ''}`
+      : hold ? heldShort(hold)
+        : vm.kind === 'climb' ? (isNum(Number(info.stake)) && isNum(Number(info.payout)) && info.payout ? `${money(info.stake)} → ${money(info.payout)} if it cashes.` : '')
+          : ['open', 'expired'].includes(vm.mode) && latest ? `Now ${isNum(latest.current.line) && pick.marketType !== 'moneyline' && pick.market !== 'moneyline' ? `${latest.current.line} at ` : ''}${odd(latest.current.odds)} at ${clock(latest.current.observedAt)}. ${latest.pastLine ? `Line moved from ${pick.line}; outside my posted range.` : latest.pastPrice ? `Past my ${odd(pick.cutoffOdds)} limit.` : latest.inside ? good : 'Check the current line and price.'}`
+            : vm.mode === 'open' ? good : vm.mode === 'expired' ? 'Posted price may be gone. Check your book.' : vm.statusShort || vm.status || '';
+    return { hold, afterHold, now, open: !pick.result && !hold && entryOpen(vm.mode, latest) };
+  };
+  /* The build already chose held-safe words (build_site.held_words); when the hold comes only from the board rows, a saved
+     line that quotes a projection, chance or edge is left off, never reworded. A play reviewed by hand shows its own
+     reason. */
+  const reasonOf = (pick, hold) => {
+    const text = pick.ticketWhy || (pick.reviewed ? pick.reason : '') || '';
+    return /^Book says .+ I say /i.test(text) || (hold && !hold.afterPosting && HELD_WORDS.test(text)) ? '' : text;
+  };
+  // The published ticket on its own page and on Join.
   const ticket = (pick, opts = {}) => {
     const vm = pickVM(pick), g = gameOf(pick), parts = betParts(pick, g), league = pick.league || String(pick.gameId || '').split('-')[0];
-    const climb = vm.kind === 'climb', fun = vm.kind === 'fun', best = vm.kind === 'best', info = pick.ladder || {};
-    const laneChip = { gut_call: 'Full Send', upset: 'Upset pick', safer_combo: 'Safer combo',
-      special: "Chef's Special", nba: 'NBA picks', soccer: 'Soccer Trial', cbb: 'College hoops Trial' };
-    const chip = isChefPick(pick) ? `Chef's Pick · ${C.stakeOf(pick)}u` : pick.selectionPolicy === '2026-10-19-1u-2u' && pick.lane === 'best_bet' ? `Best Bet · ${C.stakeOf(pick)}u` : vm.featured ? 'Hot Plate (POTD)' : climb ? `${info.fullRollover ? 'Climb' : '80/20 Climb'}${info.run ? ` #${info.run}` : ''}` : fun ? funTicketLabel(pick) : laneChip[pick.lane] || 'Best bet';
+    const climb = vm.kind === 'climb', fun = vm.kind === 'fun', best = vm.kind === 'best', info = pick.ladder || {}, chip = tierOf(pick, vm);
     const chipHtml = `<p class="kt-chip">${vm.featured ? FLAME : ''}${esc(chip)}</p>`;
     const when = ticketWhen(pick.kickoff), matchup = g && g.away && g.home ? `${g.away.abbr} at ${g.home.abbr}` : '';
     const nameText = climb ? `Step ${info.step || ''}`.trim() : pick.parlayStyle === 'daily-double' ? 'Daily Double' : fun ? `${vm.legs.length} legs` : parts.name;
@@ -920,30 +949,17 @@
       style = panelVars(side ? teamPanel(side.color, side.alt) : HOUSE);
       const img = photo ? `<img src="${esc(photo)}" alt="">` : '';
       panel = `<div class="kt-panel">${photo ? `<div class="kt-ph" aria-hidden="true">${img}</div>` : ''}${side ? `<span class="kt-logo" aria-hidden="true">${logoImg(side, league)}</span>` : ''}
-        ${chipHtml}${nameHtml}<p class="kt-meta">${g && g.away ? `<span class="kt-discs">${disc(g.away, league)}${disc(g.home, league)}</span>` : ''}<span><b>${esc(matchup || (climb || fun ? vm.book || '' : ''))}</b>${esc(when)}</span></p></div>`;
+        ${chipHtml}${nameHtml}<p class="kt-meta">${g && g.away ? `<span class="kt-discs">${disc(g.away, league)}${disc(g.home, league)}</span>` : ''}<span><b>${esc(matchup || (climb || fun ? vm.book || '' : pick.matchup || ''))}</b>${esc(when)}</span></p></div>`;
       if (photo) after = `<div class="kt-ph kt-photo" aria-hidden="true">${img}</div>`;
     }
-    // Use the latest same-book quote and preserve any post-publication hold.
-    const rows = opts.lines || todayExtras?.lines?.lines;
-    const hold = best && !pick.result ? pickHold(pick, rows) : null;
-    const latest = !pick.result && !climb && !fun && !hold ? latestPickQuote(pick, rows) : null;
-    const afterHold = Boolean(hold?.afterPosting);
-    const holdPrice = afterHold ? heldQuote(pick, rows) : null;
-    const good = isNum(pick.cutoffOdds) ? `Still good to ${odd(pick.cutoffOdds)}.` : '';
-    const nowLine = pick.result ? resultLine(pick) : afterHold
-      ? `${afterPostingWords(hold)}${holdPrice ? ` Latest ${odd(holdPrice.odds)} at ${clock(holdPrice.observedAt)} at ${vm.book}.` : ''}`
-      : hold ? heldShort(hold)
-      : climb ? (isNum(Number(info.stake)) && isNum(Number(info.payout)) && info.payout ? `${money(info.stake)} → ${money(info.payout)} if it cashes.` : '')
-        : ['open', 'expired'].includes(vm.mode) && latest ? `Now ${isNum(latest.current.line) && pick.marketType !== 'moneyline' && pick.market !== 'moneyline' ? `${latest.current.line} at ` : ''}${odd(latest.current.odds)} at ${clock(latest.current.observedAt)}. ${latest.pastLine ? `Line moved from ${pick.line}; outside my posted range.` : latest.pastPrice ? `Past my ${odd(pick.cutoffOdds)} limit.` : latest.inside ? good : 'Check the current line and price.'}`
-          : vm.mode === 'open' ? good : vm.mode === 'expired' ? 'Posted price may be gone. Check your book.' : vm.statusShort || vm.status || '';
-    const tense = !afterHold && entryOpen(vm.mode, latest);
-    const projection = pickProjection(pick);
+    const { hold, afterHold, now, open } = standing(pick, vm, opts.lines || todayExtras?.lines?.lines);
+    /* Older plays came from a formula and keep its number beside the book's. A play chosen by hand shows its
+       reason instead (owner, Dec 3). */
+    const projection = pick.reviewed ? null : pickProjection(pick);
     const number = best && (!hold || afterHold) && isNum(projection) && isNum(pick.line)
-      ? `<p class="kt-lead kt-chance"><span>Book ${tense ? 'says' : 'said'}<b class="num">${esc(C.fixed(pick.line))}</b></span><i></i><span>I ${tense ? 'have' : 'had'} it at<b class="num">${esc(C.fixed(projection))}</b></span></p>` : '';
-    /* The build already chose held-safe words (build_site.held_words); when the hold comes only from the board rows,
-       a saved line that quotes a projection, chance or edge is left off, never reworded. */
-    const heldSafe = (text, held) => held && !held.afterPosting && HELD_WORDS.test(text || '') ? null : text;
+      ? `<p class="kt-lead kt-chance"><span>Book ${open ? 'says' : 'said'}<b class="num">${esc(C.fixed(pick.line))}</b></span><i></i><span>I ${open ? 'have' : 'had'} it at<b class="num">${esc(C.fixed(projection))}</b></span></p>` : '';
     const say = (tag, text, cls = '') => text ? `<p class="kt-say${cls}"><span class="kt-tag">${tag}</span><span>${esc(text)}</span></p>` : '';
+    const but = hold && !hold.afterPosting && HELD_WORDS.test(pick.ticketBut || '') ? '' : pick.ticketBut || (pick.reviewed ? pick.risk : '');
     const legs = (climb || fun) && vm.legs.length ? `<ul class="kt-legs">${(pick.legs || []).slice(0, 8).map(l => { const [a, b] = legParts(l); return `<li><span>${esc(a)}</span>${b ? `<b>${esc(b)}</b>` : ''}</li>`; }).join('')}</ul>` : '';
     /* The countdown and the posted share card (its path from the build, as before), on one small line. */
     const cd = pick.result ? '' : countdown(pick.kickoff), card = CARD_PATH.test(opts.card || '') ? opts.card : '';
@@ -954,77 +970,78 @@
     const straightStub = pick.lane === 'gut_call' ? '<p class="kt-season">Full Sends keep their own record</p>'
       : pick.lane === 'upset' ? '<p class="kt-season">Upset picks keep their own record</p>'
       : record ? `<p class="kt-season">Best bets ${s.playoffs ? 'these playoffs' : 'this season'}<b class="num">${esc(record)}</b></p>` : '<p class="kt-season">Best bet</p>';
-    const stub = best && opts.more ? '' : best ? straightStub
+    const stub = best ? straightStub
       : climb ? `<p class="kt-season">Banked this climb<b class="num">${money(info.banked)}</b></p>` : '<p class="kt-season">Tracked apart from best bets</p>';
-    const breakdown = opts.quick && vm.href ? `<a class="kt-open-pick" href="${esc(vm.href)}">Full breakdown <span aria-hidden="true">›</span></a>` : '';
     /* ORDER UP needs a live price. */
-    const orderUp = best && !pick.result && !hold && tense ? '<span class="kt-orderup" aria-hidden="true">ORDER UP</span>' : '';
+    const orderUp = best && open ? '<span class="kt-orderup" aria-hidden="true">ORDER UP</span>' : '';
     const label = `${chip}: ${vm.title}, ${oddsText(vm.odds)}${vm.book ? ` at ${vm.book}` : ''}${pick.result ? `. ${RESULT_WORD[pick.result] || ''}` : hold && !afterHold ? '. Unavailable' : ''}`;
     return `<article class="kt-order${opts.compact ? ' compact' : ''}${vm.mode === 'closed' ? ' is-closed' : ''}${hold ? ' is-held' : ''}" style="${style}" aria-label="${esc(label)}">
       <div class="kt-shade"><div class="kt-paper">${panel}${bet}<div class="kt-cut"></div>
         <p class="kt-lead kt-price"><b class="kt-odds num">${esc(odd(vm.odds))}</b><i></i><b class="kt-book">${esc(vm.estimated ? `est. ${vm.book || ''}` : vm.book || '')}</b></p>
-        <p class="kt-now">${esc(nowLine)}</p>${number}${best ? say('WHY', /^Book says .+ I say /i.test(pick.ticketWhy || '') ? null : heldSafe(pick.ticketWhy, hold)) + say('BUT', heldSafe(pick.ticketBut, hold), ' kt-but') : ''}
-        ${opts.strip && best ? strip(pick.hitStrip, pick.line, String(pick.direction || '').toLowerCase()) : ''}
+        <p class="kt-now">${esc(now)}</p>${number}${best ? say('WHY', reasonOf(pick, hold)) + say('BUT', but, ' kt-but') : ''}
+        ${opts.strip && best ? strip(pick.hitStrip || stripOf(pick), pick.line, String(pick.direction || '').toLowerCase()) : ''}
         ${best && opponentTrendText(pick) ? `<p class="kt-note">${esc(opponentTrendText(pick))}</p>` : ''}
-        ${stub || extra || orderUp || breakdown ? `<div class="kt-perf"></div><div class="kt-stubrow"><div class="kt-stubl">${stub}${extra}</div>${breakdown}${orderUp}</div>` : ''}</div></div>
+        <div class="kt-perf"></div><div class="kt-stubrow"><div class="kt-stubl">${stub}${extra}</div>${orderUp}</div></div></div>
       ${after}${opts.clip ? CHEF : ''}${stampFor(pick.result)}</article>`;
   };
-  const rail = (rows, opts = {}) => opts.quick
-    ? `<section${opts.id ? ` id="${esc(opts.id)}"` : ''} class="decision-list${opts.compact ? ' is-compact' : ''}" aria-label="${esc(opts.label || (rows.length > 1 ? 'Best bets' : rows.length && C.dayOf(rows[0].kickoff) === etDay() ? 'Today\'s best bet' : 'Best bet'))}">${rows.map(p => decisionCard(p, opts)).join('')}</section>`
-    : `<section${opts.id ? ` id="${esc(opts.id)}"` : ''} class="kt-pass${opts.onPage ? ' on-page' : ''}" aria-label="${esc(opts.label || (rows.length > 1 ? 'Best bets on the rail' : rows.length && C.dayOf(rows[0].kickoff) === etDay() ? 'Today\'s best bet' : 'Best bet'))}"><div class="kt-rail" aria-hidden="true"></div>
-    <div class="kt-tickets">${rows.map((p, i) => ticket(p, { ...opts, card: p.card || (opts.cards && opts.cards.get(p.id)), clip: i === 0 && !opts.more, strip: i === 0 && !opts.more, compact: (i > 0 || opts.more) && !C.isLadder(p) })).join('')}</div></section>`;
-  const decisionCard = (pick, opts = {}) => {
-    const vm = pickVM(pick), g = gameOf(pick), parts = betParts(pick, g), best = vm.kind === 'best';
-    const laneChip = { gut_call: 'Full Send', upset: 'Upset pick', safer_combo: 'Safer combo', special: "Chef's Special",
-      nba: 'NBA picks', soccer: 'Soccer Trial', cbb: 'College hoops Trial' };
-    const tier = isChefPick(pick) ? `Chef's Pick · ${C.stakeOf(pick)}u`
-      : pick.selectionPolicy === '2026-10-19-1u-2u' && pick.lane === 'best_bet' ? `Best Bet · ${C.stakeOf(pick)}u`
-        : vm.featured ? 'Pick of the day' : vm.kind === 'climb' ? 'Climb' : vm.kind === 'fun' ? funTicketLabel(pick) : laneChip[pick.lane] || 'Best bet';
-    const rows = opts.lines || todayExtras?.lines?.lines;
-    const hold = best && !pick.result ? pickHold(pick, rows) : null;
-    const latest = !pick.result && best && !hold ? latestPickQuote(pick, rows) : null;
-    const afterHold = Boolean(hold?.afterPosting), holdPrice = afterHold ? heldQuote(pick, rows) : null;
-    const good = isNum(pick.cutoffOdds) ? `Still good to ${odd(pick.cutoffOdds)}.` : '';
-    const current = pick.result ? resultLine(pick) : afterHold
-      ? `${afterPostingWords(hold)}${holdPrice ? ` Latest ${odd(holdPrice.odds)} at ${clock(holdPrice.observedAt)} at ${vm.book}.` : ''}`
-      : hold ? heldShort(hold)
-        : ['open', 'expired'].includes(vm.mode) && latest ? `Now ${isNum(latest.current.line) && pick.marketType !== 'moneyline' && pick.market !== 'moneyline' ? `${latest.current.line} at ` : ''}${odd(latest.current.odds)} at ${clock(latest.current.observedAt)}. ${latest.pastLine ? `Line moved from ${pick.line}; outside my posted range.` : latest.pastPrice ? `Past my ${odd(pick.cutoffOdds)} limit.` : latest.inside ? good : 'Check the current line and price.'}`
-          : vm.mode === 'open' ? good : vm.mode === 'expired' ? 'Posted price may be gone. Check your book.' : vm.statusShort || vm.status || '';
-    const projection = pickProjection(pick);
-    const showModel = best && (!hold || afterHold) && isNum(projection) && isNum(pick.line);
-    const lowerWins = pick.marketType === 'spread' || pick.market === 'spread' || String(pick.direction || '').toLowerCase() === 'under';
-    const toward = showModel ? round1(lowerWins ? Number(pick.line) - projection : projection - Number(pick.line)) : null;
-    const comparison = showModel ? `<div class="decision-numbers" aria-label="Book line ${esc(C.fixed(pick.line))}, Kook’n projection ${esc(C.fixed(projection))}, projected gap ${esc(toward)} toward the pick">
-      <span><small>Book line</small><b class="num">${esc(C.fixed(pick.line))}</b></span><span class="ours"><small>Kook’n projection</small><b class="num">${esc(C.fixed(projection))}</b></span><span class="gap${toward > 0 ? ' good' : ''}"><small>Gap to pick</small><b class="num">${toward > 0 ? '+' : ''}${esc(C.fixed(toward))}</b></span></div>` : '';
-    const heldSafe = text => hold && !hold.afterPosting && HELD_WORDS.test(text || '') ? null : text;
-    const savedWhy = heldSafe(pick.ticketWhy);
-    const summaryWhy = savedWhy && !/^Book says .+ I say /i.test(savedWhy) ? savedWhy : null;
-    const matchup = g && g.away && g.home ? `${g.away.abbr} at ${g.home.abbr}` : vm.league === 'CFB' ? 'College football' : vm.league;
-    const history = best && pick.hitStrip && Array.isArray(pick.hitStrip.season) && pick.hitStrip.season[1]
-      ? `${pick.hitStrip.season[0]} of ${pick.hitStrip.season[1]} at this line this season` : '';
-    const actionable = !pick.result && !hold && entryOpen(vm.mode, latest);
-    const status = pick.result ? RESULT_WORD[pick.result] || 'Final' : pick.priceMarginHold ? 'Pass at this price' : hold && !afterHold ? 'Unavailable' : actionable ? 'Open' : ['open', 'expired'].includes(vm.mode) ? 'Check price' : vm.status || 'Closed';
-    const title = vm.kind === 'climb' ? `${vm.title} · Step ${(pick.ladder || {}).step || ''}` : vm.title;
-    const art = pick.athleteId ? artFor(pick, 'sm') : g && g.away && g.home
-      ? `<span class="ava-pair sm">${teamMark(g.away, 'sm', g.league || pick.league)}${teamMark(g.home, 'sm', g.league || pick.league)}</span>` : '';
-    return `<article class="decision-card ${actionable ? 'is-open' : 'is-closed'}${pick.result ? ` is-${esc(pick.result)}` : ''}">
-      <div class="decision-top"><span class="decision-tier">${esc(tier)}</span><span class="decision-state">${esc(status)}</span></div>
-      <div class="decision-title">${art}<div><h3><a href="${esc(vm.href)}">${esc(title)}</a></h3><p>${esc(matchup)}${pick.kickoff ? ` · ${esc(ticketWhen(pick.kickoff))}` : ''}${history ? ` · ${esc(history)}` : ''}</p></div></div>
-      <div class="decision-price"><span><small>Posted price</small><b class="num">${esc(odd(vm.odds))}</b></span><strong>${esc(vm.estimated ? `est. ${vm.book || ''}` : vm.book || '')}${opts.group && isNum(pick.riskUnits) ? ` · ${esc(pick.riskUnits)}u` : ''}</strong></div>
-      ${comparison}${current ? `<p class="decision-current">${esc(current)}</p>` : ''}
-      ${best && summaryWhy ? `<p class="decision-why"><b>Why it made the card</b><span>${esc(summaryWhy)}</span></p>` : ''}
-      ${hold ? '' : P.betslipAction(pick, Date.now(), Boolean(opts.compact))}
-      <a class="decision-more" href="${esc(vm.href)}">See stats, trends and full breakdown <span aria-hidden="true">→</span></a>
-    </article>`;
+  const rail = (rows, opts = {}) => `<section${opts.id ? ` id="${esc(opts.id)}"` : ''} class="kt-pass${opts.onPage ? ' on-page' : ''}" aria-label="${esc(opts.label || (rows.length > 1 ? 'Best bets on the rail' : 'Best bet'))}"><div class="kt-rail" aria-hidden="true"></div>
+    <div class="kt-tickets">${rows.map((p, i) => ticket(p, { ...opts, card: p.card || (opts.cards && opts.cards.get(p.id)), clip: i === 0, strip: i === 0, compact: i > 0 && !C.isLadder(p) })).join('')}</div></section>`;
+  /* Five recent games for a basketball play; football rows carry their own (today.json strips). */
+  let recentStrips = {}, slipLinks = {};
+  const setPlayExtras = today => { recentStrips = today.strips || {}; slipLinks = today.slips || {}; };
+  const stripOf = pick => recentStrips[pick.id] || null;
+  /* The DraftKings link we already post under the play (slip_links.py), until the game starts or the play is closed. A
+     FanDuel play's link is the same line at DraftKings, and the button says so. */
+  const betAction = (pick, hold, compact) => {
+    if (hold) return '';
+    const url = slipLinks[pick.id], at = postedBook((pick.betslip || {}).book || pick.book), live = !pick.result && Date.parse(pick.kickoff) > Date.now()
+      && !['Line moved', 'Pulled', 'Withdrawn'].includes(C.pickState(pick).word);
+    if (live && /^https:\/\/sportsbook\.draftkings\.com\//.test(url || '')) return `<a class="betslip-action compact" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><strong>${at === 'DraftKings' ? 'Open in DraftKings' : 'Same line at DraftKings'}</strong><b aria-hidden="true">↗</b></a>`;
+    return P.betslipAction(pick.betslip && at ? { ...pick, betslip: { ...pick.betslip, book: at } } : pick, Date.now(), compact);
   };
+  /* Today's card: one design for every posted play (owner, Dec 3). What to bet, the price, why, and what the player has
+     done lately. No formula number: those plays are chosen on the reasons shown. */
+  const legArt = (leg, league) => {
+    const src = leg.athleteId && HEADSHOT[league] ? HEADSHOT[league](leg.athleteId)
+      : /^\d+$/.test(String(leg.team || '')) && ['NFL', 'CFB', 'NBA', 'CBB'].includes(league)
+        ? `https://a.espncdn.com/i/teamlogos/${league === 'NBA' || league === 'NFL' ? league.toLowerCase() : 'ncaa'}/500/${leg.team}.png` : '';
+    return `<span class="pk-leg-art" aria-hidden="true">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</span>`;
+  };
+  /* A ticket can mix NBA and football, so each leg's sport comes from its own game. */
+  const legLeague = leg => String(leg?.gameId || '').split('-')[0] || leg?.league || '';
+  const ticketSports = pick => { const all = [...new Set((pick.legs || []).map(legLeague).filter(Boolean))]; return all.length > 1 ? all.join(' + ') : ''; };
+  const playCard = (pick, opts = {}) => {
+    const vm = pickVM(pick), g = gameOf(pick), parts = betParts(pick, g), best = vm.kind === 'best', info = pick.ladder || {};
+    const league = pick.league || String(pick.gameId || '').split('-')[0];
+    const { hold, now, open } = standing(pick, vm, opts.lines || todayExtras?.lines?.lines);
+    const side = g && pick.side && g[pick.side] ? g[pick.side] : null, prop = best && parts.kind === 'prop';
+    const photo = prop && pick.athleteId && HEADSHOT[league] ? `<img src="${esc(HEADSHOT[league](pick.athleteId))}" alt="">` : '';
+    const art = photo ? `<span class="pk-ph" style="${panelVars(side ? teamPanel(side.color, side.alt) : HOUSE)}" aria-hidden="true">${photo}</span>`
+      : best && g && g.away && g.home ? `<span class="pk-teams" aria-hidden="true">${side && parts.kind !== 'total' ? disc(side, league) : disc(g.away, league) + disc(g.home, league)}</span>` : '';
+    const unit = prop ? STAT_WORD[C.marketKey(pick)] || LIVE_WORD[pick.market] || '' : parts.kind === 'total' ? 'total points' : '';
+    const game = g && g.away && g.home ? `${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}` : best ? pick.matchup || '' : ticketSports(pick) || pick.matchup || '';
+    const name = best ? parts.name : vm.kind === 'climb' ? `Step ${info.step || ''}`.trim() : `${vm.legs.length}-leg ticket`;
+    const bet = best ? parts.kind === 'other' ? '' : parts.bet : '';
+    const why = best && !pick.result ? reasonOf(pick, hold) : '';
+    const more = why && pick.reviewed && Array.isArray(pick.case) ? pick.case.slice(0, 4) : [];
+    const bars = best && !pick.result && !hold ? strip(pick.hitStrip || stripOf(pick), pick.line, String(pick.direction || '').toLowerCase()) : '';
+    const stake = vm.kind === 'climb' ? isNum(info.stake) ? money(info.stake) : '' : isChefPick(pick) || /\du$/.test(tierOf(pick, vm)) ? '' : `${C.stakeOf(pick)}u`;
+    const action = betAction(pick, hold, true);
+    const live = liveLine(pick);
+    const label = `${tierOf(pick, vm)}: ${vm.title}, ${oddsText(vm.odds)}${vm.book ? ` at ${vm.book}` : ''}${pick.result ? `. ${RESULT_WORD[pick.result] || ''}` : ''}`;
+    return `<article class="pk${isChefPick(pick) ? ' is-chef' : ''}${open ? ' is-open' : ' is-closed'}${pick.result ? ` is-${esc(pick.result)}` : ''}" aria-label="${esc(label)}">
+      <p class="pk-top"><b>${esc(tierOf(pick, vm))}</b><span>${esc(ticketWhen(pick.kickoff))}</span></p>
+      <a class="pk-main${art ? ' has-art' : ''}" href="${esc(vm.href)}">${art}<div class="pk-bet"><h2>${esc(name)}</h2>${bet ? `<strong class="num">${esc(bet)}${unit ? ` <em>${esc(unit)}</em>` : ''}</strong>` : ''}${game ? `<small>${esc(game)}</small>` : ''}</div>
+        <span class="pk-price"><b class="num">${esc(odd(vm.odds))}</b><small>${esc([vm.estimated ? `est. ${vm.book || ''}` : vm.book || '', stake].filter(Boolean).join(' · '))}</small></span></a>
+      ${vm.legs.length ? `<ul class="pk-legs">${(pick.legs || []).map(leg => { const [a, b] = legParts(leg); return `<li>${typeof leg === 'string' ? '' : legArt(leg, legLeague(leg) || league)}<span>${esc(a)}</span>${b ? `<b>${esc(b)}</b>` : ''}</li>`; }).join('')}</ul>` : ''}
+      ${why || bars || more.length ? `<div class="pk-body">${why ? `<p class="pk-why">${esc(why)}</p>` : ''}${bars}${more.length ? `<details class="pk-more" data-box="why:${esc(pick.id)}"><summary>${more.length} more ${more.length === 1 ? 'reason' : 'reasons'}</summary><ul>${more.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
+      ${live || (now ? `<p class="pk-now">${esc(now)}</p>` : '')}
+      ${pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">Full breakdown <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
+  };
+  const playCards = (rows, opts = {}) => `<div${opts.id ? ` id="${esc(opts.id)}"` : ''} class="pks">${rows.map(p => playCard(p, opts)).join('')}</div>`;
   const emptyRail = (note, id = '', compact = false) => `<section${id ? ` id="${esc(id)}"` : ''} class="decision-empty${compact ? ' is-compact' : ''}" aria-label="No best bet yet"><div class="decision-empty-head"><span>No official pick</span><h3>Nothing forced.</h3></div><p>${note}</p></section>`;
   /* The 80/20 Climb stub: the chip carries the real stake; done steps get a check, the current one is outlined, the
      $1,000 flag stays visible. Never a guessed return or a promised step count. */
-  /* The Climb on Today (owner, Nov 30: optional, and on break until after Christmas): only an open step appears, as a
-     slip on the card. With no open step Today says nothing about the Climb; its page carries the status. */
-  const climbBlock = (c, tickets = []) => tickets.length
-    ? `<section class="kitchen-group" id="today-climb" aria-labelledby="order-climb"><div class="kt-focus-head"><h2 id="order-climb">The Climb</h2><a href="#climb">See the Climb ›</a></div><div class="order-slips">${tickets.map(p => orderSlip(p)).join('')}</div></section>`
-    : '';
   /* A slip: settled plays on the spike (with an equal-size stamp), open ones in the fold. */
   const slipTitle = (p, g) => { const parts = betParts(p, g);
     if (p.community) return `<span>${esc(p.displayTitle || p.title)}</span>`;
@@ -1094,25 +1111,9 @@
     const when = box.state === 'post' ? 'Final' : `Live · ${box.detail}`;
     const text = value == null ? `${when} · not in the box score yet`
       : `${when} · ${value} ${value === 1 ? LIVE_WORD[p.market].replace(/s$/, '') : LIVE_WORD[p.market]} vs ${p.line}${box.state === 'post' ? ' · grading soon' : ' so far'}`;
-    return `<p class="order-slip-live" role="status">${esc(text)}</p>`;
+    return `<p class="pk-now pk-live" role="status">${esc(text)}</p>`;
   };
-  const orderSlip = (pick, now = Date.now()) => {
-    const vm = pickVM(pick, now), info = pick.ladder || {};
-    const title = vm.kind === 'climb' ? `Step ${info.step}` : vm.kind === 'fun' ? `${vm.legs.length}-leg ${vm.lotto ? 'lotto' : 'parlay'}` : vm.title;
-    const stake = vm.kind === 'climb' ? (isNum(info.stake) ? money(info.stake) : '') : `${C.stakeOf(pick)}u`;
-    const status = pick.result ? RESULT_WORD[pick.result] || 'Final' : vm.mode === 'expired' ? 'Check price' : vm.state.word;
-    /* An NBA ticket may hold football legs; name every sport on it. */
-    const sports = pick.league === 'NBA' ? [...new Set(['NBA', ...(pick.legs || []).map(leg => String(leg.gameId || '').split('-')[0])])].filter(Boolean).join(' + ') : pick.league;
-    const meta = [sports, ticketWhen(pick.kickoff), status].filter(Boolean).join(' · ');
-    const book = postedBook(pick.betslip?.book || pick.book);
-    const action = vm.kind === 'best' ? P.betslipAction(pick.betslip && book ? { ...pick, betslip: { ...pick.betslip, book } } : pick, now, true) : '';
-    return `<article class="order-slip"><a class="order-slip-main" href="${esc(vm.href)}">
-      <span><strong>${esc(title)}</strong><small>${esc(meta)}</small></span>
-      <span class="order-slip-price"><b class="num">${esc(odd(pick.odds))}</b><small>${esc([vm.book, stake].filter(Boolean).join(' · '))}</small></span></a>
-      ${vm.legs.length ? `<ul class="order-slip-legs">${vm.legs.map(leg => `<li>${esc(leg)}</li>`).join('')}</ul>` : ''}
-      ${liveLine(pick)}${action ? `<div class="order-slip-action">${action}</div>` : ''}</article>`;
-  };
-  /* Full posted-day recap. Compact rows include every ticket, win or loss; Climb dollars stay separate. */
+  /* Last night in full: every ticket, win or loss, by category, with its result. Climb dollars stay separate. */
   const leftovers = (settled, waiting, last) => {
     if (!settled.length && !waiting.length) return '';
     const day = settled.length ? C.dayOf(settled[0].kickoff) : last?.day;
@@ -1122,16 +1123,19 @@
       ['Other straights', settled.filter(p => !p.community && !C.isParlay(p) && !C.isHeadline(p))],
       ['Fun tickets', settled.filter(p => !p.community && C.isParlay(p))],
       ['My Card', settled.filter(p => p.community)],
-    ];
-    const summaries = groups.filter(([, rows]) => rows.length).map(([label, rows]) => {
+    ].filter(([, rows]) => rows.length);
+    const tiles = groups.map(([label, rows]) => {
       const cashouts = rows.filter(p => p.cashout), graded = rows.filter(p => !p.cashout), s = C.summaryOf(graded);
       const fullyPriced = rows.every(p => !p.priceAssumed && !C.isUnpricedImport(p) && isNum(C.unitsFor(p)));
-      const net = fullyPriced ? ` · ${units(rows.reduce((sum, p) => sum + C.unitsFor(p), 0))}` : ' · net unavailable: some returns unconfirmed';
-      return `<p class="small"><b>${esc(label)}: ${s.wins}–${s.losses}${s.pushes ? `–${s.pushes}` : ''}</b>${cashouts.length ? ` · ${cashouts.length} cashed out` : ''}${esc(net)}</p>`;
+      const net = fullyPriced ? rows.reduce((sum, p) => sum + C.unitsFor(p), 0) : null;
+      return `<p><small>${esc(label)}</small><b class="num">${s.wins}–${s.losses}${s.pushes ? `–${s.pushes}` : ''}</b><span class="${net > 0 ? 'green' : net < 0 ? 'red' : ''}">${net == null ? 'some returns unconfirmed' : esc(units(net))}${cashouts.length ? ` · ${cashouts.length} cashed out` : ''}</span></p>`;
     }).join('');
+    const order = { win: 0, push: 1, void: 1, loss: 2 }, rows = groups.flatMap(([, list]) => list.slice().sort((a, b) => order[a.result] - order[b.result]));
+    const SHOW = 8, line = p => receipt(p, new Map(), true);
     return `<section class="kt-sec kt-left" aria-labelledby="left-h"><h2 class="kt-head" id="left-h">${esc(head)}</h2>
-      <p class="small muted">Results by category. Climb tracked separately.</p>${summaries}
-      ${waiting.map(p => slip(p, { spike: true, waiting: true })).join('')}${settled.length ? `<details class="plain-fold" data-box="previous-results"><summary>See all ${settled.length} tickets</summary><div class="receipts">${settled.map(p => receipt(p, new Map())).join('')}</div></details>` : ''}
+      <div class="night">${tiles}</div>
+      ${waiting.map(p => slip(p, { spike: true, waiting: true })).join('')}<div class="receipts">${rows.slice(0, SHOW).map(line).join('')}</div>
+      ${rows.length > SHOW ? `<details class="plain-fold" data-box="previous-results"><summary>${rows.length - SHOW} more</summary><div class="receipts">${rows.slice(SHOW).map(line).join('')}</div></details>` : ''}
       <a class="kt-quiet" href="#record">The full record ›</a></section>`;
   };
   /* A visible Today section (no fold): a chalk heading, or the tape label that marks research, and an optional kind. */
@@ -1260,8 +1264,8 @@
     const league = state.league;
     if (todayExtrasLoading || (todayExtras && Date.now() - todayExtrasAt < DATA_TTL && todayExtras.league === league)) return;
     todayExtrasLoading = true;
-    Promise.all([maybe('scoreboard.json'), lineData(league), allPicks(), league === 'ALL' ? maybe('app/nba.json') : null])
-      .then(([board, lines, every, nba]) => { todayExtras = { board, lines, every, nba, league }; todayExtrasAt = Date.now(); })
+    Promise.all([maybe('scoreboard.json'), lineData(league), allPicks(), ['ALL', 'NBA'].includes(league) ? maybe('app/nba.json') : null, league === 'CBB' ? maybe('app/cbb.json') : null])
+      .then(([board, lines, every, nba, cbb]) => { todayExtras = { board, lines, every, nba, cbb, league }; todayExtrasAt = Date.now(); })
       .catch(() => { todayExtras = {}; todayExtrasAt = Date.now(); })
       .finally(() => {
         todayExtrasLoading = false;
@@ -1280,34 +1284,35 @@
   /* A painted hero belongs to football Today in the league it was painted for; anything else clears it at once. */
   const dropHero = () => { const view = $('#view'); if (view && view.querySelector('.hero-first')) view.innerHTML = LOADING; };
   /* The first paint and full card share this top. */
+  /* The running record of our straights, counted the way the X recap counts them. Tickets keep their own line in Results. */
+  const recordStrip = (last, since, season) => {
+    const cell = (label, t) => t && t.wins + t.losses + t.pushes ? `<span><small>${esc(label)}</small><b class="num">${esc(wl(t))}</b><i class="${t.units > 0 ? 'green' : t.units < 0 ? 'red' : ''}">${isNum(t.units) ? esc(units(t.units)) : ''}</i></span>` : '';
+    const day = last && last.day ? `${last.day}T16:00:00Z` : '', ago = day ? (Date.parse(etDay() + 'T16:00:00Z') - Date.parse(day)) / 86400000 : 0;
+    const cells = [cell(ago === 1 ? 'Last night' : C.dayLabel(day).replace(/^\w+, /, ''), last && last.straights), cell('Since Nov 29', since), cell('Season', season)].filter(Boolean);
+    return cells.length ? `<a class="rec-strip" href="#record" aria-label="Our straights: see every result">${cells.join('')}</a>` : '';
+  };
   /* Today's card, in this order (owner, Nov 30): straights with the Chef's Pick first, the Daily Double, parlays, then
-     the Climb. The first paint and the full card share this top. */
-  const todayTop = ({ rows, today, last, season, climb, lines, more = [], later = [], cards = null, nextSlate = '', nothingCleared = false, postedToday = false, postedSummary = '', activeTickets = [] }) => {
-    const title = postedToday && !rows.length ? 'Today’s posted plays are below.' : nothingCleared && !rows.length ? 'Nothing cleared my bar today.' : !rows.length ? 'Plays post here as soon as they qualify.' : ledeTitle(rows, today);
-    const straights = [...new Map([...rows.slice(0, 1), ...more, ...rows.slice(1)].map(row => [row.id, row])).values()];
-    const chefPicks = straights.filter(isChefPick);
-    const currentBets = straights.filter(p => !isChefPick(p));
-    const options = { season, lines, cards, quick: true, compact: true, group: true };
-    const kitchenGroup = (id, name, tickets) => tickets.length ? `<section class="kitchen-group" aria-labelledby="order-${id}"><h2 id="order-${id}">${name}</h2><div class="order-slips">${tickets.map(p => orderSlip(p)).join('')}</div></section>` : '';
-    const ladder = activeTickets.filter(C.isLadder);
-    return `<section class="kt-lede"><p class="date">${esc(dateLine(todayISO(), last))}</p><h1>Today’s card</h1>${postedSummary ? '' : `<p class="today-summary">${esc(title)}</p>`}${state.league === 'ALL' ? '' : `<p class="kt-sport-hint">${esc(LEAGUE_NAME[state.league])} only · <a href="#today?sport=ALL">See all sports ›</a></p>`}</section>
-      <div class="kitchen-orders"${!currentBets.length && !postedSummary && (chefPicks.length || activeTickets.length) ? ' id="today-card"' : ''}>
-      ${kitchenGroup('chef', 'Chef’s Pick', chefPicks)}
-      ${postedSummary || (currentBets.length ? `<div class="kt-focus-head"><h2>${currentBets.length > 1 ? `Today’s best bets · ${currentBets.length}` : 'Today’s best bet'}</h2><a href="#record">Track record ›</a></div>
-      ${activeTickets.length || chefPicks.length ? `<div class="order-slips" id="today-card">${currentBets.map(p => orderSlip(p)).join('')}</div>` : rail(currentBets, { ...options, id: 'today-card', label: currentBets.length > 1 ? 'Today’s best bets' : 'Today’s best bet' })}` : chefPicks.length || activeTickets.length ? '' : emptyRail(postedToday ? 'No open entry right now. Earlier posted plays and their original prices remain below and in the record.' : 'Plays post here as soon as they qualify. Today’s games and the latest results are below.', 'today-card', true))}
-      ${kitchenGroup('double', 'Daily Double', activeTickets.filter(p => p.parlayStyle === 'daily-double'))}
-      ${kitchenGroup('parlays', 'Parlays', activeTickets.filter(p => !C.isLadder(p) && p.parlayStyle !== 'daily-double'))}
-      ${climbBlock(climb, ladder)}
-      </div>
-      ${later.length ? `<section class="kt-sec kt-rest kt-bets" aria-labelledby="upcoming-bets-h"><h2 class="kt-head" id="upcoming-bets-h">Upcoming best bets</h2>
-      ${rail(later, { season, lines, cards, more: true, quick: true, label: 'Upcoming best bets' })}</section>` : ''}${nextSlate}`;
+     the Climb. Every play uses the same card and says what it is, so the list needs no headings between them. The first
+     paint and the full card share this top. */
+  const todayTop = ({ plays = [], tickets = [], done = [], later = [], last, since, season, lines, postedToday = false, empty: none = 'Plays post here as soon as they qualify.' }) => {
+    const rank = p => C.isLadder(p) ? 4 : C.isParlay(p) ? p.parlayStyle === 'daily-double' ? 2 : 3 : isChefPick(p) ? 0 : 1;
+    const cards = [...plays, ...tickets].map((p, i) => [p, i]).sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([p]) => p);
+    const doubles = tickets.filter(p => p.parlayStyle === 'daily-double').length, parlays = tickets.filter(p => !C.isLadder(p)).length - doubles;
+    const some = (n, word) => n ? `${n === 1 ? 'one' : String(COUNT[n] || n).toLowerCase()} ${word}${n === 1 ? '' : 's'}` : '';
+    const said = listWords([some(plays.length, 'straight'), doubles ? 'a Daily Double' : '', some(parlays, 'parlay'), tickets.some(C.isLadder) ? 'a Climb step' : ''].filter(Boolean));
+    const summary = said ? `${said[0].toUpperCase()}${said.slice(1)}.` : postedToday ? 'Today’s posted plays are below.' : none;
+    return `<section class="kt-lede"><p class="date">${esc(C.dayLabel(todayISO()))}</p><h1>Today’s card</h1><p class="today-summary">${esc(summary)}</p>${state.league === 'ALL' ? '' : `<p class="kt-sport-hint">${esc(LEAGUE_NAME[state.league])} only · <a href="#today?sport=ALL">See all sports ›</a></p>`}</section>
+      ${recordStrip(last, since, season)}
+      ${cards.length ? playCards(cards, { id: 'today-card', lines }) : done.length ? '' : emptyRail(postedToday ? 'No open entry right now. Earlier posted plays and their original prices remain below and in the record.' : 'Today’s games and the latest results are below.', 'today-card', true)}
+      ${done.length ? `<section class="kt-sec kt-done" aria-labelledby="done-h"><h2 class="kt-head" id="done-h">Already settled today</h2>${playCards(done, { lines })}</section>` : ''}
+      ${later.length ? `<section class="kt-sec kt-rest kt-bets" aria-labelledby="upcoming-bets-h"><h2 class="kt-head" id="upcoming-bets-h">Upcoming best bets</h2>${playCards(later, { lines })}</section>` : ''}`;
   };
   const firstPaint = (hero, now = Date.now()) => {
-    const { today, rows } = heroBets(hero, now, state.league);
+    const { rows } = heroBets(hero, now, state.league);
     /* Wait for the full game-day feed rather than flash a future ticket or assert an unevaluated empty rail. */
     if (!rows.length && ((hero || {}).bets || []).length) return '';
-    return `<div class="hero-first kt-today" aria-busy="true"><div>${todayTop({ rows, today, last: (hero.last || {})[state.league], season: (hero.season || {})[state.league],
-      climb: hero.climb })}</div><div><p class="loading muted" role="status">Loading the rest of today…</p></div></div>`;
+    const scope = field => (hero[field] || {})[state.league];
+    return `<div class="hero-first kt-today" aria-busy="true"><div>${todayTop({ plays: rows, last: scope('last'), since: scope('since'), season: scope('season') })}</div><div><p class="loading muted" role="status">Loading the rest of today…</p></div></div>`;
   };
   /* Painted only while today.json is still on its way, and only if no newer render or route has started. */
   const paintHero = (heroP, todayP) => {
@@ -1324,8 +1329,6 @@
   /* Sports without best bets get their own honest Today: the same chef's line over an empty rail, then that sport's
      trial and scores. Never football substituted. */
   const sportToday = async () => {
-    if (state.league === 'NBA') return (await ensureGames()).nbaToday();
-    if (state.league === 'CBB') return (await ensureGames()).cbbToday({ preview: true });
     const [lab, trials, more] = await Promise.all([maybe('market-lab.json'), maybe('app/sport-research.json'), ensureMore()]);
     const lg = state.league;
     const card = more.trialCard(lg, lab, trials);
@@ -1339,7 +1342,7 @@
   /* Today keeps posted plays and the live slate in view. Lower-priority research is grouped so the page remains usable. */
   VIEWS.today = async route => {
     if (route && route.league && location.hash !== appliedHash) { appliedHash = location.hash; setLeague(route.league); }
-    if (!FOOTBALL.includes(state.league) && state.league !== 'ALL') { dropHero(); return sportToday(); }
+    if (!['ALL', 'NFL', 'CFB', 'NBA', 'CBB'].includes(state.league)) { dropHero(); return sportToday(); }
     const todayP = get('app/today.json'), heroP = heroFetch();
     /* Until the full card has landed once, each Today render (a league change too) repaints the hero for its league. */
     if (!todayLanded) paintHero(heroP, todayP);
@@ -1347,8 +1350,9 @@
     todayLanded = true;
     queueTodayExtras();
     const gamesViews = ensureGames().catch(() => null);
-    const { lines = null, every = today.picks || [], nba = null } = todayExtras || {};
+    const { lines = null, every = today.picks || [], nba = null, cbb = null } = todayExtras || {};
     indexGames(today);
+    setPlayExtras(today);
     const now = Date.now(), all = every, picks = all.filter(inLeague), sched = C.cardSchedule(picks, now);
     const pulled = p => p.status === 'withdrawn' || /before its post went out|^Pulled before posting:/.test(p.entryNote || '');
     /* Off the card after the line moved. It never hangs on the rail; it stays graded. A play whose
@@ -1365,12 +1369,9 @@
     /* A future bet must not become today's best bet just because today's bar cleared nothing. */
     const rows = todays;
     const ladder = C.theLadder(all);
-    const climb = !Array.isArray(todayExtras && todayExtras.every) && heroLoaded && heroLoaded.climb ? heroLoaded.climb : { run: ladder.run, step: ladder.step, fullRollover: ladder.fullRollover, riding: ladder.open ? Number((ladder.open.ladder || {}).stake) || ladder.stake : ladder.stake,
-      open: ladder.open && { step: (ladder.open.ladder || {}).step }, settled: ladder.history.length, saved: ladder.saved, net: ladder.accounting.net,
-      last: ladder.history.length ? { result: ladder.history[ladder.history.length - 1].result, step: (ladder.history[ladder.history.length - 1].ladder || {}).step } : null };
     const games = (today.games || []).filter(inLeague);
     const hasGamesToday = games.some(g => C.dayOf(g.kickoff) === etDay() || g.state === 'in')
-      || (state.league === 'ALL' && ((nba || {}).games || []).some(g => C.dayOf(g.kickoff) === etDay()));
+      || (['ALL', 'NBA'].includes(state.league) && ((nba || {}).games || []).some(g => C.dayOf(g.kickoff) === etDay()));
     const rest = hasGamesToday ? [] : later;
     const visibleDay = p => !hasGamesToday || C.dayOf(p.kickoff) === etDay();
     const off = allOff.filter(visibleDay), gone = allGone.filter(visibleDay);
@@ -1408,30 +1409,21 @@
       const list = todayGames.filter(g => g.league === league).sort((a, b) => rank(a) - rank(b) || String(a.kickoff).localeCompare(String(b.kickoff)));
       return leagueBlock(league, list.map(todayGameRow), list.length, `#games?sport=${league}`);
     });
-    const views = state.league === 'ALL' && nba ? await gamesViews : null;
-    const nbaRows = views && views.nbaGameRows ? views.nbaGameRows(nba) : [];
-    const gameBlocks = [...football, leagueBlock('NBA', nbaRows, nbaRows.length, '#games?sport=NBA')].filter(Boolean);
+    const views = nba || cbb ? await gamesViews : null;
+    const nbaRows = views && nba && ['ALL', 'NBA'].includes(state.league) ? views.nbaGameRows(nba) : [], cbbRows = views && cbb && state.league === 'CBB' ? views.cbbGameRows(cbb) : [];
+    const gameBlocks = [...football, leagueBlock('NBA', nbaRows, nbaRows.length, '#games?sport=NBA'), leagueBlock('CBB', cbbRows, cbbRows.length, '#games?sport=CBB')].filter(Boolean);
     const hoops = state.league === 'ALL' ? `<a class="kt-more-link" href="#games?sport=CBB">College hoops games and projections ›</a>` : '';
-    const gameList = gameBlocks.length ? ktSec('games', 'Today’s games', `${liveStamp(liveToday.refreshed)}${gameBlocks.join('')}${hoops}`,
+    const gameList = gameBlocks.length ? ktSec('games', 'Today’s games', `${todayGames.some(g => g.state === 'in') ? liveStamp(liveToday.refreshed) : ''}${gameBlocks.join('')}${hoops}`,
       { kind: 'Tap a game for the matchup' }) : nextSlate;
     const slips = list => `<div class="kt-slips">${list.map(p => slip(p, { when: true })).join('')}</div>`;
-    /* The season line is the Results headline (the same kpiStrip math) once every play has loaded; the W-L shows at once. */
-    const full = Boolean(todayExtras && todayExtras.every), s = (today.season || {})[state.league];
-    const season = full ? kpiStrip(all.filter(inLeague), null) : null;
-    const u = season ? season.rec.captured.units : null, wlText = season ? wl(season.rec.all) : s ? wl(s) : '';
-    const proof = wlText ? `<p class="kt-proof"><a href="#record">Best Bets this season · <b class="num">${esc(wlText.replace(/–/g, '-'))}</b>${isNum(u) ? ` · <span class="${u < 0 ? 'neg' : u > 0 ? 'pos' : ''}">${esc(units(u).replace(/u$/, ' units'))}</span> at posted prices` : ''} · <span class="go">Every result ›</span></a></p>` : '';
-    const cards = new Map(((heroLoaded || {}).bets || []).map(b => [b.id, b.card]));
-    const postedRows = state.league === 'ALL' ? picks.filter(p => !p.community && !C.isParlay(p) && C.countsPublic(p) && C.dayOf(p.kickoff) === etDay()) : [];
-    const posted = postedRows.sort(order);
-    const shownStraights = posted.filter(p => p.result || !isChefPick(p) || !rows.some(row => row.id === p.id));
-    const activeStraights = shownStraights.filter(p => !p.result && !pulled(p) && !offCard(p));
-    const earlierStraights = shownStraights.filter(p => p.result || pulled(p) || offCard(p));
+    /* Every straight posted today in any sport, then the tickets. A started game stays on the card with its live line;
+       a graded one moves under it with its result. */
+    const posted = picks.filter(p => !p.community && !C.isParlay(p) && C.countsPublic(p) && C.dayOf(p.kickoff) === etDay());
+    const mine = [...new Map([...rows, ...posted.filter(p => !p.result && !pulled(p) && !offCard(p))].map(p => [p.id, p])).values()].sort(order);
+    const tonightsTickets = picks.filter(p => !p.community && C.isParlay(p) && !C.isLadder(p) && C.countsPublic(p) && !pulled(p) && C.dayOf(p.kickoff) === etDay());
+    const started = tonightsTickets.filter(p => !p.result && !activeIds.has(p.id) && Date.parse(p.kickoff) <= now);
+    const done = [...posted, ...tonightsTickets].filter(p => p.result).sort(order);
     queueLiveBoxes(posted, now);
-    const postedSummary = posted.some(p => ['NBA', 'CBB'].includes(p.league)) ? `<section class="kitchen-group" id="today-posted-straights" aria-labelledby="posted-straights-heading">
-      <div class="kt-focus-head"><h2 id="posted-straights-heading">Best Bets</h2><a href="#record">Track record ›</a></div>
-      <p class="small muted kitchen-straight-count">${posted.length} posted straight${posted.length === 1 ? '' : 's'} today</p>
-      <div class="order-slips" id="today-card">${activeStraights.map(p => orderSlip(p, now)).join('')}</div>
-      ${earlierStraights.length ? `<details class="plain-fold"><summary>Earlier today · ${earlierStraights.length}</summary><div class="order-slips">${earlierStraights.map(p => orderSlip(p, now)).join('')}</div></details>` : ''}</section>` : '';
     /* Results follow the games: the last game day, anything pulled or off the card (each still counts), other tickets,
        the season line and the free Discord. */
     const results = [
@@ -1439,22 +1431,22 @@
       gone.length ? ktSec('pulled', `Pulled before kickoff · ${gone.length}`, slips(gone), { kind: 'Pulled over news; each still counts' }) : '',
       off.length ? ktSec('off-card', `Off the card · ${off.length}`, slips(off), { kind: 'Closed to new entries; each still counts at its posted price' }) : '',
       fun.length ? ktSec('fun', 'Fun tickets', slips(fun), { kind: 'Smaller stake, apart from best bets' }) : '',
-      proof, COMMUNITY,
+      COMMUNITY,
     ].join('');
     const evaluated = today.generatedAt && C.dayOf(today.generatedAt) === etDay()
       && (etHour(today.generatedAt) > 9 || etHour(today.generatedAt) === 9
           && Number(ET_PARTS(today.generatedAt, { minute: '2-digit' })) >= 30);
-    return `<div class="kt-today"><div>${todayTop({ rows, today: Boolean(todays.length), last: (today.lastSlate || {})[state.league], season: (today.season || {})[state.league],
-      climb, lines: lines && lines.lines, more: [], later: rest, cards,
-      postedToday: picks.some(p => !p.community && !C.isParlay(p) && C.countsPublic(p) && C.dayOf(p.kickoff) === etDay()),
-      postedSummary, activeTickets, nothingCleared: Boolean(evaluated && !todays.length && !rows.length && todayGames.length) })}</div>
+    const scope = field => (today[field] || {})[state.league];
+    return `<div class="kt-today"><div>${todayTop({ plays: mine, tickets: [...activeTickets, ...started], done, later: rest,
+      last: scope('lastSlate'), since: scope('since'), season: scope('season'), lines: lines && lines.lines, postedToday: posted.length + tonightsTickets.length > 0,
+      empty: evaluated && todayGames.length ? 'Nothing cleared my bar today.' : undefined })}</div>
       <div>${gameList}${results}</div></div>`;
   };
 
   /* ---------- a single best bet ---------- */
   VIEWS.pick = async route => {
     const [today, board, catalog] = await Promise.all([get('app/today.json'), maybe('scoreboard.json'), lineData('ALL')]);
-    indexGames(today);
+    indexGames(today); setPlayExtras(today);
     let pick = (today.picks || []).find(p => p.id === route.id);
     if (!pick) pick = (await allPicks()).find(p => p.id === route.id);
     const back = '<a class="kt-back" href="#today">‹ Today</a>';
@@ -1463,7 +1455,8 @@
     /* Unavailable (decision 9): no fair price, edge, chance or projection while the play's market is held. The posted
        price, the grading words and the delivery history stay. */
     const hold = vm.kind === 'best' ? pickHold(pick, catalog?.lines) : null;
-    const how = hold ? [] : howWeGotIt(pick);
+    /* A play chosen on its own reasons shows those, never the formula's number beside them (owner, Dec 3). */
+    const how = hold || pick.reviewed ? [] : howWeGotIt(pick);
     const prose = v => v == null ? '' : typeof v === 'string' ? v : Array.isArray(v) ? v.map(prose).join(' · ') : typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k}: ${prose(x)}`).join(' · ') : String(v);
     const originalX = pick.delivery?.originalX;
     const clv = (((board || {}).picks || {}).rows || []).find(r => r.id === pick.id);
@@ -1478,8 +1471,8 @@
     ].filter(Boolean);
     const result = pick.result ? `<div class="card"><p><b>${esc(vm.status)}</b>${pick.resultDetail || pick.actual ? ` · ${esc(prose(pick.resultDetail ? `${pick.player || niceTitle(pick.title || '').split(/\s+(?:OVER|UNDER)\s+/i)[0]} · ${pick.resultDetail}` : pick.actual))}` : ''}</p>${pick.settlementReason ? `<p class="small muted" style="margin-top:4px">${esc(prose(pick.settlementReason))}</p>` : ''}${pick.settledAt ? `<p class="small muted" style="margin-top:4px">Settled ${esc(when(pick.settledAt))}</p>` : ''}</div>` : '';
     const chanceTitle = 'Projection at posting';
-    const projected = game && !hold && !C.isParlay(pick) && !pick.athleteId
-      ? section('Current projection', projCard(game, { link: true, sideLabel: 'Current lean' })) : '';
+    const projected = game && !hold && !pick.reviewed && !C.isParlay(pick) && !pick.athleteId
+      ? section('The game', projCard(game, { link: true, sideLabel: 'Current lean' })) : '';
     const sameGame = research === `#game/${pick.gameId}`;
     const isSaved = state.watchlist.some(r => r.key === 'pick:' + pick.id);
     const tape = (title, body) => `<section class="kt-page-sec"><h2 class="kt-tape">${esc(title)}</h2>${body}</section>`;
@@ -1489,7 +1482,7 @@
       ? await ensureMore().then(views => views.pickNotes(pick, showNotes, why, tape, prose))
         .catch(() => ({ notes: showNotes && why ? tape('Why I played it', `<p>${esc(prose(why))}</p>`) : '' }))
       : {};
-    const price = vm.kind === 'best' && !hold && vm.fair != null && vm.calibrated && vm.mode !== 'closed'
+    const price = vm.kind === 'best' && !hold && !pick.reviewed && vm.fair != null && vm.calibrated && vm.mode !== 'closed'
       ? tape('My price', `<div class="kt-figs"><p><b class="num">${esc(minus(oddsText(vm.fair)))}</b>Price matching our chance</p><p><b class="num">${vm.edge > 0 ? '+' : ''}${esc(vm.edge)} pts</b>Chance vs price's need</p></div>`) : '';
     const started = Date.parse(pick.kickoff) <= Date.now();
     const sentAt = pick.delivery?.xAt || pick.delivery?.discordAt;
@@ -1504,6 +1497,7 @@
     return `${back}<p class="small muted">${esc(when(vm.kickoff))}${pick.quotedAt && vm.mode === 'open' ? ` · price quoted ${esc(ago(pick.quotedAt))}` : ''}</p>
       ${withdrawalNotice(pick) ? `<div class="card on-felt" style="margin-top:14px"><p><b>Recommendation withdrawn.</b> Original published result still counts.</p></div>` : ''}
       <div class="kt-page"><div style="margin-top:14px">${rail([pick], { onPage: true, lines: catalog?.lines, season: (today.season || {})[state.league] })}</div>
+      ${betAction(pick, hold, false)}
       ${result ? tape('Result', result) : ''}${price}${held}${notes}${stake}
       ${pick.whatChanged ? tape('What changed', `<p>${esc(pick.whatChanged)}</p>`) : ''}
       ${notices.length ? `<div class="card on-felt" style="margin-top:14px;display:grid;gap:8px">${notices.map(n => `<p class="small">${n}</p>`).join('')}</div>` : ''}
@@ -1513,7 +1507,6 @@
       ${vm.legs.length ? tape('Legs', `<div class="card"><ul class="fa">${vm.legs.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${pick.correlation ? `<p class="small muted" style="margin-top:8px"><b>How the legs relate:</b> ${esc(prose(pick.correlation))}</p>` : ''}</div>`) : ''}
       ${pick.cutoff ? tape(vm.mode === 'open' && !hold ? 'Good to' : vm.kind === 'best' ? 'Was good to' : 'Entry rule', `<p>${esc(prose(pick.cutoff))}</p>${vm.mode === 'open' && !hold && goodTo(pick) ? `<p class="small muted" style="margin-top:4px">${esc(goodTo(pick))}</p>` : ''}`) : ''}
       ${tape('Where it stands', `${vm.statusNote && !hold ? `<p class="small">${esc(vm.statusNote)}</p>` : ''}<p class="small muted" style="margin-top:4px">${esc(C.deliveryText(pick) || 'No delivery evidence recorded.')}</p>${/^https:\/\/x\.com\/keenkooks\/status\/[0-9]{15,22}$/.test(originalX) ? `<p class="small"><a href="${esc(originalX)}" target="_blank" rel="noopener noreferrer">Original pick on X ↗</a></p>` : ''}`)}
-      ${hold ? '' : P.betslipAction(pick,Date.now())}
       <div class="btn-row" style="margin-top:18px">${research ? `<a class="btn" href="${esc(research)}">${pick.athleteId ? 'Player page' : 'Matchup research'}</a>` : ''}${pick.gameId && game && !sameGame ? `<a class="btn" href="#game/${esc(pick.gameId)}">Game page</a>` : ''}<a class="btn" href="#record">Every result</a><a class="btn" href="${pick.posted === true && !pick.historicalImport && /^(NFL|CFB|NBA|CBB)-[A-Za-z0-9_-]{1,140}$/.test(pick.id) ? `p/${esc(pick.id)}.html` : esc(vm.href)}" data-copy-link>Share pick</a><button type="button" class="btn" data-watch-pick="${esc(pick.id)}" aria-pressed="${isSaved}" aria-label="${isSaved ? 'Unsave' : 'Save'} ${esc(vm.title)}">${isSaved ? '★ Saved' : '☆ Save'}</button></div>
       ${sourceLinks}
       <p class="kt-social small"><a href="https://discord.gg/ZnjubjsBPM">Discord</a> · <a href="https://x.com/keenkooks">Kook’n on X</a></p>
@@ -1642,11 +1635,11 @@
     const marketToolbar = `<div class="toolbar">${seg('type', [['all','All'],['props','Props'],['games','Games']], state.board.type)}
       <div class="grow"><label class="sr" for="q">Search</label><input id="q" class="search" type="search" placeholder="Player, team or market" value="${esc(state.q)}" data-input="q" autocomplete="off"></div></div>`;
     if (basketballEdgeView && state.league !== 'ALL') return researchHead(route.mode, true) + marketToolbar + await basketballEdges();
-    if (state.league === 'NBA') return route.mode === 'players'
-      ? researchHead(route.mode, route.edges) + await (await ensurePlayer()).basketballPlayers({ ...route, league: 'NBA' })
-      : route.mode === 'milestones'
-        ? researchHead(route.mode, route.edges) + await (await ensurePlayer()).basketballMilestones({ ...route, league: 'NBA' })
-        : researchHead(route.mode, route.edges) + await (await ensureGames()).nbaToday({ research: true, embedded: true, ...(route.mode === 'trends' ? { mode: 'trends' } : {}) });
+    /* NBA research opens on the player board: book line, fair chance and history. Team scoring stays under trends. */
+    if (state.league === 'NBA') return route.mode === 'milestones'
+      ? researchHead('milestones') + await (await ensurePlayer()).basketballMilestones({ ...route, league: 'NBA' })
+      : route.mode === 'trends' ? researchHead('trends') + await (await ensureGames()).nbaTrends()
+        : researchHead('players') + await (await ensurePlayer()).basketballPlayers({ ...route, mode: 'players', league: 'NBA' });
     if (state.league === 'CBB' && route.mode === 'milestones') return researchHead(route.mode, route.edges) + await (await ensurePlayer()).basketballMilestones({ ...route, league: 'CBB' });
     if (state.league === 'CBB' && route.mode === 'players') return researchHead(route.mode, route.edges) + await (await ensurePlayer()).basketballPlayers({ ...route, league: 'CBB' });
     if (state.league === 'CBB' && route.mode === 'lines') return researchHead(route.mode, route.edges) + await (await ensureGames()).cbbToday({ embedded: true });
@@ -1656,9 +1649,9 @@
     if (NOT_YET(state.league)) return top + notYet();
     const nbaCount = (today.games || []).filter(g => g.league === 'NBA' && C.dayOf(g.kickoff) === etDay()).length;
     const researchStart = !route.edges && state.league === 'ALL' && (!route.mode || route.mode === 'lines') ? `<section class="research-start" aria-labelledby="research-start-h"><h2 id="research-start-h">Start with what you need</h2><div class="research-paths">
-      <a href="#research/players?view=search&sport=NFL"><b>Find a player</b><span>Game logs, recent averages, splits and Kook’n projections.</span></a>
+      <a href="#research/players?view=search&sport=NFL"><b>Find a player</b><span>Game logs, recent averages and splits.</span></a>
       <a href="#research/lines?type=props&sport=NFL"><b>NFL prop board</b><span>Book line, Kook’n projection, price and edge in one place.</span></a>
-      <a href="#research/lines?sport=NBA"><b>NBA research${nbaCount ? ` · ${nbaCount} games` : ''}</b><span>Today’s matchups, player props and workload baselines.</span></a>
+      <a href="#research/players?sport=NBA"><b>NBA player lines${nbaCount ? ` · ${nbaCount} games` : ''}</b><span>Tonight’s player lines, fair chances and recent hit rates.</span></a>
     </div></section>` : '';
     const filtering = state.q ? `<p class="small" style="margin:0 0 10px">Filtering for <b>${esc(state.q)}</b> · <button type="button" class="linkish" data-clear-q>Clear</button></p>` : '';
     if (route.mode === 'trends') return top + filtering + await researchTrends(route);
@@ -2037,14 +2030,9 @@
     const notes = (data.notes || []).filter(n => state.league === 'ALL' || n.league === state.league);
     const gameName = id => { const g = (today.games || []).find(x => x.id === id); return g ? `${g.away.abbr} at ${g.home.abbr}` : id; };
     const text = item => typeof item === 'string' ? item : item.text || item.summary || '';
-    const chip = status => `<span class="badge ${/out|reserve|doubtful/i.test(status) ? 'warn' : 'research'}">${esc(status)}</span>`;
-    const injuryRows = players => [['Listed starters', 'starter'], ['Depth / rotation', 'depth'], ['Role unconfirmed', 'unknown']].map(([label, role]) => {
-      const rows = players.filter(p => (['starter', 'depth'].includes(p.depthRole) ? p.depthRole : 'unknown') === role);
-      return rows.length ? `<h3>${label} · ${rows.length}</h3>${rows.map(p => `<p class="small" style="padding:3px 0">${chip(p.status)} <b>${esc(p.name)}</b> ${esc(p.position || '')} · ${esc(p.injury || 'injury not listed')}${p.reportedAt ? ` · reported ${esc(ago(p.reportedAt))}` : ''}${p.roleCheckedAt ? ` · role checked ${esc(ago(p.roleCheckedAt))}` : ''}</p>`).join('')}` : '';
-    }).join('');
     return `${section('Status changes', changes.length ? `<div class="board">${changes.map(c => `<div class="row-main" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div class="row-title"><b>${esc(c.name)}</b><span>${esc(c.league)}${(((data.injuries || {})[c.league] || {}).teams || {})[c.teamId] ? ` · ${esc(data.injuries[c.league].teams[c.teamId].name)}` : ''} · ${esc(ago(c.observedAt))}</span></div><div><span class="muted">${esc(c.from)}</span> → <b>${esc(c.to)}</b></div></div>`).join('')}</div>` : '<p class="muted">No recent changes.</p>', '', 'Newest first. Provider-listed injuries only. Not confirmed starters.')}
       ${league === 'CFB' ? section('College injuries', '<p class="muted small">College injury reports are limited in the feed. Verify with team reports before relying on a projection.</p>')
-        : section('NFL injury report', teams.length ? `<div class="grid two">${teams.map(([, t]) => `<details class="more-box"><summary>${esc(t.name)} · ${t.players.length} listed</summary><div>${injuryRows(t.players)}</div></details>`).join('')}</div>` : empty('Nobody listed', 'No recent injury updates.', 'research'), '', `${inj.checkedAt ? `Updated ${esc(ago(inj.checkedAt))}. ` : ''}Listed starters lead their position on ESPN’s depth chart, not confirmed tonight. Depth players are listed behind them; unmatched or old roles stay unconfirmed. A missing listing is not proof of health.`)}
+        : section('NFL injury report', teams.length ? `<div class="grid two">${teams.map(([, t]) => `<details class="more-box"><summary>${esc(t.name)} · ${t.players.length} listed</summary><div>${injuryList(t.players)}</div></details>`).join('')}</div>` : empty('Nobody listed', 'No recent injury updates.', 'research'), '', `${inj.checkedAt ? `Updated ${esc(ago(inj.checkedAt))}. ` : ''}Starters are first on ESPN’s depth chart. A missing name is not proof of health.`)}
       ${section('Notes', notes.length ? notes.map(n => `<div class="card" style="margin-bottom:10px"><p class="eyebrow">${esc(LEAGUE_NAME[n.league] || n.league)} · ${esc(when(n.publishedAt))}</p>
           ${(n.takeaways || []).length ? `<ul class="fa" style="margin-top:6px">${n.takeaways.map(t => `<li class="for">${esc(text(t))}</li>`).join('')}</ul>` : ''}
           ${(n.weeklyReview || []).length ? `<p class="eyebrow" style="margin-top:10px">Review</p><ul class="fa">${n.weeklyReview.map(t => `<li>${esc(text(t))}</li>`).join('')}</ul>` : ''}
@@ -2058,57 +2046,78 @@
     if (c && luminance(c) < 0.012 && /^#[0-9a-f]{6}$/i.test(t.alt || '') && luminance(t.alt) < 0.8) return t.alt;
     return c;
   };
+  /* The matchup card (owner, Dec 3): the score once it starts; before that the book's own board, spread, total and
+     winner, for each team. My projected score lives on the game page, folded, because I don't pick plays off it. */
+  const winShare = (away, home) => {
+    const implied = o => isNum(o) && Math.abs(o) >= 100 ? (o > 0 ? 100 / (o + 100) : -o / (100 - o)) : null;
+    const a = implied(away), h = implied(home);
+    return a && h ? h / (a + h) : null;
+  };
+  const lineMove = (g, m) => {
+    const by = isNum(m.spread) && isNum(m.spreadOpen) ? m.spread - m.spreadOpen : 0, total = isNum(m.total) && isNum(m.totalOpen) ? m.total - m.totalOpen : 0;
+    const points = n => `${C.fixed(Math.abs(n), n % 1 ? 1 : 0)} point${Math.abs(n) === 1 ? '' : 's'}`;
+    return [Math.abs(by) >= 1 ? `Opened ${minus(favSpread(g.home.abbr, g.away.abbr, m.spreadOpen))}, so the line has moved ${points(by)} toward ${['NFL', 'NBA'].includes(g.league) ? 'the ' : ''}${by > 0 ? g.away.name || g.away.abbr : g.home.name || g.home.abbr}.` : '',
+      Math.abs(total) >= 1.5 ? `The total is ${total > 0 ? 'up' : 'down'} ${points(total)} from ${C.fixed(m.totalOpen, 1)}.` : ''].filter(Boolean).join(' ');
+  };
   const projCard = (g, opts = {}) => {
-    const v2 = g.v2 || {}, m = g.market || {}, raw = g.lean || {};
-    const final = Boolean(g.completed), live = !final && g.state === 'in' && !g.statusWord;
+    const m = g.market || {}, final = Boolean(g.completed), live = !final && g.state === 'in' && !g.statusWord;
     const hasScore = (final || live) && g.away.score != null && g.home.score != null;
-    const label = final ? 'Final' : live ? 'Live' : 'Projected';
-    const score = hasScore ? `${esc(g.away.score)}<i> – </i>${esc(g.home.score)}` : isNum(v2.away) ? `${C.fixed(v2.away, 1)}<i> – </i>${C.fixed(v2.home, 1)}` : '–';
-    const sub = hasScore ? (isNum(v2.away) ? `We had ${C.fixed(v2.away, 0)}–${C.fixed(v2.home, 0)}` : '') : isNum(v2.total) ? `Total ${C.fixed(v2.total, 1)}` : 'No number yet';
-    const team = t => `<div class="pc-team">${teamMark(t, opts.big ? 'lg' : 'md', g.league)}<b class="pc-team-name">${esc(t.name || t.abbr)}</b><b class="pc-team-abbr">${esc(t.abbr || t.name)}</b>${t.strength && opts.ranks !== false ? `<span title="Our model's offense and defense ranks${t.strength.teams ? ` out of ${esc(t.strength.teams)}` : ''}. #1 is best.">Off #${esc(t.strength.offense)} · Def #${esc(t.strength.defense)}</span>` : ''}</div>`;
-    const home = isNum(v2.winProb) && v2.winProb >= 0 && v2.winProb <= 1 ? v2.winProb : null;
-    const barLabel = opts.barLabel || 'Estimated win chance';
-    let colors = [barColor(g.away), barColor(g.home)];
-    if (colors.some(c => !c) || colors[0] === colors[1]) colors = ['#A9C0B3', '#20C774'];
-    const ink = c => luminance(c) > 0.179 ? '#07120D' : '#FFFFFF';
-    const bar = home == null || g.fcs || hasScore ? '' : `<div class="pc-bar" role="img" aria-label="${esc(barLabel)}: ${esc(g.away.name)} ${100 - Math.round(100 * home)}%, ${esc(g.home.name)} ${Math.round(100 * home)}%"><span style="width:${(100 * (1 - home)).toFixed(1)}%;background:${esc(colors[0])};color:${ink(colors[0])}">${100 - Math.round(100 * home)}%</span><span style="width:${(100 * home).toFixed(1)}%;background:${esc(colors[1])};color:${ink(colors[1])}">${Math.round(100 * home)}%</span></div><div class="pc-bar-labels"><span>${esc(g.away.abbr)}</span><span>${esc(barLabel)}</span><span>${esc(g.home.abbr)}</span></div>`;
-    const lean = C.leanText(g) || {};
-    const sideTeam = raw.side === 'home' ? g.home : g.away;
-    const sideLine = m.spread == null ? '' : ` ${C.spreadText('', raw.side === 'home' ? m.spread : -m.spread).trim()}`;
-    const ourSide = (text, chance, caution) => { const tone = chance == null ? '' : C.leanTone(chance, Boolean(v2.sparse));
-      return !tone ? '<span class="muted">No lean</span>' : `<span class="lean ${tone}">${esc(text)} · ${pctText(chance)}${tone === 'lean-mild' ? ' · slight' : ''}${caution ? ' · higher bar' : ''}</span>`; };
-    const spreadGap = isNum(m.spread) ? v2.margin + m.spread : null;
-    const totalGap = isNum(m.total) && isNum(v2.total) ? v2.total - m.total : null;
-    const spreadDiff = spreadGap == null ? '—' : Math.abs(spreadGap) < .05 ? 'Same' : `${C.fixed(Math.abs(spreadGap), 1)} toward ${spreadGap > 0 ? g.home.abbr : g.away.abbr}`;
-    const totalDiff = totalGap == null ? '—' : Math.abs(totalGap) < .05 ? 'Same' : C.signed(totalGap, 1);
-    const directCompare = opts.compact || opts.big;
-    const lines = hasScore || g.fcs || !isNum(v2.margin) ? '' : `<div class="pc-lines"><span class="h"></span><span class="h">${directCompare ? 'Kook’n' : 'Mine'}</span><span class="h">${directCompare ? 'Book' : 'Market'}</span><span class="h">${esc(opts.compact ? 'Difference' : opts.sideLabel || 'My side')}</span>
-      <span class="k">Spread</span><span class="num">${esc(C.modelSpread(g.home.abbr, g.away.abbr, v2.margin))}</span><span class="num">${esc(favSpread(g.home.abbr, g.away.abbr, m.spread))}</span><span>${opts.compact ? esc(spreadDiff) : lean.side ? ourSide(`${sideTeam.abbr}${sideLine}`, lean.side.chance, raw.spreadCaution) : '<span class="muted">No lean</span>'}</span>
-      <span class="k">Total</span><span class="num">${esc(C.fixed(v2.total, 1))}</span><span class="num">${esc(C.fixed(m.total, 1))}</span><span>${opts.compact ? esc(totalDiff) : lean.total ? ourSide(`${lean.total.direction} ${m.total ?? ''}`, lean.total.chance, raw.totalCaution) : '<span class="muted">No lean</span>'}</span></div>`;
-    const gap = gapScore(g);
-    /* No generic caution (owner, Oct 7): a specific, data-supplied reason arrives through opts.extra when one applies. */
-    const note = g.fcs ? 'FBS vs FCS: my number is not reliable here.' : hasScore || g.league === 'NBA' ? '' : v2.sparse ? 'Thin history: a team has fewer than three games, so this leans on last season.' : '';
-    const linked = opts.link !== false;
+    const total = isNum(m.total) ? C.fixed(m.total, 1).replace(/\.0$/, '') : '';
+    const lines = !hasScore && (isNum(m.spread) || Boolean(total) || isNum(m.homeML));
+    const cell = (line, price) => `<span class="mk-c">${line ? `<b class="num">${esc(minus(line))}</b>${isNum(price) ? `<small class="num">${esc(odd(price))}</small>` : ''}` : isNum(price) ? `<b class="num">${esc(odd(price))}</b>` : '<i>–</i>'}</span>`;
+    const spread = n => Math.abs(n) < .25 ? 'PK' : C.signed(n, 1).replace(/\.0$/, '');
+    const row = side => {
+      const t = g[side], home = side === 'home', other = g[home ? 'away' : 'home'];
+      return `<span class="mk-team${final && hasScore && Number(t.score) < Number(other.score) ? ' is-down' : ''}">${teamMark(t, opts.big ? 'md' : 'sm', g.league)}<b class="mk-name">${esc(t.name || t.abbr)}</b><b class="mk-abbr">${esc(t.abbr || t.name)}</b></span>${hasScore ? `<b class="mk-score num">${esc(t.score)}</b>`
+        : lines ? cell(isNum(m.spread) ? spread(home ? m.spread : -m.spread) : '', isNum(m.spread) ? (home ? m.spreadOdds : m.awaySpreadOdds) : null) + cell(total ? `${home ? 'U' : 'O'} ${total}` : '', total ? (home ? m.underOdds : m.overOdds) : null) + cell('', home ? m.homeML : m.awayML) : ''}`;
+    };
+    const share = opts.big && lines ? winShare(m.awayML, m.homeML) : null;
+    let bar = '';
+    if (share != null) {
+      let colors = [barColor(g.away), barColor(g.home)];
+      if (colors.some(c => !c) || colors[0] === colors[1]) colors = ['#A9C0B3', '#20C774'];
+      const ink = c => luminance(c) > 0.179 ? '#07120D' : '#FFFFFF', h = Math.round(100 * share);
+      bar = `<div class="pc-bar" role="img" aria-label="Win chance from the odds: ${esc(g.away.name)} ${100 - h}%, ${esc(g.home.name)} ${h}%"><span style="width:${100 - h}%;background:${esc(colors[0])};color:${ink(colors[0])}">${100 - h}%</span><span style="width:${h}%;background:${esc(colors[1])};color:${ink(colors[1])}">${h}%</span></div><div class="pc-bar-labels"><span>${esc(g.away.abbr)}</span><span>Win chance from the odds</span><span>${esc(g.home.abbr)}</span></div>`;
+    }
+    const move = opts.big && lines ? lineMove(g, m) : '', linked = opts.link !== false;
+    const when = g.statusWord ? `${g.statusWord} · was ${whenShort(g.kickoff)}` : final ? `${/OT/.test(g.status || '') ? g.status : 'Final'} · ${whenShort(g.kickoff).split(',')[0]}` : live ? (g.status || 'Live') : whenShort(g.kickoff);
     return `<div class="proj${opts.big ? ' big' : ''}${live ? ' live' : ''}">${linked ? `<a class="proj-link" href="#game/${esc(g.id)}">` : '<div class="proj-link">'}
-      <div class="pc-meta"><span>${live ? '<span class="live-dot"></span>' : ''}${esc(g.statusWord ? `${g.statusWord} · was ${whenShort(g.kickoff)}` : final ? `${/OT/.test(g.status || '') ? g.status : 'Final'} · ${whenShort(g.kickoff).split(',')[0]}` : live ? (g.status || 'Live') : whenShort(g.kickoff))} · ${esc(g.league === 'CFB' ? 'College' : g.league)}${g.neutral ? ' · neutral site' : ''}</span>${opts.badge || (!hasScore && gap >= 80 ? `<span class="gap-chip big" title="Bigger gap than ${gap}% of stored games">Unusual gap vs market</span>` : '')}</div>
-      <div class="pc-top">${team(g.away)}<div class="pc-mid"><small>${label}</small><b class="num">${score}</b><span>${esc(sub)}</span></div>${team(g.home)}</div>
-      ${bar}${lines}${note ? `<p class="caution">${esc(note)}</p>` : ''}${linked ? '</a>' : '</div>'}${hasScore ? '' : opts.extra || ''}</div>`;
+      <div class="pc-meta"><span>${live ? '<span class="live-dot"></span>' : ''}${esc(when)} · ${esc(FOOTBALL.includes(g.league) || g.league === 'NBA' ? (g.league === 'CFB' ? 'College' : g.league) : 'College')}${g.neutral ? ' · neutral site' : ''}</span></div>
+      <div class="mk${lines ? '' : hasScore ? ' has-score' : ' no-lines'}">${lines ? '<span></span><span class="mk-h">Spread</span><span class="mk-h">Total</span><span class="mk-h">Win</span>' : ''}${row('away')}${row('home')}</div>
+      ${lines || hasScore ? '' : `<p class="small muted">${esc(opts.noLine || 'No book line yet.')}</p>`}${bar}${move ? `<p class="pc-move">${esc(move)}</p>` : ''}${linked ? '</a>' : '</div>'}${opts.extra || ''}</div>`;
   };
 
+  /* My plays on one game, and any ticket with a leg in it. Football, NBA and college hoops pages share it. */
+  const gamePlays = (g, rows) => {
+    const ids = p => [...new Set([...(p.gameIds || []), p.gameId, ...(p.legs || []).map(leg => leg && leg.gameId)].filter(Boolean).map(String))];
+    const here = rows.filter(p => p && ids(p).includes(String(g.id))), own = here.filter(p => ids(p).length === 1), tickets = here.filter(p => ids(p).length > 1 && !p.result);
+    const also = tickets.map(p => { const vm = pickVM(p); return `<li><a href="${esc(vm.href)}">${esc(tierOf(p, vm))} · ${esc(odd(vm.odds))}${vm.book ? ` ${esc(vm.book)}` : ''} <span aria-hidden="true">›</span></a></li>`; }).join('');
+    return `${own.length ? section(own.length === 1 ? 'My play in this game' : 'My plays in this game', playCards(own)) : ''}${also ? section(own.length ? 'Also on a ticket' : 'On my tickets', `<ul class="gp-also">${also}</ul>`) : ''}`;
+  };
+  /* Player props on a game page (owner, Dec 3): the book's number and both prices beside what he has actually done. */
+  const propLine = x => {
+    const v = (x.values || []).filter(isNum), over = v.filter(n => n > x.line).length;
+    const price = [isNum(x.over) ? `O ${odd(x.over)}` : '', isNum(x.under) ? `U ${odd(x.under)}` : ''].filter(Boolean).join(' · ') || 'No price';
+    return `<a class="pr-line${x.mine ? ' is-mine' : ''}" href="${esc(x.href)}"><span class="pr-m"><b class="num">${esc(x.line)}</b> ${esc(x.word)}</span><span class="pr-o num">${esc(price)}</span>
+      <span class="pr-v" aria-label="Last ${Math.min(5, v.length)} games: ${esc(v.slice(-5).join(', ') || 'none')}">${v.slice(-5).map(n => `<i class="num${n > x.line ? ' hit' : ''}">${esc(n)}</i>`).join('')}</span><span class="pr-h">${v.length ? `Over in ${over} of ${v.length}` : 'No games yet'}</span>${x.mine ? `<span class="pr-mine">My play: ${esc(x.mine)}</span>` : ''}</a>`;
+  };
+  const propPlayer = (league, p) => `<article class="pr"><div class="pr-top"><a class="pr-who" href="#player/${esc(league)}/${esc(p.id)}">${headshot(league, p.id, 'sm')}<span><b>${esc(p.name)}</b><small>${esc([p.pos, p.sub].filter(Boolean).join(' · '))}</small></span></a>${p.status ? `<span class="badge warn">${esc(p.status)}</span>` : ''}</div>
+    ${p.note ? `<p class="pr-note">${esc(p.note)}</p>` : ''}${p.lines.slice(0, 3).map(propLine).join('')}${p.lines.length > 3 ? `<details class="pr-more" data-box="pr:${esc(p.id)}"><summary>${p.lines.length - 3} more line${p.lines.length === 4 ? '' : 's'}</summary>${p.lines.slice(3).map(propLine).join('')}</details>` : ''}${(p.alts || []).length ? `<details class="pr-more" data-box="alt:${esc(p.id)}"><summary>Alternate lines · ${p.alts.length}</summary>${p.alts.map(propLine).join('')}</details>` : ''}</article>`;
+  const propTeams = (league, teams, first = 4) => `<div class="pr-teams">${teams.filter(t => t.players.length).map(t => `<section class="pr-team"><h3>${teamMark(t.team, 'sm', league)} ${esc(t.team.name || t.team.abbr)}</h3>${t.players.slice(0, first).map(p => propPlayer(league, p)).join('')}${t.players.length > first ? `<details class="more-box" data-box="pr-team:${esc(t.team.id)}"><summary>${t.players.length - first} more ${esc(t.team.name || t.team.abbr)}</summary>${t.players.slice(first).map(p => propPlayer(league, p)).join('')}</details>` : ''}</section>`).join('')}</div>`;
+
+  /* One game on Today: the score once it starts; before that the time and the book's line. */
+  const gameRow = ({ href, away, home, league, live, score, status, line, total }) => {
+    const team = t => `<span class="today-game-team">${teamMark(t, 'sm', league)}<b>${esc(t.name || t.abbr)}</b></span>`;
+    return `<a class="today-game-row${live ? ' is-live' : ''}" href="${esc(href)}"><span class="today-game-matchup">${team(away)}${team(home)}</span>
+      <span class="today-game-read"><small>${live ? '<span class="live-dot"></span>' : ''}${esc(status)}</small>${score ? `<b class="num">${esc(score)}</b>` : `${line ? `<b class="num">${esc(minus(line))}</b>` : ''}${total ? `<span class="num">O/U ${esc(total)}</span>` : ''}`}</span><span class="today-game-arrow" aria-hidden="true">›</span></a>`;
+  };
   const todayGameRow = g => {
-    const v2 = g.v2 || {}, market = g.market || {};
-    const final = Boolean(g.completed), live = !final && g.state === 'in';
+    const market = g.market || {}, final = Boolean(g.completed), live = !final && g.state === 'in';
     const hasScore = (final || live) && g.away?.score != null && g.home?.score != null;
-    const status = final ? 'Final' : live ? (g.status || 'Live') : whenShort(g.kickoff);
-    const score = hasScore ? `${g.away.score}–${g.home.score}` : isNum(v2.away) && isNum(v2.home) ? `${C.fixed(v2.away, 0)}–${C.fixed(v2.home, 0)}` : '—';
-    const label = hasScore ? (isNum(v2.away) ? `Kook’n had ${C.fixed(v2.away, 0)}–${C.fixed(v2.home, 0)}` : 'Score update')
-      : isNum(v2.total) ? `Kook’n total ${C.fixed(v2.total, 1)}${isNum(market.total) ? ` · Book ${C.fixed(market.total, 1)}` : ''}` : 'Projection pending';
-    const team = t => `<span class="today-game-team">${teamMark(t, 'sm', g.league)}<span><b>${esc(t.name || t.abbr)}</b><small>${esc(t.abbr || '')}</small></span></span>`;
-    return `<a class="today-game-row${live ? ' is-live' : ''}" href="#game/${esc(g.id)}"><span class="today-game-matchup">${team(g.away)}<span class="today-game-at">at</span>${team(g.home)}</span><span class="today-game-read"><small>${live ? '<span class="live-dot"></span>' : ''}${esc(status)} · ${esc(g.league === 'CFB' ? 'College' : g.league)}</small><b class="num">${esc(score)}</b><span>${esc(label)}</span></span><span class="today-game-arrow" aria-hidden="true">›</span></a>`;
+    return gameRow({ href: `#game/${g.id}`, away: g.away, home: g.home, league: g.league, live,
+      status: final ? 'Final' : live ? (g.status || 'Live') : clock(g.kickoff), score: hasScore ? `${g.away.score}–${g.home.score}` : '',
+      line: isNum(market.spread) ? favSpread(g.home.abbr, g.away.abbr, market.spread) : '', total: isNum(market.total) ? C.fixed(market.total, 1) : '' });
   };
-
-
-  /* ---------- Record ---------- */
   const clvWords = clv => !isNum(clv) ? '' : clv > 0 ? `line moved our way by ${C.fixed(clv, 1)}` : clv < 0 ? `line moved against us by ${C.fixed(Math.abs(clv), 1)}` : 'closed at our number';
   /* The market before tip (build: market_move): the last stored same-book price, with how early it was read. */
   const moveWords = m => {
@@ -2116,7 +2125,8 @@
     const early = m.minutesBefore < 90 ? `${m.minutesBefore} min` : `${Math.round(m.minutesBefore / 60)} h`;
     return `${m.moved === 'toward' ? 'market moved our way' : m.moved === 'against' ? 'market moved against us' : 'market held'} before tip (${oddsText(m.odds)} at ${m.line}, read ${early} before)`;
   };
-  const receipt = (p, clvById) => {
+  /* `short` is Today's version: what happened, the price and the stake. Results keeps the market detail. */
+  const receipt = (p, clvById, short = false) => {
     const vm = pickVM(p);
     const mark = p.cashout ? ['push', '–', 'Cashed out'] : p.result === 'win' ? ['hit', '✓', 'Hit'] : p.result === 'loss' ? ['miss', '✗', 'Miss'] : p.result === 'push' ? ['push', '–', 'Push'] : p.result === 'void' ? ['push', '–', 'Void'] : ['open', '•', 'Pending'];
     const u = C.unitsFor(p);
@@ -2125,7 +2135,9 @@
     const price = p.odds == null ? 'no price recorded' : assumed ? `${oddsText(p.odds)} assumed · no price recorded` : `${oddsText(p.odds)} ${bookLabel(p.book) || ''}`;
     const actual = p.resultDetail ? `${p.player || niceTitle(p.title || '').split(/\s+(?:OVER|UNDER)\s+/i)[0]} · ${p.resultDetail}` : p.actual != null ? String(typeof p.actual === 'object' ? Object.entries(p.actual).map(([k, v]) => `${k} ${v}`).join(', ') : p.actual).split(/[.;]\s/)[0] : '';
     const lane = p.community ? 'Personal fun ticket' : p.lane === 'gut_call' ? 'Full Send' : C.isParlay(p) ? funTicketLabel(p) : isChefPick(p) ? "Chef's Pick" : 'Best Bet';
-    const meta = [lane, withdrawalNotice(p), p.cashout ? 'Cashed out · not a sportsbook push' : '', price + (p.community ? ' original quote' : ''), `${C.stakeOf(p)}u`, whenShort(p.kickoff || p.publishedAt), p.featured ? 'Pick of the Day' : '', clvWords(clv), moveWords(p.marketMove), actual ? `result ${actual}` : '', p.earlyExit ? `early-exit credit (counts −${C.stakeOf(p)}u in the headline)` : ''].filter(Boolean).join(' · ');
+    const hits = C.isParlay(p) && typeof p.actual === 'string' ? (p.actual.match(/\(win\)/g) || []).length : 0, legCount = (p.legs || []).length;
+    const happened = p.resultDetail || (C.isParlay(p) ? (legCount ? `${hits || (p.result === 'win' ? legCount : 0)} of ${legCount} legs hit` : '') : actual);
+    const meta = short ? [isChefPick(p) ? "Chef's Pick" : p.community ? 'My card' : '', happened, withdrawalNotice(p), p.cashout ? 'Cashed out' : '', price, `${C.stakeOf(p)}u`].filter(Boolean).join(' · ') : [lane, withdrawalNotice(p), p.cashout ? 'Cashed out · not a sportsbook push' : '', price + (p.community ? ' original quote' : ''), `${C.stakeOf(p)}u`, whenShort(p.kickoff || p.publishedAt), p.featured ? 'Pick of the Day' : '', clvWords(clv), moveWords(p.marketMove), actual ? `result ${actual}` : '', p.earlyExit ? `early-exit credit (counts −${C.stakeOf(p)}u in the headline)` : ''].filter(Boolean).join(' · ');
     const right = p.result ? (u == null ? '' : assumed ? `<span class="u muted" title="${esc(p.priceNote || 'No price was recorded, so this counts at an assumed −115.')}">(${esc(units(u))})</span>` : `<span class="u ${u > 0 ? 'green' : u < 0 ? 'red' : 'muted'}">${esc(units(u))}</span>`)
       : `<span class="u muted small">${p.gameFinal ? 'Final · grade pending' : 'Pending'}</span>`;
     return `<div class="receipt"><span class="r-mark ${mark[0]}" aria-hidden="true">${mark[1]}</span><div><b><span class="sr">${esc(mark[2])}: </span><a href="${esc(vm.href)}" class="plain-link">${esc(niceTitle(p.displayTitle || p.title))}</a></b><span>${esc(meta)}</span></div>${right}</div>`;
@@ -2192,12 +2204,12 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-1673c3694602';
-  const PLAYER_ASSET = 'app-player.js?v=sha256-ef609032d740';
-  const GAMES_ASSET = 'app-games.js?v=sha256-cb653f9c2f32';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-16610220fb7a';
+  const MORE_ASSET = 'app-more.js?v=sha256-13a565895b17';
+  const PLAYER_ASSET = 'app-player.js?v=sha256-ed15d9fbf628';
+  const GAMES_ASSET = 'app-games.js?v=sha256-f8c84f68c765';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-21d401b53079';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
-  const RESEARCH_CSS = 'research.css?v=sha256-ca7bb23525a8';
+  const RESEARCH_CSS = 'research.css?v=sha256-1c657e39252f';
   let researchCssLoading = null;
   const ensureResearchCss = () => researchCssLoading || (researchCssLoading = new Promise((ok, fail) => {
       const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = RESEARCH_CSS; link.onload = ok;
@@ -2207,9 +2219,9 @@
   const moreContext = (overrides = {}) => ({ C, P, L, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME,
     teamDirectory, maybe, get, indexGames, withLive, defenseRows, projCard, teamMark, headshot, when, whenShort,
     dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, roiOf, rate, receipt, climbRow, cumulativeUnits, OWNER_FLAGS, kpiStrip, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
-    GAMES, HEADSHOT, MARK, STAT_UNITS, clock, defGames, defenseVerdict, disc, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
+    GAMES, HEADSHOT, MARK, STAT_UNITS, clock, gameRow, defGames, defenseVerdict, disc, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
   const gamesContext = (overrides = {}) => moreContext({ setLeague, favoritePath, liveStamp, liveFor, LIVE, gapScore, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican,
-    boardRow, matchupSignals, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, ...overrides });
+    boardRow, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, propTeams, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
   const BUNDLES = { more: { asset: MORE_ASSET, global: 'KRMore', context: moreContext, word: 'More pages' },
     player: { asset: PLAYER_ASSET, global: 'KRPlayer', context: moreContext, word: 'Player research' },
     games: { asset: GAMES_ASSET, global: 'KRGames', context: gamesContext, word: 'Games pages' },
@@ -2247,7 +2259,7 @@
     });
     return b.loading;
   };
-  const ensureMore = () => ensureBundle('more'), ensureGames = () => ensureBundle('games'), ensureKvb = () => ensureBundle('kvb');
+  const ensureMore = () => ensureBundle('more'), ensureGames = () => ensureBundle('games');
   const ensurePlayer = () => ensureBundle('player');
   MORE_VIEW_NAMES.forEach(name => { VIEWS[name] = async route => (await ensureMore())[name](route); });
   GAMES_VIEW_NAMES.forEach(name => { VIEWS[name] = async route => (await ensureGames())[name](route); });
@@ -2371,6 +2383,7 @@
     document.title = `${h1 ? h1.textContent : 'Kook\'n'} · Kook'n`;
     if (navigated) { window.scrollTo(0, isNum(savedY) ? savedY : 0); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } }
     const target = navigated && route.anchor ? document.getElementById(route.anchor) : null;
+    for (let fold = target && target.closest('details:not([open])'); fold; fold = target.closest('details:not([open])')) fold.open = true;
     if (target) { target.scrollIntoView({ block: 'start' }); target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
     lastHash = location.hash;
   }

@@ -298,6 +298,8 @@ def obvious_reason(sentence):
     """Drop generic betting truisms; never invent a more persuasive fact."""
     return bool(llm.re.search(
         r'\b(?:they (?:just )?need to (?:win|score)|'
+        # Of course our player is playing: "Kelce is not on the injury list" is a check we did, not a reason (Dec 3).
+        r'(?:is|are)(?: not|n.t) (?:on|listed on) (?:the|any)(?: [\w\'’.]+){0,4} injury (?:list|report)|'
         r'(?:more|extra) (?:minutes|targets|carries|touches) (?:means?|leads? to) more (?:points|yards|opportunities)|'
         r'any(?:thing|one) can happen|every (?:game|bet) (?:is different|has risk)|'
         r'(?:should|could) be a (?:good|great|fun|competitive) (?:game|matchup))\b',

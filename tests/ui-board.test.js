@@ -52,11 +52,9 @@ test('moneyline prices ignore legacy zero-point line boundaries but retain the o
 
 test('history and defense cannot manufacture Model support below the price bar', () => {
   const hurst = { chance: .52, needs: .533, edge: -1.3, clearsPrice: false };
-  assert.equal(M.matchupSignals(hurst, true, true), 2);
-  assert.equal(M.matchupSignals({...hurst, clearsPrice:true}, true, true), 3);
   assert.match(M.researchPrice(hurst), /Kook’n chance 52%\. Break-even win rate 53%\. Price check did not pass/);
-  assert.match(footballSource, /x\.r\.clearsPrice === true/);
-  assert.match(footballSource, /History only · our chance does not beat this price/);
+  /* Game pages list book lines and history only, so nothing there can call a line supported. */
+  assert.doesNotMatch(footballSource, /clearsPrice|Model support|\.grade\b/);
 });
 
 test('Upset Watch explains the book cut and computes the price threshold', () => {

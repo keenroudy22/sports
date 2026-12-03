@@ -128,7 +128,9 @@ test('suspect player projections and prices have no ranked board row or profile 
   const more = playerSource;
   assert.match(source, /filter\(r => !r\.roleSuspect && !r\.priceSuspect\)/);
   assert.doesNotMatch(source, /Lines under review|Projection under review/);
-  assert.match(more, /const held = availabilityHeld \|\| projectionReview \|\| Boolean\(heldRow\)/);
+  /* No projection is printed on a player page at all, so only his own availability can hold it. */
+  assert.match(more, /const held = availabilityHeld;/);
+  assert.doesNotMatch(more, /projectionReview|Kook’n projects|My average for this game/);
   assert.match(more, /UNAVAILABLE/);
 });
 
@@ -171,18 +173,10 @@ test('the prop board leads with the market: book line, fair chance, hit rates an
   assert.match(source, /includes\(route\.view\) && ensureResearchCss\(\)/);
 });
 
-test('game prop tables become scan cards on phones without losing exact stat links', () => {
-  assert.match(gamesSource, /data-stat="\$\{esc\(label\)\}"/);
-  assert.match(researchCss, /@media \(max-width:760px\)[\s\S]*\.prop-compare tr \{ display:grid; grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(researchCss, /\.prop-compare thead \{ display:none; \}/);
-  assert.match(researchCss, /content:attr\(data-stat\)/);
-  assert.match(footballSource + gamesSource, /C\.playerLineHref\(\{[^}]*stat, line, direction, book/);
-  assert.match(gamesSource, /Priced lines, research leans and highest-minute roles first/);
-  assert.match(gamesSource, /class="more-box prop-depth-more"/);
-  assert.match(gamesSource, /const featured = players\.slice\(0,5\), depth = players\.slice\(5\)/);
-  assert.match(footballSource, /const featured = ordered\.filter[\s\S]*?index < 2 \|\| shownCols\.some/);
-  assert.match(footballSource, /More \$\{esc\(pos\)\} players &amp; markets/);
-  assert.match(footballSource, /PRIMARY_POSITION_PROJ/);
+test('game pages list book lines and link each one to the exact player chart', () => {
+  assert.match(footballSource + gamesSource, /C\.playerLineHref\(\{/);
+  assert.match(source, /playerLineHref/);
+  assert.doesNotMatch(footballSource + gamesSource + researchCss, /prop-compare|PRIMARY_POSITION_PROJ|prop-depth-more/, 'the wide projection table is gone');
 });
 
 test('navigation is six destinations: Today, Games, Players, Results, Climb, Join', () => {
@@ -205,19 +199,14 @@ test('player result charts and edge sports stay inside phone cards', () => {
   assert.match(more, /\.player-board \.kt-chart \.kt-x \{ width: 100%; grid-auto-columns: minmax\(0,1fr\); gap: 4px; \}/);
   assert.match(more, /\.player-board \.kt-chart \.kt-x span \{ min-width: 0; overflow: visible; overflow-wrap: anywhere; \}/);
   assert.match(research, /@media \(max-width:520px\) \{ \.edge-sports \{ flex-wrap: wrap; overflow: visible; \}/);
-  assert.match(more, /const projectionGap = isNum\(projection\) && isNum\(line\) \? projection - line : null/);
-  assert.match(more, /Kook’n − line/);
+  assert.doesNotMatch(more, /projectionGap|Kook’n − line/, 'a chart compares him with the line, never with my formula');
 });
 
 test('Today and matchup pages keep the useful decision data ahead of decorative tickets', () => {
   const css = fs.readFileSync('site/app.css', 'utf8');
   assert.match(source, /emptyRail\([^\n]+, 'today-card', true\)/, 'an empty Today rail uses the compact status');
   assert.match(css, /\.decision-empty\.is-compact \{ display: grid;/);
-  assert.match(footballSource, /Official picks in this game/);
-  assert.match(footballSource, /class="matchup-pick-list"/);
-  assert.match(footballSource, /<summary>View original ticket/);
-  assert.match(footballSource, /Kook vs Book · current research/);
-  assert.doesNotMatch(gamesSource, /Book lines vs my numbers/);
-  assert.match(source, /class="pc-team-abbr"/);
-  assert.ok(footballSource.indexOf("${header}${postedHtml}${linePreview}") > -1, 'the matchup header and compact official rows lead the research stack');
+  assert.doesNotMatch(gamesSource + footballSource, /Book lines vs my numbers|Kook vs Book · current research/);
+  const order = ['${header}', 'gamePlays(g, picks) || noPlay', '${propsHtml}', '${injuryHtml}', '${numbers}'].map(part => footballSource.lastIndexOf(part));
+  assert.ok(order.every((at, i) => at > 0 && (!i || at > order[i - 1])), 'the score, my play and the book lines come first; my formula is last and folded');
 });

@@ -1,12 +1,16 @@
 'use strict';
-/* The Kitchen Ticket (OWNER-DECISIONS 2026-10-07 item 22): what a ticket may say in each state. */
+/* What a play may say in each state: Today's card (Dec 3) and the published ticket on its own page. Both read the same
+   `standing` and `reasonOf`, so a hold, a closed play or a moved price can't say one thing here and another there. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 globalThis.KRCore = require('../site/core.js');
 const { model: M } = require('../site/app.js');
 const source = fs.readFileSync('site/app.js', 'utf8');
-const ticketBody = source.slice(source.indexOf('  const ticket = (pick, opts = {}) =>'), source.indexOf('  const rail = (rows'));
+const part = (start, end) => { const a = source.indexOf(start), b = source.indexOf(end, a); assert.ok(a >= 0 && b > a, `${start} … ${end}`); return source.slice(a, b); };
+const shared = part('  const tierOf = (pick, vm) =>', '  const ticket = (pick, opts = {}) =>');
+const ticketBody = part('  const ticket = (pick, opts = {}) =>', '  const rail = (rows');
+const cardBody = part('  const betAction = (pick, hold, compact) =>', '  const playCards = (rows');
 
 const base = {
   id: 'x', kind: 'props', league: 'NFL', gameId: 'NFL-1', athleteId: '9', market: 'recYds',
@@ -19,8 +23,9 @@ test('expired prices are standing plays but never look open', () => {
   const vm = M.pickVM({ ...base, expiresAt: '2026-10-01T00:00:00Z' }, Date.parse('2026-10-06T00:00:00Z'));
   assert.equal(vm.mode, 'expired');
   assert.doesNotMatch([vm.status, vm.statusNote].join(' '), /\bopen\b|price expired/i);
-  assert.match(ticketBody, /vm\.mode === 'expired' \? 'Posted price may be gone\. Check your book\.'/);
-  assert.match(ticketBody, /const tense = !afterHold && entryOpen\(vm.mode, latest\)/);
+  assert.match(shared, /vm\.mode === 'expired' \? 'Posted price may be gone\. Check your book\.'/);
+  assert.match(shared, /open: !pick\.result && !hold && entryOpen\(vm\.mode, latest\)/, 'a held or settled play is never open, whatever the latest price says');
+  for (const [where, body] of [['ticket', ticketBody], ['card', cardBody]]) assert.match(body, /= standing\(pick, vm, /, `${where} takes its state from the one place`);
   assert.equal(M.entryOpen('open', null), true);
   assert.equal(M.entryOpen('open', {inside:false}), false);
   assert.equal(M.entryOpen('expired', null), false);
@@ -36,13 +41,16 @@ test('closed, pulled and withdrawn states get their state words, never "Still go
     { ...base, status: 'withdrawn' },
   ].map(row => M.pickVM(row, now));
   assert.ok(rows.every(vm => vm.mode === 'closed'));
-  assert.match(ticketBody, /: vm\.mode === 'open' \? good : vm\.mode === 'expired' \? 'Posted price may be gone\. Check your book\.' : vm\.statusShort \|\| vm\.status \|\| ''/);
+  assert.ok(rows.every(vm => !/still good/i.test(`${vm.status} ${vm.statusShort}`)));
+  assert.match(shared, /: vm\.mode === 'open' \? good : vm\.mode === 'expired' \? 'Posted price may be gone\. Check your book\.' : vm\.statusShort \|\| vm\.status \|\| ''/);
 });
 
-test('the ticket shows book versus model number while private chance, fair price and edge stay off it', () => {
+test('only an older formula play keeps its number, on its ticket; chance, fair price and edge are on neither the ticket nor the card', () => {
+  assert.match(ticketBody, /const projection = pick\.reviewed \? null : pickProjection\(pick\);/, 'a play chosen on its reasons has no number of ours to show');
   assert.match(ticketBody, /isNum\(projection\).*isNum\(pick\.line\)/);
-  assert.match(ticketBody, /Book \$\{tense \? 'says' : 'said'\}/);
-  assert.doesNotMatch(ticketBody, /vm\.fair|vm\.edge|fairOdds|pctOne\(vm\.chance\)|pctOne\(vm\.needs\)/);
+  assert.match(ticketBody, /Book \$\{open \? 'says' : 'said'\}/);
+  assert.doesNotMatch(ticketBody + shared + cardBody, /vm\.fair|vm\.edge|fairOdds|vm\.chance|vm\.needs|pctOne/);
+  assert.doesNotMatch(shared + cardBody, /pickProjection|pick\.projection|howWeGotIt|probabilityAtPublication|it at<b/, 'the card on Today never shows our number, for any play');
   const explanation = source.slice(source.indexOf('const howWeGotIt ='), source.indexOf('/* A best bet', source.indexOf('const howWeGotIt =')));
   assert.match(explanation, /pickProjection\(pick\)/);
   const pickPage = source.slice(source.indexOf('VIEWS.pick = async'), source.indexOf('/* ---------- Research'));
@@ -51,11 +59,13 @@ test('the ticket shows book versus model number while private chance, fair price
 });
 
 test('WHY and BUT are the build\'s saved strings, printed as they are', () => {
-  assert.match(ticketBody, /say\('WHY',[^\n]+heldSafe\(pick\.ticketWhy, hold\)\)/);
-  assert.match(ticketBody, /say\('BUT', heldSafe\(pick\.ticketBut, hold\), ' kt-but'\)/);
-  assert.match(ticketBody, /const heldSafe = \(text, held\) => held && !held\.afterPosting && HELD_WORDS\.test\(text \|\| ''\) \? null : text;/,
+  assert.match(shared, /const text = pick\.ticketWhy \|\| \(pick\.reviewed \? pick\.reason : ''\) \|\| '';/);
+  assert.match(shared, /\(hold && !hold\.afterPosting && HELD_WORDS\.test\(text\)\) \? '' : text;/,
     'a new hold drops suspect words before posting; a delivered play retains its posted WHY');
-  assert.doesNotMatch(ticketBody, /whyLines|watchLine|reasoning\.|cautions/);
+  assert.match(ticketBody, /say\('WHY', reasonOf\(pick, hold\)\) \+ say\('BUT', but, ' kt-but'\)/);
+  assert.match(ticketBody, /const but = hold && !hold\.afterPosting && HELD_WORDS\.test\(pick\.ticketBut \|\| ''\) \? '' : pick\.ticketBut \|\| \(pick\.reviewed \? pick\.risk : ''\);/);
+  assert.match(cardBody, /reasonOf\(pick, hold\)/, 'the card prints the same WHY');
+  assert.doesNotMatch(ticketBody + shared + cardBody, /whyLines|watchLine|reasoning\.|cautions/);
 });
 
 test('delivery detail, notes, cutoff and sources stay on the play page', () => {
@@ -70,14 +80,14 @@ test('ticket hit charts load once, on the play page, when visible', () => {
 });
 
 test('a climb rung shows its real stake and payout only, and a fun ticket stays apart', () => {
-  assert.match(ticketBody, /\$\{money\(info\.stake\)\} → \$\{money\(info\.payout\)\} if it cashes\./);
+  assert.match(shared, /\$\{money\(info\.stake\)\} → \$\{money\(info\.payout\)\} if it cashes\./);
   assert.match(ticketBody, /Tracked apart from best bets/);
 });
 
 test('a fallback ticket says Full Send while keeping its record separate from Best bets', () => {
-  assert.match(ticketBody, /gut_call: 'Full Send'/);
+  assert.match(shared, /gut_call: 'Full Send'/);
   assert.match(ticketBody, /Full Sends keep their own record/);
-  assert.doesNotMatch(ticketBody, /Gut call/);
+  assert.doesNotMatch(ticketBody + shared + cardBody, /Gut call/);
 });
 
 test('moneyline chances are never formatted as points against a zero line',()=>{

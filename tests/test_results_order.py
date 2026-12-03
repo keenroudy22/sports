@@ -1,6 +1,6 @@
 import sys
 import unittest
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -134,6 +134,17 @@ class ResultsOrderTests(unittest.TestCase):
             buffer_post.schedule([plan], 'x', {'posts': []}, due, log=lambda *_: None)
             check.assert_called_once()
             create.assert_not_called()
+
+    def test_recap_and_menu_times_move_around_from_december_4(self):
+        import todays_menu as menu
+        days = [date(2026, 12, 4) + timedelta(days=n) for n in range(10)]
+        recaps = {receipts.daily_morning(d).astimezone(receipts.gates.EASTERN).strftime('%H:%M:%S') for d in days}
+        self.assertGreater(len(recaps), 7)
+        self.assertTrue(all('06:45:00' <= t < '07:10:00' for t in recaps))        # before the day's first new play
+        self.assertEqual(receipts.daily_morning(days[0]), receipts.daily_morning(days[0]))
+        waits = {receipts.post_windows.uneven(f'menu:{d}', menu.SPREAD) for d in days}
+        self.assertGreater(len(waits), 7)
+        self.assertEqual(receipts.daily_morning(date(2026, 12, 3)).strftime('%H:%M:%S'), '11:45:00')
 
     def test_new_content_waits_while_prior_result_routes_remain_open(self):
         now = datetime(2026, 11, 19, 12, tzinfo=timezone.utc)

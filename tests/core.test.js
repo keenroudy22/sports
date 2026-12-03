@@ -275,18 +275,6 @@ test('text helpers escape markup and format numbers without claiming precision',
   assert.equal(C.when(null), '');
 });
 
-test('leans name the team and the total direction the model prefers', () => {
-  const game = { home: { abbr: 'ATL' }, away: { abbr: 'CAR' }, lean: { spread: 6.8, side: 'home', total: -2.3 } };
-  assert.deepEqual(C.leanText(game), { side: { team: 'ATL', points: 6.8, chance: null }, total: { direction: 'Under', points: 2.3, chance: null } });
-  assert.equal(C.leanTone(0.58, false), 'lean-strong');
-  assert.equal(C.leanTone(0.58, true), 'lean-mild', 'a thin sample never shows green');
-  assert.equal(C.leanTone(0.55, false), 'lean-mild');
-  assert.equal(C.leanTone(0.52, false), '');
-  assert.equal(C.leanTone(null, false), '');
-  assert.deepEqual(C.leanText({ ...game, lean: { spread: 1, side: 'home', total: 0.5 } }, 2), {});
-  assert.equal(C.leanText({ home: {}, away: {} }), null);
-});
-
 test('windows count back from the newest game and report their true sample', () => {
   const rows = [row('2025-09-07', '2', 1, 50, 4), row('2025-09-14', '3', 0, 80, 6), row('2026-09-10', '4', 1, 120, 9)];
   const w = C.windows(rows, KEYS, 'recYds', [2, 5]);

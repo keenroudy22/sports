@@ -105,16 +105,51 @@ const playerPage = async (held, change = null, league = 'CFB', stat = null, core
   return api.views.player(api.model.resolve(`#player/${league}/4870883${params ? '?' + params : ''}`));
 };
 
-test('Under review shows no projection, chance or edge, and quotes only the saved recent volumes', async () => {
-  const page = await playerPage(true);
-  assert.match(page, /UNAVAILABLE/);
-  assert.doesNotMatch(page, /under review|checking.*first/i);
-  assert.match(page, /No usable projection: the workload estimate is far below his last three full games \(50, 36 and 43 pass attempts\)/);
-  for (const banned of ['23.7', '167.1', '270.1', 'My average', 'I have', '57.0%', '53.3%', 'clears my price']) assert.ok(!page.includes(banned), banned);
-  assert.match(page, /Both sides <b class="num">−114<\/b> at FanDuel\./);
-  assert.match(page, /class="kt-hero kt-order"/);
-  assert.match(page, /<table class="kt-log">/);
-  assert.match(page, /<button type="button" data-set="pstat:passYds" aria-pressed="true">/);
+/* Every number my formula put in the fixture. None of them belongs on a player page (owner, Dec 3). */
+const FORMULA = ['23.7', '167.1', '270.1', '57%', '57.0%', '53.3%', '3.7', 'My average', 'I have', 'clears my price', 'Kook’n projection', 'Kook’n chance', 'Kook’n projects', 'Projection vs line', 'under review'];
+const noProjection = (page, label) => { for (const banned of FORMULA) assert.ok(!page.toLowerCase().includes(banned.toLowerCase()), `${label}: ${banned}`); };
+
+test('a player page shows the book line, both prices and his games, and never my projection', async () => {
+  const pass = files => { for (const row of files['data/app/lines-CFB.json'].lines) row.grade = { ...row.grade, view: 'pass', tier: 'pass', chanceDisplay: null, raw: 0.39 }; };
+  for (const [label, held, change] of [['a lean', false, null], ['a pass', false, pass], ['a projection that failed its check', true, null]]) {
+    const page = await playerPage(held, change);
+    noProjection(page, label);
+    assert.match(page, /<small>Book line<\/small><b class="num">261\.5<\/b>/, label);
+    assert.match(page, /Both sides <b class="num">−114<\/b> at FanDuel\./, label);
+    assert.match(page, /<small>Season average<\/small><b class="num">266\.3<\/b>/, label);
+    assert.doesNotMatch(page, /UNAVAILABLE|My play/, `${label}: he is not hurt and I have not posted him`);
+    assert.match(page, /class="kt-hero kt-order"/);
+    assert.match(page, /<table class="kt-log">/);
+    assert.match(page, /<button type="button" data-set="pstat:passYds" aria-pressed="true">/);
+  }
+});
+
+/* A play of mine on JJ Kohl, as today.json stores it. */
+const kohl = (extra = {}) => ({ id: 'CFB-mine', league: 'CFB', gameId: 'CFB-1', athleteId: '4870883', player: 'JJ Kohl', market: 'passYds', title: 'JJ Kohl over 254.5 passing yards',
+  direction: 'over', line: 254.5, odds: -105, book: 'DraftKings', riskUnits: 1.5, kickoff: '2026-10-07T23:30:00Z', publishedAt: '2026-10-07T13:00:00Z', posted: true, status: 'active', projection: 270.1, ...extra });
+const postKohl = extra => files => { files['data/app/today.json'].picks = [kohl(extra)]; };
+
+test('a football player page leads with my posted play: its line, price, book and stake, and no projection', async () => {
+  const page = await playerPage(false, postKohl());
+  noProjection(page, 'posted');
+  assert.match(page, /<a class="player-mine" href="#pick\/CFB-mine"><span>My play<\/span><b>Over 254\.5 <i class="num">-105<\/i><\/b><small>DraftKings · 1\.5u ›<\/small><\/a>/);
+  assert.ok(page.indexOf('class="player-mine"') < page.indexOf('kt-player-numbers'), 'above the numbers');
+  assert.match(page, /Book line<\/small><b class="num">261\.5[\s\S]*Both sides <b class="num">−114<\/b> at FanDuel\./, 'the book\'s line now stays its own number');
+  /* The stored row can be graded on the other side (my formula had Kelce under while I posted over 4.5). */
+  const argued = await playerPage(false, files => {
+    postKohl({ line: 261.5, odds: -118, book: 'FanDuel' })(files);
+    const [over, under] = files['data/app/lines-CFB.json'].lines;
+    files['data/app/lines-CFB.json'].lines = [{ ...under, odds: -102, pair: { over: -125, under: -102 }, grade: { ...over.grade, edge: 12 } }];
+  });
+  assert.match(argued, /Over, last 5<\/small><b class="num">3 of 4/, 'the page reads on the side I posted');
+  assert.match(argued, /3 of 4 over 261\.5/);
+  assert.match(argued, /Over <b class="num">−125<\/b> at FanDuel, Under <b class="num">−102<\/b> at FanDuel\./);
+  assert.doesNotMatch(argued, /Under, last 5|under 261\.5/);
+});
+
+test('a withdrawn, never-posted, graded, started or other-game play is not shown as my play', async () => {
+  for (const change of [{ status: 'withdrawn' }, { posted: false }, { result: 'win' }, { kickoff: '2026-10-07T17:00:00Z' }, { athleteId: '1' }, { market: 'rushYds' }, { gameId: 'CFB-2' }])
+    assert.doesNotMatch(await playerPage(false, postKohl(change)), /player-mine/, JSON.stringify(change));
 });
 
 test('Last 20 graphs the full football sample in order on a shared line scale', async () => {
@@ -150,7 +185,7 @@ test('football All games chart counts only the ten bars it displays', async () =
   assert.equal([...chart.matchAll(/class="col"/g)].length, 10);
 });
 
-test('an unavailable player keeps the reference line and history without presenting a current projection or edge', async () => {
+test('an unavailable player keeps the reference line and history, marked as listed out', async () => {
   const page = await playerPage(false, files => {
     files['data/app/games/CFB-1.json'].teams = { home: { injuries: [{
       id: '4870883', name: 'JJ Kohl', position: 'QB', status: 'Out', depthRole: 'starter'
@@ -158,11 +193,12 @@ test('an unavailable player keeps the reference line and history without present
   });
   assert.match(page, /Unavailable · reference line/);
   assert.match(page, /UNAVAILABLE/);
-  assert.match(page, /JJ Kohl is listed Out\. Kook’n projection and edge are held/);
+  assert.match(page, /JJ Kohl is listed out\. The line is here for reference\./);
   assert.match(page, /Book line<\/small><b class="num">261\.5/);
-  assert.match(page, /Kook’n projection<\/small><b class="num">Held/);
   assert.match(page, /Reference line checked/);
-  assert.doesNotMatch(page, /<p class="eyebrow">Current line<\/p>|clears my price|Kook’n projection<\/small><b class="num">167\.1/);
+  assert.match(page, /3 of 4 over 261\.5/);
+  assert.doesNotMatch(page, /<p class="eyebrow">Current line<\/p>/);
+  noProjection(page, 'listed out');
 });
 
 test('football opponent comparisons show the selected stat and observed workload', async () => {
@@ -182,32 +218,43 @@ test('football opponent comparisons show the selected stat and observed workload
   assert.match(html, /college-football\/boxscore\/_\/gameId\/987/);
 });
 
-test('NBA player page ties a posted prop to last 5, last 10, minutes and the full game log', async () => {
-  const nbaKeys = ['pts','reb','ast','fg3m','pra','pa','pr','ra','min','fgm','fga','ftm','fta','stl','blk','tov','plusMinus'];
+const NBA_KEYS = ['pts','reb','ast','fg3m','pra','pa','pr','ra','min','fgm','fga','ftm','fta','stl','blk','tov','plusMinus'];
+const stirtz = files => {
   const points = [0,0,2,7,8,11,9,16,12,11], minutes = [1,2,11,25,28,26,12,22,24,29];
   const nbaRow = (i) => [`40190${900+i}`, `2026-${i < 6 ? '09' : '10'}-${String(10+i).padStart(2,'0')}`, 2027, 0, 2, '25', String(100+i), i%2, `OP${i}`,
-    ...nbaKeys.map(k => k === 'pts' ? points[i] : k === 'reb' ? (i === 9 ? 5 : 1) : k === 'ast' ? (i > 6 ? 2 : 0) : k === 'fg3m' ? (i > 4 ? 2 : 0) : k === 'min' ? minutes[i] : 0)];
-  const fill = files => Object.assign(files, {
-    'data/app/players/NBA.json': { keys:nbaKeys, shards:32, season:2027, players:[['4870883','Bennett Stirtz','G','25','OKC','2026-10-19',10]] },
-    [`data/app/players/NBA/${4870883 % 32}.json`]: { keys:nbaKeys, players:{'4870883':{name:'Bennett Stirtz',pos:'G',rows:points.map((_,i)=>nbaRow(i))}} },
-    'data/app/nba.json': { games:[{id:'NBA-401909965',providerId:'401909965',kickoff:'2026-10-08T23:00:00Z',status:'scheduled',teams:{away:{id:'25',abbreviation:'OKC',name:'Oklahoma City Thunder'},home:{id:'22',abbreviation:'POR',name:'Portland Trail Blazers'}}}], trial:{plays:[{id:'p',athleteId:'4870883',stat:'pts',line:7.5,direction:'over',odds:101,book:'DraftKings',riskUnits:1,kickoff:'2026-10-08T23:00:00Z',publishedAt:'2026-10-07T17:00:00Z'}]} },
-    'data/app/nba-props.json': { rows:[{athleteId:'4870883',eventId:'401909965',stat:'pts',line:7.5,side:'over',over:-102,under:-130,book:'FanDuel',kickoff:'2026-10-08T23:00:00Z',sourceAt:'2026-10-07T17:30:00Z',teamName:'Oklahoma City Thunder',projection:{value:11},currentRole:{games:3,minutes:[22,24,29]}}] },
+    ...NBA_KEYS.map(k => k === 'pts' ? points[i] : k === 'reb' ? (i === 9 ? 5 : 1) : k === 'ast' ? (i > 6 ? 2 : 0) : k === 'fg3m' ? (i > 4 ? 2 : 0) : k === 'min' ? minutes[i] : 0)];
+  const prop = {athleteId:'4870883',eventId:'401909965',stat:'pts',line:7.5,side:'under',over:-102,under:-130,book:'FanDuel',kickoff:'2026-10-08T23:00:00Z',sourceAt:'2026-10-07T17:30:00Z',teamName:'Oklahoma City Thunder',projection:{value:6.4,low:3.1,high:9.9},favorite:true,currentRole:{games:3,minutes:[22,24,29]}};
+  Object.assign(files, {
+    'data/app/players/NBA.json': { keys:NBA_KEYS, shards:32, season:2027, players:[['4870883','Bennett Stirtz','G','25','OKC','2026-10-19',10]] },
+    [`data/app/players/NBA/${4870883 % 32}.json`]: { keys:NBA_KEYS, players:{'4870883':{name:'Bennett Stirtz',pos:'G',rows:points.map((_,i)=>nbaRow(i))}} },
+    'data/app/nba.json': { games:[{id:'NBA-401909965',providerId:'401909965',kickoff:'2026-10-08T23:00:00Z',status:'scheduled',teams:{away:{id:'25',abbreviation:'OKC',name:'Oklahoma City Thunder'},home:{id:'22',abbreviation:'POR',name:'Portland Trail Blazers'}}}] },
+    'data/app/today.json': { games:[], picks:[{id:'NBA-mine',league:'NBA',gameId:'NBA-401909965',athleteId:'4870883',player:'Bennett Stirtz',market:'pts',title:'Bennett Stirtz over 7.5 points',line:7.5,direction:'over',odds:101,book:'DraftKings',riskUnits:1,kickoff:'2026-10-08T23:00:00Z',publishedAt:'2026-10-07T17:00:00Z',posted:true,status:'active',projection:11.2}] },
+    'data/app/nba-props.json': { rows:[prop] },
     'data/app/games/NBA-401909965.json': {positionGames:{22:[{date:'2026-10-06',event:'401900001',team:'DET',defenders:['Portland Center'],players:[
       {name:'Detroit Guard',position:'G',stats:{pts:12,reb:0,min:24}},
       {name:'Detroit Forward',position:'F',stats:{pts:22,reb:9,min:31}}
     ]}]}},
   });
-  const page = await playerPage(false, fill, 'NBA', 'pts');
+  return prop;
+};
+
+test('NBA player page ties a posted prop to last 5, season, minutes and the full game log, with no projection', async () => {
+  const page = await playerPage(false, stirtz, 'NBA', 'pts');
   assert.match(page, /Guards against Portland Trail Blazers/);
   assert.match(page, /Detroit Guard<\/th><td class="y">12<\/td><td>24<\/td>/);
   assert.doesNotMatch(page, /Detroit Forward/);
   assert.match(page, /Portland Center/);
-  const boards = await playerPage(false, fill, 'NBA', 'reb');
+  const boards = await playerPage(false, stirtz, 'NBA', 'reb');
   assert.match(boards, /Detroit Guard<\/th><td class="y">0<\/td><td>24<\/td>/);
+  assert.doesNotMatch(boards, /player-mine/, 'a points play is not a rebounds play');
   assert.match(page, /Bennett Stirtz/);
-  assert.match(page, /Kook’n play:<\/b> over 7\.5 at \+101 DraftKings · 1u/);
-  assert.match(page, /Last 5 average<\/small><b class="num">11\.8/);
-  assert.match(page, /Last 5 hits<\/small><b class="num">5\/5/);
+  assert.match(page, /<a class="player-mine" href="#pick\/NBA-mine"><span>My play<\/span><b>Over 7\.5 <i class="num">\+101<\/i><\/b><small>DraftKings · 1u ›<\/small><\/a>/);
+  assert.match(page, /<p class="eyebrow">Posted line<\/p>/);
+  assert.match(page, /Book line<\/small><b class="num">7\.5/);
+  assert.match(page, /Over, last 5<\/small><b class="num">5 of 5/, 'my over, not the side my formula liked');
+  assert.match(page, /Over, season<\/small><b class="num">6 of 10/);
+  assert.match(page, /Season average<\/small><b class="num">7\.6/);
+  assert.match(page, /<b>Over [−-]102<\/b> · <b>Under [−-]130<\/b> at FanDuel · (?:checked|earlier quote)/, 'the price now keeps its own book');
   assert.match(page, /6 of 10 over 7\.5 in the games shown/);
   const chart = page.split('<figure class="kt-chart"')[1].split('</figure>')[0];
   assert.equal((chart.match(/class="col"/g) || []).length, 10);
@@ -217,32 +264,47 @@ test('NBA player page ties a posted prop to last 5, last 10, minutes and the ful
   assert.match(page, /100% · 5\/5/);
   assert.match(page, /60% · 6\/10/);
   assert.match(page, /Minutes trend/);
-  assert.match(page, /Prop comparison/);
-  assert.match(page, /Book[\s\S]*Kook’n[\s\S]*L5 avg[\s\S]*L10 avg[\s\S]*Season/);
+  assert.match(page, /Line against averages[\s\S]*Book[\s\S]*L5 avg[\s\S]*L10 avg[\s\S]*Season/);
   assert.match(page, /Official box scores/);
-  assert.match(page, /Last 5, Last 10|Last 5/);
+  assert.doesNotMatch(page, /6\.4|3\.1|9\.9|11\.2|projection|Kook’n (?:chance|projects)/i);
 });
 
-test('CBB player page shows an honest Kookn baseline and lets the reader check a book line', async () => {
-  const keys = ['pts','reb','ast','fg3m','pra','pa','pr','ra','min','fgm','fga','ftm','fta','stl','blk','tov','plusMinus'];
+test('an NBA player page keeps my play in view from any book\'s link, and a moved line never borrows its prices', async () => {
+  const change = edit => files => edit(stirtz(files), files);
+  const linked = await playerPage(false, stirtz, 'NBA', 'pts', C, 'line=7.5&direction=over&book=FanDuel&game=NBA-401909965');
+  assert.match(linked, /player-mine[\s\S]*Over 7\.5 <i class="num">\+101<\/i><\/b><small>DraftKings/);
+  assert.match(linked, /<b>Over 7\.5 [−-]102<\/b> at FanDuel/);
+  const moved = await playerPage(false, change(prop => { prop.line = 9.5; prop.over = 120; prop.under = -150; }), 'NBA', 'pts');
+  assert.match(moved, /Book line<\/small><b class="num">7\.5/);
+  assert.match(moved, /The line is 9\.5 now\. <b>Over \+120<\/b> · <b>Under [−-]150<\/b> at FanDuel/, 'the new number is named beside its prices');
+  const both = await playerPage(false, change((prop, files) => { files['data/app/nba-props.json'].rows.unshift({ ...prop, line: 8.5, over: 130, under: -160, book: 'BetMGM', sourceAt: '2026-10-07T17:50:00Z' }); }), 'NBA', 'pts');
+  assert.doesNotMatch(both, /The line is|BetMGM/, 'a book still at my number is the one shown');
+  for (const status of [{ posted: false }, { status: 'withdrawn' }, { result: 'void' }])
+    assert.doesNotMatch(await playerPage(false, change((_, files) => Object.assign(files['data/app/today.json'].picks[0], status)), 'NBA', 'pts'), /player-mine|Posted line/, JSON.stringify(status));
+});
+
+test('CBB player page lets the reader check a book line against real games, with no projection', async () => {
+  const keys = NBA_KEYS;
   const stats = [11,14,9,18,16], minutes = [25,29,27,32,31];
   const gameRow = i => [`40192${100+i}`, `2026-11-${String(2+i).padStart(2,'0')}`, 2027, 0, 2, '58', String(200+i), i%2, `OP${i}`,
     ...keys.map(k => k === 'pts' ? stats[i] : k === 'reb' ? 6 : k === 'ast' ? 4 : k === 'fg3m' ? 2 : k === 'pra' ? stats[i]+10 : k === 'pa' ? stats[i]+4 : k === 'pr' ? stats[i]+6 : k === 'ra' ? 10 : k === 'min' ? minutes[i] : 0)];
   const projection = {status:'ready',games:5,minutes:30.2,method:'60% recent and 40% season per-minute rate at recent median minutes',values:{pts:15.1,reb:6,ast:4,pra:25.1}};
-  const page = await playerPage(false, files => Object.assign(files, {
+  const fill = files => Object.assign(files, {
     'data/app/players/CBB.json': {keys,shards:64,season:2027,players:[['4870883','College Guard','G','58','USF','2026-11-06',5,projection]]},
     [`data/app/players/CBB/${4870883 % 64}.json`]: {keys,players:{'4870883':{name:'College Guard',pos:'G',rows:stats.map((_,i)=>gameRow(i)),projection}}},
     'data/app/cbb.json': {games:[{id:'CBB-401999999',kickoff:'2026-11-12T23:00:00Z',season:2027,teams:{away:{id:'58',abbreviation:'USF',name:'South Florida Bulls'},home:{id:'2603',abbreviation:'JOES',name:"Saint Joseph's Hawks"}}}]},
-  }), 'CBB', 'pts');
+  });
+  const page = await playerPage(false, fill, 'CBB', 'pts');
   assert.match(page, /College Guard/);
   assert.match(page, /Set chart line/);
   assert.match(page, /data-input="playerLine"/);
-  assert.match(page, /Kook’n projection<\/small><b class="num">15\.1/);
-  assert.match(page, /Kook’n baseline:<\/b> 5 current-season games · 30\.2 projected minutes/);
-  assert.doesNotMatch(page, /60% recent and 40% season per-minute rate/);
-  assert.match(page, /Kook’n − line<\/small><b class="num">–/);
+  assert.match(page, /Season average<\/small><b class="num">13\.6/);
   assert.match(page, /mens-college-basketball\/boxscore/);
-  assert.match(page, /Kook’n minus the book is not a probability/);
+  const typed = await playerPage(false, fill, 'CBB', 'pts', C, 'line=13.5&direction=over');
+  assert.match(typed, /Chart line<\/small><b class="num">13\.5[\s\S]*Over, last 5<\/small><b class="num">3 of 5/);
+  assert.match(typed, /13\.5<span class="line-lab-tag">Chart<\/span>/, 'a typed number is never called a book line');
+  assert.doesNotMatch(typed, /Book line|class="kt-prices"><b>Over|player-mine/);
+  for (const html of [page, typed]) assert.doesNotMatch(html, /15\.1|30\.2|projection|projected|baseline|60% recent/i);
 });
 
 test('basketball game logs use the chart market, sample, minutes and exact side', async () => {
@@ -274,21 +336,15 @@ test('basketball game logs use the chart market, sample, minutes and exact side'
   }
 });
 
-test('a player line with no hold puts the projection beside the book line and keeps its price check', async () => {
+test('a player page is a chart dashboard of what he has done against the line', async () => {
   const page = await playerPage(false);
-  assert.doesNotMatch(page, /UNDER REVIEW|No grade from me/);
-  assert.match(page, /Kook’n chance<b class="num">57\.0%<\/b>/);
-  assert.match(page, /<small>Kook’n projection<\/small><b class="num">167\.1<\/b>/);
-  assert.match(page, /<small>Projection vs line<\/small><b class="num">-94\.4<\/b>/);
   assert.match(page, /<section class="player-board"/);
-  assert.match(page, /Book vs Kook’n/);
   assert.match(page, /Cleared line[\s\S]*Missed line/);
-  assert.match(page, /Trend windows[\s\S]*75% · 3\/4/);
+  assert.match(page, /Trend windows[\s\S]*75% · 3\/4[\s\S]*Results against 261\.5\. What happened before, not a chance\./);
   assert.match(page, /Attempts trend/);
-  assert.match(page, /Prop comparison[\s\S]*Book[\s\S]*Kook’n[\s\S]*L5 avg[\s\S]*L10 avg[\s\S]*Season/);
-  assert.match(page, /Historical hit rates, not probabilities/);
+  assert.match(page, /Line against averages[\s\S]*Book[\s\S]*L5 avg[\s\S]*L10 avg[\s\S]*Season/);
   assert.doesNotMatch(page, /class="kt-paper"/, 'player research is a chart dashboard, not a ticket');
-  assert.match(page, /<details class="plain-fold kt-player-detail"[^>]*><summary>Why this number<\/summary>/);
+  assert.match(page, /<details class="plain-fold kt-player-detail"[^>]*><summary>Averages and matchup<\/summary>/);
 });
 
 test('a matchup deep link keeps the exact football line and direction on the chart', async () => {
@@ -306,11 +362,15 @@ test('a football chart link keeps the selected book even when another has a stro
   };
   const link = 'line=261.5&direction=over&book=FanDuel';
   const page = await playerPage(false, files => quote(files, 'DraftKings'), 'CFB', 'passYds', C, link);
-  assert.match(page, /Over 261\.5 [−-]114 at FanDuel/);
-  assert.doesNotMatch(page, /at DraftKings/);
+  assert.match(page, /Book line<\/small><b class="num">261\.5[\s\S]*Both sides <b class="num">−114<\/b> at FanDuel\./);
+  assert.doesNotMatch(page, /at DraftKings|−102/);
   const missing = await playerPage(false, null, 'CFB', 'passYds', C, 'line=261.5&direction=over&book=DraftKings');
   assert.match(missing, /<small>Chart line<\/small><b class="num">261\.5/);
-  assert.doesNotMatch(missing, /at FanDuel/);
+  assert.match(missing, /Reference line · price unverified/);
+  assert.doesNotMatch(missing, /at FanDuel|−114/);
+  const oneSide = files => { files['data/app/lines-CFB.json'].lines = [{ ...files['data/app/lines-CFB.json'].lines[1], odds: -120, pair: { over: 102, under: -120 } }]; };
+  assert.match(await playerPage(false, oneSide, 'CFB', 'passYds', C, link), /Over <b class="num">\+102<\/b> at FanDuel, Under <b class="num">−120<\/b> at FanDuel\./,
+    'the over link finds its own price even when the stored row is the under');
 });
 
 test('a football chart never uses a different game’s same-book quote', async () => {
@@ -324,8 +384,8 @@ test('a football chart never uses a different game’s same-book quote', async (
   const query = 'line=261.5&direction=over&book=FanDuel&game=CFB-2';
   const page = await playerPage(false, anotherGame, 'CFB', 'passYds', C, query);
   assert.match(page, /Other opponent/);
-  assert.match(page, /Over 261\.5 [−-]120 at FanDuel/);
-  assert.doesNotMatch(page, /at FanDuel[\s\S]*261\.5 [−-]114 at FanDuel/);
+  assert.match(page, /Over <b class="num">−120<\/b> at FanDuel\./);
+  assert.doesNotMatch(page, /−114/);
   const missing = await playerPage(false, null, 'CFB', 'passYds', C, query);
   assert.match(missing, /<small>Chart line<\/small><b class="num">261\.5/);
   assert.doesNotMatch(missing, /at FanDuel/);
@@ -337,8 +397,7 @@ test('the player line ladder compares nearby thresholds without presenting them 
   assert.match(lab, /What-if research[\s\S]*Line ladder/);
   assert.match(lab, /211\.5[\s\S]*236\.5[\s\S]*261\.5<span class="line-lab-tag">Book<\/span>[\s\S]*286\.5[\s\S]*311\.5/);
   assert.match(lab, /261\.5[\s\S]*75%<span>3\/4<\/span>/, 'the real line uses the stored four-game history');
-  assert.match(lab, /Kook’n projects 167\.1\./);
-  assert.match(lab, /hypothetical thresholds—not offered lines, prices, or betting probabilities/);
+  assert.match(lab, /How often he got there\. These are not offered lines or prices\./);
   assert.equal((lab.match(/line-lab-tag/g) || []).length, 1, 'only the captured line is called a book line');
 });
 
@@ -349,31 +408,20 @@ test('a held projection stays out of the line ladder while history remains avail
   assert.doesNotMatch(lab, /Kook’n projects|167\.1|270\.1/);
 });
 
-test('a pass-tier prop keeps the line and projection but exposes no adjusted betting chance', async () => {
-  const page = await playerPage(false, files => {
-    for (const row of files['data/app/lines-CFB.json'].lines) {
-      row.grade = { ...row.grade, view: 'pass', tier: 'pass', chanceDisplay: null, raw: 0.39 };
-    }
-  });
-  assert.match(page, /<small>Book line<\/small><b class="num">261\.5<\/b>/);
-  assert.match(page, /<small>Kook’n projection<\/small><b class="num">167\.1<\/b>/);
-  assert.match(page, /No Kook’n lean at this line\.[\s\S]*The projection is below the over line\./);
-  assert.doesNotMatch(page, /I have over at|57\.0%|clears my price/);
-});
-
 test('a player without a current line leads with useful history instead of an unavailable betting grid', async () => {
   const page = await playerPage(false, files => {
     files['data/app/lines-CFB.json'].lines = [];
     const shard = files[`data/app/players/CFB/${4870883 % 128}.json`].players['4870883'];
     shard.firstQuarter = [{ eventId: 'e4', date: '2026-09-26', season: 2026, seasonType: 2, opp: '2341', stats: { cmp: 3, att: 6, passYds: 48, car: 1, rushYds: 4 } }];
   });
-  assert.match(page, /<p class="eyebrow">Season snapshot<\/p>[\s\S]*<span class="player-board-mode">Trend view<\/span>/);
-  assert.match(page, /Season average[\s\S]*Last 5 average[\s\S]*Season high[\s\S]*Games recorded/);
+  assert.match(page, /<p class="eyebrow">Season snapshot<\/p>/);
+  assert.match(page, /Season average<\/small><b class="num">266\.3[\s\S]*Last 5 average<\/small><b class="num">266\.3[\s\S]*Season high<\/small><b class="num">367[\s\S]*Games recorded<\/small><b class="num">4/);
   assert.match(page, /Historical stats are available\.[\s\S]*No current book line has been captured/);
   assert.match(page, /Trend windows[\s\S]*Recorded-game averages for each window/);
   assert.match(page, /Attempts trend/);
-  assert.match(page, /Prop comparison/);
-  assert.doesNotMatch(page, /<small>Book line<\/small><b class="num">–<\/b>/);
+  assert.doesNotMatch(page, /<small>(?:Book|Chart) line<\/small>|at FanDuel|kt-bars[^"]*"[^>]*><div class="line"/, 'no book line is invented');
+  assert.match(page, /class="line-lab"[\s\S]*These are not offered lines or prices/);
+  noProjection(page, 'no line');
 });
 
 /* A soft pass defense for NMSU (rank 3 of 3), so an unheld over reads "supports the over". */
@@ -382,21 +430,24 @@ const softDefense = files => {
   files['data/app/teams/CFB.json'].defense = { rows: { 166: { g: 5, QB: { passYds: 300 } }, 2229: { g: 5, QB: { passYds: 200 } }, 2: { g: 5, QB: { passYds: 150 } } } };
 };
 
-test('Under review carries no directional verdict and never one side\'s price alone', async () => {
+test('the matchup sentence follows the side on the page, and a player listed out gets no verdict and no one-sided price', async () => {
   const clean = await playerPage(false, softDefense);
-  assert.match(clean, /NMSU allows 300 pass yds a game<\/b>[\s\S]*That supports the over\./, 'the fixture does produce a verdict when nothing is held');
-  assert.match(clean, /Prop comparison[\s\S]*Opp vs pos[\s\S]*300/);
-  const held = await playerPage(true, files => {
+  assert.match(clean, /NMSU allows 300 pass yds a game<\/b>[\s\S]*That helps the over\./);
+  assert.match(clean, /Line against averages[\s\S]*Opp vs pos[\s\S]*300/);
+  const under = await playerPage(false, files => { softDefense(files); postKohl({ direction: 'under' })(files); });
+  assert.match(under, /NMSU allows 300 pass yds a game<\/b>[\s\S]*That hurts the under\./);
+  const held = await playerPage(false, files => {
     softDefense(files);
+    files['data/app/games/CFB-1.json'].teams = { home: { injuries: [{ id: '4870883', name: 'JJ Kohl', status: 'Doubtful' }] } };
     files['data/app/lines-CFB.json'].lines[0].priceSuspect = true;      // the over's price failed: only the under is left
   });
   assert.match(held, /NMSU allows 300 pass yds a game/, 'the matchup fact stays');
-  assert.doesNotMatch(held, /supports|works against/);
+  assert.doesNotMatch(held, /That helps|That hurts/);
   assert.match(held, /Main line <b class="num">261\.5<\/b> at FanDuel\./);
   assert.doesNotMatch(held, /Under <b class="num">/, 'one side alone would read as a lean');
 });
 
-test('held words are shared by the Today ticket, the play page and the player page', () => {
+test('held words are shared by the Today ticket and the play page', () => {
   assert.equal(M.heldWords({ kind: 'qb' }), 'No usable projection: the quarterback role is not established in the model.');
   assert.equal(M.heldWords({ kind: 'workload', recentFull: [9, 7, 8], volume: 'targets' }),
     'No usable projection: the workload estimate is far below his last three full games (9, 7 and 8 targets).');
@@ -406,7 +457,8 @@ test('held words are shared by the Today ticket, the play page and the player pa
   assert.deepEqual(M.holdOf([{ roleSuspect: true, priceSuspect: true, roleHold: 'qb' }]), { kind: 'qb' });
   assert.deepEqual(M.holdOf([{ priceSuspect: true }]), { kind: 'price' });
   assert.equal(M.holdOf([{ odds: -110 }]), null);
-  assert.match(playerSource, /heldWords\(holdOf\(pricedRows\)/, 'the player page uses the same words');
+  assert.match(source, /: hold \? heldShort\(hold\)/, 'the ticket');
+  assert.match(source, /class="kt-held-felt">[^\n]*\$\{esc\(heldWords\(hold\)\)\}/, 'the play page');
 });
 
 test('the split panel never draws two teams of one hue as one slab', () => {
@@ -417,26 +469,12 @@ test('the split panel never draws two teams of one hue as one slab', () => {
     ['#9F0028', '#002855'], 'distinct teams keep their own panels');
 });
 
-test("every chef's line with a photo ticket stays clear of the breakout head", () => {
-  const css = fs.readFileSync('site/app.css', 'utf8');
-  assert.match(css, /\.kt-lede\.with-photo h1 \{ max-width: 196px; \}/, 'the width cap wraps anything the estimate misses');
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'today', 'tonight'];
-  for (const n of ['One', 'Two', 'Three', 'Four', 'Five', 'Six'])
-    for (const day of days) {
-      const title = `${n} for ${day}.`, size = M.ledeSize(title) || 32;
-      /* Barlow Condensed 700 runs about 0.37 em a character (0.40 with wide letters such as W); measured at 32 px,
-         "Three for Wednesday." is 256 px and "One for tonight." 182 px. */
-      assert.ok(title.length * 0.40 * size <= 200 || (size === 32 && title.length * 0.37 * size <= 196), `${title} at ${size}px`);
-    }
-});
-
 test('long two-line names stay at 24 px or less so they clear the matchup row', () => {
   assert.ok(M.nameSize('Nyck Harbor') <= 24, 'uppercase Harbor must not be sized as a one-line 44px name');
   assert.ok(M.nameSize('Marvin Harrison-Washington') <= 24);
   assert.ok(M.nameSize('Marcellous Hawkins Jr.') <= 24);
   assert.equal(M.nameSize('TK King'), 35);
 });
-
 
 test('NFL player Q1 panel preserves zero/negative and unknown, excludes other seasons, and does not borrow full-game values', async () => {
   const page = await playerPage(true, files => {
@@ -463,7 +501,8 @@ test('NFL player Q1 panel preserves zero/negative and unknown, excludes other se
   assert.match(q1,/>0</);
   assert.match(q1,/>–</);
   assert.doesNotMatch(q1,/999|888|301|367/);
-  assert.match(q1,/not projections or betting probabilities/);
+  assert.match(q1,/Missing stats show a dash, never zero/);
+  assert.doesNotMatch(q1,/projection|probabilit/i);
 });
 
  test('NFL quarter tabs and chart use passing splits without full-game lines or projections', async () => {
@@ -484,7 +523,6 @@ test('NFL player Q1 panel preserves zero/negative and unknown, excludes other se
   assert.match(page,/Passing · 1Q average/);
   assert.doesNotMatch(page,/13 TD, 5 INT|167.1/);
  });
-
 
 test('quarter trend shared controls survive canonical navigation and reload', () => {
   const route=M.resolve('#trends?sport=NFL&period=1Q&stat=passYds&sample=last5&date=today&rate=90');

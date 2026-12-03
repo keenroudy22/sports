@@ -15,9 +15,15 @@ const footballSource = fs.readFileSync('site/app-football-game.js', 'utf8');
 
 const unesc = html => String(html).replace(/&#39;/g, "'");
 
-test('game trend charts can scroll inside their cards without widening the phone page', () => {
-  assert.match(footballSource, /grid two game-trend-grid/);
-  assert.match(fs.readFileSync('site/app.css', 'utf8'), /\.game-trend-grid\s*>\s*\.card\s*\{\s*min-width:\s*0;/);
+test('prop rows and the odds board fit a phone instead of widening the page', () => {
+  const css = fs.readFileSync('site/app.css', 'utf8');
+  assert.match(css, /\.pr-teams \{[^}]*repeat\(auto-fit, minmax\(min\(100%, 340px\), 1fr\)\)/, 'one column of players on a phone');
+  assert.match(css, /\.pr \{[^}]*min-width: 0;/);
+  assert.match(css, /\.pr-line \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/, 'the prop words wrap before the prices move');
+  assert.match(css, /\.mk \{[^}]*grid-template-columns: minmax\(0, 1fr\) repeat\(3, minmax\(58px, auto\)\)/);
+  assert.match(css, /@media \(max-width: 420px\) \{ \.mk:not\(\.has-score, \.no-lines\) \.mk-name \{ display: none; \} \.mk:not\(\.has-score, \.no-lines\) \.mk-abbr \{ display: block; \}/,
+    'long team names become abbreviations beside three columns of odds');
+  assert.match(css, /\.table-wrap \{[^}]*overflow-x: auto/, 'stat tables scroll inside their own box');
 });
 const loadBrowserApi = () => {
   const sandbox = {
@@ -82,6 +88,26 @@ const contextFor = (api, games, overrides = {}) => {
     maybe: async () => null, teamDirectory: async () => ({ teams: {}, defense: { season: 2026, rows: {} } }), lineData: async () => ({ lines: [] }),
     withLive: list => ({ games: list, refreshed: null }), liveStamp: () => '', liveFor: () => null, ...overrides });
 };
+
+/* One football game page from a detail file. `extra` changes the game; `files` adds other stored files. */
+const footballPage = async (detail, extra = {}, files = {}) => {
+  const { api, factory } = loadBrowserApi();
+  const base = slate()[1];
+  const g = { ...base, kickoff: new Date(Date.now() + 2 * 3600000).toISOString(), ...extra, home: { ...base.home, ...extra.home }, away: { ...base.away, ...extra.away } };
+  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [], freshness: {} }
+    : path === `app/games/${g.id}.json` ? { ...g, picks: [], teams: {}, ...detail } : path in files ? files[path] : (() => { throw new Error('no ' + path); })() });
+  return { html: unesc(await factory(ctx).game({ id: g.id })), game: g };
+};
+const quote = (athleteId, stat, line, extra = {}) => ({ athleteId, stat, line, direction: 'over', odds: -110, book: 'DraftKings',
+  state: 'open', observedAt: new Date(Date.now() - 120000).toISOString(), ...extra });
+const play = (extra = {}) => ({ id: 'mine', gameId: 'CFB-2', gameIds: ['CFB-2'], league: 'CFB', lane: 'best_bet', kind: 'player', riskUnits: 1, odds: -110, book: 'DraftKings',
+  kickoff: new Date(Date.now() + 2 * 3600000).toISOString(), status: 'active', posted: true, publishedAt: new Date(Date.now() - 3600000).toISOString(), ...extra });
+/* Each prop row as a reader sees it, "62.5 rushing yards O −110 · U −112", with its chart link. */
+const lineRows = html => [...html.matchAll(/<a class="pr-line[^"]*" href="([^"]*)"><span class="pr-m">([\s\S]*?)<\/span><span class="pr-o num">([^<]*)<\/span>/g)]
+  .map(([, href, what, price]) => ({ href: href.replace(/&amp;/g, '&'), text: `${what.replace(/<[^>]+>/g, '')} ${price}` }));
+/* The matchup card's odds in reading order: away spread, total, win, then home. */
+const oddsCells = html => [...html.matchAll(/<span class="mk-c">([\s\S]*?)<\/span>/g)].map(m => m[1].replace(/<\/b><small/g, '</b> <small').replace(/<[^>]+>/g, ''));
+const playerCard = (html, id) => (html.match(/<article class="pr">[\s\S]*?<\/article>/g) || []).find(card => card.includes(`/${id}"`)) || '';
 
 test('Favorite Lines ranks a posted Chef’s Pick and one current priced lean per football game', async () => {
   const { api, factory } = loadBrowserApi();
@@ -327,28 +353,27 @@ test('board leans and upset alerts need a line checked within four hours; an old
   assert.doesNotMatch(nfl, /Alabama/);
 });
 
-test('the game page prints every driver under #why, a note only when a flag fired, and only the staleness line when stale', async () => {
+test('my projected score stays in one closed fold, with every driver, a note only when a flag fired, and only the staleness line when stale', async () => {
   const { api, factory } = loadBrowserApi();
   const games = slate();
   const detailOf = g => ({ ...g, teams: { home: { injuries: [], form: [] }, away: { injuries: [], form: [] } }, favoriteLines: [], modelReads: [], seasonTrends: [], picks: [], props: { lines: {} } });
   const render = async g => unesc(await factory(contextFor(api, games, { get: async path => path === 'app/today.json' ? { games, picks: [], freshness: {} } : path === `app/games/${g.id}.json` ? detailOf(g) : (() => { throw new Error('no ' + path); })() })).game({ id: g.id }));
   const blowout = await render(games[0]);
+  const fold = blowout.indexOf('<details class="more-box kt-numbers"');
+  assert.ok(fold > -1);
+  assert.match(blowout.slice(fold, fold + 160), /^<details class="more-box kt-numbers" data-box="numbers:CFB-1" id="model-vs"><summary>My projected score/, 'closed until the reader opens it');
+  assert.match(blowout, /I don’t pick plays off it\. The book’s closing line has been as good or better\./);
+  for (const ours of ['Kook’n line', 'Why my number differs', 'My number', 'BAMA -24.0']) {
+    assert.ok(blowout.includes(ours), ours);
+    assert.ok(blowout.indexOf(ours) > fold, `${ours} is only inside the fold`);
+  }
   assert.match(blowout, /id="why"/);
-  assert.match(blowout, /Why my number differs/);
   assert.match(blowout, /Alabama's offense ranks 2 of 136/);
   assert.match(blowout, /28-point-or-larger/);
   assert.doesNotMatch(blowout, /Numbers used/, 'the sentence carries its numbers; no debug suffix');
-  assert.match(blowout, /Blowout · gap 4/);
   assert.match(blowout, /<span class="h">My number<\/span>/);
-  assert.match(blowout, /My number vs Vegas/);
-  assert.match(blowout, /Kook’n Prediction/);
-  assert.match(blowout, /Kook’n line/);
-  assert.match(blowout, /Research only · not a pick/);
-  assert.match(blowout, /My chance <b>51\.8%<\/b>/);
-  assert.match(blowout, /Price needs <b>53\.3%<\/b>/);
-  assert.ok(blowout.indexOf('My number vs Vegas') < blowout.indexOf('Why my number differs'), 'the plain comparison comes before the deeper explanation');
-  assert.doesNotMatch(blowout, /Our number|our price check|Our side/, 'the game page speaks in one voice');
-  assert.match(blowout, /Starters may sit early/);
+  assert.ok(blowout.indexOf('Kook’n line') < blowout.indexOf('Why my number differs'), 'the plain comparison comes before the deeper explanation');
+  assert.doesNotMatch(blowout, /My chance|Price needs|Research only · not a pick|Our number|our price check|Our side/, 'no chance or lean is sold from my own formula');
   assert.match(blowout, /This is my projection against the book's line\. It is research; best bets go through separate price checks\./);
   assert.ok((blowout.match(/kt-why-note/g) || []).length === 1, 'one note because the blowout flag fired');
   assert.doesNotMatch(blowout, /far from the book line|not necessarily a good price/);
@@ -384,224 +409,206 @@ test('contract bonuses show sourced season thresholds as a dated matchup snapsho
   assert.doesNotMatch(await views.game({ id }), /Contract bonuses/);
 });
 
-test('game alternates keep real prices while unusable projections are absent', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = slate()[1];
-  const detail = { ...g, picks: [], teams: { home: { injuries: [], form: [] }, away: { injuries: [], form: [] } },
-    favoriteLines: [], modelReads: [], seasonTrends: [], props: { lines: {} },
-    forecast: { players: { home: { players: [{ id: '1', name: 'Real Player', pos: 'WR', recYds: [60, 20, 100],
-      underReview: ['recYds'], reviewReasons: { recYds: 'The starting quarterback changed.' } }] }, away: { players: [] } } },
-    alternateLines: [{ player: 'Other Player', title: 'Other Player over 39.5 receiving yards', athleteId: '2',
-      stat: 'recYds', direction: 'over', projection: 60, line: 39.5, odds: -240, book: 'DraftKings',
-      observedAt: new Date().toISOString(), history: { last: { hits: 7, games: 10 } }, reasons: ['A verified workload reason.'] }] };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [] } : detail });
-  const html = unesc(await factory(ctx).game({ id: g.id }));
-  for (const value of ['Alternate lines vs my numbers', 'Other Player', '-240', 'My average: 60.0', 'Book line: 39.5', '7 of 10', 'A verified workload reason.']) assert.ok(html.includes(value), value);
-  assert.doesNotMatch(html, /Real Player|Projection under review|The starting quarterback changed|player projections ·|<h2>Player projections/);
+test('alternate lines keep their own side, number and price, and an old one is dropped', async () => {
+  const observedAt = new Date().toISOString();
+  const alternate = { player: 'Other Player', athleteId: '2', stat: 'recYds', direction: 'over', projection: 60, line: 39.5,
+    odds: -240, book: 'DraftKings', alternate: true, observedAt };
+  const detail = { lines: [quote('2', 'recYds', 49.5, { direction: 'under', odds: -115, pair: { over: -105, under: -115 } })],
+    alternateLines: [alternate, { ...alternate, line: 29.5, direction: 'under', odds: 310 },
+      { ...alternate, line: 19.5, observedAt: new Date(Date.now() - 5 * 3600000).toISOString() },
+      { ...alternate, line: 9.5, odds: -2000 }],
+    marketPlayers: [['2', 'Other Player', 'WR', '3', 'PITT']],
+    picks: [play({ athleteId: '2', stat: 'recYds', direction: 'under', line: 49.5, odds: -112 })] };
+  const { html, game: g } = await footballPage(detail);
+  const alts = html.split('<summary>Alternate lines · 2</summary>')[1].split('</details>')[0];
+  const rows = lineRows(alts);
+  assert.deepEqual(rows.map(row => row.text), ['29.5 receiving yards U +310', '39.5 receiving yards O −240'], 'the over price never lands on the under we posted');
+  assert.equal(rows[1].href, C.playerLineHref({ league: g.league, athleteId: '2', stat: 'recYds', line: 39.5, direction: 'over', book: 'DraftKings', gameId: g.id }));
+  assert.doesNotMatch(alts, /My play|60(?:\.0)?|19\.5|-2000|−2000/);
 });
 
-test('all games show only usable projection rows and columns, including zero estimates', async () => {
-  const { api, factory } = loadBrowserApi();
+test('a game page shows the lines a book has posted and never a player projection', async () => {
   for (const league of ['NFL', 'CFB']) {
-    const g = { ...slate()[1], league };
     const players = [
-      { id: '1', name: 'Held Only', recYds: [999, 900, 1000], underReview: ['recYds'] },
-      { id: '2', name: 'Partial Player', targets: [0, 0, 0], recYds: [999, 900, 1000], underReview: ['recYds'] },
-      { id: '3', name: 'Usable Runner', carries: [15, 10, 20], rushYds: [68, 20, 117] },
-      { id: '4', name: 'Malformed', receptions: [5, null, 7] },
+      { id: '1', name: 'Projected Only', pos: 'WR', recYds: [999, 900, 1000] },
+      { id: '2', name: 'Quiet Receiver', pos: 'WR', recYds: [888, 800, 900], receptions: [7.7, 5, 9] },
+      { id: '3', name: 'Priced Runner', pos: 'RB', carries: [15, 10, 20], rushYds: [777, 700, 800] },
     ];
-    const detail = { ...g, picks: [], teams: {}, props: { lines: { '2': { recYds: [99.5] } } },
-      forecast: { players: { home: { players }, away: { players: [players[0]] } } } };
-    const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [] } : detail });
-    const html = unesc(await factory(ctx).game({ id: g.id }));
-    assert.match(html, /PITT player props/);
-    assert.match(html, /Partial Player/);
-    assert.match(html, /Usable Runner/);
-    assert.match(html, /prop-vs-label">Book<\/span><b>—<\/b>[\s\S]*prop-vs-label">Kook’n<\/span><b>0\.0/);
-    assert.match(html, /prop-vs-label">Kook’n<\/span><b>68\.0/);
-    assert.doesNotMatch(html, /Held Only|Malformed|999|99\.5|under review|>Rec yds<|>Rec<|not enough recent games/i);
+    const { html, game: g } = await footballPage({ props: { lines: { '1': { recYds: [99.5] } } },
+      forecast: { players: { home: { players }, away: { players: [] } } },
+      recentValues: { '2': { recYds: [0, 41, 0, 12, 0, 22] }, '3': { rushYds: [-3, 80] } },
+      lines: [quote('2', 'recYds', 11.5), quote('3', 'rushYds', 62.5), quote('3', 'recTds', .5), { ...quote('3', 'car', 14.5), line: null }] }, { league });
+    assert.match(html, /<h2[^>]*>Player props<\/h2>/);
+    assert.deepEqual(lineRows(html).map(row => row.text), ['62.5 rushing yards O −110', '11.5 receiving yards O −110'], `${g.league}: one row for each posted line`);
+    assert.doesNotMatch(html, /Projected Only|99\.5|999|888|777|7\.7|15\.0|Kook’n range|Projection gap/, 'a number from my formula is not a line');
+    assert.match(html, /aria-label="Last 5 games: 41, 0, 12, 0, 22"><i class="num hit">41<\/i><i class="num">0<\/i><i class="num hit">12<\/i><i class="num">0<\/i><i class="num hit">22<\/i><\/span><span class="pr-h">Over in 3 of 6</, 'zeros count and the newest game is on the right');
+    assert.match(html, /aria-label="Last 2 games: -3, 80"><i class="num">-3<\/i>/, 'a negative game stays negative');
   }
 });
 
-test('listed unavailable skill players stay visible while their projections are held', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = { ...slate()[1], league: 'NFL', home: { ...slate()[1].home, abbr: 'NYG' } };
-  const detail = { ...g, picks: [], props: { capturedAt: new Date().toISOString(), lines: { '4696981': { car: [15.5], rushYds: [55.5] } } },
-    teams: { away: { injuries: [] }, home: { injuries: [{
-      id: '4696981', name: 'Cam Skattebo', position: 'RB', depthRole: 'starter', status: 'Out'
-    }] } },
-    forecast: { players: { away: { players: [] }, home: { players: [{
-      id: '4040761', name: 'Devin Singletary', pos: 'RB', carries: [14.2, 6.6, 21.8], rushYds: [52, 11.8, 92.2]
-    }] } } } };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [] } : detail });
-  const html = unesc(await factory(ctx).game({ id: g.id }));
-  assert.match(html, /NYG player props · 2/);
-  assert.match(html, /Cam Skattebo/);
-  assert.match(html, /<span class="badge warn">Out<\/span>/);
-  assert.match(html, /prop-vs-label">Kook’n<\/span><b>Held/);
-  assert.match(html, /Out · no edge/);
-  assert.match(html, /#player\/NFL\/4696981/);
-  assert.match(html, /prop-vs-label">Book<\/span><b>15\.5/);
-  assert.match(html, /prop-vs-label">Book<\/span><b>55\.5/);
-  assert.match(html, /#player\/NFL\/4696981\?stat=rushYds&amp;line=55\.5&amp;direction=over/);
-  assert.match(html, /Devin Singletary[\s\S]*prop-vs-label">Kook’n<\/span><b>52\.0[\s\S]*prop-vs-label">Kook’n<\/span><b>14\.2/);
-  const featuredRb = (html.split('RB · featured')[1] || '').split('</table>')[0];
-  assert.match(featuredRb, /Devin Singletary/);
-  assert.match(featuredRb, /Cam Skattebo/);
-  const camRow = (html.split('Cam Skattebo')[1] || '').split('</tr>')[0];
-  assert.doesNotMatch(camRow, /prop-vs-label">Kook’n<\/span><b>\d/);
+test('a player listed out stays on the page with his status, and no line is made up for him', async () => {
+  const runners = [{ id: '4040761', name: 'Devin Singletary', pos: 'RB', rushYds: [52, 11.8, 92.2] }, { id: '4696981', name: 'Cam Skattebo', pos: 'RB' }];
+  const out = { id: '4696981', name: 'Cam Skattebo', position: 'RB', depthRole: 'starter', status: 'Out', injury: 'Ankle' };
+  const detail = { props: { lines: { '4696981': { car: [15.5], rushYds: [55.5] } } }, teams: { home: { injuries: [out] }, away: { injuries: [] } },
+    forecast: { players: { away: { players: [] }, home: { players: runners } } }, lines: [quote('4040761', 'rushYds', 49.5), quote('4696981', 'rushYds', 55.5)] };
+  const { html } = await footballPage(detail, { league: 'NFL' });
+  const cam = playerCard(html, '4696981');
+  assert.match(cam, /Cam Skattebo[\s\S]*<span class="badge warn">Out<\/span>/, 'his status sits beside his line');
+  assert.deepEqual(lineRows(cam).map(row => row.text), ['55.5 rushing yards O −110']);
+  assert.doesNotMatch(playerCard(html, '4040761'), /badge warn/);
+  detail.lines.pop();
+  const unpriced = (await footballPage(detail, { league: 'NFL' })).html;
+  assert.equal(playerCard(unpriced, '4696981'), '', 'a leftover reference number is not shown as a line');
+  assert.doesNotMatch(unpriced, /55\.5|15\.5/);
+  assert.match(unpriced, /Injury report[\s\S]*<span class="badge warn">Out<\/span><b>Cam Skattebo<\/b> <span class="muted">RB · ankle<\/span>/, 'he is still listed');
 });
 
-test('a priced roster player stays visible when the injury feed drops him from the matchup', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = { ...slate()[1], league: 'NFL', home: { ...slate()[1].home, id: '19', abbr: 'NYG' } };
-  const detail = { ...g, picks: [], props: { capturedAt: new Date().toISOString(), lines: {
-      '4696981': { car: [16.5], rushYds: [63.5] }
-    } }, teams: { away: { injuries: [] }, home: { injuries: [] } },
-    forecast: { players: { away: { players: [] }, home: { players: [{
-      id: '4040761', name: 'Devin Singletary', pos: 'RB', carries: [14.2, 6.6, 21.8], rushYds: [52, 11.8, 92.2]
-    }] } } } };
-  const ctx = contextFor(api, [g], { get: async path => {
-    if (path === 'app/today.json') return { games: [g], picks: [] };
-    if (path === 'app/players/NFL.json') return { players: [['4696981','Cam Skattebo','RB','19','NYG','2026-10-25',14]] };
-    return detail;
-  } });
-  const html = unesc(await factory(ctx).game({ id: g.id }));
-  assert.match(html, /NYG player props · 2/);
-  const featuredRb = (html.split('RB · featured')[1] || '').split('</table>')[0];
-  assert.match(featuredRb, /Cam Skattebo/);
-  assert.match(featuredRb, /Projection held/);
-  assert.match(featuredRb, /Book<\/span><b>63\.5[\s\S]*Kook’n<\/span><b>Held/);
-  assert.match(html, /#player\/NFL\/4696981\?stat=rushYds&amp;line=63\.5&amp;direction=over/);
+test('a priced roster player stays on his own team when the injury feed and my forecast both miss him', async () => {
+  const { html, game: g } = await footballPage({ lines: [quote('4696981', 'rushYds', 63.5), quote('999', 'rushYds', 70.5)],
+    forecast: { players: { away: { players: [] }, home: { players: [{ id: '4040761', name: 'Devin Singletary', pos: 'RB', rushYds: [52, 11.8, 92.2] }] } } } },
+  { league: 'NFL', home: { id: '19', abbr: 'NYG', name: 'Giants' } }, { 'app/players/NFL.json': { players: [
+    ['4696981', 'Cam Skattebo', 'RB', '19', 'NYG', '2026-10-25', 14], ['999', 'Traded Runner', 'RB', '2', 'BUF', '2026-10-25', 14]] } });
+  const giants = html.split('<section class="pr-team">').slice(1).find(part => part.includes('Giants'));
+  assert.match(giants, /Cam Skattebo/);
+  assert.equal(lineRows(giants)[0].href, C.playerLineHref({ league: 'NFL', athleteId: '4696981', stat: 'rushYds', line: 63.5, direction: 'over', book: 'DraftKings', gameId: g.id }));
+  assert.doesNotMatch(html, /Traded Runner|70\.5/, 'a player on neither team does not get a row here');
 });
 
-test('a comparison line never replaces the visible projection uncertainty range', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = slate()[1];
-  const detail = { ...g, picks: [], teams: { home: { injuries: [], form: [] }, away: { injuries: [], form: [] } },
-    v2: { ...g.v2, range: { margin: [-3, 13], total: [41, 63] } },
-    favoriteLines: [], modelReads: [], seasonTrends: [], props: { lines: { '1': { rushYds: [44.5] } } },
-    forecast: { players: { home: { players: [{ id: '1', name: 'White fixture', pos: 'RB', rushYds: [32.9, 2.9, 62.9] }] }, away: { players: [] } } } };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [], freshness: {} } : detail });
-  const html = unesc(await factory(ctx).game({ id: g.id }));
-  assert.match(html, /Research only/);
-  assert.match(html, /prop-vs-label">Book<\/span><b>44\.5[\s\S]*prop-vs-label">Kook’n<\/span><b>32\.9[\s\S]*Projection gap[\s\S]*-11\.6[\s\S]*Kook’n range 3–63/);
-  assert.match(html, /#player\/CFB\/1\?stat=rushYds&amp;line=44\.5&amp;direction=over/);
-  assert.match(html, /Range means model uncertainty/);
-  assert.match(html, /80% range:[^<]+total 41 to 63 points/);
+test('the score projection keeps its uncertainty range and the page prints none for a player', async () => {
+  const { html } = await footballPage({ v2: { margin: 4.6, total: 50.5, home: 30, away: 25.4, winProb: .6, range: { margin: [-3, 13], total: [41, 63] } },
+    lines: [quote('1', 'rushYds', 44.5)], forecast: { players: { home: { players: [{ id: '1', name: 'White fixture', pos: 'RB', rushYds: [32.9, 2.9, 62.9] }] }, away: { players: [] } } } });
+  assert.match(html, /80% range: GASO by 3\.0 to PITT by 13\.0; total 41 to 63 points\./);
+  assert.ok(html.indexOf('80% range') > html.indexOf('<summary>My projected score'), 'only inside the closed fold');
+  assert.match(html, /44\.5<\/b> rushing yards/);
+  assert.doesNotMatch(html, /32\.9|3–63|62\.9/);
 });
 
-test('football stat cells keep the displayed threshold, odds and chart side together', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = { ...slate()[1], kickoff: new Date(Date.now() + 3600000).toISOString() };
-  const observedAt = new Date().toISOString();
-  const different = { athleteId: '1', stat: 'rushYds', line: 41.5, direction: 'under', odds: -118, book: 'FanDuel', observedAt };
-  const matching = { ...different, line: 44.5, direction: 'over', odds: -109, book: 'DraftKings', state: 'open' };
-  const detail = { ...g, teams: {}, modelReads: [different], lines: [],
-    props: { capturedAt: observedAt, provider: 'DraftKings', lines: { '1': { rushYds: [44.5] } } },
-    forecast: { players: { home: { players: [{ id: '1', name: 'Test Runner', pos: 'RB', rushYds: [48, 30, 70] }] } } } };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [] } : detail });
-  const cell = async () => (await factory(ctx).game({ id: g.id })).match(/<a class="prop-cell[^>]*href="[^"]*stat=rushYds[^>]*>[\s\S]*?<\/a>/)?.[0] || '';
-  assert.match(await cell(), /line=41\.5&amp;direction=under&amp;book=FanDuel[\s\S]*U -118 · FanDuel/);
-  assert.doesNotMatch(await cell(), /44\.5|Odds unavailable/);
-  different.priceSuspect = true;
-  assert.match(await cell(), /line=44\.5&amp;direction=over&amp;book=DraftKings[\s\S]*Odds unavailable/);
-  delete different.priceSuspect;
-  detail.lines = [matching];
-  assert.match(await cell(), /line=44\.5&amp;direction=over&amp;book=DraftKings[\s\S]*O -109 · DraftKings/);
-  matching.observedAt = new Date(Date.now() - 5 * 3600000).toISOString();
-  assert.match(await cell(), /line=41\.5/);
-  detail.modelReads = [];
-  assert.match(await cell(), /Earlier quote · checked/);
+test('a football projection with thin history or a lower-division team says so beside it, and nowhere else', async () => {
+  const v2 = { margin: 4.6, total: 50.5, home: 30, away: 25.4, winProb: .6, sparse: true };
+  const [card, fold] = (await footballPage({ v2 }, { v2 })).html.split('<summary>My projected score');
+  assert.match(fold, /class="caution"[^>]*>Thin history: one of these teams has fewer than three games this season/);
+  assert.doesNotMatch(card, /Thin history/);
+  assert.match((await footballPage({ v2 }, { v2, fcs: true })).html, /FBS vs FCS: my number is not reliable here\./);
+  assert.doesNotMatch((await footballPage({})).html, /Thin history|FBS vs FCS/);
 });
 
-test('a current RB receptions lean is highlighted in the featured player table', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = { ...slate()[1], league: 'NFL', kickoff: new Date(Date.now() + 3600000).toISOString() };
-  const quote = { athleteId: '4241416', player: 'Chuba Hubbard', kind: 'player', stat: 'rec',
-    title: 'Chuba Hubbard over 3.5 receptions', line: 3.5, direction: 'over', odds: 113,
-    book: 'DraftKings', observedAt: new Date().toISOString(), chance: .50, needs: .47, belowBar: true };
-  const detail = { ...g, teams: {}, picks: [], lines: [{ ...quote, book: 'FanDuel', odds: -105 }],
-    favoriteLines: [quote], forecast: { players: { home: { players: [{ id: '4241416', name: 'Chuba Hubbard',
-      pos: 'RB', rushYds: [68.8, 20, 118], carries: [16.5, 8, 25], receptions: [3.6, .8, 6.3] }] } } } };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [] } : detail });
-  const featured = async () => (await factory(ctx).game({ id: g.id })).split('RB · featured')[1].split('</table>')[0];
-  const current = await featured();
-  assert.match(current, /Chuba Hubbard[\s\S]*data-stat="Rec"><a class="prop-cell liked"[^>]*stat=rec&amp;line=3\.5&amp;direction=over&amp;book=DraftKings[\s\S]*O \+113 · DraftKings/);
-  assert.doesNotMatch(current, /Research lean|lean-tag/, 'a model lean is never labeled as one (owner, Nov 30)');
-  quote.observedAt = new Date(Date.now() - 5 * 3600000).toISOString();
-  assert.doesNotMatch(await featured(), /data-stat="Rec"|Research lean/);
+test('a football prop keeps its number, side, price and book together, in the row and in its chart link', async () => {
+  const row = quote('1', 'rushYds', 41.5, { direction: 'under', odds: -118, book: 'FanDuel' });
+  const detail = { props: { lines: { '1': { rushYds: [44.5] } } }, lines: [row], marketPlayers: [['1', 'Test Runner', 'RB', '3', 'PITT']] };
+  const first = async () => { const { html, game: g } = await footballPage(detail); return { ...lineRows(html)[0], g, html }; };
+  const href = (g, line, direction, book) => C.playerLineHref({ league: g.league, athleteId: '1', stat: 'rushYds', line, direction, book, gameId: g.id });
+  let shown = await first();
+  assert.equal(shown.text, '41.5 rushing yards U −118', 'the under price is never printed as the over');
+  assert.equal(shown.href, href(shown.g, 41.5, 'under', 'FanDuel'));
+  row.pair = { over: -102, under: -118 };
+  assert.equal((await first()).text, '41.5 rushing yards O −102 · U −118', 'both prices when the book posted both');
+  detail.lines.push(quote('1', 'rushYds', 44.5, { odds: -109, observedAt: new Date(Date.now() - 60000).toISOString() }));
+  shown = await first();
+  assert.equal(shown.text, '44.5 rushing yards O −109', 'the newest line wins whole, not a mix of two books');
+  assert.equal(shown.href, href(shown.g, 44.5, 'over', 'DraftKings'));
 });
 
-test('a football pricing-only player stays visible and opens the captured market', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = { ...slate()[1], kickoff: new Date(Date.now() + 3600000).toISOString() };
-  const quote = { athleteId:'42', stat:'rushYds', line:27.5, direction:'under', odds:-112, book:'FanDuel',
-    observedAt:new Date().toISOString(), state:'open' };
-  const detail = { ...g, teams:{}, picks:[], lines:[quote] };
-  const ctx = contextFor(api, [g], { get:async path => {
-    if (path === 'app/today.json') return {games:[g],picks:[]};
-    if (path === 'app/players/CFB.json') return {players:[['42','Catalog Runner','RB',g.home.id,g.home.abbr]]};
-    return detail;
-  } });
-  const html = await factory(ctx).game({id:g.id});
-  assert.match(html, /Catalog Runner[\s\S]*line=27\.5&amp;direction=under&amp;book=FanDuel[\s\S]*Kook’n<\/span><b>Held[\s\S]*U -112 · FanDuel/);
-  quote.state='closed';
-  assert.doesNotMatch(await factory(ctx).game({id:g.id}), /Catalog Runner/);
+test('an old, closed, failed or past-kickoff football price reads No price and never looks current', async () => {
+  const row = quote('1', 'rushYds', 41.5, { pair: { over: -110, under: -112 } });
+  const detail = { lines: [row], marketPlayers: [['1', 'Test Runner', 'RB', '3', 'PITT']] };
+  const read = async (change, extra) => { const { html } = await footballPage({ ...detail, lines: [{ ...row, ...change }] }, extra); return { text: lineRows(html)[0].text, html }; };
+  const current = await read({});
+  assert.equal(current.text, '41.5 rushing yards O −110 · U −112');
+  assert.match(current.html, /Prices checked/);
+  for (const [why, change] of [['older than four hours', { observedAt: new Date(Date.now() - 4 * 3600000 - 60000).toISOString() }],
+    ['closed', { state: 'closed' }], ['failed the price check', { priceSuspect: true }], ['no capture time', { observedAt: null }]]) {
+    const held = await read(change);
+    assert.equal(held.text, '41.5 rushing yards No price', why);
+    assert.doesNotMatch(held.html.split('id="props"')[1].split('</section>')[0], /[−-]11[02]/, why);
+    if (!change.priceSuspect) assert.doesNotMatch(held.html, /Prices checked/, why);
+  }
+  const started = await read({}, { state: 'in', status: 'Q1 3:20', kickoff: new Date(Date.now() - 1800000).toISOString(), home: { score: 0 }, away: { score: 3 } });
+  assert.equal(started.text, '41.5 rushing yards No price', 'a pregame price is not a live price');
+  assert.match(started.html, /The lines from before kickoff, against his last five games\. These are not live prices\./);
 });
 
-test('a game opens with its posted bet and honest book/model lines, even when Today has dropped that bet', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = slate()[1];
-  const pick = { id: 'posted-iowa-style', gameId: g.id, league: 'CFB', kind: 'gamePicks', marketType: 'total',
-    title: 'Pitt at Georgia Southern under 53.5', displayTitle: 'Pitt at Georgia Southern under 53.5',
-    direction: 'under', line: 53.5, odds: -110, book: 'DraftKings', kickoff: g.kickoff,
-    status: 'active', posted: true, publishedAt: new Date(Date.now() - 3600000).toISOString() };
-  const detail = { ...g, picks: [pick], teams: { home: { injuries: [], form: [] }, away: { injuries: [], form: [] } },
-    favoriteLines: [], modelReads: [], seasonTrends: [], props: { lines: {} } };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [], freshness: {} }
-    : path === `app/games/${g.id}.json` ? detail : (() => { throw new Error('no ' + path); })() });
-  const html = unesc(await factory(ctx).game({ id: g.id }));
-  assert.match(html, /Official picks in this game/);
-  assert.match(html, /Pitt at Georgia Southern under 53\.5/);
-  assert.ok(html.indexOf('class="proj big"') < html.indexOf('Official picks in this game'), 'the compact matchup card leads the official pick rows');
-  assert.match(html, /<span class="h">Kook’n<\/span><span class="h">Book[\s\S]*PITT -4\.6[\s\S]*PITT -4/);
-  assert.match(html, /50\.5[\s\S]*53\.5/);
-  assert.match(html, /View original ticket/);
-  assert.doesNotMatch(html, /No official bet in this game/);
-  assert.match(html, /No additional current research line clears my price check\. The posted ticket above stays on the record/);
+test('a game page marks the prop I posted as My play and shows both prices beside it', async () => {
+  const newer = quote('4241416', 'rec', 3.5, { book: 'FanDuel', odds: -105, pair: { over: -105, under: -125 }, observedAt: new Date(Date.now() - 60000).toISOString() });
+  const mine = quote('4241416', 'rec', 3.5, { book: 'DraftKings', direction: 'under', odds: -143, pair: { over: 113, under: -143 }, observedAt: new Date(Date.now() - 600000).toISOString() });
+  const detail = { marketPlayers: [['4241416', 'Chuba Hubbard', 'RB', '9', 'KC'], ['7', 'Lead Back', 'RB', '9', 'KC']],
+    lines: [newer, mine, quote('4241416', 'rushYds', 48.5), quote('7', 'rushYds', 92.5)],
+    favoriteLines: [{ ...mine, athleteId: '7', stat: 'rec', chance: .9, needs: .47 }],
+    forecast: { players: { home: { players: [{ id: '4241416', name: 'Chuba Hubbard', pos: 'RB', receptions: [3.1, .8, 6.3] }] } } },
+    picks: [play({ athleteId: '4241416', stat: 'rec', market: 'receptions', direction: 'over', line: 3.5, odds: 115, player: 'Chuba Hubbard', title: 'Chuba Hubbard over 3.5 receptions' })] };
+  const { html, game: g } = await footballPage(detail, { league: 'NFL', home: { id: '9', abbr: 'KC', name: 'Chiefs' } });
+  assert.match(html, /<h2[^>]*>My play in this game<\/h2>[\s\S]*class="pk/);
+  const chuba = playerCard(html, '4241416'), posted = chuba.match(/<a class="pr-line is-mine"[\s\S]*?<\/a>/)[0];
+  assert.match(posted, /<b class="num">3\.5<\/b> catches<\/span><span class="pr-o num">O \+113 · U −143<\/span>/, 'the two prices at the book I posted, not the newest book');
+  assert.match(posted, /<span class="pr-mine">My play: over 3\.5 at \+115<\/span>/, 'the posted price stays the posted price');
+  assert.equal(lineRows(posted)[0].href, C.playerLineHref({ league: 'NFL', athleteId: '4241416', stat: 'rec', line: 3.5, direction: 'over', book: 'DraftKings', gameId: g.id }), 'the chart opens on the side I posted');
+  assert.equal((html.match(/pr-mine/g) || []).length, 1, 'a lean from my formula is never marked as a play');
+  assert.ok(html.indexOf('Chuba Hubbard</b>') < html.indexOf('Lead Back</b>'), 'the player I posted is first on his team');
+  assert.doesNotMatch(html, /Research lean|lean-tag|prop-cell|3\.1/);
 });
 
-test('a game page excludes a fun ticket that contains games from the rest of the slate', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = slate()[1];
+test('a withdrawn, never-posted or other-game play is not marked My play', async () => {
+  const lines = [quote('1', 'rushYds', 41.5)], marketPlayers = [['1', 'Test Runner', 'RB', '3', 'PITT']];
+  const base = { athleteId: '1', stat: 'rushYds', direction: 'over', line: 41.5, odds: -110, title: 'Test Runner over 41.5 rushing yards' };
+  for (const change of [{ posted: false, status: 'withdrawn' }, { posted: false }, { gameId: 'CFB-999', gameIds: ['CFB-999'] }, { athleteId: '2' }, { stat: 'rec', market: 'receptions' }]) {
+    const { html } = await footballPage({ lines, marketPlayers, picks: [play({ ...base, ...change })] });
+    assert.doesNotMatch(html, /pr-mine|is-mine/, JSON.stringify(change));
+  }
+  assert.match((await footballPage({ lines, marketPlayers, picks: [play(base)] })).html, /My play: over 41\.5 at -110/);
+  const pulled = (await footballPage({ lines, marketPlayers, picks: [play({ ...base, posted: false })] })).html;
+  assert.match(pulled, /No play from me in this game yet\./);
+  assert.doesNotMatch(pulled, /My play in this game/);
+});
+
+test('a football player with only a price stays visible and opens that exact line', async () => {
+  const row = quote('42', 'rushYds', 27.5, { direction: 'under', odds: -112, book: 'FanDuel' });
+  const { html, game: g } = await footballPage({ lines: [row] }, {}, { 'app/players/CFB.json': { players: [['42', 'Catalog Runner', 'RB', '3', 'PITT']] } });
+  const card = playerCard(html, '42'), [shown] = lineRows(card);
+  assert.match(card, /Catalog Runner/);
+  assert.equal(shown.text, '27.5 rushing yards U −112');
+  assert.equal(shown.href, C.playerLineHref({ league: 'CFB', athleteId: '42', stat: 'rushYds', line: 27.5, direction: 'under', book: 'FanDuel', gameId: g.id }));
+  assert.match(card, /<span class="pr-h">No games yet<\/span>/, 'no history is said, not guessed');
+});
+
+test('a game page leads with the play I posted there, even after Today has dropped it', async () => {
+  const pick = play({ id: 'posted-iowa-style', kind: 'gamePicks', marketType: 'total', title: 'Pitt at Georgia Southern under 53.5',
+    displayTitle: 'Pitt at Georgia Southern under 53.5', direction: 'under', line: 53.5, odds: -110 });
+  const { html } = await footballPage({ picks: [pick] });
+  const at = html.indexOf('My play in this game');
+  assert.ok(at > -1);
+  assert.ok(html.indexOf('class="proj big"') < at, 'the matchup card first, then my play');
+  assert.ok(at < html.indexOf('My projected score'));
+  const card = html.slice(at, html.indexOf('</article>', at));
+  assert.match(card, /href="#pick\/posted-iowa-style"/);
+  assert.match(card, /[Uu]nder 53\.5/);
+  assert.match(card, /−110<\/b><small>DraftKings/);
+  assert.doesNotMatch(html, /No play from me in this game yet/);
+  assert.match(html, /<span class="h">Kook’n line<\/span><span class="h">Book line[\s\S]*PITT -4\.6[\s\S]*PITT -4[\s\S]*50\.5[\s\S]*53\.5/);
+});
+
+test('a ticket with legs in other games is one link here, never this game\'s play', async () => {
   const other = slate()[0];
-  const fun = { id: 'fun-multi', gameIds: [g.id, other.id], league: 'CFB', kind: 'parlay', parlayType: 'lotto',
-    title: '5-leg fun ticket', odds: 2500, book: 'FanDuel', kickoff: g.kickoff, status: 'active', posted: true,
-    legs: [{ gameId: g.id, title: 'Pitt under 53.5' }, { gameId: other.id, title: 'Other game over 44.5' }] };
-  const detail = { ...g, picks: [fun], teams: { home: { injuries: [], form: [] }, away: { injuries: [], form: [] } },
-    favoriteLines: [], modelReads: [], seasonTrends: [], props: { lines: {} } };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [fun], freshness: {} }
-    : path === `app/games/${g.id}.json` ? detail : (() => { throw new Error('no ' + path); })() });
-  const html = unesc(await factory(ctx).game({ id: g.id }));
-  assert.doesNotMatch(html, /Official picks in this game|5-leg fun ticket|Other game over 44\.5/);
-  assert.match(html, /No official bet in this game/);
+  const fun = { id: 'fun-multi', gameIds: ['CFB-2', other.id], league: 'CFB', kind: 'parlay', parlayType: 'lotto',
+    title: '5-leg fun ticket', odds: 2500, book: 'FanDuel', kickoff: slate()[1].kickoff, status: 'active', posted: true,
+    legs: [{ gameId: 'CFB-2', title: 'Pitt under 53.5' }, { gameId: other.id, title: 'Other game over 44.5' }] };
+  const { html } = await footballPage({ picks: [fun] });
+  assert.match(html, /<h2[^>]*>On my tickets<\/h2>[\s\S]*<ul class="gp-also"><li><a href="#pick\/fun-multi">[^<]*\+2500 FanDuel/);
+  assert.doesNotMatch(html, /My play in this game|class="pk|Other game over 44\.5/, 'the rest of the slate stays on the ticket\'s own page');
+  const elsewhere = { ...fun, gameIds: [other.id], legs: [fun.legs[1]] };
+  const clean = (await footballPage({ picks: [elsewhere] })).html;
+  assert.doesNotMatch(clean, /On my tickets|fun-multi/);
+  assert.match(clean, /No play from me in this game yet/);
 });
 
-test('injuries group listed starters, depth and unknown roles without guessing from status', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = {...slate()[4], league:'NFL'};
-  const list = [{name:'Starting Guard',position:'G',status:'Out',depthRole:'starter'},
-    {name:'Rotation Guard',position:'G',status:'Out',depthRole:'depth'},
-    {name:'Unknown Guard',position:'G',status:'Out'}];
-  const detail = {...g,picks:[],favoriteLines:[],modelReads:[],seasonTrends:[],props:{lines:{}},
-    teams:{home:{injuries:list,form:[]},away:{injuries:[],form:[]}}};
-  const ctx = contextFor(api,[g],{get:async path => path === 'app/today.json' ? {games:[g],picks:[],freshness:{}} : detail});
-  const html = unesc(await factory(ctx).game({id:g.id}));
-  assert.match(html,/Listed starters · 1<\/h3>[\s\S]*Starting Guard/);
-  assert.match(html,/Depth \/ rotation · 1<\/h3>[\s\S]*Rotation Guard/);
-  assert.match(html,/Role unconfirmed · 1<\/h3>[\s\S]*Unknown Guard/);
-  assert.match(html,/not confirmed tonight/);
+test('injuries group starters, backups and unknown roles without guessing from status', async () => {
+  const list = [{ name: 'Unknown Guard', position: 'G', status: 'Out' }, { name: 'Rotation <Guard>', position: 'G', status: 'Questionable', injury: 'Knee', depthRole: 'depth' },
+    { name: 'Starting Guard', position: 'G', status: 'Out', injury: 'Ankle', depthRole: 'starter' }];
+  const { html } = await footballPage({ teams: { home: { injuries: list, form: [] }, away: { injuries: [], form: [] } } }, { league: 'NFL' });
+  const block = html.split('Injury report')[1].split('</section>')[0];
+  assert.match(block, /<p class="inj-h">Starters<\/p><p class="inj"><span class="badge warn">Out<\/span><b>Starting Guard<\/b> <span class="muted">G · ankle<\/span><\/p><p class="inj-h">Backups<\/p><p class="inj"><span class="badge research">Questionable<\/span><b>Rotation &lt;Guard&gt;<\/b> <span class="muted">G · knee<\/span><\/p><p class="inj-h">Others<\/p><p class="inj"><span class="badge warn">Out<\/span><b>Unknown Guard<\/b> <span class="muted">G<\/span><\/p>/);
+  assert.equal((block.match(/class="inj"/g) || []).length, 3, 'each player is listed once');
+  assert.match(block, /GASO: nobody listed\./);
+  const starters = await footballPage({ teams: { home: { injuries: [list[2]] }, away: { injuries: [] } } }, { league: 'NFL' });
+  assert.doesNotMatch(starters.html, /inj-h">(?:Backups|Others)/, 'an empty group has no heading');
 });
 
 test('an injured-reserve player left on a depth chart is never promoted as next up', async () => {
@@ -626,51 +633,39 @@ test('an injured-reserve player left on a depth chart is never promoted as next 
   assert.doesNotMatch(html, /Jadarian Price · NEXT UP/);
 });
 
-test('a game without a bet shows the current lines without presenting a model gap as a pick', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = slate()[1];
-  const detail = { ...g, picks: [], teams: { home: { injuries: [], form: [] }, away: { injuries: [], form: [] } },
-    favoriteLines: [], modelReads: [], seasonTrends: [], props: { lines: {} } };
-  const render = async row => unesc(await factory(contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [], freshness: {} }
-    : path === `app/games/${g.id}.json` ? row : (() => { throw new Error('no ' + path); })() })).game({ id: g.id }));
-  const empty = await render(detail);
-  assert.match(empty, /No official bet in this game/);
-  assert.match(empty, /No captured main-line price and supported probability/);
-  assert.match(empty, /<span class="h">Kook’n<\/span><span class="h">Book[\s\S]*50\.5[\s\S]*53\.5/);
-  assert.ok(empty.indexOf('class="proj big"') < empty.indexOf('No official bet in this game'));
-  const watched = await render({ ...detail, favoriteLines: [{ id: 'f1', sourceId: 'f1', kind: 'game',
-    title: 'Pitt at Georgia Southern under 53.5', odds: -110, book: 'DraftKings', line: 53.5,
-    market: 'total points', direction: 'under', chance: 0.55, needs: 0.524, edge: 2.6,
-    observedAt: new Date(Date.now() - 600000).toISOString() }] });
-  assert.match(watched, /Price-checked lines worth a look/);
-  assert.match(watched, /under 53\.5 · -110 DraftKings/);
-  assert.match(watched, /See the research/);
-  const belowBar = await render({ ...detail, favoriteLines: [{ id: 'f2', sourceId: 'f2', kind: 'game', belowBar: true,
-    holdReason: 'Positive value, but below the official-play bar.', title: 'Pitt +3.5', odds: -110,
-    book: 'DraftKings', line: 3.5, market: 'point spread', direction: 'home', chance: 0.54,
-    needs: 0.524, edge: 1.6, observedAt: new Date(Date.now() - 600000).toISOString() }] });
-  assert.match(belowBar, /What I like most here \(research only\)/);
-  assert.match(belowBar, /Strongest current lean · not a best bet/);
-  assert.match(belowBar, /Positive value, but below the official-play bar/);
-  const refused = await render({ ...detail, favoriteLines: [{ title: 'Pitt over 53.5', odds: -110,
-    book: 'DraftKings', chance: 0.51, needs: 0.524, edge: -1.4,
-    observedAt: new Date(Date.now() - 600000).toISOString() }] });
-  assert.match(refused, /our chance is 51%; this price needs 52%/);
-  assert.doesNotMatch(refused, /Price-checked lines worth a look|Current prices where my estimated chance is above/);
-  const expired = await render({ ...detail, favoriteLines: [{ title: 'Pitt over 53.5', odds: -110,
-    book: 'DraftKings', chance: 0.55, needs: 0.524,
-    observedAt: new Date(Date.now() - 5 * 3600000).toISOString() }] });
-  assert.match(expired, /Pitt over 53.5 · -110 DraftKings: the quote captured/);
-  assert.match(expired, /outside the current-price window/);
-  assert.doesNotMatch(expired, /Price-checked lines worth a look|Strongest current lean/);
-  const held = await render({ ...detail, modelReads: [{ title: 'Pitt over 53.5', odds: -110,
-    book: 'DraftKings', chance: null, warnings: ['Current player availability is unverified.'],
-    observedAt: new Date(Date.now() - 600000).toISOString() }] });
-  assert.match(held, /Current player availability is unverified/);
+test('the football matchup card shows the book\'s spread, total and win price for each team, and a score only once there is one', async () => {
+  const market = { ...slate()[1].market, spread: -4, spreadOdds: -108, awaySpreadOdds: -112, total: 53.5, overOdds: -105, underOdds: -115, homeML: -180, awayML: 150, spreadOpen: -2.5, totalOpen: 53 };
+  const read = async (extra = {}) => { const { html } = await footballPage({}, { market, ...extra }); return html.split('class="proj big')[1].split('My projected score')[0]; };
+  const pre = await read();
+  assert.deepEqual(oddsCells(pre), ['+4 −112', 'O 53.5 −105', '+150', '−4 −108', 'U 53.5 −115', '−180'], 'each price stays with its own side');
+  assert.match(pre, /aria-label="Win chance from the odds: Georgia Southern 38%, Pitt 62%"/, 'the odds\' own chance with the book\'s cut taken out');
+  assert.match(pre, /Opened PITT −2\.5, so the line has moved 1\.5 points toward Pitt\./);
+  assert.match(await read({ league: 'NFL', home: { name: 'Chiefs' } }), /toward the Chiefs\./);
+  assert.doesNotMatch(pre, /mk-score/);
+  const half = await read({ market: { ...market, spreadOdds: null, overOdds: undefined, homeML: null } });
+  assert.deepEqual(oddsCells(half), ['+4 −112', 'O 53.5', '+150', '−4', 'U 53.5 −115', '–'], 'a missing price is a dash or left off, never worked out from the other side');
+  assert.doesNotMatch(half, /Win chance from the odds/);
+  assert.match(await read({ market: {} }), /No book line yet\./);
+  const live = await read({ state: 'in', status: 'Q3 8:12', home: { score: 0 }, away: { score: 10 } });
+  assert.match(live, /Q3 8:12[\s\S]*<b class="mk-score num">10<\/b>[\s\S]*<b class="mk-score num">0<\/b>/);
+  assert.deepEqual(oddsCells(live), [], 'pregame odds leave the card at kickoff');
+});
 
-  const stale = await render({ ...detail, market: { ...detail.market, retrievedAt: new Date(Date.now() - 6 * 3600000).toISOString() } });
-  assert.match(stale, /Reference lines · check a current price/);
-  assert.doesNotMatch(stale, /checked \d+ min ago/);
+test('a game without a play says so, and neither a model gap nor an old price is sold as one', async () => {
+  const lean = { id: 'f1', sourceId: 'f1', kind: 'game', title: 'Pitt at Georgia Southern under 53.5', odds: -110, book: 'DraftKings', line: 53.5,
+    market: 'total points', direction: 'under', chance: .55, needs: .524, edge: 2.6, observedAt: new Date(Date.now() - 600000).toISOString() };
+  const { html } = await footballPage({ favoriteLines: [lean], modelReads: [lean] });
+  assert.match(html, /No play from me in this game yet\. If I find one, it shows up here and in Discord\./);
+  assert.ok(html.indexOf('class="proj big"') < html.indexOf('No play from me'), 'the book\'s odds come first');
+  assert.doesNotMatch(html, /under 53\.5|55%|worth a look|Strongest current lean|What I like most/, 'my formula\'s side is not offered as a bet');
+  const board = html.split('class="proj big"')[1].split('My projected score')[0];
+  assert.match(board, /<b class="num">\+4<\/b>[\s\S]*O 53\.5[\s\S]*<b class="num">−4<\/b>[\s\S]*U 53\.5/);
+  assert.match(board, /DraftKings · checked 10 min ago/);
+  const old = (await footballPage({}, { market: { ...slate()[1].market, retrievedAt: new Date(Date.now() - 6 * 3600000).toISOString() } })).html;
+  assert.match(old, /DraftKings · checked 6 hours ago/, 'an old line shows its age');
+  const done = (await footballPage({}, { completed: true, state: 'post', home: { score: 31 }, away: { score: 24 } })).html;
+  assert.doesNotMatch(done, /No play from me in this game yet|checked 10 min ago/);
+  assert.match(done, /<b class="mk-score num">24<\/b>[\s\S]*<b class="mk-score num">31<\/b>/);
 });
 
 test('a game link may carry a #why anchor and the record a calendar address', () => {
@@ -691,22 +686,21 @@ test('live scores and the team page render from the Games bundle', async () => {
   assert.doesNotMatch(live, /is not defined/);
   const teamPage = await views.team({ league: 'CFB', id: '1' });
   assert.match(teamPage, /<h1>Alabama<\/h1>/);
-  assert.match(teamPage, /Blowout · gap 4/, 'the team page cards carry the same badge');
+  const cells = oddsCells(teamPage);
+  assert.deepEqual(cells, ['+28', 'O 55.5', '–', '−28', 'U 55.5', '–'], 'the team page card shows the book\'s odds, with a dash for a missing price');
+  assert.doesNotMatch(teamPage, /24\.0|Kook’n/, 'and no projected score');
 });
 
-test('matchup first-quarter stats rank players and count verified zeroes', async () => {
-  const { api, factory } = loadBrowserApi();
-  const g = { ...slate().at(-1), id: 'NFL-1', league: 'NFL' };
-  const log = (date, recYds) => ({ date, opp: '19', stats: { recYds } });
-  const detail = { ...g, marketPlayers: [], firstQuarterPlayers: [
-    { name: 'Lower Player', team: 'NYG', logs: [log('2026-11-01', 0), log('2026-10-25', 10)] },
+test('matchup first-quarter stats rank players, count verified zeroes and never borrow a full game', async () => {
+  const log = (date, recYds, full = {}) => ({ date, opp: '19', stats: recYds == null ? {} : { recYds }, ...full });
+  const { html } = await footballPage({ firstQuarterPlayers: [
+    { name: 'Lower Player', team: 'NYG', logs: [log('2026-11-01', 0), log('2026-10-25', 10), log('2026-10-18', null, { recYds: 88, full: { recYds: 88 } })] },
     { name: 'Higher Player', team: 'JAX', logs: [log('2026-11-01', 30)] },
-  ] };
-  const ctx = contextFor(api, [g], { get: async path => path === 'app/today.json' ? { games: [g], picks: [] } : detail });
-  const html = await factory(ctx).game({ id: g.id });
-  assert.match(html, /href="#game\/NFL-1#first-quarter"/);
+  ] }, { league: 'NFL' });
   const panel = html.split('id="first-quarter"')[1].split('</section>')[0];
   assert.match(panel, /Receiving yards · 2 players[\s\S]+Higher Player[\s\S]+Lower Player/);
-  assert.match(panel, /Season avg <b>5<\/b> · Last 2 avg <b>5<\/b> · 2 games/);
+  assert.match(panel, /Season avg <b>5\.0<\/b> · Last 2 avg <b>5\.0<\/b> · 2 games/, 'a game with no first-quarter number is left out, not counted as zero');
   assert.match(panel, /2026-11-01[^<]*<b>0<\/b>/);
+  assert.doesNotMatch(panel, /88/);
+  assert.equal(require('../site/app.js').model.resolve('#game/NFL-1#first-quarter').anchor, 'first-quarter', 'a saved link still lands on it');
 });

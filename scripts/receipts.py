@@ -23,6 +23,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gates
 import pick_card
+import post_windows
 import record_scope
 import result_display
 import re
@@ -35,6 +36,7 @@ WEEKDAY = 2                       # Wednesday: the week's receipt
 CARD_HISTORY_DAYS = 8             # Discord embeds and retrying publishers need recent generated URLs to survive
 RESULTS_FIRST_EFFECTIVE = date(2026, 11, 15)
 MORNING_RECAP_FIRST = date(2026, 11, 18)
+UNEVEN_RECAP_FROM = date(2026, 12, 4)
 WEEKLY_RESULTS_PAUSED_FROM = date(2026, 11, 25)
 MARKS = {'win': '✅', 'loss': '❌', 'push': '➖', 'void': '➖'}
 KIND_NAMES = {'player': 'Player props', 'team': 'Game lines', 'parlay': 'Fun parlays', 'ladder': '80/20 Climb'}
@@ -281,7 +283,9 @@ def morning(day):
 def daily_morning(day):
     """Owner's earlier full-slate recap; historical/weekly clocks stay intact."""
     if day > MORNING_RECAP_FIRST:
-        return datetime(day.year, day.month, day.day, 6, 45, tzinfo=gates.EASTERN).astimezone(timezone.utc)
+        at = datetime(day.year, day.month, day.day, 6, 45, tzinfo=gates.EASTERN).astimezone(timezone.utc)
+        # Uneven from Dec 4 (owner: nobody should be able to set a clock by us); still before any new play.
+        return at + post_windows.uneven(f'recap:{day.isoformat()}', 24) if day >= UNEVEN_RECAP_FROM else at
     if day >= date(2026, 11, 9):
         return datetime(day.year, day.month, day.day, 8, 0, tzinfo=gates.EASTERN).astimezone(timezone.utc)
     return morning(day)

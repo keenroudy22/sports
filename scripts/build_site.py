@@ -73,6 +73,7 @@ WINDOW_BACK, WINDOW_AHEAD = timedelta(days=3), timedelta(days=8)
 LOG_KEYS = ('cmp', 'att', 'passYds', 'passTD', 'int', 'sacks', 'car', 'rushYds', 'rushTD', 'rushLong',
             'targets', 'rec', 'recYds', 'recTD', 'recLong', 'rzTgt', 'i10Tgt', 'rzCar', 'i10Car', 'i5Car',
             'scrambles', 'fumLost', 'fgm', 'fga', 'xpm', 'kPts', 'snaps', 'snapPct')
+RECENT_STATS = ('att', 'cmp', 'passYds', 'car', 'rushYds', 'targets', 'rec', 'recYds')     # the game page's prop table
 NBA_LOG_KEYS = ('pts', 'reb', 'ast', 'fg3m', 'pra', 'pa', 'pr', 'ra', 'min', 'fgm', 'fga', 'ftm', 'fta',
                 'stl', 'blk', 'tov', 'plusMinus')
 ALLOWED_KEYS = {'QB': ('att', 'cmp', 'passYds', 'passTD', 'int', 'sacks', 'car', 'rushYds', 'rushTD'),
@@ -488,7 +489,8 @@ def market(game):
     return {'book': book, 'displayBook': display_book(book), 'spread': spread,
             'spreadOpen': opened, 'spreadMove': round(spread - opened, 1) if spread is not None and opened is not None
             else None, 'total': number(raw.get('total')), 'totalOpen': number(str(raw.get('totalOpen') or '').lstrip('ou')),
-            'spreadOdds': american(raw.get('spreadOdds')), 'overOdds': american(raw.get('overOdds')),
+            'spreadOdds': american(raw.get('spreadOdds')),
+            'awaySpreadOdds': american(raw.get('awaySpreadOdds')), 'overOdds': american(raw.get('overOdds')),
             'underOdds': american(raw.get('underOdds')), 'homeML': american(raw.get('homeML')),
             'awayML': american(raw.get('awayML')), 'retrievedAt': game.get('marketRetrievedAt')}
 
@@ -1166,7 +1168,7 @@ def opponent_position_games(records, season):
     return history
 
 
-def write_basketball_matchups(league, overview, scoreboard, index, picks, position_games=None):
+def write_basketball_matchups(league, overview, scoreboard, index, picks, position_games=None, histories=None):
     by_team = matchup_player_rows(index)
     open_picks = defaultdict(list)
     for pick in picks:
@@ -1192,8 +1194,11 @@ def write_basketball_matchups(league, overview, scoreboard, index, picks, positi
                 for team in team_ids:
                     recent[team] = [box for box in position_games.get(team, [])
                                     if instant(box['kickoff']) < cutoff][:5]
+        values = recent_box_values(histories or {}, {str(entry[0]) for team in team_ids for entry in by_team[team]},
+                                   instant(game.get('kickoff')))
         write(OUT / 'games' / f'{game_id}.json', {
             'game': game, 'research': research, 'generatedAt': overview['generatedAt'],
+            **({'recentValues': values} if values else {}),
             'players': [entry for team in sorted(team_ids) for entry in by_team[team]],
             **({'positionGames': recent} if recent else {}),
             'picks': open_picks[game_id],
@@ -1706,6 +1711,10 @@ def hero_bet(pick, now, potd=None, teams=None):
     row['teams'] = (teams or {}).get(pick.get('gameId'))
     row['displayTitle'] = pick.get('displayTitle') or pick.get('title')
     row['featured'] = pick.get('featured') is True or None
+    if pick.get('reviewed'):
+        row['reviewed'], row['ticketWhy'] = True, pick.get('ticketWhy') or pick.get('reason')
+    if not row['teams']:
+        row['matchup'] = pick.get('matchup')
     row['status'] = None if (pick.get('status') or 'active') == 'active' else pick.get('status')
     probability = public_probability(pick) or {}
     chance = {key: probability.get(key) for key in ('chance', 'breakEven')
@@ -1776,7 +1785,7 @@ def hero_next_day(rows):
     return [p for p in on_card if day(p['kickoff']) == first]
 
 
-def today_hero(picks, now, potd=None, teams=None):
+def today_hero(picks, now, potd=None, teams=None, strips=None):
     """app/today-hero.json: the few facts Today paints first, while the full today.json is still loading.
 
     Today's unsettled best bets, the Climb's status and the last graded game day's W-L. Future plays never enter
@@ -1788,12 +1797,17 @@ def today_hero(picks, now, potd=None, teams=None):
     order = lambda p: (not p.get('featured'), str(p.get('kickoff')), str(p.get('id')))
     bets = sorted((p for p in straight if day(p['kickoff']) == today), key=order)
     chosen = bets[:HERO_ROWS]
-    rows = [hero_bet(p, now, potd, teams) for p in chosen]
+    rows = [hero_bet({'hitStrip': (strips or {}).get(p.get('id')), **p}, now, potd, teams) for p in chosen]
     payload = {'generatedAt': stamp(now), 'day': today, 'bets': rows, 'more': len(bets) - len(rows),
-               'climb': hero_climb(picks, now), 'last': last_slates(picks, today), 'season': season_records(picks, now)}
-    # Never let a crowded slate grow the first paint: the full card still lists every play.
-    while payload['bets'] and len(json.dumps(payload, separators=(',', ':'), sort_keys=True,
-                                             ensure_ascii=False).encode('utf-8')) > HERO_BYTES:
+               'climb': hero_climb(picks, now), 'last': last_slates(picks, today), 'since': since_records(picks),
+               'season': season_records(picks, now)}
+    size = lambda: len(json.dumps(payload, separators=(',', ':'), sort_keys=True, ensure_ascii=False).encode('utf-8'))
+    # Never let a crowded slate grow the first paint: the full card still lists every play with its bars and reason.
+    for field in ('hitStrip', 'ticketWhy'):
+        for row in reversed(payload['bets']):
+            if size() > HERO_BYTES:
+                row.pop(field, None)
+    while payload['bets'] and size() > HERO_BYTES:
         payload['bets'].pop()
         payload['more'] += 1
     return payload
@@ -1947,6 +1961,79 @@ def hit_strip(pick, game, logs):
     return {'v': season[-5:], 'season': [sum(map(hit, season)), len(season)], 'last10': [sum(map(hit, recent)), len(recent)]}
 
 
+SLIP_URL = re.compile(r'https://sportsbook\.draftkings\.com/(?:event/\d+)?\?outcomes=[\w%+.\-#]+')
+
+
+def slip_urls(posts):
+    """The one-tap DraftKings link already posted in our own reply under each play (slip_links.py), by play id."""
+    return {entry['id']: found.group(0) for entry in posts
+            if entry.get('id') and (found := SLIP_URL.search(str(entry.get('slipReply') or '')))}
+
+
+def nba_hit_strip(pick, boxes):
+    """The same five bars for an NBA player's play: games he played this season before tip, oldest first."""
+    line, side, stat, tip = number(pick.get('line')), pick.get('direction'), pick.get('market'), instant(pick.get('kickoff'))
+    if line is None or side not in ('over', 'under') or not tip or not pick.get('athleteId'):
+        return None
+    games = []
+    for box in boxes:
+        start = instant(box.get('kickoff'))
+        if box.get('season') != pick.get('season') or box.get('seasonType') not in (2, 3) or not start or start >= tip:
+            continue
+        for player in box.get('players') or []:
+            value = (player.get('stats') or {}).get(stat)
+            if (str(player.get('id')) == str(pick['athleteId']) and not player.get('dnp')
+                    and isinstance(value, (int, float)) and not isinstance(value, bool)):
+                games.append((start, value))
+    values = [value for _, value in sorted(games)]
+    if not values:
+        return None
+    hits = sum(v > line if side == 'over' else v < line for v in values)
+    return {'v': values[-5:], 'season': [hits, len(values)]}
+
+
+BOX_VALUES = ('pts', 'reb', 'ast', 'fg3m', 'min')
+
+
+def box_histories(boxes, season):
+    """Every basketball player's games he played this season, oldest first: {player: [(start, his five numbers)]}."""
+    out = defaultdict(list)
+    for box in boxes:
+        start = instant(box.get('kickoff'))
+        if box.get('season') != season or box.get('seasonType') not in (2, 3) or not start:
+            continue
+        for player in box.get('players') or []:
+            values = [number((player.get('stats') or {}).get(key)) for key in BOX_VALUES]
+            if not player.get('dnp') and None not in values and values[-1]:
+                out[str(player.get('id'))].append((start, [int(v) if v == int(v) else v for v in values]))
+    return {pid: sorted(rows, key=lambda row: row[0]) for pid, rows in out.items()}
+
+
+def recent_box_values(histories, ids, tip):
+    """What each listed player did in his last ten games before this one, oldest first, for the game page."""
+    out = {}
+    for pid in ids:
+        rows = [values for start, values in histories.get(pid, []) if tip and start < tip][-10:]
+        if rows:
+            out[pid] = {key: list(column) for key, column in zip(BOX_VALUES, zip(*rows))}
+    return out
+
+
+def recent_player_values(game, ids, player_logs):
+    """This regular season's values for each listed player, oldest first, so a game page can show what he has done
+    against any line (owner, Dec 3: our formula said 3.6 beside a play on over 4.5)."""
+    out, kickoff = {}, str(game.get('kickoff') or '')
+    for pid in ids:
+        rows = sorted((row for row in player_logs.get(str(pid), []) if row.get('seasonType') == 2
+                       and row.get('season') == game.get('season') and str(row.get('kickoff') or '') < kickoff),
+                      key=lambda row: row.get('kickoff') or '')
+        values = {stat: kept for stat in RECENT_STATS
+                  if (kept := [row['stats'][stat] for row in rows if isinstance((row.get('stats') or {}).get(stat), (int, float))])}
+        if values:
+            out[str(pid)] = values
+    return out
+
+
 def annotate_tickets(picks, by_id, forecasts, league_data, identities):
     """side, ticketWhy and ticketBut on each straight play; returns {gameId: teams} for the first paint."""
     teams = {}
@@ -1981,10 +2068,30 @@ def posted_last_slate(picks, today):
         return None
     last = max(day(p['kickoff']) for p in rows)
     rows = [p for p in rows if day(p['kickoff']) == last]
+    return {'day': last, 'kickoff': max(p['kickoff'] for p in rows), **tally(rows), 'straights': tally(straights(rows))}
+
+
+def straights(rows):
+    """The plays the X recap counts ("2-3 on straights"): best bets of any tier, never a ticket."""
+    return [p for p in rows if not p.get('parlayType') and record_scope.is_headline(p)]
+
+
+def tally(rows):
     priced = [u for u in map(hero_units, rows) if u is not None]
-    return {'day': last, 'kickoff': max(p['kickoff'] for p in rows),
-            'wins': sum(p['result'] == 'win' for p in rows), 'losses': sum(p['result'] == 'loss' for p in rows),
+    return {'wins': sum(p['result'] == 'win' for p in rows), 'losses': sum(p['result'] == 'loss' for p in rows),
             'pushes': sum(p['result'] == 'push' for p in rows), 'units': round(sum(priced), 4) if priced else None}
+
+
+SINCE_DAY = '2026-11-29'     # the day the new kitchen opened; the same start as Results (app-more.js SINCE_DAY)
+
+
+def since_records(picks):
+    """Every straight graded since SINCE_DAY: the same line the X menu and recap print (receipts.running_record)."""
+    rows = straights({p['id']: p for p in picks if p.get('id') and record_scope.counts_public(p)
+                      and not record_scope.is_unpriced_import(p) and not p.get('historicalImport')
+                      and p.get('result') in record_scope.RESULTS and p.get('kickoff') and day(p['kickoff']) >= SINCE_DAY}.values())
+    scopes = {league: [p for p in rows if league == 'ALL' or p.get('league') == league] for league in ('ALL', 'NFL', 'CFB')}
+    return {league: tally(kept) for league, kept in scopes.items() if kept}
 
 
 def last_slates(picks, today):
@@ -2007,6 +2114,12 @@ def season_records(picks, now=None):
         phases = {record_scope.phase_of(p) for p in record_scope.current_rows(rows, None)}
         out[league] = {key: summary.get(key, 0) for key in ('wins', 'losses', 'pushes')}
         out[league]['playoffs'] = phases == {'playoffs'}
+        # Units at posted prices, as core.js recordBreakdown.captured: a promo refund never softens a losing pick.
+        priced = [u for p in straights(record_scope.current_rows(rows, None))
+                  if (u := hero_units({**p, 'units': -(p.get('riskUnits') or 1), 'earlyExit': False}
+                                      if p.get('earlyExit') and p.get('result') == 'loss' else p)) is not None]
+        if priced:
+            out[league]['units'] = round(sum(priced), 4)
     return out
 
 
@@ -2557,6 +2670,9 @@ def build(now=None):
             if day(game['kickoff']) >= day(now.isoformat()) and game.get('seasonType') in (2, 3):
                 first_quarter_slate.extend(first_quarter_slate_rows(game, detail['firstQuarterPlayers']))
         if game.get('state') == 'pre' and features.when(game['kickoff']) > now:
+            listed = {str(row.get('id')) for side in ('away', 'home')
+                      for row in (((detail.get('forecast') or {}).get('players') or {}).get(side) or {}).get('players') or []}
+            detail['recentValues'] = recent_player_values(game, sorted(listed | market_players), info['player_logs'])
             detail['positionGames'] = football_position_games(game, info['records'], snap_players, now)
         detail['lines'] = [reader_line(row) for row in detail['lines']]
         bonuses = contract_bonus_rows(card, contract_bonus_reports, football_indexes['NFL'])
@@ -2586,7 +2702,13 @@ def build(now=None):
     nba_finals = hoops_store.load('NBA')
     nba_public = nba_record_picks(now, team_finals=nba_finals)
     nba_fun = nba_fun_picks(now)
+    nba_boxes = list({row['eventId']: row for path in (ROOT / 'data' / 'sport-box').glob('nba-*.jsonl')
+                      for row in boxscores.read_store(path)}.values())
+    # Today only: record.json keeps the audited rows exactly as the NBA ledger gives them.
+    strips = {p['id']: strip for p in nba_public if not p.get('result') and (strip := nba_hit_strip(p, nba_boxes))}
     posted_records = list({p['id']: p for p in picks + cbb_public + nba_public + community_records + nba_fun}.values())
+    open_ids = {p['id'] for p in posted_records if not p.get('result')}
+    slips = {key: url for key, url in slip_urls(read(ROOT / 'data/x-posted.json', {}).get('posts', [])).items() if key in open_ids}
     import daily_potd
     daily_potd.mark_delivered(posted_records, read(ROOT / 'data/x-posted.json', {}).get('posts', []), ROOT, now)
     import morning_brief
@@ -2594,14 +2716,15 @@ def build(now=None):
                                'morningBrief': morning_brief.public_brief(now),
                                'health': research_views.health(freshness, now), 'games': cards,
                                'picks': recent_picks(posted_records, now),
-                               'historyFile': 'record.json', 'model': summary,
+                               'historyFile': 'record.json', 'model': summary, 'strips': strips, 'slips': slips,
                                # Kitchen Ticket Today (decision 22): Prep List rows, the date line's last W-L, the
                                # stub's season record, all chosen here, never in the browser.
                                'prep': prep, 'lastSlate': last_slates(posted_records, eastern_date(now).isoformat()),
-                               'season': season_records(picks, now)})
+                               'since': since_records(posted_records),
+                               'season': season_records(posted_records, now)})
     import featured as featured_store     # the day's Pick of the Day, whose card feed.py draws under its -potd name
     write(OUT / 'today-hero.json', today_hero(posted_records, now, featured_store.of_day(eastern_date(now).isoformat()),
-                                              ticket_teams))
+                                              ticket_teams, strips))
     import ticket_climb_route  # ladder/gates use build_site constants; import after this module is initialized
     route_state, _ = ticket_climb_route.from_stores(ticket_climb_route.gates.Stores(), now)
     write(OUT / 'record.json', {'generatedAt': stamp(now),
@@ -2653,8 +2776,6 @@ def build(now=None):
     for filename, svg in cbb_sheets.items():
         (OUT / filename).write_text(svg, encoding='utf-8')
     import nba_today
-    nba_boxes = list({row['eventId']: row for path in (ROOT / 'data' / 'sport-box').glob('nba-*.jsonl')
-                      for row in boxscores.read_store(path)}.values())
     sports_scoreboard = read(DATA / 'sports.json', {}).get('leagues') or {}
     nba_scoreboard = sports_scoreboard.get('NBA')
     nba = nba_today.build(now, boxes=nba_boxes, delivered=nba_public, scoreboard=nba_scoreboard,
@@ -2680,7 +2801,7 @@ def build(now=None):
                                          'players': nba_index, 'season': nba_season})
     write_player_shards('NBA', nba_index, nba_shards, nba_season, NBA_LOG_KEYS)
     write_basketball_matchups('NBA', nba_overview, nba_scoreboard, nba_index, nba_public,
-                              opponent_position_games(nba_boxes, nba_season))
+                              opponent_position_games(nba_boxes, nba_season), box_histories(nba_boxes, nba_season))
     cbb_boxes = list({row['eventId']: row for path in (ROOT / 'data' / 'sport-box').glob('cbb-*.jsonl')
                       for row in boxscores.read_store(path)}.values())
     import secret_santa
@@ -2701,7 +2822,7 @@ def build(now=None):
                                          'projectionNote': 'Kook’n research projections use recorded player performance and minutes.'})
     write_player_shards('CBB', cbb_index, cbb_shards, cbb_season, NBA_LOG_KEYS)
     write_basketball_matchups('CBB', cbb, sports_scoreboard.get('CBB'), cbb_index, [],
-                              opponent_position_games(cbb_boxes, cbb_season))
+                              opponent_position_games(cbb_boxes, cbb_season), box_histories(cbb_boxes, cbb_season))
     import shutil as nba_copy
     nba_preview = ROOT / 'design/final/nba-trial-preview.png'
     if nba_preview.exists():
@@ -2940,6 +3061,14 @@ def cbb_record_picks(now=None, root=ROOT):
     return sorted(rows, key=lambda row: (str(row.get('kickoff') or ''), row['id']))
 
 
+def reviewed_case(pick):
+    """A play the desk chose by hand: the site shows its reason and facts, never a formula number next to them."""
+    if not (pick.get('sourceReview') or {}).get('why'):
+        return {}
+    case = play_case.facts(pick)
+    return {'reviewed': True, **({'case': case} if case else {})}
+
+
 def nba_fun_picks(now=None, root=ROOT):
     import nba_fun_record
     posts = read(root / 'data/x-posted.json', {'posts': []})['posts']
@@ -3017,7 +3146,7 @@ def nba_record_picks(now=None, root=ROOT, *, team_finals=()):
             'gameIds': [row.get('eventId') or game.get('id')], 'posted': True,
             'status': 'settled' if row.get('result') else 'active', 'modelLean': False,
             'selectionPolicy': row.get('selectionMethod'), 'reason': review.get('why') or (row.get('reasons') or [None])[0],
-            'why': play_case.after(review.get('why'), row), 'risk': review.get('countercase'),
+            'why': play_case.after(review.get('why'), row), 'risk': review.get('countercase'), **reviewed_case(row),
             'sources': list(dict.fromkeys(sources)),
             'sourceFacts': pick_source_facts(review, nba_reviewed_props.source),
             'delivery': {'discordAt': stamp(discord_at) if discord_at else None,
@@ -3209,6 +3338,7 @@ def board_picks(first, latest, by_id, identities, now=None):
                          now >= pricing.STRAIGHT_PRICE_MARGIN_FROM and pick.get('lane') in ('best_bet', 'chef_pick')
                          and pick.get('selectionPolicy') and not recent.get('result') and instant(game.get('kickoff'))
                          and now < instant(game['kickoff']))), 'why': play_case.after(pick.get('why'), pick),
+                     **reviewed_case(pick),
                      'risk': pick.get('risk'), 'edge': pick.get('edge'), 'quotedAt': pick.get('quotedAt'),
                      'whatChanged': pick.get('whatChanged'),
                      'expiresAt': pick.get('expiresAt'), 'publishedAt': pick.get('publishedAt'),

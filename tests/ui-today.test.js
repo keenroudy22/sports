@@ -1,7 +1,7 @@
 'use strict';
-/* The Kitchen Ticket Today (OWNER-DECISIONS 2026-10-07 item 22; DIRECTION-RULES section 5 as updated by it): the chef's
-   line with the last game day's W-L, the first best bet hanging on the rail, the Climb stub, then (owner, 2026-10-07)
-   every other section visible with no fold. today-hero.json paints the same top before today.json lands. */
+/* Today (owner, Dec 3): the date, what is on the card, the running record of our straights, one paper card per posted play,
+   today's games by league, then the last game day's results. today-hero.json paints the same top before today.json lands.
+   A play chosen on its reasons never sits beside a projection, a chance or an edge. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -48,16 +48,18 @@ const GAMES = [{ id: 'NFL-1', league: 'NFL', kickoff: prop.kickoff, state: 'pre'
 { id: 'CFB-2', league: 'CFB', kickoff: total.kickoff, state: 'pre', season: 2026,
   away: { id: '12', abbr: 'ARIZ', name: 'Arizona', color: '#cc0033', alt: '#003366' }, home: { id: '277', abbr: 'WVU', name: 'West Virginia', color: '#eaaa00', alt: '#002855' } }];
 const SEASON = { ALL: { wins: 35, losses: 35, pushes: 0, playoffs: false }, NFL: { wins: 25, losses: 25, pushes: 0, playoffs: false }, CFB: { wins: 10, losses: 10, pushes: 0, playoffs: false } };
-const LAST = { ALL: { day: '2026-10-09', kickoff: '2026-10-09T23:00:00Z', wins: 1, losses: 0, pushes: 0, units: 0.95 } };
+const LAST = { ALL: { day: '2026-10-09', kickoff: '2026-10-09T23:00:00Z', wins: 1, losses: 0, pushes: 0, units: 0.95,
+  straights: { wins: 1, losses: 0, pushes: 0, units: 0.95 } } };
+const SINCE = { ALL: { wins: 17, losses: 6, pushes: 0, units: 11.19 } };
 const PREP = { CFB: { day: '2026-10-10', rows: [
   { league: 'CFB', gameId: 'CFB-2', kickoff: total.kickoff, athleteId: '77', player: 'Prep Player', team: 'ARIZ', teamColor: '#cc0033', pos: 'WR',
     stat: 'recYds', direction: 'over', line: 54.5, odds: -114, book: 'FanDuel', hits: 6, games: 6, clears: true },
   { league: 'CFB', gameId: 'CFB-2', kickoff: total.kickoff, athleteId: '78', player: 'History Only', team: 'WVU', teamColor: '#002855', pos: 'RB',
     stat: 'rushYds', direction: 'over', line: 60.5, odds: -110, book: 'DraftKings', hits: 5, games: 6, clears: false }] } };
 const TODAY = { generatedAt: '2026-10-10T13:50:00Z', games: GAMES, picks: [prop, total, laterOpen, laterOff, yesterday, ...rungs],
-  season: SEASON, lastSlate: LAST, prep: PREP };
+  season: SEASON, since: SINCE, lastSlate: LAST, prep: PREP };
 const HERO = {
-  generatedAt: '2026-10-10T13:50:00Z', day: '2026-10-10', more: 0, season: SEASON, last: LAST,
+  generatedAt: '2026-10-10T13:50:00Z', day: '2026-10-10', more: 0, season: SEASON, since: SINCE, last: LAST,
   bets: [{ ...prop, teams: { away: GAMES[0].away, home: GAMES[0].home } }, { ...total, teams: { away: GAMES[1].away, home: GAMES[1].home } }],
   climb: { run: 2, step: 3, riding: 94, banked: 42, settled: 3, saved: 42, net: 36, last: { result: 'win', step: 2 } },
 };
@@ -95,6 +97,16 @@ const loadApp = (hash, held = {}, { hero = HERO, today = TODAY, stored = {}, ext
 };
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setTimeout(r, 0)); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
+/* The paper cards on Today, and the one that opens a given play. */
+const cards = page => page.match(/<article class="pk[\s\S]*?<\/article>/g) || [];
+const idOf = card => (card.match(/class="pk-main[^"]*" href="#pick\/([^"]+)"/) || [])[1];
+const cardFor = (page, id) => cards(page).find(card => idOf(card) === id) || assert.fail(`no card for ${id}`);
+const words = html => html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'");
+/* The last game day's results, up to the Discord card. */
+const resultsOf = page => { const from = page.indexOf('class="kt-sec kt-left"'), to = page.indexOf('kt-community"');
+  assert.ok(from > 0 && to > from, 'the results section'); return page.slice(from, to); };
+/* What a card must never carry: our number, a chance, a fair price or an edge. */
+const FORMULA = /Kook’n \d|projection|projected|it at<b|Book line|Book says|\bfair\b|\bedge\b|price needs|\d%| pts\b/i;
 
 test('detail navigation updates the sport before drawing the shared navigation', async () => {
   for (const [hash, league, view] of [['#game/NFL-1', 'NFL', 'game'], ['#game/NBA-1', 'NBA', 'game'],
@@ -150,7 +162,7 @@ test('the Today straight links to its visible matchup case, cited facts and risk
     sources: ['https://example.edu/box-score'] };
   const { api } = loadApp('#today', {}, { today: { ...TODAY, picks: [pick] } });
   const page = await api.views.today({ view: 'today' });
-  assert.match(page, /class="order-slip-main" href="#pick\/CBB-sourced-1"/);
+  assert.match(page, /class="pk-main[^"]*" href="#pick\/CBB-sourced-1"/);
   const detail = await api.views.pick({ view: 'pick', id: pick.id });
   assert.match(detail, /<h2[^>]*>Why I played it<\/h2>[\s\S]*Extra possessions are the angle\./);
   assert.match(detail, /What I checked<\/h3>[\s\S]*Twelve offensive boards\. <a href="https:\/\/example\.edu\/box-score"/);
@@ -173,12 +185,12 @@ test('a moneyline ticket shows the real price without treating win probability a
   assert.doesNotMatch(page,/Book (?:says|said)<b class="num">0(?:\.0)?<\/b>/);
   assert.doesNotMatch(page,/I (?:have|had) it at<b class="num">0\.5<\/b>/);
 });
-test('spread displays compare the selected-team handicap on Today and the full pick without changing the original', async () => {
-  for (const [league, direction, line, projection, expected, gap] of [
-    ['CFB', 'home', -10, 17, -17, 7], ['NFL', 'away', 10, 17, 17, -7],
-    ['NBA', 'home', 10, -17, 17, -7], ['NBA', 'away', -10, -17, -17, 7],
-    ['CFB', 'home', 10, -3, 3, 7], ['NFL', 'away', 10, 3, 3, 7],
-    ['CFB', 'home', -10, 3, -3, -7], ['NBA', 'away', -10, -3, -3, -7],
+test('a spread shows the posted handicap on Today and compares the selected team\'s number only on the play page', async () => {
+  for (const [league, direction, line, projection, expected] of [
+    ['CFB', 'home', -10, 17, -17], ['NFL', 'away', 10, 17, 17],
+    ['NBA', 'home', 10, -17, 17], ['NBA', 'away', -10, -17, -17],
+    ['CFB', 'home', 10, -3, 3], ['NFL', 'away', 10, 3, 3],
+    ['CFB', 'home', -10, 3, -3], ['NBA', 'away', -10, -3, -3],
   ]) {
     const pick = { ...total, id: `spread-${league}-${direction}-${line}-${projection}`, league,
       marketType: 'spread', direction, side: direction, line, projection, odds: -108, riskUnits: 1,
@@ -186,8 +198,10 @@ test('spread displays compare the selected-team handicap on Today and the full p
       ticketWhy: `Book says ${line}. I say ${projection}.` };
     const original = JSON.stringify(pick);
     const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick] }, hero: { ...HERO, bets: [pick] } });
-    const page = await api.views.today({ view: 'today' });
-    if (league !== 'NBA') assert.ok(page.includes(`Book line ${C.fixed(line)}, Kook’n projection ${C.fixed(expected)}, projected gap ${gap} toward the pick`), pick.id);
+    const card = cardFor(await api.views.today({ view: 'today' }), pick.id);
+    assert.ok(card.includes(`<strong class="num">${direction === 'home' ? 'WVU' : 'ARIZ'} ${line > 0 ? '+10' : '−10'}</strong>`), pick.id);
+    assert.doesNotMatch(card, FORMULA, pick.id);
+    assert.doesNotMatch(words(card), new RegExp(`\\b${Math.abs(projection)}\\b`), 'our number is nowhere on the card');
     const detail = await api.views.pick({ id: pick.id });
     assert.ok(detail.includes(`it at<b class="num">${C.fixed(expected)}</b>`), pick.id);
     assert.ok(detail.includes(`Our model projects ${expected} against the ${line} line.`), pick.id);
@@ -198,25 +212,28 @@ test('spread displays compare the selected-team handicap on Today and the full p
   }
 });
 
-test('unidentified spread sides have no comparison; totals and props keep their directional gaps', async () => {
+test('unidentified spread sides have no comparison; older totals and props keep theirs on the play page, never on Today', async () => {
   for (const pick of [
     { ...total, marketType: 'spread', direction: null, side: null, projection: 17, line: -10 },
     { ...total, marketType: 'spread', direction: 'over', side: null, projection: 17, line: -10 },
   ]) {
     const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick] }, hero: { ...HERO, bets: [pick] } });
-    assert.doesNotMatch(await api.views.today({ view: 'today' }), /class="decision-numbers"/);
-    assert.doesNotMatch(await api.views.pick({ id: pick.id }), /I (?:have|had) it at|We project 17 against/);
+    assert.doesNotMatch(cardFor(await api.views.today({ view: 'today' }), pick.id), FORMULA);
+    assert.doesNotMatch(await api.views.pick({ id: pick.id }), /I (?:have|had) it at|projects 17 against/);
     assert.equal(M.pickProjection(pick), null);
   }
-  for (const [pick, gap] of [[{ ...total, projection: 60, line: 51.5 }, 8.5],
-    [{ ...prop, projection: 40, direction: 'under' }, 9.5], [prop, 11.7]]) {
+  for (const pick of [{ ...total, projection: 60, line: 51.5 }, { ...prop, projection: 40, direction: 'under' }, prop]) {
     const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick] }, hero: { ...HERO, bets: [pick] } });
-    assert.ok((await api.views.today({ view: 'today' })).includes(`Kook’n projection ${C.fixed(pick.projection)}, projected gap ${gap} toward the pick`));
+    const card = cardFor(await api.views.today({ view: 'today' }), pick.id);
+    assert.doesNotMatch(card, FORMULA);
+    assert.doesNotMatch(words(card), new RegExp(`\\b${pick.projection}\\b`));
+    const detail = await api.views.pick({ id: pick.id });
+    assert.ok(detail.includes(`Book says<b class="num">${C.fixed(pick.line)}</b>`));
+    assert.ok(detail.includes(`I have it at<b class="num">${C.fixed(pick.projection)}</b>`));
   }
 });
 
-/* The top of Today: the chef's line, the first ticket and the Climb stub, up to the stub's aside. */
-/* The card column: identical on the first paint and the full card. */
+/* The card column (date, count, record, every card): identical on the first paint and the full card. */
 const top = page => {
   const start = page.indexOf('<section class="kt-lede');
   const ends = ['<p class="loading', '<section class="kt-sec'].map(marker => page.indexOf(marker, start)).filter(i => i > start);
@@ -257,64 +274,60 @@ test('the first paint and the full card draw the same top, so nothing moves when
   await settle();
   const first = view.innerHTML;
   assert.match(first, /class="hero-first kt-today"/);
-  assert.match(first, /<p class="date">Saturday, Oct 10\. Friday results below\.<\/p><h1>Today’s card<\/h1><p class="today-summary">Two for today\.<\/p>/);
-  assert.match(first, /Pick of the day/);
-  assert.match(first, /Posted price<\/small><b class="num">−110<\/b>[\s\S]*<strong>FanDuel/, 'price and book are on the first paint');
-  assert.match(first, /Today 4:00 PM/, 'kickoff is on the first paint');
-  assert.doesNotMatch(first, /today-climb|Climb #|not posted yet/, 'with no open step, the first paint says nothing about the Climb');
+  assert.match(first, /<p class="date">Saturday, Oct 10<\/p><h1>Today’s card<\/h1><p class="today-summary">Two straights\.<\/p>/);
+  assert.match(first, /class="rec-strip"[\s\S]*Last night[\s\S]*Since Nov 29[\s\S]*Season/, 'the record is on the first paint');
+  assert.deepEqual(cards(first).map(idOf), [prop.id, total.id]);
+  const card = cardFor(first, prop.id);
+  assert.match(card, /Hot Plate \(POTD\)/);
+  assert.match(card, /<b class="num">−110<\/b><small>FanDuel · 1u<\/small>/, 'price, book and stake are on the first paint');
+  assert.match(card, /Today 4:00 PM/, 'kickoff is on the first paint');
+  assert.match(card, /class="pk-why">[\s\S]*class="kt-strip"/, 'the reason and the recent games are on the first paint');
+  assert.doesNotMatch(first, /Climb|not posted yet/, 'with no open step, the first paint says nothing about the Climb');
   release();
   const full = await pending;
   assert.doesNotMatch(full, /hero-first/);
-  assert.equal(top(full), top(first), 'the dashboard, first pick and Climb are identical on both paints');
+  assert.equal(top(full), top(first), 'the date, the record and every card are identical on both paints');
   await settle();
 });
 
-test('Today keeps the card, every game, then results in order, with no stale research sections (owner, Nov 30)', async () => {
+test('Today keeps the card, every game, then results in order, with no research sections (owner, Nov 30 and Dec 3)', async () => {
   const todayOff = { ...total, id: 'CFB-today-off-fd', displayTitle: 'Moved Line Today under 56.5', status: 'expired',
     entryNote: 'Closed to new entries at 11:45 AM ET: total moved 3 against, from 56.5 to 53.5.' };
   const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [...TODAY.picks, todayOff] } });
   const page = await api.views.today({ view: 'today' });
-  assert.match(page, /<h1>Today’s card<\/h1>[\s\S]*<h2>Today’s best bets · 2<\/h2>/);
-  assert.match(page, /class="decision-list is-compact"[^>]*aria-label="Today’s best bets"/, 'Today uses one compact decision list');
-  assert.match(page, /class="decision-more" href="#pick\/NFL-2026-W5-fixture-rec-fd"[^>]*>See stats, trends and full breakdown/, 'the summary opens the complete preserved play');
-  assert.doesNotMatch(page.slice(0, page.indexOf('class="kt-sec kt-left"')), /class="kt-order|class="kt-paper"/, 'Today no longer stacks branded paper tickets');
+  assert.match(page, /<h1>Today’s card<\/h1><p class="today-summary">Two straights\.<\/p>/);
+  assert.deepEqual(cards(page).map(idOf), [prop.id, total.id], 'one card per open play; future, moved and settled plays have none');
+  for (const card of cards(page)) {
+    assert.ok(card.includes(`<a href="#pick/${idOf(card)}">Full breakdown`), 'each card opens the complete preserved play');
+    assert.match(card, /<p class="pk-now">Still good to −124\.<\/p>/, 'each card names its price limit in the same words');
+    assert.doesNotMatch(card, FORMULA);
+  }
+  assert.match(cardFor(page, total.id), /<h2>Fixture State at Example Tech<\/h2><strong class="num">OVER 51\.5 <em>total points<\/em><\/strong>/);
+  assert.match(cardFor(page, total.id), /<b class="num">−105<\/b><small>DraftKings · 1u<\/small>/);
   const at = text => { const i = page.indexOf(text); assert.ok(i >= 0, `missing ${text}`); return i; };
-  const order = ['class="kt-lede', 'class="decision-list is-compact"', 'kt-games"', 'class="kt-sec kt-left"',
-    'kt-off-card"', 'class="kt-proof"', 'kt-community"'].map(at);
-  assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'the card, then every game, then results, the season line and Discord');
-  for (const gone of ['today-tools', 'kt-fold', 'class="onboard"', 'today-status', 'today-more', 'kt-prep', 'kt-upsets', 'kt-sports', 'id="today-kvb"', 'Prep List', 'Underdog watch'])
+  const order = ['class="kt-lede', 'class="rec-strip"', 'id="today-card"', 'kt-games"', 'class="kt-sec kt-left"', 'kt-off-card"', 'kt-community"'].map(at);
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b), 'the record, the card, every game, then results and Discord');
+  for (const gone of ['today-tools', 'kt-fold', 'class="onboard"', 'today-status', 'today-more', 'kt-prep', 'kt-upsets', 'kt-sports', 'id="today-kvb"', 'Prep List', 'Underdog watch',
+    'kt-order', 'kt-paper', 'kt-clip', 'decision-card', 'kt-proof'])
     assert.ok(!page.includes(gone), gone);
-  const folds = [...page.matchAll(/<details[^>]*data-box="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(folds, ['previous-results'], 'previous results stay expandable; past Climb steps live on the Climb page');
+  assert.deepEqual([...page.matchAll(/<details[^>]*data-box="([^"]+)"/g)].map(m => m[1]), [], 'a short day needs no folds');
   assert.match(page.slice(at('kt-games"')), /<b>NFL<\/b><span>1 game<\/span>[\s\S]*href="#game\/NFL-1"[\s\S]*<b>College football<\/b><span>1 game<\/span>[\s\S]*href="#game\/CFB-2"/, 'every game on the slate, by league');
-  const rails = page.slice(0, at('class="kt-sec kt-left"'));
-  assert.doesNotMatch(rails, /Moved Line at Elsewhere/, 'Off the card stays outside the rail');
-  assert.match(page.slice(at('kt-off-card"')), /Off the card · 1<\/h2>[\s\S]*Moved Line Today/);
-  const bets = page.slice(at('id="today-card"'), at('kt-games"'));
-  assert.doesNotMatch(bets, /More best bets/, 'the second oversized best-bet section is gone');
-  assert.match(bets, /Example Tech/, 'today\'s other best bet stays on the page');
-  assert.doesNotMatch(bets, /80\/20 Climb step/, 'the Climb is not repeated among the best bets');
-  assert.doesNotMatch(bets, /Later Open/, 'future bets stay off an active game day');
-  assert.match(bets, /Still good to −124\./, 'each other best bet names its price limit, in the first ticket\'s words');
-  assert.doesNotMatch(bets, /Still a bet down to|Best bets this season/, 'one limit sentence everywhere');
-  assert.match(bets, /Book line<\/small><b class="num">51\.5<\/b>[\s\S]*Kook’n projection<\/small><b class="num">61\.2<\/b>/,
-    'and its useful model number against the book line');
-  assert.doesNotMatch(page.slice(0, page.indexOf('class="kt-sec kt-left"')), /kt-clip/, 'the browsing surface has no mascot overlap');
-  assert.match(page, /Best Bets: 1–0<\/b> · \+0\.95u/, 'Same-category results carry their units');
-  assert.match(page, /r-mark hit/);
-  assert.match(page, /result Visitors 24, Hosts 21/);
-  assert.doesNotMatch(page, /today-climb|not posted yet|being checked/, 'no Climb status sits among today\'s plays without an open step');
-  assert.match(page, /<p class="kt-proof"><a href="#record">Best Bets this season · <b class="num">35-35<\/b> · <span class="go">Every result ›<\/span><\/a><\/p>/, 'the fallback labels Best Bets before the full posted record lands');
+  assert.doesNotMatch(page, /Moved Line at Elsewhere|Later Open/, 'another day\'s plays stay off an active game day');
+  assert.match(page.slice(at('kt-off-card"')), /Off the card · 1<\/h2>[\s\S]*each still counts at its posted price[\s\S]*Moved Line Today/);
+  assert.doesNotMatch(page, /80\/20 Climb|not posted yet|being checked/, 'no Climb status sits among today\'s plays without an open step');
+  const results = resultsOf(page);
+  assert.match(results, /Friday results<\/h2>\s*<div class="night"><p><small>Best Bets<\/small><b class="num">1–0<\/b><span class="green">\+0\.95u<\/span><\/p><\/div>/, 'each category carries its own units');
+  assert.match(results, /r-mark hit[\s\S]*<span class="sr">Hit: <\/span>[\s\S]*Visitors 24, Hosts 21 · -105 DraftKings · 1u/, 'the mark has a word, and the final, price and stake follow it');
   const discord = page.slice(at('kt-community"'));
   assert.match(discord, /Best bets land here about 10–15 minutes before X\.[\s\S]*discord\.gg\/ZnjubjsBPM[\s\S]*x\.com\/keenkooks/);
 });
 
-test('Today drops a reason that merely repeats the visible book and projection numbers', async () => {
+test('a saved reason that only repeats the book\'s number and ours is never shown as a reason', async () => {
   const repeated = { ...prop, ticketWhy: 'Book says 49.5. I say 61.2.' };
   const page = await loadApp('#record', {}, { today: { ...TODAY, picks: [repeated, ...rungs] } }).api.views.today({ view: 'today' });
-  const first = page.slice(page.indexOf('<article class="decision-card'), page.indexOf('</article>'));
-  assert.match(first, /Book line[\s\S]*Kook’n projection/);
-  assert.doesNotMatch(first, /Why it made the card|Book says 49\.5/, 'the full play page keeps reasoning; Today stays concise');
+  const card = cardFor(page, prop.id);
+  assert.doesNotMatch(card, /pk-why|Book says|61\.2/);
+  assert.match(card, /class="kt-strip"/, 'what he has actually done stays');
 });
 
 test('official plays expose only a verified exact sportsbook link and no Gambly fallback', async () => {
@@ -340,10 +353,10 @@ test('today\'s games list every matchup by league once, and a later best bet sta
   const games = [nightGame, GAMES[1]];
   const page = await loadApp('#record', {}, { today: { ...TODAY, picks: future, games } }).api.views.today({ view: 'today' });
   const list = page.slice(page.indexOf('kt-games"'));
-  assert.ok(page.indexOf('id="today-climb"') < page.indexOf('kt-games"'), 'the Climb line comes before the games');
   assert.match(list, /<h2 class="kt-head" id="games-h">Today’s games<\/h2><span class="kt-kind">Tap a game for the matchup<\/span>/);
   assert.match(list, /<b>NFL<\/b>[\s\S]*href="#game\/NFL-1"[\s\S]*Visitors[\s\S]*Hosts/);
-  assert.match(list, /Kook’n total 50\.1 · Book 48\.5/, 'each row keeps the projection and book line');
+  assert.match(list, /<small>8:15 PM<\/small><b class="num">HOM −8\.5<\/b><span class="num">O\/U 48\.5<\/span>/, 'each row shows the time and the book\'s own spread and total');
+  assert.doesNotMatch(list, /50\.1|Kook’n total|26\.9/, 'our projection never sits beside the book line');
   assert.match(list, /<b>College football<\/b>[\s\S]*href="#game\/CFB-2"/);
   assert.equal((page.match(/class="today-game-row[^"]*" href="#game\/NFL-1"/g) || []).length, 1, 'each game appears only once on Today');
   assert.doesNotMatch(page, /Upcoming best bets|Later Open/, 'future tickets are not mixed into an active game day');
@@ -371,10 +384,12 @@ test('a posted NBA prop shows its live box score on Today, then the final while 
   const during = await render(box('in', 'Q3 5:32', 1));
   assert.match(during.asked[0] || '', /basketball\/nba\/summary\?event=555$/);
   assert.equal(during.asked.length, 1, 'one read per game, at most every three minutes');
-  assert.match(during.page, /<p class="order-slip-live" role="status">Live · Q3 5:32 · 1 rebound vs 2\.5 so far<\/p>/);
+  assert.match(during.page, /<p class="pk-now pk-live" role="status">Live · Q3 5:32 · 1 rebound vs 2\.5 so far<\/p>/);
   const after = await render(box('post', 'Final', 3));
-  assert.match(after.page, /Final · 3 rebounds vs 2\.5 · grading soon/);
-  assert.doesNotMatch(after.page, /class="r-mark (?:hit|miss)"[^]*Live Guard/, 'the box score never grades the play');
+  const card = cardFor(after.page, 'nba-live');
+  assert.match(card, /Final · 3 rebounds vs 2\.5 · grading soon/);
+  assert.doesNotMatch(card, /kt-stamp|is-win|is-loss|Hit|Miss/, 'the box score never grades the play');
+  assert.doesNotMatch(after.page, /id="done-h"/, 'and it is not settled until the official grade');
 });
 
 test('Best price lists player lines where DraftKings and FanDuel disagree, with the better book for each side', async () => {
@@ -405,42 +420,39 @@ test('the retired Prep List never returns to Today', async () => {
   assert.doesNotMatch(page, /kt-prep|Prep List|Prep Player/, 'stale research rows stay off Today');
 });
 
-test('the first ticket carries no fair price or edge, and its numbers are the pick\'s own', async () => {
+test('the first card carries no projection, chance, fair price or edge, and every number on it is the pick\'s own', async () => {
   const { api } = loadApp('#record');
-  const page = await api.views.today({ view: 'today' });
-  const first = page.slice(page.indexOf('<article class="decision-card'), page.indexOf('</article>') + 10);
-  assert.match(first, /<span class="decision-tier">Pick of the day<\/span>/);
-  assert.match(first, /Book line<\/small><b class="num">49\.5<\/b>[\s\S]*Kook’n projection<\/small><b class="num">61\.2<\/b>/);
-  assert.doesNotMatch(first, /%|price needs/);
-  assert.match(first, /<p class="decision-why"><b>Why it made the card<\/b><span>I project 7\.3 targets, AWY&#39;s top WR\.<\/span>/);
+  const first = cards(await api.views.today({ view: 'today' }))[0];
+  assert.equal(idOf(first), prop.id);
+  assert.match(first, /<p class="pk-top"><b>Hot Plate \(POTD\)<\/b><span>Today 4:00 PM<\/span><\/p>/);
+  assert.match(first, /<h2>Fixture Receiver<\/h2><strong class="num">OVER 49\.5 <em>receiving yards<\/em><\/strong><small>Visitors at Hosts<\/small>/);
+  assert.match(first, /<p class="pk-why">I project 7\.3 targets, AWY&#39;s top WR\.<\/p>/, 'the saved reason is printed as it was written');
   assert.doesNotMatch(first, /HOM&#39;s WR defense/, 'the countercase stays in the full breakdown');
   assert.match(first, /Still good to −124\./);
-  assert.match(first, /3 of 5 at this line this season/);
-  for (const banned of ['Price matching our chance', 'Chance vs price', ' pts', 'fair', 'edge']) assert.ok(!first.includes(banned), banned);
-  const text = first.replace(/<[^>]+>/g, ' ').replace(/&#\d+;/g, "'");
-  const allowed = new Set(['49.5', '61.2', '11.7', '110', '7.3', '124', '3', '5', '4', '00']);
-  for (const n of text.match(/\d+(?:\.\d+)?/g) || []) assert.ok(allowed.has(n), `unexpected number ${n} on the ticket`);
+  assert.match(first, /Over 49\.5 in 3 of 5 this season/);
+  assert.doesNotMatch(first, FORMULA);
+  const allowed = new Set(['4', '00', '49.5', '110', '1', '7.3', '78', '94', '67', '26', '21', '3', '5', '10', '124']);
+  for (const n of words(first).match(/\d+(?:\.\d+)?/g) || []) assert.ok(allowed.has(n), `unexpected number ${n} on the card`);
 });
 
 test('an uncalibrated chance, an expired quote and a moved line never read as an open, good play', async () => {
-  const { api } = loadApp('#record');
-  await api.views.today({ view: 'today' });
-  const ticketOf = (pick, opts) => {
-    const { api: a } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick] } });
-    return a.views.today({ view: 'today' }).then(page => page.slice(page.indexOf('<article class="decision-card'), page.indexOf('</article>')));
-  };
-  const raw = await ticketOf({ ...prop, probabilityAtPublication: { chance: 0.6, breakEven: 0.524, calibrated: false } });
-  assert.match(raw, /Book line[\s\S]*Kook’n projection/, 'the plain model number does not depend on a public percentage');
-  assert.doesNotMatch(raw, /%|price needs/);
-  const aged = await ticketOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z' });
+  const page = async pick => (await loadApp('#record', {}, { today: { ...TODAY, picks: [pick] } }).api.views.today({ view: 'today' }));
+  const raw = cardFor(await page({ ...prop, probabilityAtPublication: { chance: 0.6, breakEven: 0.524, calibrated: false } }), prop.id);
+  assert.doesNotMatch(raw, FORMULA);
+  const aged = cardFor(await page({ ...prop, expiresAt: '2026-10-10T12:00:00Z' }), prop.id);
   assert.match(aged, /Posted price may be gone\. Check your book\./);
-  assert.match(aged, /Kook’n projection/);
-  assert.doesNotMatch(aged, /Still good to/);
+  assert.match(aged, /^<article class="pk is-closed"/);
+  assert.match(aged, /<b class="num">−110<\/b><small>FanDuel · 1u<\/small>/, 'the posted price stays as posted');
+  assert.doesNotMatch(aged, /Still good to|is-open/);
+  const moved = await page({ ...prop, entryNote: 'Closed to new entries: line moved from 49.5 to 55.5.' });
+  assert.deepEqual(cards(moved), [], 'a moved line hangs no card');
+  assert.match(moved, /Off the card · 1<\/h2>[\s\S]*Off the card · graded at 49\.5 -110 \(FanDuel\)/);
+  assert.doesNotMatch(moved, /Still good to/);
 });
 
 test('with no open step Today says nothing about the Climb; its page carries the status', async () => {
   const page = await loadApp('#record', {}, { today: { ...TODAY, picks: [prop, rungs[2]] } }).api.views.today({ view: 'today' });
-  assert.doesNotMatch(page, /today-climb|Climb #|not posted yet|Current Climb step/);
+  assert.doesNotMatch(page, /Climb|not posted yet/);
 });
 
 test('a hero that lands after today.json never paints over the full card', async () => {
@@ -542,7 +554,7 @@ test('bare Today starts with all football; a sport URL stays an explicit choice'
   const all = loadApp('#today', {}, { stored: { 'kr:league': 'NFL' } });
   all.api.render();
   await settle();
-  assert.match(all.view.innerHTML, /Two for today/, 'college is not hidden by yesterday’s NFL filter');
+  assert.match(all.view.innerHTML, /Two straights\./, 'college is not hidden by yesterday’s NFL filter');
   assert.doesNotMatch(all.view.innerHTML, /NFL only/);
   const nfl = loadApp('#today?sport=NFL', {}, { stored: { 'kr:league': 'CFB' } });
   nfl.api.render();
@@ -568,29 +580,33 @@ test('an off-day may show clearly labeled future prep', async () => {
   assert.match(page, /Upcoming best bets[\s\S]*Bills at Rams under 54\.5/);
 });
 
-test('with nothing on the card the rail does not reveal desk timing', async () => {
+test('with nothing on the card Today says so without revealing private timing', async () => {
   const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [yesterday, ...rungs] } });
   const page = await api.views.today({ view: 'today' });
   assert.match(page, /<h1>Today’s card<\/h1><p class="today-summary">Nothing cleared my bar today\.<\/p>/);
-  assert.match(page, /class="decision-empty is-compact"[\s\S]*No official pick[\s\S]*Nothing forced\./);
-  assert.match(page, /Nothing cleared my bar today\./);
-  assert.match(page, /Plays post here as soon as they qualify\. Today’s games and the latest results are below\./);
-  assert.doesNotMatch(page, /I look again|desk run|11:45 AM/i);
-  assert.doesNotMatch(page, /<article class="decision-card/, 'no blank card and no forced pick');
+  assert.match(page, /id="today-card" class="decision-empty is-compact"[\s\S]*No official pick[\s\S]*Nothing forced\.[\s\S]*Today’s games and the latest results are below\./);
+  assert.doesNotMatch(page, /I look again|desk run|11:45 AM|next (?:run|check)/i);
+  assert.deepEqual(cards(page), [], 'no blank card and no forced pick');
+  const early = await loadApp('#record', {}, { today: { ...TODAY, generatedAt: '2026-10-10T11:00:00Z', picks: [yesterday, ...rungs] } }).api.views.today({ view: 'today' });
+  assert.match(early, /<p class="today-summary">Plays post here as soon as they qualify\.<\/p>/, 'before the morning review nobody has passed on anything');
+  assert.doesNotMatch(early, /Nothing cleared my bar/);
 });
 
-test('the compact prior-day recap lists every win and loss without truncation', async () => {
+test('the prior-day recap lists every win and loss without truncation', async () => {
   const day = (i, result) => ({ ...yesterday, id: `NFL-2026-W5-day-${i}`, result, kickoff: `2026-10-09T${10 + i}:00:00Z` });
   const settled = [day(1, 'loss'), day(2, 'win'), day(3, 'win'), day(4, 'win'), day(5, 'win'), day(6, 'win'), day(7, 'loss')];
-  const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [prop, ...settled, ...rungs], lastSlate: { ALL: { day: '2026-10-09', wins: 5, losses: 2, pushes: 0 } } } });
-  const page = await api.views.today({ view: 'today' });
-  const left = page.slice(page.indexOf('class="kt-sec kt-left"'), page.indexOf('class="kt-sec kt-prep"'));
+  const render = async rows => resultsOf(await loadApp('#record', {}, { today: { ...TODAY, picks: [prop, ...rows, ...rungs],
+    lastSlate: { ALL: { day: '2026-10-09', wins: 5, losses: 2, pushes: 0 } } } }).api.views.today({ view: 'today' }));
+  const left = await render(settled);
   assert.equal((left.match(/r-mark miss/g) || []).length, 2, 'both misses stay');
-  assert.equal((left.match(/class="receipt"/g) || []).length, 7, 'all seven posted tickets remain available');
-  assert.match(left, /<details class="plain-fold" data-box="previous-results"><summary>See all 7 tickets<\/summary>/);
-  assert.doesNotMatch(left, /<details[^>]*\bopen\b/, 'past tickets start collapsed');
-  assert.doesNotMatch(left, /more on the record/);
-  assert.match(left, /Best Bets: 5–2/);
+  assert.equal((left.match(/class="receipt"/g) || []).length, 7, 'all seven posted plays are on the page');
+  assert.doesNotMatch(left, /<details/, 'and none of them is behind a fold');
+  assert.match(left, /<small>Best Bets<\/small><b class="num">5–2<\/b>/);
+  const big = await render([...settled, day(8, 'loss'), day(9, 'loss'), day(10, 'win')]);
+  assert.equal((big.match(/class="receipt"/g) || []).length, 10, 'a bigger day keeps every play');
+  assert.equal((big.match(/r-mark miss/g) || []).length, 4, 'and every miss');
+  assert.match(big, /<details class="plain-fold" data-box="previous-results"><summary>2 more<\/summary>/);
+  assert.match(big, /<small>Best Bets<\/small><b class="num">6–4<\/b>/, 'the count above the fold already includes the folded misses');
 });
 
 test('Today reconciles its last-slate headline and slips to released plays only', async () => {
@@ -604,9 +620,9 @@ test('Today reconciles its last-slate headline and slips to released plays only'
   const page = await loadApp('#record', {}, { today: { ...TODAY,
     picks: [prop, released, gut, hidden('Arizona at West Virginia'), hidden('SDSU at Oregon State'), ...rungs],
     lastSlate: { ALL: { day: '2026-10-10', wins: 0, losses: 1, pushes: 0, units: -1 } } } }).api.views.today({ view: 'today' });
-  const left = page.slice(page.indexOf('class="kt-sec kt-left"'), page.indexOf('class="kt-sec kt-prep"'));
-  assert.match(left, /Best Bets: 0–1<\/b> · −1\.00u/);
-  assert.match(left, /Other straights: 1–0<\/b> · \+0\.50u/);
+  const left = resultsOf(page);
+  assert.match(left, /<small>Best Bets<\/small><b class="num">0–1<\/b><span class="red">−1\.00u<\/span>/);
+  assert.match(left, /<small>Other straights<\/small><b class="num">1–0<\/b><span class="green">\+0\.50u<\/span>/);
   assert.match(left, /Nevada\/UTEP over 49\.5/);
   assert.match(left, /Released Gut call hit/);
   assert.doesNotMatch(left, /Arizona at West Virginia|SDSU at Oregon State/);
@@ -650,8 +666,8 @@ test('Today prints a settled player name and full stat line, never the stored at
   const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [prop, king, ...rungs],
     lastSlate: { ALL: { day: '2026-10-09', wins: 0, losses: 1, pushes: 0 } } } });
   const page = await api.views.today({ view: 'today' });
-  assert.match(page, /TK King · 0 catches on 6 targets, 0 yards · missed by 49\.5/);
-  assert.doesNotMatch(page, /4869443: 0 receiving yards/);
+  assert.match(resultsOf(page), /<span class="sr">Miss: <\/span><a[^>]*>TK King over 49\.5 receiving yards<\/a><\/b><span>0 catches on 6 targets, 0 yards · missed by 49\.5 · /);
+  assert.doesNotMatch(page, /4869443: 0 receiving yards|>[^<]*4869443/, 'the id is never printed as text');
 });
 
 test('HIT, MISS and push stamps share one size; results never rely on colour alone', () => {
@@ -670,7 +686,7 @@ const kingRow = { id: 'prop-NFL-1-9-recYds', gameId: 'NFL-1', athleteId: '9', st
   odds: -104, book: 'FanDuel', state: 'open', observedAt: '2026-10-10T13:37:35Z', kickoff: prop.kickoff, roleSuspect: true, priceSuspect: true, roleHold: 'qb', grade: null };
 const linesFor = rows => ({ 'data/app/lines.json': { files: { NFL: 'lines-NFL.json', CFB: 'lines-CFB.json' } },
   'data/app/lines-NFL.json': { league: 'NFL', lines: rows }, 'data/app/lines-CFB.json': { league: 'CFB', lines: [] } });
-const firstTicket = page => page.slice(page.indexOf('<article class="decision-card'), page.indexOf('</article>'));
+const firstCard = page => cards(page)[0] || assert.fail('no card on Today');
 
 test('a held market never yields a quote, and its hold comes from the build or from any of its rows', () => {
   assert.equal(M.latestPickQuote({ ...prop, held: KING_HOLD }, [{ ...kingRow, roleSuspect: false, priceSuspect: false, roleHold: null }], NOW), null);
@@ -680,37 +696,38 @@ test('a held market never yields a quote, and its hold comes from the build or f
   assert.equal(M.pickHold({ ...prop, result: 'win' }, [kingRow]), null, 'a settled play is graded, not held');
 });
 
-test('the held Hot Plate reads Under review on the first paint and the full card, with no chance and no ORDER UP', async () => {
+test('the held Hot Plate says its number is unavailable on the first paint and the full card, with no reason built on it', async () => {
   let release;
   const gate = new Promise(r => { release = r; });
   const hero = { ...HERO, bets: [{ ...heldProp, teams: HERO.bets[0].teams }, HERO.bets[1]] };
-  const today = { ...TODAY, picks: [heldProp, total, laterOpen, laterOff, yesterday, ...rungs] };
+  const today = { ...TODAY, picks: [heldProp, total, laterOpen, laterOff, yesterday, ...rungs], slips: { [heldProp.id]: 'https://sportsbook.draftkings.com/event/1?outcomes=0OV1' } };
   const { api, view } = loadApp('#today', { 'data/app/today.json': gate }, { hero, today, extra: linesFor([{ ...kingRow, roleSuspect: false, priceSuspect: false, roleHold: null }]) });
   const pending = api.views.today({ view: 'today' });
   await settle();
-  const first = firstTicket(view.innerHTML);
+  const first = firstCard(view.innerHTML);
   release();
   const full = await pending;
   await settle();
-  const again = firstTicket(await api.views.today({ view: 'today' }));     // after the board rows land
-  for (const t of [first, firstTicket(full), again]) {
-    assert.match(t, /<p class="decision-current">Projection unavailable\.<\/p>/);
+  const again = firstCard(await api.views.today({ view: 'today' }));     // after the board rows land
+  for (const t of [first, firstCard(full), again]) {
+    assert.equal(idOf(t), heldProp.id);
+    assert.match(t, /<p class="pk-now">Projection unavailable\.<\/p>/);
     assert.doesNotMatch(t, /under review|checking.*role/i);
-    assert.match(t, /class="decision-card is-closed"/);
-    assert.match(t, /<span class="decision-state">Unavailable<\/span>/);
-    for (const banned of ['Still good', 'Kook’n projection', 'Gap to pick', 'Now −', '56.0%', 'I project', '7.3 targets']) assert.ok(!t.includes(banned), banned);
-    assert.ok(!t.includes('decision-why'), 'the projection WHY is left off, never swapped for a later saved line');
-    assert.match(t, /Posted price<\/small><b class="num">−110<\/b>[\s\S]*<strong>FanDuel/, 'the posted price and book stay');
+    assert.match(t, /^<article class="pk is-closed"/);
+    for (const banned of ['Still good', 'Now −', '56.0%', 'I project', '7.3 targets', '61.2']) assert.ok(!t.includes(banned), banned);
+    assert.ok(!t.includes('pk-why'), 'the projection WHY is left off, never swapped for a later saved line');
+    assert.doesNotMatch(t, /sportsbook\.draftkings|data-copy-bet/, 'a held play offers no way to bet it');
+    assert.match(t, /<b class="num">−110<\/b><small>FanDuel · 1u<\/small>/, 'the posted price and book stay');
   }
-  assert.equal(first, firstTicket(full), 'both paints say the same thing');
+  assert.equal(first, firstCard(full), 'both paints say the same thing');
 });
 
-test('a play held only by its board rows drops a projection WHY on Today and the play page (the game page draws the same ticket)', async () => {
+test('a play held only by its board rows drops a projection WHY on Today and the play page (the game page draws the same card)', async () => {
   const today = { ...TODAY, picks: [prop, total, ...rungs] };
   const { api } = loadApp('#record', {}, { today, extra: linesFor([kingRow]) });
   await api.views.today({ view: 'today' });
   await settle();
-  const pages = [firstTicket(await api.views.today({ view: 'today' })), await api.views.pick({ id: prop.id })];
+  const pages = [firstCard(await api.views.today({ view: 'today' })), await api.views.pick({ id: prop.id })];
   for (const page of pages) {
     assert.match(page, /Projection unavailable\./);
     assert.ok(!page.includes('I project'), 'no held projection in WHY');
@@ -720,21 +737,20 @@ test('a play held only by its board rows drops a projection WHY on Today and the
   assert.match(clean, /<span class="kt-tag">WHY<\/span><span>I project 7\.3 targets/, 'an unheld play keeps its saved WHY');
 });
 
-test('a play held after Discord delivery keeps its posted Hot Plate, historical chance and WHY', async () => {
+test('a play held after Discord delivery keeps its posted Hot Plate, its WHY and its posted number', async () => {
   const delivered = { ...prop, held: { kind: 'qb', afterPosting: true },
     delivery: { discordAt: '2026-10-10T16:00:00Z' },
     quote: { odds: -104, line: 49.5, observedAt: '2026-10-10T13:37:35Z' } };
   const today = { ...TODAY, picks: [delivered, total, ...rungs] };
   const { api } = loadApp('#today', {}, { today, hero: { ...HERO, bets: [delivered] }, extra: linesFor([kingRow]) });
-  const ticket = firstTicket(await api.views.today({ view: 'today' }));
-  assert.match(ticket, /Pick of the day/);
-  assert.match(ticket, /Book line[\s\S]*Kook’n projection/);
-  assert.doesNotMatch(ticket, /price needed|%/);
-  assert.match(ticket, /quarterback picture changed since I posted/);
-  assert.match(ticket, /Latest −104/);
-  assert.match(ticket, /<p class="decision-why"><b>Why it made the card<\/b><span>I project 7\.3 targets/);
-  assert.doesNotMatch(ticket, /Under review/);
+  const card = firstCard(await api.views.today({ view: 'today' }));
+  assert.match(card, /Hot Plate \(POTD\)/);
+  assert.match(card, /quarterback picture changed since I posted/);
+  assert.match(card, /Latest −104/);
+  assert.match(card, /<p class="pk-why">I project 7\.3 targets/);
+  assert.doesNotMatch(card, /Under review|Projection unavailable|61\.2|56\.0%|is-open/);
   const page = await api.views.pick({ id: delivered.id });
+  assert.match(page, /Book said<b class="num">49\.5<\/b>[\s\S]*I had it at<b class="num">61\.2<\/b>/, 'the number it was posted with stays on its own page');
   assert.match(page, /I posted this at 12:00 PM at −110 at FanDuel/);
   assert.match(page, /It still counts at that price/);
   assert.doesNotMatch(page, /<h2 class="kt-tape">My price<\/h2>/);
@@ -748,42 +764,41 @@ test('an expired saved quote with a fresh same-book price reads the same on both
   const { api, view } = loadApp('#today', { 'data/app/today.json': gate }, { hero, today: { ...TODAY, picks: [aged, total, ...rungs] } });
   const pending = api.views.today({ view: 'today' });
   await settle();
-  const first = firstTicket(view.innerHTML);
+  const first = firstCard(view.innerHTML);
   release();
-  const full = firstTicket(await pending);
+  const full = firstCard(await pending);
   await settle();
-  assert.match(first, /Now 49.5 at −115 at 9:20 AM\. Still good to −124\./);
-  assert.match(first, /Kook’n projection/);
+  assert.match(first, /<p class="pk-now">Now 49\.5 at −115 at 9:20 AM\. Still good to −124\.<\/p>/);
+  assert.match(first, /^<article class="pk is-open"/);
   assert.equal(first, full);
   const stale = { ...aged, quote: { ...aged.quote, observedAt: '2026-10-10T09:00:00Z' } };
   const { api: a2 } = loadApp('#record', {}, { today: { ...TODAY, picks: [stale, ...rungs] } });
-  const t = firstTicket(await a2.views.today({ view: 'today' }));
+  const t = firstCard(await a2.views.today({ view: 'today' }));
   assert.match(t, /Posted price may be gone\. Check your book\./, 'older than four hours at view time: the browser drops it');
-  assert.match(t, /Kook’n projection/);
+  assert.doesNotMatch(t, /−115|is-open/);
 });
 
-test('an expired quote never wears ORDER UP unless a fresh same-book price is still inside the limit', async () => {
-  const ticketOf = async pick => { const page = await loadApp('#record', {}, { today: { ...TODAY, picks: [pick, ...rungs] } }).api.views.today({ view: 'today' });
-    return page.slice(page.indexOf('<article class="decision-card'), page.indexOf('</article>')); };
-  const aged = await ticketOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z' });
+test('an expired quote never looks open unless a fresh same-book price is still inside the limit', async () => {
+  const cardOf = async pick => cardFor(await loadApp('#record', {}, { today: { ...TODAY, picks: [pick, ...rungs] } }).api.views.today({ view: 'today' }), pick.id);
+  const aged = await cardOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z' });
   assert.match(aged, /Posted price may be gone/);
-  assert.match(aged, /class="decision-card is-closed"/, 'an expired quote never reads as open');
-  const preExpiryQuote = await ticketOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z',
+  assert.match(aged, /^<article class="pk is-closed"/, 'an expired quote never reads as open');
+  const preExpiryQuote = await cardOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z',
     quote: { odds: -115, line: 49.5, observedAt: '2026-10-10T11:45:00Z' } });
   assert.match(preExpiryQuote, /Posted price may be gone/);
   assert.doesNotMatch(preExpiryQuote, /Still good to/);
-  const moved = await ticketOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z', quote: { odds: -130, line: 49.5, observedAt: '2026-10-10T13:20:00Z' } });
+  const moved = await cardOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z', quote: { odds: -130, line: 49.5, observedAt: '2026-10-10T13:20:00Z' } });
   assert.match(moved, /Past my −124 limit\./);
-  const changedLine = await ticketOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z', cutoffBoundary: 51.5, quote: { odds: -108, line: 53.5, observedAt: '2026-10-10T13:20:00Z' } });
+  const changedLine = await cardOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z', cutoffBoundary: 51.5, quote: { odds: -108, line: 53.5, observedAt: '2026-10-10T13:20:00Z' } });
   assert.match(changedLine, /Now 53.5 at −108/);
   assert.match(changedLine, /Line moved from 49.5; outside my posted range/);
   assert.doesNotMatch(changedLine, /Past my/);
-  assert.match(changedLine, /class="decision-card is-closed"/);
-  assert.match(moved, /class="decision-card is-closed"/, 'a fresh price past the limit is not open either');
-  const inside = await ticketOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z', quote: { odds: -115, line: 49.5, observedAt: '2026-10-10T13:20:00Z' } });
+  assert.match(changedLine, /^<article class="pk is-closed"/);
+  assert.match(moved, /^<article class="pk is-closed"/, 'a fresh price past the limit is not open either');
+  const inside = await cardOf({ ...prop, expiresAt: '2026-10-10T12:00:00Z', quote: { odds: -115, line: 49.5, observedAt: '2026-10-10T13:20:00Z' } });
   assert.match(inside, /Still good to −124\./);
-  assert.match(inside, /class="decision-card is-open"/, 'a fresh same-book price inside the limit is still live');
-  assert.match(await ticketOf(prop), /class="decision-card is-open"/, 'an open quote does');
+  assert.match(inside, /^<article class="pk is-open"/, 'a fresh same-book price inside the limit is still live');
+  assert.match(await cardOf(prop), /^<article class="pk is-open"/, 'an open quote does');
 });
 
 test('a settled ticket never wears ORDER UP', async () => {
@@ -795,12 +810,21 @@ test('a settled ticket never wears ORDER UP', async () => {
   assert.match(open, /ORDER UP/, 'an open best bet does');
 });
 
-test('an off-card published play never becomes a claim that nothing was posted', async () => {
+test('a day with posted plays never claims nothing was posted, even once they are all closed, pulled or settled', async () => {
   const closed = { ...prop, entryNote: 'Closed to new entries at 9:00 AM ET: line moved.' };
-  const { api } = loadApp('#record', {}, { today: { ...TODAY, generatedAt:'2026-10-10T14:00:00Z', picks: [closed, ...rungs] } });
-  const page = await api.views.today({ view: 'today' });
-  assert.match(page, /Earlier posted plays and their original prices remain/);
-  assert.doesNotMatch(page, /No official best bet yet|No best bet today|Nothing cleared my bar today/);
+  const pulled = { ...prop, entryNote: 'Pulled over news before its post went out.' };
+  const page = async pick => loadApp('#record', {}, { today: { ...TODAY, generatedAt: '2026-10-10T14:00:00Z', picks: [pick, ...rungs] } }).api.views.today({ view: 'today' });
+  for (const [pick, section] of [[closed, 'Off the card · 1'], [pulled, 'Pulled before kickoff · 1']]) {
+    const html = await page(pick);
+    assert.match(html, /<p class="today-summary">Today’s posted plays are below\.<\/p>/);
+    assert.match(html, /Earlier posted plays and their original prices remain below and in the record\./);
+    assert.ok(html.includes(section), section);
+    assert.doesNotMatch(html, /No official best bet yet|No best bet today|Nothing cleared my bar today/);
+  }
+  const settled = await page({ ...prop, kickoff: '2026-10-10T12:00:00Z', result: 'loss', units: -1, actual: 'Fixture Receiver: 12 receiving yards' });
+  assert.match(settled, /<p class="today-summary">Today’s posted plays are below\.<\/p>/);
+  assert.doesNotMatch(settled, /Nothing cleared my bar today|No official pick|Nothing forced/);
+  assert.match(settled, /id="done-h">Already settled today<\/h2>[\s\S]*class="pk is-closed is-loss" aria-label="[^"]*\. Miss"[\s\S]*MISS<\/span>/, 'the loss stays on the card, in words');
 });
 
 test('the play page under review shows no fair price, edge, chance or projection, and keeps the posted price', async () => {
@@ -841,18 +865,20 @@ test('Today headings run h1, then h2 for each ticket and section', async () => {
   const levels = [...page.matchAll(/<h([1-6])[ >]/g)].map(m => Number(m[1]));
   assert.equal(levels[0], 1);
   for (let i = 1; i < levels.length; i++) assert.ok(levels[i] <= levels[i - 1] + 1, `h${levels[i - 1]} then h${levels[i]}`);
-  assert.match(page, /<h3><a href="#pick\/NFL-2026-W5-fixture-rec-fd">/, 'decision cards sit under the Kook’n picks h2');
+  assert.equal((page.match(/<h1[ >]/g) || []).length, 1);
+  assert.match(cardFor(page, prop.id), /<h2>Fixture Receiver<\/h2>/, 'each play is its own h2 under Today’s card');
+  assert.match(page, /<h2 class="kt-head" id="games-h">[\s\S]*<h2 class="kt-head" id="left-h">/);
 });
 
-test('Today keeps the saved reason whole in markup while visually limiting it to two lines', async () => {
+test('Today prints the whole saved reason, never cut to a line or two', async () => {
   const long = 'Bowling Green cornerback JoJo Johnson, who had 13 pass breakups last season, missed the Iowa State game due to injury.';
   const pick = { ...prop, ticketWhy: long };
   const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick, ...rungs] } });
-  const today = await api.views.today({ view: 'today' });
-  assert.ok(today.includes(long.replace("'", '&#39;')), 'the full sentence is in the Today decision card');
-  assert.match(css, /\.decision-why span \{[^}]*-webkit-line-clamp: 2/);
+  assert.ok(cardFor(await api.views.today({ view: 'today' }), pick.id).includes(`<p class="pk-why">${long}</p>`));
+  const rule = (css.match(/\.pk-why \{([^}]*)\}/) || [])[1] || assert.fail('the reason has a style');
+  assert.doesNotMatch(rule, /line-clamp|max-height|overflow|ellipsis|nowrap/);
   const page = await api.views.pick({ id: pick.id });
-  assert.match(page, /<section class="kt-pass on-page"/, 'the play page is exempt from the clamp');
+  assert.match(page, /<section class="kt-pass on-page"/);
   assert.ok(page.includes(long));
 });
 
@@ -860,30 +886,31 @@ test('Today keeps the saved reason whole in markup while visually limiting it to
 test('Today keeps countdowns and social-card links out of the browsing summary', async () => {
   const card = 'data/cards/NFL-2026-W5-fixture-rec-fd-potd.png';
   const withCard = path => ({ ...HERO, bets: [{ ...HERO.bets[0], card: path }, HERO.bets[1]] });
-  const firstOf = page => page.slice(page.indexOf('<article class="decision-card'), page.indexOf('</article>'));
-  const shown = firstOf(await loadApp('#record', {}, { hero: withCard(card) }).api.views.today({ view: 'today' }));
-  assert.doesNotMatch(shown, /Kicks off in|See the card|data\/cards/, 'the fast view shows the scheduled time without social-art controls');
-  for (const bad of [null, 'data/cards/../secret.png', 'https://example.com/x.png', 'data/cards/x.jpg']) {
-    assert.doesNotMatch(firstOf(await loadApp('#record', {}, { hero: withCard(bad) }).api.views.today({ view: 'today' })), /See the card/, String(bad));
+  for (const path of [card, null, 'data/cards/../secret.png', 'https://example.com/x.png', 'data/cards/x.jpg']) {
+    const app = loadApp('#record', {}, { hero: withCard(path), today: { ...TODAY, picks: [{ ...prop, card: path }, total, ...rungs] } });
+    for (const page of [app.api.firstPaint(withCard(path)), await app.api.views.today({ view: 'today' })]) {
+      const shown = cardFor(page, prop.id);
+      assert.match(shown, /Today 4:00 PM/);
+      assert.doesNotMatch(shown, /Kicks off in|See the card|data\/cards|example\.com/, 'the fast view shows the scheduled time without social-art controls');
+    }
   }
   const started = { ...prop, kickoff: '2026-10-10T13:30:00Z', expiresAt: '2026-10-10T13:00:00Z' };
-  const after = await loadApp('#record', {}, { today: { ...TODAY, picks: [started, total, ...rungs] } }).api.views.today({ view: 'today' });
-  assert.doesNotMatch(after.slice(0, after.indexOf('kt-bets"')), /kt-cd|Kicks off/, 'no countdown once the game has kicked off');
-  const page = await loadApp('#record').api.views.today({ view: 'today' });
-  assert.doesNotMatch(page, /class="decision-card[\s\S]*Kicks off in/, 'no decision card carries a countdown');
+  const after = cardFor(await loadApp('#record', {}, { today: { ...TODAY, picks: [started, total, ...rungs] } }).api.views.today({ view: 'today' }), started.id);
+  assert.match(after, /<p class="pk-now">In play · graded at -110 \(FanDuel\)<\/p>/, 'a started play stays on the card and says so');
+  assert.match(after, /^<article class="pk is-closed"/);
+  assert.doesNotMatch(after, /kt-cd|Kicks off|Still good to|data-copy-bet/);
 });
 
-test('the season line uses the same record math as the Record page once every play has loaded', async () => {
+test('the season tile is the Record page\'s headline, from the same plays', async () => {
+  const played = [yesterday, { ...yesterday, id: 'y2', result: 'loss', units: -1 }, { ...yesterday, id: 'y3', result: 'loss', units: -1 }];
   const { api } = loadApp('#record');
-  await api.views.today({ view: 'today' });
-  await settle();
-  const page = await api.views.today({ view: 'today' });
-  const k = api.moreContext().kpiStrip(TODAY.picks, null);
-  const archive = C.recordArchive(TODAY.picks), rec = C.recordBreakdown(archive.rows.filter(p => !C.isParlay(p)));
+  const k = api.moreContext().kpiStrip(played, null);
+  const archive = C.recordArchive(played), rec = C.recordBreakdown(archive.rows.filter(p => !C.isParlay(p)));
   assert.equal(k.rec.captured.units, rec.captured.units);
-  const u = k.rec.captured.units, units = `${u > 0 ? '+' : u < 0 ? '−' : ''}${Math.abs(u).toFixed(2)} units`;
-  assert.ok(page.includes(`<p class="kt-proof"><a href="#record">Best Bets this season · <b class="num">${k.rec.all.wins}-${k.rec.all.losses}</b> · <span class="pos">${units}</span> at posted prices · <span class="go">Every result ›</span></a></p>`),
-    page.slice(page.indexOf('kt-proof'), page.indexOf('kt-proof') + 240));
+  const season = { ALL: { wins: k.rec.all.wins, losses: k.rec.all.losses, pushes: k.rec.all.pushes, units: k.rec.captured.units, playoffs: false } };
+  const page = await loadApp('#record', {}, { today: { ...TODAY, picks: played, season } }).api.views.today({ view: 'today' });
+  assert.match(page, /<span><small>Season<\/small><b class="num">1–2<\/b><i class="red">−1\.05u<\/i><\/span><\/a>/);
+  assert.ok(k.html.includes('1–2'), 'Record prints the same wins and losses');
 });
 
 test('Today merges settled personal tickets once and reconciles all five prior-day plays to the calendar', async () => {
@@ -899,10 +926,11 @@ test('Today merges settled personal tickets once and reconciles all five prior-d
   const {api}=loadApp('#record',{}, {today,extra:{'data/app/record.json':{picks:official,communityPicks:community}}});
   await api.views.today({view:'today'});await settle();
   const page=await api.views.today({view:'today'});
-  const left=page.slice(page.indexOf('class="kt-sec kt-left"'),page.indexOf('class="kt-sec kt-prep"'));
-  assert.match(left,/Best Bets: 0–1<\/b> · −1\.00u/);
-  assert.match(left,/Other straights: 0–1<\/b> · −0\.50u/);
-  assert.match(left,/My Card: 2–1<\/b> · \+4\.26u/);
+  const left=resultsOf(page);
+  assert.match(left,/<small>Best Bets<\/small><b class="num">0–1<\/b><span class="red">−1\.00u<\/span>/);
+  assert.match(left,/<small>Other straights<\/small><b class="num">0–1<\/b><span class="red">−0\.50u<\/span>/);
+  assert.match(left,/<small>My Card<\/small><b class="num">2–1<\/b><span class="green">\+4\.26u<\/span>/);
+  assert.equal((left.match(/<span>My card · /g)||[]).length,3,'each personal ticket says whose it is');
   assert.equal((left.match(/class="receipt"/g)||[]).length,5);
   for(const p of community)assert.ok(left.includes(p.displayTitle));
   assert.match(left,/\+2\.99u/);assert.match(left,/\+1\.37u/);assert.match(left,/−0\.10u/);
@@ -1041,34 +1069,52 @@ test('pass-tier adjusted value never becomes What I like most', async () => {
 });
 
 
-test('Today\'s games show live scores and our projected score, with the free scoreboard refresh stamp', async () => {
+test('Today\'s games show live scores, then finals, with the free scoreboard refresh stamp and no projected score', async () => {
   const page = await loadApp('#record').api.views.today({ view: 'today' });
   const sec = page.slice(page.indexOf('kt-games"'), page.indexOf('class="kt-sec kt-left"'));
   assert.match(sec, /<h2 class="kt-head" id="games-h">Today’s games<\/h2>/);
   assert.match(sec, /class="today-game-row[^"]*" href="#game\/CFB-2"/, 'every covered game is visible');
   assert.match(sec, /class="today-game-row[^"]*" href="#game\/NFL-1"/);
-  assert.match(sec, /live-stamp/);
+  assert.doesNotMatch(sec, /live-stamp/, 'nothing is live yet, so there is no score to date');
   const live = { ...GAMES[0], state: 'in', status: '2nd 4:12', v2: { away: 23.1, home: 20.4, total: 43.5 }, away: { ...GAMES[0].away, score: 7 }, home: { ...GAMES[0].home, score: 3 } };
-  const page2 = await loadApp('#record', {}, { today: { ...TODAY, games: [GAMES[1], live] } }).api.views.today({ view: 'today' });
+  const over = { ...live, id: 'NFL-3', state: 'post', completed: true, status: 'Final' };
+  const page2 = await loadApp('#record', {}, { today: { ...TODAY, games: [over, GAMES[1], live] } }).api.views.today({ view: 'today' });
   const list = page2.slice(page2.indexOf('kt-games"'));
-  assert.match(list, /2nd 4:12 · NFL<\/small><b class="num">7–3<\/b><span>Kook’n had 23–20<\/span>/, 'a live game keeps the live score and projected score');
+  assert.match(list, /class="small muted live-stamp" role="status"/);
+  assert.match(list, /class="today-game-row is-live" href="#game\/NFL-1"[\s\S]*?2nd 4:12<\/small><b class="num">7–3<\/b>/, 'a live game keeps its clock and score');
+  assert.match(list, /<small>Final<\/small><b class="num">7–3<\/b>/);
+  assert.ok(list.indexOf('#game/NFL-1') < list.indexOf('#game/NFL-3'), 'live first, finals last');
+  assert.doesNotMatch(list, /23–20|23\.1|43\.5|Kook’n had/, 'the score is the score');
   const nflOnly = await loadApp('#record', {}, { today: { ...TODAY, games: [live] } }).api.views.today({ view: 'today' });
   assert.equal((nflOnly.match(/kt-games"/g) || []).length, 1, 'one games section');
   assert.doesNotMatch(nflOnly, /kt-nfl-now/, 'no separate spotlight repeats a game');
 });
 
+test('a ticket that mixes NBA and football names both sports and gives each leg its own team art', async () => {
+  const mixed = { ...total, id: 'NBA-2026-mixed', league: 'NBA', gameId: undefined, teams: undefined, matchup: '', posted: true, kind: 'parlays', parlayType: 'longshot', parlayStyle: 'stored-fun', odds: 304, riskUnits: 0.25, displayTitle: 'Parlay',
+    legs: [{ gameId: 'NBA-1', athleteId: '5142718', team: '27', title: 'AJ Dybantsa over 14.5 points' }, { gameId: 'NFL-2', team: '14', title: 'LAR +5.5' }] };
+  const ticket = cardFor(await loadApp('#record', {}, { today: { ...TODAY, picks: [...TODAY.picks, mixed] } }).api.views.today({ view: 'today' }), mixed.id);
+  assert.match(ticket, /<h2>2-leg ticket<\/h2><small>NBA \+ NFL<\/small>/);
+  assert.match(ticket, /headshots\/nba\/players\/full\/5142718\.png[\s\S]*teamlogos\/nfl\/500\/14\.png/, 'the Rams keep the NFL logo on an NBA ticket');
+  assert.doesNotMatch(ticket, /teamlogos\/nba\/500\/14/);
+});
+
 test('posted fun parlays lead with the active card and withdrawals stay in their own section', async () => {
-  const fun = { ...total, id: 'CFB-2026-W6-fun-longshot', posted: true, kind: 'parlays', parlayType: 'longshot', legs: ['Leg A over 40.5', 'Leg B over 3.5'], odds: 450, displayTitle: 'Longshot' };
+  const fun = { ...total, id: 'CFB-2026-W6-fun-longshot', posted: true, kind: 'parlays', parlayType: 'longshot', legs: ['Leg A over 40.5', 'Leg B over 3.5'], odds: 450, riskUnits: 0.25, displayTitle: 'Longshot' };
   const gone = { ...total, id: 'CFB-2026-W6-pulled', posted: true, displayTitle: 'Pulled Team at Other under 50.5', status: 'withdrawn', entryNote: 'Pulled over news before its post went out.' };
   const todayOff = { ...total, id: 'CFB-today-off-fd', displayTitle: 'Moved Line Today under 56.5', status: 'expired',
     entryNote: 'Closed to new entries at 11:45 AM ET: total moved 3 against, from 56.5 to 53.5.' };
   const page = await loadApp('#record', {}, { today: { ...TODAY, picks: [...TODAY.picks, fun, gone, todayOff] } }).api.views.today({ view: 'today' });
-  assert.match(page, /<h2 id="order-parlays">Parlays<\/h2>/);
+  const ticket = cardFor(page, fun.id);
+  assert.match(ticket, /<b>Fun ticket<\/b>[\s\S]*<h2>2-leg ticket<\/h2>[\s\S]*<b class="num">\+450<\/b><small>DraftKings · 0\.25u<\/small>/, 'a fun ticket says what it is and keeps its own stake');
+  assert.match(ticket, /<ul class="pk-legs"><li><span>Leg A<\/span><b>OVER 40\.5<\/b><\/li><li><span>Leg B<\/span><b>OVER 3\.5<\/b><\/li><\/ul>/);
+  assert.deepEqual(cards(page).map(idOf), [prop.id, total.id, fun.id], 'straights first, then the parlay; nothing pulled or moved');
+  assert.match(page, /<p class="today-summary">Two straights and one parlay\.<\/p>/);
   assert.match(page, /<h2 class="kt-head" id="pulled-h">Pulled before kickoff · 1<\/h2>[\s\S]*Pulled Team at Other/);
   const at = s => page.indexOf(s);
-  assert.ok(at('id="order-parlays"') < at('kt-games"') && at('kt-games"') < at('kt-pulled"') && at('kt-pulled"') < at('kt-off-card"'));
+  assert.ok(at(`#pick/${fun.id}`) < at('kt-games"') && at('kt-games"') < at('kt-pulled"') && at('kt-pulled"') < at('kt-off-card"'));
   const plain = await loadApp('#record').api.views.today({ view: 'today' });
-  assert.ok(!plain.includes('id="order-parlays"') && !plain.includes('kt-pulled"'));
+  assert.ok(!plain.includes('pk-legs') && !plain.includes('kt-pulled"'));
 });
 
 test('an owner community ticket is unmistakably personal and separate from best bets', async () => {
@@ -1089,9 +1135,11 @@ test('Today results keep personal losses and cash-outs separate from Best Bet un
   const cashout = {...personal, id:'personal-cashout', result:'push', cashout:true, units:0, accountingUnknown:false};
   const page = await loadApp('#record', {}, {today:{...TODAY,picks:[official,personal,cashout]}}).api.views.today({view:'today'});
   assert.match(page, /Friday results/);
-  assert.match(page, /Best Bets: 0–1/);
-  assert.match(page, /My Card: 0–1<\/b> · 1 cashed out · net unavailable/);
-  assert.match(page, /Cashed out · not a sportsbook push/);
+  const left = resultsOf(page);
+  assert.match(left, /<small>Best Bets<\/small><b class="num">0–1<\/b><span class="red">−1\.00u<\/span>/);
+  assert.match(left, /<small>My Card<\/small><b class="num">0–1<\/b><span class="">some returns unconfirmed · 1 cashed out<\/span>/, 'an unknown return is never counted as a number');
+  assert.match(left, /<span class="sr">Cashed out: <\/span>[\s\S]*My card[^<]* · Cashed out · /, 'a cash-out is called a cash-out, never a push');
+  assert.doesNotMatch(left, /<span class="sr">Push/);
   assert.doesNotMatch(page, /Friday went 0-2-1|All posted plays · Best Bets/);
 });
 
@@ -1140,50 +1188,45 @@ test('withdrawn settled play shows its withdrawal on receipt, slip and detail wi
   assert.doesNotMatch(page, /Sam Houston|Wednesday results|results below|id="left-h"/);
  });
 
-test('the Today order groups posted tickets once before research', async () => {
-  const chef = { ...prop, dailyChefDay: '2026-10-10' };
-  const openClimb = { ...rung('open-climb', 3, 2, null, { stake: 94 }, prop.kickoff), posted: true };
+test('the card runs Chef\'s Pick, straights, Daily Double, parlays, then the Climb, each posted play once (owner, Nov 30)', async () => {
+  const chef = { ...prop, dailyChefDay: '2026-10-10', riskUnits: 2, featured: false, kickoff: '2026-10-10T23:30:00Z' };
+  const openClimb = { ...rung('open-climb', 3, 2, null, { stake: 94, payout: 157 }, prop.kickoff), posted: true };
   const double = { id: 'live-double', title: 'Daily Double', league: 'NBA', kind: 'parlays', parlayType: 'longshot',
     parlayStyle: 'daily-double', kickoff: prop.kickoff, book: 'DraftKings', odds: 106, riskUnits: 0.25,
     legs: ['Player A over 9.5 points', 'Player B over 11.5 points'], posted: true };
   const lotto = { ...double, id: 'live-lotto', parlayStyle: 'lotto', odds: 1140, title: 'Tonight’s lotto' };
   const unposted = { ...lotto, id: 'unposted-lotto', posted: false };
-  const { api } = loadApp('#today', {}, { today: { ...TODAY, picks: [chef, { ...total, posted: true }, ...rungs, openClimb, double, lotto, unposted] } });
+  const { api } = loadApp('#today', {}, { today: { ...TODAY, picks: [openClimb, lotto, double, { ...total, posted: true }, chef, ...rungs, unposted] } });
   const page = await api.views.today({ view: 'today' });
-  const order = page.slice(page.indexOf('class="kitchen-orders"'), page.indexOf('kt-games"'));
-  assert.match(order, /Chef’s Pick[\s\S]*Today’s best bet[\s\S]*Daily Double[\s\S]*Parlays[\s\S]*The Climb/, "Chef's Pick, straights, Daily Double, parlays, then the Climb (owner, Nov 30)");
-  assert.match(order, /id="today-climb"[\s\S]*href="#climb">See the Climb ›/);
-  assert.match(order, /Daily Double[\s\S]*2-leg parlay[\s\S]*>\+106</);
-  assert.match(order, /Step 3<\/strong>[\s\S]*>−150</);
-  assert.equal((order.match(/>\+106</g) || []).length, 1);
-  assert.match(order, /Player A over 9\.5 points/);
-  assert.equal((page.match(/href="#pick\/live-double"/g) || []).length, 1);
-  assert.equal((page.match(/href="#pick\/live-lotto"/g) || []).length, 1);
+  assert.deepEqual(cards(page).map(card => [idOf(card), card.match(/<p class="pk-top"><b>([^<]+)/)[1]]), [[chef.id, 'Chef&#39;s Pick · 2u'], [total.id, 'Best bet'],
+    [double.id, 'Daily Double'], [lotto.id, 'Lotto Parlay'], [openClimb.id, '80/20 Climb #2']], 'each card says what it is; the chef\'s leads whatever its start time');
+  assert.match(page, /<p class="today-summary">Two straights, a Daily Double, one parlay and a Climb step\.<\/p>/);
+  assert.match(cardFor(page, chef.id), /^<article class="pk is-chef is-open"/);
+  assert.match(cardFor(page, double.id), /<h2>2-leg ticket<\/h2>[\s\S]*<b class="num">\+106<\/b><small>DraftKings · 0\.25u<\/small>[\s\S]*<span>Player A<\/span><b>OVER 9\.5 POINTS<\/b>/);
+  assert.match(cardFor(page, openClimb.id), /<h2>Step 3<\/h2>[\s\S]*<b class="num">−150<\/b><small>FanDuel · \$94<\/small>[\s\S]*\$94 → \$157 if it cashes\./, 'the Climb shows its real dollars, never units');
+  assert.ok(page.indexOf(`#pick/${openClimb.id}`) < page.indexOf('kt-games"'));
   assert.doesNotMatch(page, /unposted-lotto/);
 });
 
-test('All-sports Today puts every published straight before research', async () => {
+test('All-sports Today puts every published straight on the same card, and keeps a settled one with its result', async () => {
  const college={id:'cbb-today',league:'CBB',posted:true,displayTitle:'QUC +8.5',kickoff:prop.kickoff,marketType:'spread',direction:'away',line:8.5,odds:-112,book:'DraftKings',riskUnits:1};
- const nba={id:'nba-today',league:'NBA',kickoff:prop.kickoff,displayTitle:'Example Guard over 5.5 assists',odds:-120,book:'FanDuel',riskUnits:1,posted:true,result:'win'};
+ const nba={id:'nba-today',league:'NBA',kickoff:'2026-10-10T13:00:00Z',displayTitle:'Example Guard over 5.5 assists',player:'Example Guard',athleteId:'77',market:'ast',marketType:'prop',direction:'over',line:5.5,
+  odds:-120,book:'FanDuel',riskUnits:1,posted:true,result:'win',units:0.83,resultDetail:'8 assists · cleared by 2.5'};
  const withLink={...prop,betslip:{status:'ready',book:'FanDuel',legsMatched:1,legsRequested:1,url:'https://sportsbook.fanduel.com/navigation/fixture'}};
  const app=loadApp('#record',{}, {today:{...TODAY,historyFile:'record.json',picks:[withLink]},extra:{
-  'data/app/nba.json':{games:[],trial:{plays:[{...nba,player:'Example Guard',marketType:'player',direction:'over',line:5.5,stat:'ast'}]}},
+  'data/app/nba.json':{games:[],trial:{plays:[nba]}},
   'data/app/record.json':{picks:[withLink],nbaPicks:[nba],cbbPicks:[college,{...college,id:'cbb-tomorrow',kickoff:laterOpen.kickoff}]}}});
- app.sandbox.KRGames=()=>({nbaSummary:(_, {showPicks})=>`<section id="nba-research">${showPicks?'Duplicate NBA ticket':'NBA matchups'}</section>`});
+ app.sandbox.KRGames=()=>({nbaGameRows:()=>[]});
  await app.api.views.today({view:'today'});await settle();
  const page=await app.api.views.today({view:'today'});
- assert.doesNotMatch(page,/aria-label="Betting data and research"/);
- assert.match(page,/<h1>Today’s card<\/h1><\/section>/);
- assert.doesNotMatch(page,/Duplicate NBA ticket|id="cbb-picks"/);
- assert.match(page,/3 posted straights today/);
- const summary=page.slice(page.indexOf('id="today-posted-straights"'),page.indexOf('kt-games"'));
- assert.match(summary,/Fixture Receiver over 49\.5/);
- assert.match(summary,/#pick\/cbb-today[\s\S]*QUC \+8\.5[\s\S]*−112[\s\S]*DraftKings · 1u/);
- assert.match(summary,/#pick\/nba-today[\s\S]*Example Guard over 5\.5 assists[\s\S]*Hit[\s\S]*−120/);
- assert.match(summary,/Open exact line in FanDuel/);
- assert.equal((page.match(/Example Guard over 5\.5 assists/g)||[]).length,1);
- assert.doesNotMatch(summary,/cbb-tomorrow|Later Open/);
- assert.ok(page.indexOf('id="today-posted-straights"')<page.indexOf('kt-games"'));
+ assert.deepEqual(cards(page).map(idOf),[withLink.id,college.id,nba.id],'football, college hoops and the NBA, each once');
+ assert.match(page,/<p class="today-summary">Two straights\.<\/p>/,'the count is what can still be played');
+ assert.match(cardFor(page,withLink.id),/href="https:\/\/sportsbook\.fanduel\.com\/navigation\/fixture"[^>]*><strong>Open exact line in FanDuel/);
+ assert.match(cardFor(page,college.id),/<strong class="num">QUC \+8\.5<\/strong>[\s\S]*<b class="num">−112<\/b><small>DraftKings · 1u<\/small>/);
+ const settled=page.slice(page.indexOf('id="done-h"'),page.indexOf('kt-games"'));
+ assert.match(settled,/Already settled today<\/h2>[\s\S]*<h2>Example Guard<\/h2><strong class="num">OVER 5\.5 <em>assists<\/em><\/strong>[\s\S]*<b class="num">−120<\/b>[\s\S]*8 assists · cleared by 2\.5\.[\s\S]*HIT<\/span>/);
+ assert.ok(page.indexOf('id="today-card"')<page.indexOf('id="done-h"'));
+ assert.doesNotMatch(page,/cbb-tomorrow|Later Open/);
 });
 
 test('a morning research hold stays off Today; only posted plays reach the card', async () => {
@@ -1231,4 +1274,135 @@ test('play footer retains unknown historical stakes without changing accounting'
   const pick={...prop,historicalImport:true,riskUnits:.5};
   const {api}=loadApp('#record',{}, {today:{...TODAY,picks:[pick]}});
   assert.match(await api.views.pick({id:pick.id}),/Graded at the posted 0.5u stake/);
+});
+
+/* ---------- Dec 3: the card shows the bet, the price, the reason and what he has done; never our formula ---------- */
+const reviewed = { ...prop, id: 'NFL-2026-W5-reviewed-rec-dk', reviewed: true, projection: 36.4, book: 'DraftKings', odds: 129, riskUnits: 1, cutoffOdds: 110,
+  lane: 'best_bet', selectionPolicy: '2026-10-19-1u-2u', featured: false, modelLean: false,
+  probabilityAtPublication: { chance: 0.489, breakEven: 0.437, edgePoints: 5.2, calibrated: true },
+  ticketWhy: 'The Hosts <keep> losing tight ends: 5 of the last 6 caught at least 5 on them.', ticketBut: 'HOM plays slow & long.',
+  why: 'He has 7 targets in each of his last 2.', risk: 'A blowout ends his night early.',
+  case: ['Lead tight ends caught 7, 6 and 5 in their last 3 games.', 'He caught 5 or more in 3 of the 5 games with 7 targets.'] };
+const reviewedHero = { ...HERO, bets: [{ ...reviewed, teams: HERO.bets[0].teams }] };
+
+test('a play chosen on its reasons never sits beside our projection, chance or edge: Today, the first paint and its own page', async () => {
+  const { api } = loadApp('#record', {}, { hero: reviewedHero, today: { ...TODAY, picks: [reviewed, ...rungs] } });
+  const today = cardFor(await api.views.today({ view: 'today' }), reviewed.id), first = cardFor(api.firstPaint(reviewedHero), reviewed.id);
+  const page = await api.views.pick({ id: reviewed.id });
+  for (const [where, html] of [['Today', today], ['first paint', first], ['play page', page]]) {
+    assert.doesNotMatch(html, /36\.4|13\.1|48\.9%|43\.7%|5\.2 pts|\+5\.2|\+104/, `${where}: no number of ours`);
+    assert.doesNotMatch(html, /it at<b|Our model|My price|Projection at posting|Price matching our chance|estimated chance|to break even/, `${where}: none of its labels`);
+    assert.match(html, /The Hosts &lt;keep&gt; losing tight ends: 5 of the last 6 caught at least 5 on them\./, `${where}: the written reason, escaped`);
+    assert.match(html, /\+129/, `${where}: the posted price`);
+    assert.match(html, /Over 49\.5 in 3 of 5 this season/, `${where}: what he has done`);
+  }
+  assert.match(today, /<b>Best Bet · 1u<\/b>/);
+  assert.match(today, /<summary>2 more reasons<\/summary><ul><li>Lead tight ends caught 7, 6 and 5 in their last 3 games\.<\/li><li>He caught 5 or more/);
+  assert.match(page, /<span class="kt-tag">BUT<\/span><span>HOM plays slow &amp; long\.<\/span>/, 'the play page keeps the case against');
+  assert.match(page, /What could beat it<\/h3><p>A blowout ends his night early\.<\/p>/);
+  assert.match(page, /Graded at the posted 1u stake/);
+  const formula = await loadApp('#record', {}, { today: { ...TODAY, picks: [{ ...reviewed, reviewed: undefined }, ...rungs] } }).api.views.pick({ id: reviewed.id });
+  assert.match(formula, /I have it at<b class="num">36\.4<\/b>/, 'an older formula play keeps the number it was posted with');
+});
+
+test('a reviewed side or total shows its reason and none of our numbers; the game card on a play page is the book\'s line only', async () => {
+  const pick = { ...total, id: 'CFB-reviewed-total', reviewed: true, projection: 61.2, posted: true, reason: 'Both defenses lost their top corner.' };
+  const games = [GAMES[0], { ...GAMES[1], v2: { away: 33.7, home: 27.5, total: 61.2, margin: -6.2, winProb: 0.31 }, market: { spread: -3.5, total: 51.5, overOdds: -105, underOdds: -115 } }];
+  const { api } = loadApp('#record', {}, { today: { ...TODAY, games, picks: [pick] } });
+  const page = await api.views.pick({ id: pick.id });
+  assert.match(page, /Both defenses lost their top corner\./);
+  assert.doesNotMatch(page, /61\.2|33\.7|27\.5|it at<b|Our model/);
+  const older = await loadApp('#record', {}, { today: { ...TODAY, games, picks: [{ ...pick, reviewed: undefined }] } }).api.views.pick({ id: pick.id });
+  const game = older.slice(older.indexOf('<h2>The game</h2>'), older.indexOf('Where it stands'));
+  assert.match(game, /<h2>The game<\/h2>[\s\S]*>\+3\.5<[\s\S]*>O 51\.5<[\s\S]*>−3\.5<[\s\S]*>U 51\.5</);
+  assert.doesNotMatch(game, /33\.7|27\.5|61\.2|31%|69%/, 'our score and chance left the game card');
+});
+
+test('the DraftKings button needs our own https DraftKings link; every other play offers Copy posted bet', async () => {
+  const url = 'https://sportsbook.draftkings.com/event/34118094?outcomes=0QA1%231_13L8&x=1';
+  const fanduel = { ...prop, id: 'NFL-fd-play', book: 'FanDuel' };
+  const render = async (pick, slips) => { const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick, ...rungs], ...(slips ? { slips } : {}) } });
+    const today = await api.views.today({ view: 'today' }); return { card: cards(today)[0] || '', today, page: await api.views.pick({ id: pick.id }) }; };
+  const linked = await render(reviewed, { [reviewed.id]: url });
+  for (const html of [linked.card, linked.page]) {
+    assert.ok(html.includes(`<a class="betslip-action compact" href="${url.replace('&', '&amp;')}" target="_blank" rel="noopener noreferrer"><strong>Open in DraftKings</strong>`));
+    assert.doesNotMatch(html, /data-copy-bet/, 'one action, not two');
+  }
+  const same = await render(fanduel, { [fanduel.id]: url });
+  assert.match(same.card, /<strong>Same line at DraftKings<\/strong>/, 'a FanDuel play never pretends its price is DraftKings\'s');
+  assert.match(same.card, /<b class="num">−110<\/b><small>FanDuel · 1u<\/small>/);
+  for (const slips of [undefined, {}, { 'another-play': url }, { [reviewed.id]: url.replace('https', 'http') }, { [reviewed.id]: 'https://sportsbook.draftkings.com.example.com/event/1' },
+    { [reviewed.id]: 'javascript:alert(1)' }, { [reviewed.id]: null }]) {
+    const { card, page } = await render(reviewed, slips);
+    for (const html of [card, page]) {
+      assert.doesNotMatch(html, /betslip-action|sportsbook\.draftkings|javascript:/, JSON.stringify(slips));
+      assert.match(html, /<button type="button" class="btn small" data-copy-bet="Fixture Receiver OVER 49\.5 receiving yards · \+129 at DraftKings"[^>]*>Copy posted bet<\/button>/);
+    }
+  }
+  for (const [word, extra] of [['started', { kickoff: '2026-10-10T13:30:00Z' }], ['settled', { result: 'win', units: 1.29 }], ['line moved', { entryNote: 'Off the card: line moved.' }],
+    ['pulled', { entryNote: 'Pulled over news before its post went out.' }], ['withdrawn', { status: 'withdrawn' }], ['removed', { entryNote: 'Off the card: we withdrew this recommendation after review.' }]]) {
+    const { today, page } = await render({ ...reviewed, ...extra }, { [reviewed.id]: url });
+    assert.doesNotMatch(today + page, /sportsbook\.draftkings/, `${word}: no link to a bet nobody should place`);
+  }
+});
+
+test('the recent-games strip prints each stored value, the line and the count in words, never colour alone', async () => {
+  const under = { ...prop, id: 'NBA-giddey', league: 'NBA', gameId: 'NBA-9', market: 'pts', marketType: 'prop', direction: 'under', line: 13.5, odds: -112, reviewed: true, hitStrip: undefined,
+    displayTitle: 'Example Guard UNDER 13.5 points', player: 'Example Guard', matchup: 'Cavaliers at Bulls' };
+  const render = async (pick, strips) => cardFor(await loadApp('#record', {}, { today: { ...TODAY, picks: [pick], strips } }).api.views.today({ view: 'today' }), pick.id);
+  const card = await render(under, { [under.id]: { v: [2, 23, 4, 12, 6], season: [15, 19] } });
+  assert.deepEqual([...card.matchAll(/<b class="v (\w+)">([^<]+)<\/b>/g)].map(m => [m[2], m[1]]), [['2', 'hit'], ['23', 'miss'], ['4', 'hit'], ['12', 'hit'], ['6', 'hit']], 'oldest first; an under hits below the line');
+  assert.match(card, /<figure class="kt-strip" role="img" aria-label="This season: 2, 23, 4, 12, 6 against the 13\.5 line\. Under 13\.5 in 15 of 19 this season\.">/);
+  assert.match(card, /<div class="line"[^>]*><span>13\.5<\/span><\/div>/, 'the line is labelled');
+  assert.match(card, /<figcaption><b>Under 13\.5 in 15 of 19 this season<\/b><\/figcaption>/, 'the misses stay in the count');
+  assert.match(css, /\.kt-bars \.bar\.miss[^{]*\{ background: repeating-linear-gradient/, 'a miss is hatched as well as red');
+  assert.doesNotMatch(await render(under, {}), /kt-strip/, 'no stored games, no strip');
+  assert.doesNotMatch(await render(under, { [under.id]: { v: [], season: [0, 0] } }), /kt-strip/);
+  const football = await render(prop, { [prop.id]: { v: [1], season: [0, 1] } });
+  assert.match(football, /78[\s\S]*94[\s\S]*Over 49\.5 in 3 of 5 this season<\/b>5 of his last 10<\/figcaption>/, 'football keeps the strip saved with the play');
+});
+
+test('the record strip counts straights only and reads last night, since Nov 29 and the season from the data', async () => {
+  const last = { ALL: { day: '2026-10-09', kickoff: '2026-10-09T23:00:00Z', wins: 4, losses: 3, pushes: 0, units: 0.86, straights: { wins: 2, losses: 3, pushes: 0, units: -0.17 } } };
+  const strip = page => (page.match(/<a class="rec-strip"[\s\S]*?<\/a>/) || [''])[0];
+  const render = async over => strip(await loadApp('#record', {}, { today: { ...TODAY, ...over } }).api.views.today({ view: 'today' }));
+  const season = { ALL: { wins: 109, losses: 113, pushes: 1, units: -6.13 } };
+  const shown = await render({ lastSlate: last, season });
+  assert.match(shown, /^<a class="rec-strip" href="#record" aria-label="Our straights: see every result">/);
+  assert.deepEqual([...shown.matchAll(/<span><small>([^<]+)<\/small><b class="num">([^<]+)<\/b><i class="(\w*)">([^<]*)<\/i><\/span>/g)].map(m => m.slice(1)),
+    [['Last night', '2–3', 'red', '−0.17u'], ['Since Nov 29', '17–6', 'green', '+11.19u'], ['Season', '109–113–1', 'red', '−6.13u']], 'the 4–3 with tickets in it is not our straight record');
+  assert.match(await render({ lastSlate: { ALL: { ...last.ALL, day: '2026-10-07' } }, season }), /<small>Oct 7<\/small><b class="num">2–3/, 'an older day is named, not called last night');
+  const early = await render({ since: { ALL: { wins: 0, losses: 0, pushes: 0, units: null } }, lastSlate: { ALL: { ...last.ALL, straights: undefined } }, season });
+  assert.doesNotMatch(early, /Last night|Since Nov 29|4–3/, 'nothing graded, no tile; never the mixed count');
+  assert.match(early, /Season/);
+  assert.equal(await render({ since: {}, lastSlate: {}, season: {} }), '');
+});
+
+test('NBA and college hoops Today use the same cards and games list as football', async () => {
+  const games = fs.readFileSync('site/app-games.js', 'utf8'), at = '2026-10-10T13:40:00Z';
+  for (const league of ['NBA', 'CBB']) {
+    const team = (id, abbreviation, shortName) => ({ id, abbreviation, shortName });
+    const game = { id: `${league}-9`, providerId: '9', kickoff: '2026-10-10T23:00:00Z', status: 'scheduled', teams: { away: team('1', 'AAA', 'Aces'), home: team('2', 'BBB', 'Bears') },
+      projection: { away: 71.3, home: 88.8, total: 160.1 }, spreadQuote: { book: 'DraftKings', homeLine: -4.5, home: -110, away: -110, retrievedAt: at },
+      totalQuote: { book: 'DraftKings', line: 151.5, over: -110, under: -110, retrievedAt: at } };
+    const other = { ...game, id: `${league}-10`, kickoff: '2026-10-11T23:00:00Z', teams: { away: team('3', 'CCC', 'Comets'), home: team('4', 'DDD', 'Ducks') } };
+    const pick = { ...reviewed, id: `${league}-play`, league, gameId: game.id, market: 'pts', marketType: 'prop', direction: 'under', line: 13.5, odds: -112, kickoff: game.kickoff, expiresAt: null,
+      cutoffOdds: null, player: 'Example Guard', displayTitle: 'Example Guard UNDER 13.5 points', matchup: 'Aces at Bears', hitStrip: undefined, projection: 18.4 };
+    const { api, view, sandbox } = loadApp(`#today?sport=${league}`, {}, { today: { ...TODAY, picks: [prop, total, pick, ...rungs], strips: { [pick.id]: { v: [2, 23, 4], season: [2, 3] } } },
+      extra: { [`data/app/${league.toLowerCase()}.json`]: { games: [other, game] } } });
+    vm.runInNewContext(games, sandbox, { filename: 'site/app-games.js' });
+    api.render();
+    await settle();
+    const page = view.innerHTML;
+    assert.match(page, /<h1>Today’s card<\/h1><p class="today-summary">One straight\.<\/p>/, league);
+    assert.ok(page.includes(`only · <a href="#today?sport=ALL">See all sports ›</a>`), league);
+    assert.deepEqual(cards(page).map(idOf), [pick.id], 'football plays stay on their own page');
+    assert.match(cards(page)[0], /<b>Best Bet · 1u<\/b>[\s\S]*<h2>Example Guard<\/h2><strong class="num">UNDER 13\.5 <em>points<\/em><\/strong><small>Aces at Bears<\/small>[\s\S]*class="pk-why"[\s\S]*Under 13\.5 in 2 of 3 this season[\s\S]*Full breakdown/);
+    const list = page.slice(page.indexOf('kt-games"'));
+    assert.match(list, /id="games-h">Today’s games<\/h2>[\s\S]*<span>1 game<\/span>/);
+    assert.match(list, new RegExp(`class="today-game-row" href="#game/${league}-9"[\\s\\S]*Aces[\\s\\S]*Bears[\\s\\S]*<b class="num">BBB −4\\.5</b><span class="num">O/U 151\\.5</span>`));
+    assert.doesNotMatch(page, /Comets|href="#game\/(?:NFL|CFB)-/, 'only this sport, only today');
+    assert.doesNotMatch(page, /71\.3|88\.8|160\.1|18\.4|paper trial|not official picks/, 'no projection and no old trial page');
+    assert.doesNotMatch(page, /35–35/, 'the all-sports record is not passed off as this sport\'s');
+  }
 });
