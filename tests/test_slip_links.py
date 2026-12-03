@@ -129,6 +129,16 @@ class SlipLinks(unittest.TestCase):
         one_leg = feed([SPENCER_MAIN, dict(COLLINS, odds_american=-200)], [])
         self.assertEqual(slip_links.twin(ticket, fetch=one_leg, **kwargs), (None, None))
 
+    def test_one_failed_read_gets_a_second_try(self):
+        good, tries = feed([ROW]), []
+
+        def flaky(*args, **params):
+            tries.append(1)
+            if len(tries) == 1:
+                raise OSError('timed out')
+            return good(*args, **params)
+        self.assertEqual(link(flaky), URL)
+
     def test_a_broken_feed_never_stops_the_play(self):
         def broken(*_, **__):
             raise OSError('down')

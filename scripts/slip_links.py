@@ -36,6 +36,7 @@ GAME_TYPES = {'moneyline': 'moneyline', 'spread': 'point_spread'}      # a team 
 MAIN_PAGES, ALT_PAGES = 8, 6    # at most this many reads for a whole play
 BUDGET = 60                     # seconds for a single; a slow feed never holds it longer than this
 TICKET_BUDGET = 100             # and for a ticket, which may need two kinds of line
+RETRY_AFTER = 12                # seconds before the one second try after a failed read
 WORDS = '👉 [Open it in {book}](<{url}>) and check the price before you place it.'
 TWIN, TWIN_FROM = 'DraftKings', {'FanDuel'}
 TWIN_WORSE = .92                # a link that pays less than this share of the posted price is no help to the reader
@@ -141,7 +142,11 @@ def link(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
         secret, legs = secret or key(), wanted(play)
         if not secret or not legs:
             return None
-        return find(legs, fetch or sharp_odds.fetch, sleep, clock, secret)
+        try:
+            return find(legs, fetch or sharp_odds.fetch, sleep, clock, secret)
+        except Exception:                   # one failed read; the feed is usually back within seconds
+            sleep(RETRY_AFTER)
+            return find(legs, fetch or sharp_odds.fetch, sleep, clock, secret)
     except Exception:                       # a link is a courtesy; the play goes out either way
         return None
 
