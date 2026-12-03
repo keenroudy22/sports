@@ -5,7 +5,7 @@ The owner's standard, every day with games:
   - one Daily Double near even money
   - one daily parlay of favorites (each leg -115 or shorter), +300 to +500
   - a Climb step only when a great one shows up (owner, Nov 30: not a priority)
-  - Saturday and Sunday: one full-slate NFL or CFB lotto, eight or more legs
+  - Saturday and Sunday: one full-slate lotto, five or more legs at +1000 or longer; other days only when one shows up
 The daily operator runs this at the start of every run and works the "still needed" list. It reads
 the public record, the NBA and CBB ledgers and the private release queue; it never writes or posts.
 
@@ -181,7 +181,7 @@ def checklist(now=None):
         if climb['needed']:
             needed.append(f"a Climb step: {climb['state']} (stored_ticket.py --climb)")
         if weekend and football and not card['lotto']:
-            needed.append('the weekend full-slate lotto: 8+ NFL or CFB legs (stored_ticket.py --style lotto)')
+            needed.append('the full-slate lotto: 5+ legs from different games, +1000 or longer (stored_ticket.py --style lotto)')
     return {'day': today.isoformat(), 'at': gates.stamp(now),
             'slate': {league: len(starts) for league, starts in sorted(on.items())},
             'firstStart': gates.stamp(first_start) if first_start else None,
@@ -200,7 +200,7 @@ def text(report):
                      + f" · first start {start:%-I:%M %p} ET (post each window 60 minutes before its first start)")
     card = report['card']
     for kind, word in (('straight', 'Straights'), ('daily-double', 'Daily Double'), ('parlay', 'Parlay'),
-                       ('lotto', 'Weekend lotto'), ('ladder', 'Climb ticket today')):
+                       ('lotto', 'Lotto'), ('ladder', 'Climb ticket today')):
         items = card[kind]
         shown = '; '.join(f"{item['title']} {item['odds']:+d}" if isinstance(item.get('odds'), int) else item['title']
                           for item in items) or 'none'

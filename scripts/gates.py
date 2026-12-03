@@ -1552,7 +1552,7 @@ def longshot_one_per_day(candidate, ctx):
     import stored_ticket
     today = [k for k in today if not stored_ticket.overlap_refusal(dict(publications[k], id=k), ctx)]
     word = {'easyProps': 'easy parlay', 'short': 'short parlay', 'lotto': 'lotto', 'daily-double': 'Daily Double',
-            'stored-fun': 'fun ticket', 'stored-lotto': 'weekend lotto',
+            'stored-fun': 'fun ticket', 'stored-lotto': 'lotto',
             'first-quarter': 'first-quarter parlay'}.get(style, 'longshot')
     window = sunday_nfl_short_window(candidate)
     if window:
@@ -1577,13 +1577,13 @@ def longshot_shape(candidate, ctx):
     import stored_ticket
     stored = stored_ticket.BY_PARLAY_STYLE.get(style) if candidate.get('selectionMethod') == stored_ticket.METHOD else None
     if stored:
-        # Owner standard, Nov 30: a stored-price fun parlay, Daily Double or weekend lotto.
+        # Owner standard, Nov 30: a stored-price fun parlay, Daily Double or lotto.
         shape = stored_ticket.STYLES[stored]
         (low_legs, high_legs), (low, high) = shape['legs'], shape['price']
         ok = (low_legs <= len(legs) <= high_legs and type(odds) in (int, float)
               and low <= odds <= high and int(odds) == odds)
         reason = (f"{shape['word']} needs {low_legs}-{high_legs} legs priced {low:+d} to {high:+d}"
-                  if stored != 'lotto' else f'weekend lotto needs {low_legs}+ legs priced {low:+d} or longer')
+                  if stored != 'lotto' else f'lotto needs {low_legs}+ legs priced {low:+d} or longer')
     elif style == 'daily-double':
         reviewed = candidate.get('selectionMethod') in ('sourced-prop-ticket-v1', 'sourced-fun-ticket-review-v1')
         ticket_day = eastern_date(when(candidate['publishedAt']) if candidate.get('publishedAt') else ctx.now)

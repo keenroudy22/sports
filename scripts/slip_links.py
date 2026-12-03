@@ -56,7 +56,7 @@ def wanted(play):
         return None                         # same-game legs are priced as one bet at the book, not as separate picks
     out = []
     for leg in legs:
-        league, book = leg.get('league') or play.get('league'), leg.get('book') or play.get('book')
+        league, book = pricing.leg_league(leg, play), leg.get('book') or play.get('book')
         game_line = GAME_TYPES.get(leg.get('marketType')) if not leg.get('athleteId') else None
         if game_line:
             name = team(leg)
@@ -82,7 +82,7 @@ def wanted(play):
                         'start': boxscores.instant(leg.get('kickoff') or play.get('kickoff'))})
         except (KeyError, TypeError, ValueError, AttributeError):
             return None
-    return out if len({(leg['league'], leg['book']) for leg in out}) == 1 else None
+    return out if len({leg['book'] for leg in out}) == 1 else None
 
 
 def team(leg):
@@ -180,31 +180,32 @@ def find(legs, fetch, sleep, clock, secret, prices=None):
         missing = [i for i in range(len(legs)) if not found[i]]
         if main == 'false' and not all(events[i] for i in missing):
             return None
-        cursor = None
-        for _ in range(limit if missing else 0):
-            if clock() >= end:
-                return None
-            if reads:
-                sleep(sharp_odds.GAP)
-            reads += 1
-            extra = {} if main == 'true' else {'event_id': ','.join(sorted(set().union(*(events[i] for i in missing))))}
-            payload = fetch('/odds', secret, league=LEAGUES[legs[0]['league']], sportsbook=BOOKS[legs[0]['book']],
-                            market=','.join(sorted({legs[i]['market'] for i in missing})), is_live='false',
-                            is_main_line=main, limit=200, cursor=cursor, **extra)
-            for row in payload.get('data') or []:
-                for i in missing:
-                    if same_player(row, legs[i]):
-                        events[i].add(str(row.get('event_id')))
-                        if exact(row, legs[i]):
-                            found[i].add(ids(row))
-                            seen[i] = american(row)
-            pages = payload.get('pagination') or {}
-            following = pages.get('next_cursor')
-            # A main-line read also says which feed game an alternate leg's player is in; that is all it needs here.
-            done = all(found[i] or (main == 'true' and legs[i]['alternate'] and events[i]) for i in missing)
-            if done or not pages.get('has_more') or not following or following == cursor:
-                break
-            cursor = following
+        for league in dict.fromkeys(legs[i]['league'] for i in missing):      # the feed is read one league at a time
+            group, cursor = [i for i in missing if legs[i]['league'] == league], None
+            for _ in range(limit):
+                if clock() >= end:
+                    return None
+                if reads:
+                    sleep(sharp_odds.GAP)
+                reads += 1
+                extra = {} if main == 'true' else {'event_id': ','.join(sorted(set().union(*(events[i] for i in group))))}
+                payload = fetch('/odds', secret, league=LEAGUES[league], sportsbook=BOOKS[legs[0]['book']],
+                                market=','.join(sorted({legs[i]['market'] for i in group})), is_live='false',
+                                is_main_line=main, limit=200, cursor=cursor, **extra)
+                for row in payload.get('data') or []:
+                    for i in group:
+                        if same_player(row, legs[i]):
+                            events[i].add(str(row.get('event_id')))
+                            if exact(row, legs[i]):
+                                found[i].add(ids(row))
+                                seen[i] = american(row)
+                pages = payload.get('pagination') or {}
+                following = pages.get('next_cursor')
+                # A main-line read also says which feed game an alternate leg's player is in; that is all it needs here.
+                done = all(found[i] or (main == 'true' and legs[i]['alternate'] and events[i]) for i in group)
+                if done or not pages.get('has_more') or not following or following == cursor:
+                    break
+                cursor = following
     if any(len(hit) != 1 or None in hit for hit in found):
         return None
     if prices is not None:

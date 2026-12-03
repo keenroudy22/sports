@@ -1101,7 +1101,9 @@
     const title = vm.kind === 'climb' ? `Step ${info.step}` : vm.kind === 'fun' ? `${vm.legs.length}-leg ${vm.lotto ? 'lotto' : 'parlay'}` : vm.title;
     const stake = vm.kind === 'climb' ? (isNum(info.stake) ? money(info.stake) : '') : `${C.stakeOf(pick)}u`;
     const status = pick.result ? RESULT_WORD[pick.result] || 'Final' : vm.mode === 'expired' ? 'Check price' : vm.state.word;
-    const meta = [pick.league, ticketWhen(pick.kickoff), status].filter(Boolean).join(' · ');
+    /* An NBA ticket may hold football legs; name every sport on it. */
+    const sports = pick.league === 'NBA' ? [...new Set(['NBA', ...(pick.legs || []).map(leg => String(leg.gameId || '').split('-')[0])])].filter(Boolean).join(' + ') : pick.league;
+    const meta = [sports, ticketWhen(pick.kickoff), status].filter(Boolean).join(' · ');
     const book = postedBook(pick.betslip?.book || pick.book);
     const action = vm.kind === 'best' ? P.betslipAction(pick.betslip && book ? { ...pick, betslip: { ...pick.betslip, book } } : pick, now, true) : '';
     return `<article class="order-slip"><a class="order-slip-main" href="${esc(vm.href)}">

@@ -1,9 +1,10 @@
-"""Append-only record of delivered, reviewed NBA prop tickets."""
+"""Append-only record of delivered, reviewed NBA tickets. A stored-price one may mix in NFL and CFB legs (owner, Dec 3)."""
 import re
 from pathlib import Path
 
 import boxscores
 import gates
+import pricing
 import prop_ticket_release as release
 import prop_ticket_review as review
 
@@ -115,6 +116,11 @@ def team_leg(leg):
     return leg.get('marketType') in GAME_LINES and not leg.get('athleteId')
 
 
+def football_leg(leg, ticket):
+    """Is this an NFL or CFB leg, which grades from the football desk's finals and stats?"""
+    return pricing.leg_league(leg, ticket) in ('NFL', 'CFB')
+
+
 def public_leg(leg):
     fields = GAME_LEG_FIELDS if team_leg(leg) else release.PUBLIC_LEG_FIELDS
     return {key: leg[key] for key in (*fields, 'id', 'title')}
@@ -148,7 +154,8 @@ def original_row(pick):
     if (not legs or pick['gameIds'] != list(dict.fromkeys(leg['gameId'] for leg in legs))
             or gates.when(pick['firstKickoff']) != min(gates.when(leg['kickoff']) for leg in legs)
             or any((leg.get('alternate') is not True and not stored) or leg.get('period') != 'full_game'
-                   or not (leg.get('market') in review.STATS['NBA'] and leg.get('athleteId') or stored and team_leg(leg))
+                   or not (leg.get('market') in review.STATS['NFL' if stored and football_leg(leg, pick) else 'NBA']
+                           and leg.get('athleteId') or stored and team_leg(leg))
                    for leg in legs)):
         raise ValueError('NBA alternate ticket requires its original full-game fixtures and markets')
     row = {k: pick[k] for k in ORIGINAL_FIELDS}
@@ -199,11 +206,12 @@ def american(value):
     return int(round((value - 1) * 100)) if value >= 2 else -int(round(100 / (value - 1)))
 
 
-def stored_revision(ticket, finals, now, grade=None):
+def stored_revision(ticket, finals, now, grade=None, football=None):
     """Grade a stored-price ticket leg by leg from official finals; None while any result is open.
 
     Each leg uses the same NBA settlement as the straights at the ticket's book (DraftKings or,
-    from Dec 1, FanDuel). A lost leg
+    from Dec 1, FanDuel). A football leg uses football(leg, ticket), the football desk's own settlement
+    of a straight, which returns its settled row or None while that leg is open. A lost leg
     loses the ticket. A void or pushed leg drops out and the rest reprice from
     their original leg prices, as the book does.
     """
@@ -211,8 +219,17 @@ def stored_revision(ticket, finals, now, grade=None):
     if grade is None:
         import nba_prop_release
         grade = nba_prop_release.grade
-    results, actuals, sources = [], [], []
+    results, actuals, sources, notes, hurt = [], [], [], [], []
     for index, leg in enumerate(ticket['legs']):
+        if football_leg(leg, ticket):
+            row = (football(leg, ticket) if football else None) or {}
+            results.append(row.get('result'))
+            actuals.append(row.get('actualValue'))
+            if row:
+                sources += [row['resultSource'], *(row.get('settlementReviewSources') or [])]
+                notes += filter(None, [row.get('settlementReason')])
+                hurt += row.get('injuryPlayers') or []
+            continue
         final = finals.get(str(leg['gameId']).removeprefix('NBA-'))
         if team_leg(leg):
             result, margin = grade_team(leg, final)
@@ -252,12 +269,12 @@ def stored_revision(ticket, finals, now, grade=None):
     if not repriced and type(ticket.get('odds')) in (int, float):
         value = decimal(ticket['odds'])      # graded at the posted price
     units = {'win': round(.25 * (value - 1), 3), 'loss': -.25, 'push': 0.0}[result]
-    words = review.STATS['NBA']
+    words = {**review.STATS['NFL'], **review.STATS['NBA']}
     parts = []
     for leg, r, a in zip(ticket['legs'], results, actuals):
         if team_leg(leg):
             parts.append(f"{leg['title']}: not needed (another leg lost)" if r is None else
-                         f"{leg['title']}: {'won' if a > 0 else 'lost'} by {abs(a)}"
+                         f"{leg['title']}: {'won' if a > 0 else 'lost' if a else 'tied'}{f' by {abs(a)}' if a else ''}"
                          + (', removed from the ticket' if r == 'push' else f' ({r})'))
         elif r is None:
             parts.append(f"{leg['player']}: not needed (another leg lost)")
@@ -266,22 +283,24 @@ def stored_revision(ticket, finals, now, grade=None):
         else:
             parts.append(f"{leg['player']}: {a:g} {words[leg['market']]} ({r})")
     detail = '; '.join(parts)
+    rules = 'rules' if any(football_leg(leg, ticket) for leg in ticket['legs']) else 'NBA rules on file'
     return {'result': result, 'actual': detail, 'settledAt': gates.stamp(now),
             'resultSource': sources[0] if sources else None, 'units': units,
             'settledOdds': american(value) if repriced else None,
             'settlementLegResults': results, 'settlementLegActuals': actuals,
             'settlementBasis': 'official-stats-and-rules',
-            'settlementReason': f"Official final stats under the {ticket.get('book') or 'DraftKings'} NBA rules on file, leg by leg.",
-            'settlementReviewSources': sorted(set(sources))}
+            'settlementReason': ' '.join([f"Official final stats under the {ticket.get('book') or 'DraftKings'} {rules}, leg by leg.",
+                                          *notes]),
+            'settlementReviewSources': sorted(set(sources)), **({'injuryPlayers': hurt} if hurt else {})}
 
 
-def settle_stored(root, posts, finals, now, grade=None):
+def settle_stored(root, posts, finals, now, grade=None, football=None):
     """Append grades for delivered stored-price NBA tickets. Returns the count added."""
     added = 0
     for key, ticket in rows(root, now).items():
         if ticket.get('selectionMethod') != STORED or ticket.get('result') or not delivery(ticket, posts, now):
             continue
-        revision = stored_revision(ticket, finals, now, grade)
+        revision = stored_revision(ticket, finals, now, grade, football)
         if revision is None:
             continue
         boxscores.append(Path(root) / PATH, [dict(revision, type='settle', id=key)])

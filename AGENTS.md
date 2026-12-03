@@ -259,14 +259,16 @@ what today's card has and what is still needed; run it at the start of every ope
   queued football play instead.
 - Daily Double: two favorites (three at most) from different games, as close to even money as the slate allows,
   −140 to +140, 0.25u. `scripts/stored_ticket.py --style daily-double`.
-- Daily parlay: two to five favorites from different games (each leg -115 or shorter: lower alternates, heavy
-  favorites), +300 to +1200, 0.25u (owner, Nov 30: "less risky"). `scripts/stored_ticket.py` (style fun). All
-  NFL/CFB or all NBA; NBA tickets use DraftKings main lines. Never the day's straight players.
+- Daily parlay: three to six favorites from different games (each leg -200 or shorter, one conviction leg to -130),
+  +300 to +500, 0.25u. `scripts/stored_ticket.py` (style fun). Saturday and Sunday get one each for the early,
+  middle and late slates. Any ticket is all NFL, all CFB or all NBA, or NBA legs with football ones (owner, Dec 3);
+  a mixed one lives in the NBA ticket ledger. Never the day's straight players.
 - The Climb: optional, only when a great step shows up (owner, Nov 30). One open step at a time, NFL/CFB
   alternate-line legs from different games, priced from stored leg prices. Its ledger sets the
   format: the current full-rollover run takes one or two legs at −220 to −200. `scripts/stored_ticket.py --climb`.
-- Weekend lotto: Saturday and Sunday, one NFL or CFB full-slate lotto, eight or more legs (one per game), +1500 or
-  longer, 0.25u. `scripts/stored_ticket.py --style lotto`.
+- Lotto (owner, Dec 3: "1-3k odds randomly. And especially on big slate football days"): +1000 or longer, five to
+  sixteen legs (one per game), 0.25u, at most one a day, any day. Saturday and Sunday get a full-slate one.
+  `scripts/stored_ticket.py --style lotto`.
 - Paused for new picks: moneylines, spreads, totals, CBB sides and first-quarter parlays. Already-posted plays
   grade normally.
 - Secret Santa (owner, Nov 30): the owner's private paper challenge, website only, never posted. Its own task
@@ -329,7 +331,7 @@ blocks plays after 10:00 Eastern.
 
 **Posting.** Site, Discord, then X through Buffer, using the installed workflow. A play is posted only with its X
 link, Discord message ID and site row. One phone alert per posted play. The first publication is final. Plays,
-tickets (Daily Double, parlay, weekend lotto) and Climb steps are never capped. Everything else (the recap, Today's Menu, win posts, research) is
+tickets (Daily Double, parlay, lotto) and Climb steps are never capped. Everything else (the recap, Today's Menu, win posts, research) is
 at most four automated X posts a day. Losses go in the morning recap.
 **Today's Menu** (`scripts/todays_menu.py`): the desk posts it on X by itself at 10:15 Eastern on game days, after
 the recap: yesterday's straight record, today's slate and a quote of yesterday's best win. It never names an

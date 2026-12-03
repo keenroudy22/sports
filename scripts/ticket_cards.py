@@ -454,6 +454,9 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     return f'<g transform="rotate({angle} {cx} {top - 4})">{s}</g>'
 
 
+SERIES = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO'}
+
+
 def rail_rows(n):
     """How the legs hang: one rail up to three, two rails for four to six (top row the larger)."""
     if n <= 3:
@@ -492,7 +495,7 @@ def rail_card(p):
     if season == 'christmas':
         kit.snow(card)
     kit.brand(card, 218)
-    series = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY'}.get(p.get('parlayStyle'), 'CHEF’S SPECIAL')
+    series = SERIES.get(p.get('parlayStyle'), 'CHEF’S SPECIAL')
     chip_w = width(series, 40, tracking=1.5) + 44
     # Two rails need the height: the price block moves up beside the wordmark (owner: "shift the stuff up top
     # up to the top right to make more room").
@@ -611,7 +614,7 @@ def cooked_ticket_card(p):
     if season == 'christmas':
         kit.snow(card)
     _ink_brand(card, 218)
-    series = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY'}.get(p.get('parlayStyle'), 'LOTTO' if p.get('lotto') else 'PARLAY')
+    series = SERIES.get(p.get('parlayStyle'), 'LOTTO' if p.get('lotto') else 'PARLAY')
     top_line = ' · '.join(x for x in (p['book'].upper(), p.get('date')) if x)
     card.add(card.text(X2, 96, top_line, fit(top_line, 40, X2 - 560, tracking=1), GREEN_INK, anchor='end', tracking=1))
 
@@ -755,6 +758,8 @@ def ticket_card(p):
     # of every word and the odds (owner: "don't block out the verbiage or odds").
     book_line = f"{p['book'].upper()} · {n} LEGS"
     sub_lines = [book_line, p['date']] if group and p.get('date') else [f"{book_line} · {p['date']}" if p.get('date') else book_line]
+    if p.get('price_estimated'):
+        sub_lines.append('PRICE FROM LEGS')
     sub_gap = sub_size + 10
     panel_bottom = sub_base + sub_gap * (len(sub_lines) - 1) + (22 if compact else 26)
     inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(790, 300))
@@ -775,8 +780,7 @@ def ticket_card(p):
     else:
         inner += kit.initials_badge(card, 790, (PANEL_TOP + panel_bottom) / 2 + 8, 130,
                                     p.get('hero_team_name', 'K'), top)
-    series = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY'}.get(
-        p.get('parlayStyle'), 'CHEF’S SPECIAL')
+    series = SERIES.get(p.get('parlayStyle'), 'CHEF’S SPECIAL')
     chip, _ = kit.series_chip(card, COL_X, 204, series)
     inner += chip
     inner += card.text(COL_X - 6, hero_base, kit.price(p['odds']), hero_size, CHALK)
@@ -808,8 +812,6 @@ def ticket_card(p):
         lw = width(lead, 44, tracking=1)
         inner += card.text(X1, stub_y - 4, lead, 44, INK_SOFT, tracking=1)
         inner += card.text(X1 + lw + 20, stub_y, kit.money(round(50 * kit.decimal(p['odds']))), 72, INK)
-    if p.get('price_estimated'):
-        inner += card.text(X1, stub_y + 34, 'Price combined from the leg prices', 30, INK_SOFT, 'd', 500)
     if ORDER_UP:
         inner += kit.order_up(card, X2, perf + 48)
     frame(card, (top, bottom), glow, perf, 1196 + extra, inner, breakout, season=kit.holiday(p.get('published')))

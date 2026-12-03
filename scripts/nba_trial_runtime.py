@@ -308,7 +308,7 @@ def queue_discord_results(log_book, now, plays=None):
  return count
 
 
-def grade(now,root=nba_trial.STORE,boxroot=None):
+def grade(now,root=nba_trial.STORE,boxroot=None,football=None):
  boxroot=boxroot or ROOT/'data'/'sport-box'
  finals={r['eventId']:r for p in boxroot.glob('*.jsonl') for r in boxscores.read_store(p)}
  import nba_roles
@@ -318,7 +318,8 @@ def grade(now,root=nba_trial.STORE,boxroot=None):
  # Owner rulebook, Nov 29: the daily NBA fun ticket grades itself leg by leg.
  try:
   import nba_fun_record,x_post
-  added+=nba_fun_record.settle_stored(Path(root).parent.parent,x_post.load_log().get('posts',[]),prop_finals,now)
+  added+=nba_fun_record.settle_stored(Path(root).parent.parent,x_post.load_log().get('posts',[]),prop_finals,now,
+                                         football=football)
  except (OSError,KeyError,TypeError,ValueError) as error:
   print(f'NBA fun ticket grading deferred: {type(error).__name__}: {error}')
  for play in public_rows(root):
@@ -363,6 +364,7 @@ def pending_final_games(now, root=nba_trial.STORE):
  for ticket in nba_fun_record.rows(root.parent.parent,now).values():
   if not ticket.get('result'):
    for leg in ticket['legs']:
+    if not str(leg['gameId']).startswith('NBA-'):continue      # a football leg grades from the football desk's finals
     games.setdefault(leg['gameId'],leg['kickoff'])
  return [{'eventId':event,'kickoff':kickoff} for event,kickoff in games.items()]
 

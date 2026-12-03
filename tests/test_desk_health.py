@@ -447,9 +447,18 @@ class DeskHealthTests(unittest.TestCase):
         from types import SimpleNamespace
         with mock.patch.object(H, 'summary', return_value={'issues': []}) as build, \
                 mock.patch.object(H, 'monitor') as monitor, \
+                mock.patch('publication_supervisor.supervise', return_value={}) as site, \
+                mock.patch('publication_supervisor.refresh_if_late', return_value=None) as refresh, \
                 mock.patch('x_post.load_log', return_value={'posts': []}), \
                 mock.patch('urllib.request.urlopen', side_effect=AssertionError('no source request')):
             args = SimpleNamespace(now=NOW.isoformat(), dry_run=False)
+            self.assertEqual(run.precheck(args), 0)
+            site.assert_not_called()        # a replayed clock never writes the live site state or asks GitHub for a run
+            refresh.assert_not_called()
+            self.assertEqual(run.precheck(SimpleNamespace(now=None, dry_run=False)), 0)
+            site.assert_called_once()
+            refresh.assert_called_once()
+            build.reset_mock(); monitor.reset_mock()
             self.assertEqual(run.precheck(args), 0)
             build.assert_called_once()
             monitor.assert_called_once()

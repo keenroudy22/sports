@@ -1,4 +1,4 @@
-"""The owner's daily standard (Nov 30): Daily Double, daily parlay, weekend lotto, exposure and checklist."""
+"""The owner's daily standard (Nov 30): Daily Double, daily parlay, lotto, exposure and checklist."""
 import sys
 import unittest
 from datetime import date, datetime, timedelta, timezone
@@ -92,7 +92,7 @@ class DailyParlay(unittest.TestCase):
         pick, held = build(spec(5), ctx, MONDAY, 'fun')                      # five -300 legs: +321
         self.assertIsNone(held)
         self.assertEqual((pick['odds'], pick['parlayStyle']), (321, 'stored-fun'))
-        # Owner, Dec 1: the daily parlay tops out at +500; longer belongs to the weekend lotto.
+        # Owner, Dec 1: the daily parlay tops out at +500; longer belongs to the lotto.
         long = football(MONDAY, 6)
         for record in long.prop_odds.values():                       # six -220 legs: about +846
             for player in record['books']['draftkings']['markets']['rec'].values():
@@ -145,28 +145,91 @@ class WeekendSlateParlays(unittest.TestCase):
         self.assertEqual(x_post.parlay_head(dict(pick, slateWindow=None), 'CFB'), "🎰 +412 Chef's Special (DraftKings)")
 
 
-class WeekendLotto(unittest.TestCase):
+class Lotto(unittest.TestCase):
+    """Owner, Dec 3: "I LOVE lottos like 1-3k odds randomly. And especially on big slate football days." """
     def test_eight_legs_on_a_saturday(self):
         ctx = football(SATURDAY, 8)
         pick, held = build(spec(8, line=2.5), ctx, SATURDAY, 'lotto')
         self.assertIsNone(held)
         self.assertEqual(pick['parlayStyle'], 'stored-lotto')
         self.assertEqual(len(pick['legs']), 8)
-        self.assertGreaterEqual(pick['odds'], 1500)
+        self.assertGreaterEqual(pick['odds'], 1000)
         self.assertTrue(gates.longshot_shape(pick, ctx).ok)
         import x_post
         self.assertEqual(x_post.parlay_head(pick, 'CFB'), f"🎰 {pick['odds']:+d} CFB full-slate lotto (DraftKings)")
 
-    def test_needs_eight_legs_and_a_weekend(self):
-        ctx = football(SATURDAY, 8)
-        self.assertIn('8 to 16 legs', build(spec(7, line=2.5), ctx, SATURDAY, 'lotto')[1])
+    def test_any_day_works_and_four_legs_is_a_parlay(self):
+        import x_post
         monday = football(MONDAY, 8)
-        self.assertIn('Saturday or Sunday', build(spec(8, line=2.5), monday, MONDAY, 'lotto')[1])
+        pick, held = build(spec(8, line=2.5), monday, MONDAY, 'lotto')
+        self.assertIsNone(held)
+        self.assertTrue(gates.longshot_shape(pick, monday).ok)
+        self.assertEqual(x_post.parlay_head(pick, 'CFB'), f"🎰 {pick['odds']:+d} CFB lotto (DraftKings)")
+        self.assertEqual(x_post.parlay_head(pick, ''), f"🎰 {pick['odds']:+d} lotto (DraftKings)")
+        self.assertIn('5 to 16 legs', build(spec(4, line=2.5), monday, MONDAY, 'lotto')[1])
 
     def test_short_price_is_not_a_lotto(self):
         ctx = football(SATURDAY, 8)
         held = build(spec(8), ctx, SATURDAY, 'lotto')[1]                       # eight legs at -300 = +896
-        self.assertIn('+1500 or longer', held)
+        self.assertIn('+1000 or longer', held)
+
+
+class LottoCaption(unittest.TestCase):
+    """Every lotto has to fit one X post, or the release worker holds it at the caption guard."""
+    NAMES = ['Jaxon Smith-Njigba', 'Amon-Ra St. Brown', 'Christian McCaffrey', 'Bijan Robinson', 'Brock Bowers',
+             'Chase Brown', 'Trey McBride', 'Kyren Williams', 'Jonathan Taylor', 'Rome Odunze', 'Tyler Warren', 'Zay Flowers']
+
+    def draft(self, names):
+        import social_copy
+        import x_post
+        legs = [{'id': f'l{i}', 'gameId': f'NFL-{i}', 'athleteId': str(i), 'player': name, 'market': 'recYds',
+                 'direction': 'over', 'line': 49.5, 'odds': -200, 'book': 'DraftKings',
+                 'title': f'{name} 50+ receiving yards', 'kickoff': '2026-12-06T18:00:00Z'} for i, name in enumerate(names)]
+        pick = {'id': 'NFL-2026-12-06-lotto-x', 'parlayType': 'longshot', 'parlayStyle': 'stored-lotto',
+                'selectionMethod': t.METHOD, 'odds': 2450, 'book': 'DraftKings', 'riskUnits': .25, 'legs': legs,
+                'title': f'{len(legs)}-leg lotto at DraftKings', 'publishedAt': '2026-12-06T14:00:00Z'}
+        text = x_post.draft(pick, history=[])
+        self.assertEqual(x_post.guard(text, pick), [])
+        self.assertLessEqual(x_post.tweet_length(social_copy.x_ticket_copy(text, 'play', pick['id'], pick)), x_post.LIMIT)
+        return text
+
+    def test_five_legs_keep_full_names(self):
+        self.assertIn('Jaxon Smith-Njigba 50+ rec yds', self.draft(self.NAMES[:5]))
+
+    def test_eight_legs_use_last_names_and_keep_every_leg(self):
+        text = self.draft(self.NAMES[:8])
+        self.assertIn('\nSmith-Njigba 50+ rec yds', text)
+        self.assertEqual(text.count('50+ rec yds'), 8)
+        self.assertNotIn('on the card', text)
+
+    def test_twelve_legs_say_the_card_has_the_rest(self):
+        text = self.draft(self.NAMES)
+        self.assertIn("Every leg's on the card.", text)
+        self.assertGreaterEqual(text.count('50+ rec yds'), 7)
+
+    def test_two_players_with_one_last_name_keep_their_first_names(self):
+        text = self.draft(['Chase Brown', 'A.J. Brown', *self.NAMES[:6]])
+        self.assertIn('\nChase Brown 50+', text)
+        self.assertIn('\nA.J. Brown 50+', text)
+
+
+class LottoCard(unittest.TestCase):
+    """The 7+ leg card once failed its own size check on the stored-price note, so a full-slate lotto could not post."""
+    def test_every_lotto_size_draws(self):
+        import ticket_cards
+        import ticket_kit
+        for count in (5, 6, 7, 8, 12, 16):
+            legs = [{'title': f'{name} 50+ receiving yards', 'odds': -200, 'art': None}
+                    for name in (LottoCaption.NAMES * 2)[:count]]
+            card = ticket_cards.ticket_card({
+                'odds': 2450, 'book': 'DraftKings', 'date': 'SUN DEC 6', 'units': .25, 'social_units': True,
+                'parlayStyle': 'stored-lotto', 'price_estimated': True, 'legs': legs, 'faces': [],
+                'hero_team': ticket_cards.HOUSE, 'published': '2026-12-06T14:00:00Z'})
+            self.assertEqual(ticket_kit.qa(card, str(count)), [])
+            words = card.svg()
+            self.assertIn('LOTTO', words)
+            self.assertIn('PRICE FROM LEGS', words)
+            self.assertNotIn('CHEF’S SPECIAL', words)
 
 
 class Exposure(unittest.TestCase):

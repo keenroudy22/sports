@@ -26,6 +26,13 @@ def owner_ticket(item):
     return layout(heading, rows)
 
 
+def last_names(legs, rows):
+    """Each leg's line without the player's first name, unless two players on the ticket would then read the same."""
+    short = [str(leg.get('player') or '').partition(' ')[2] for leg in legs]
+    return [row.replace(leg['player'], name, 1) if name and short.count(name) == 1 else row
+            for leg, name, row in zip(legs, short, rows)]
+
+
 def compact_prop(leg):
     """Keep the full player name and the original half-line on longer tickets."""
     if not leg.get('player'):

@@ -3,10 +3,11 @@
 Three styles, each at most once a day and 0.25u:
   fun           the daily parlay: three to six heavy favorites (-200 or shorter; one conviction leg to -130), +300 to +500
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
-  lotto         the weekend full-slate lotto: Saturday/Sunday NFL or CFB, eight or more legs, one per game
+  lotto         the long shot, any day (owner, Dec 3): five or more legs, one per game, +1000 or longer
 
 The desk names two to four player legs from different games at one book, all
-NFL/CFB or all NBA. Football legs are priced from the latest stored DraftKings
+NFL, all CFB or all NBA; a ticket may also mix NBA legs with football ones
+(owner, Dec 3) and is then an NBA ticket in the NBA ledger. Football legs are priced from the latest stored DraftKings
 or FanDuel capture at that exact line and side, main line or alternate. NBA
 legs use that book's stored main line or, from Dec 1, a stored alternate over on
 that main line's ladder (both books' NBA settlement rules are on file), and keep
@@ -72,7 +73,7 @@ STYLES = {
     # Owner standard, Nov 30: "Daily 500-1000 parlay (shoot for higher if you can)".
     # Owner, Nov 30 (later): "less risky, alt lines or moneylines": favorites only, +300 and up.
     # Owner, Dec 1: "the parlays I've been hitting, 50->300 and 100->500... those have been the big winners."
-    # The daily parlay is +300 to +500 every day; long prices belong to the weekend lotto.
+    # The daily parlay is +300 to +500 every day; long prices belong to the lotto.
     # Owner's slips, Nov 27-30: every winner was built from legs of -195 or shorter; every loser carried a
     # coin-flip leg (ECU -137, SMU -136) or too many legs (7 of 8). Legs are -200 or shorter, except one
     # conviction leg down to -130 (owner, Dec 1: "if you have full confidence in a spread or money line
@@ -84,9 +85,10 @@ STYLES = {
     # window is a little wider than the old reviewed -115..+115.
     'daily-double': {'parlayStyle': 'daily-double', 'legs': (2, 3), 'price': (-140, 140), 'legPrice': (-600, 150),
                      'word': 'Daily Double', 'slug': 'dd'},
-    # "Full slate lottos on Sat/Sun for CFB and NFL. All games or 8+ legs."
-    'lotto': {'parlayStyle': 'stored-lotto', 'legs': (8, 16), 'price': (1500, 1000000), 'legPrice': (-600, 400),
-              'word': 'weekend lotto', 'slug': 'lotto'},
+    # Owner, Dec 3: "I LOVE lottos like 1-3k odds randomly. And especially on big slate football days."
+    # Before that: Saturday/Sunday football only, 8+ legs, +1500 or longer.
+    'lotto': {'parlayStyle': 'stored-lotto', 'legs': (5, 16), 'price': (1000, 1000000), 'legPrice': (-600, 400),
+              'word': 'lotto', 'slug': 'lotto'},
 }
 BY_PARLAY_STYLE = {value['parlayStyle']: key for key, value in STYLES.items()}
 LEGS = STYLES['fun']['legs']
@@ -519,7 +521,7 @@ def santa_refusal(candidate):
 
 
 def refusal(pick, ctx, now=None, *, send_recheck=False):
-    """Route-specific holds: shape, timing, one league's football legs and current leg prices."""
+    """Route-specific holds: shape, timing, each league's own leg checks and current leg prices."""
     now = now or ctx.now
     if now < EFFECTIVE:
         return 'Stored-price fun tickets are not effective at this clock'
@@ -538,9 +540,6 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
             return 'Climb legs are NFL or CFB'
     elif not shape['legs'][0] <= len(legs) <= shape['legs'][1]:
         return f"A {shape['word']} has {shape['legs'][0]} to {shape['legs'][1]} legs"
-    elif style == 'lotto' and any((ctx.games.get(leg.get('gameId')) or {}).get('league') not in LEAGUES
-                                  for leg in legs):
-        return 'The weekend lotto is NFL or CFB'
     if len({leg.get('gameId') for leg in legs}) != len(legs):
         return 'Every leg must come from a different game'
     if not climb and shape.get('heavy') is not None:
@@ -571,8 +570,6 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         held = overlap_refusal(pick, ctx) or santa_refusal(pick)
         if held:
             return held
-    if style == 'lotto' and gates.eastern_date(min(starts)).weekday() not in (5, 6):
-        return 'The full-slate lotto is a Saturday or Sunday ticket'
     leg_range = climb_leg_range() if climb else shape['legPrice']
     current, held = price_legs([dict(leg, odds=None) for leg in legs], pick['book'], ctx, now, leg_range)
     if held:
@@ -585,7 +582,7 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
     if not climb and not shape['price'][0] <= pick['odds'] <= shape['price'][1]:
         low, high = shape['price']
         return (f"A {shape['word']} prices {low:+d} to {high:+d}; this one multiplies to {pick['odds']:+d}"
-                if style != 'lotto' else f"A weekend lotto prices {low:+d} or longer")
+                if style != 'lotto' else f"A lotto prices {low:+d} or longer")
     return None
 
 
@@ -633,15 +630,18 @@ def build(spec, ctx, now, style='fun'):
         return None, held
     legs.sort(key=lambda leg: (leg['kickoff'], leg['title']))
     leagues = {ctx.games[leg['gameId']]['league'] for leg in legs}
-    if len(leagues) != 1:
-        return None, 'Keep every leg in one league'
-    league = leagues.pop()
+    mixed = len(leagues) > 1
+    if mixed and 'NBA' not in leagues:
+        return None, 'Keep every leg in one league, or mix NBA legs with football'
+    league = 'NBA' if mixed else leagues.pop()      # a mixed ticket is kept and graded in the NBA ticket ledger
+    if mixed:
+        legs = [dict(leg, period='full_game') for leg in legs]
     odds = combined([leg['odds'] for leg in legs])
     first_kickoff = min(gates.when(leg['kickoff']) for leg in legs)
     digest = hashlib.sha256(json.dumps([[l['id'], l['odds']] for l in legs]).encode()).hexdigest()[:12]
     day = gates.eastern_date(first_kickoff).isoformat()
     heading = {'fun': f'{len(legs)}-leg fun ticket at {book}', 'daily-double': f'Daily Double at {book}',
-               'lotto': f'{len(legs)}-leg weekend lotto at {book}'}[style]
+               'lotto': f'{len(legs)}-leg lotto at {book}'}[style]
     pick = {'id': f"{league}-{day}-{shape['slug']}-{digest}", 'title': heading,
             'status': 'active', 'favorite': False, 'parlayType': 'longshot', 'parlayStyle': shape['parlayStyle'],
             'selectionMethod': METHOD, 'riskUnits': STAKE, 'legs': legs, 'book': book, 'odds': odds,
@@ -655,7 +655,7 @@ def build(spec, ctx, now, style='fun'):
                      f'priced from the stored leg prices and multiplied to {odds:+d}. A 0.25u ticket, tracked apart '
                      f'from the straights.'),
             'cutoff': 'Each leg is checked against the latest capture before it posts.',
-            'sources': sorted({f"https://www.espn.com/{ESPN[league]}/game/_/gameId/"
+            'sources': sorted({f"https://www.espn.com/{ESPN[ctx.games[leg['gameId']]['league']]}/game/_/gameId/"
                                f"{leg['gameId'].split('-')[-1]}" for leg in legs})}
     slate = gates.weekend_parlay_window(pick)
     if slate:
@@ -737,7 +737,7 @@ def enqueue(pick, ctx, now, conf):
     import release_queue
     import run
     import x_post
-    league = ctx.games[pick['gameIds'][0]]['league']
+    league = pick.get('league') or ctx.games[pick['gameIds'][0]]['league']
     if league != 'NBA':
         # The NBA ticket ledger keeps the reviewed terms; football tickets keep the report prose.
         run.write_prose(pick, ctx, [])
@@ -768,7 +768,7 @@ def main():
     parser.add_argument('--queue', action='store_true', help='admit to the private release queue; never a wager')
     parser.add_argument('--climb', action='store_true', help='build the next Climb step instead of the fun ticket')
     parser.add_argument('--style', choices=sorted(STYLES), default='fun',
-                        help='fun (daily parlay), daily-double or lotto (weekend full slate)')
+                        help='fun (daily parlay), daily-double or lotto (+1000 or longer)')
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 

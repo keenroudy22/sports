@@ -429,10 +429,15 @@ def parlay_head(pick, league):
     if pick.get('parlayStyle') == 'first-quarter':
         return f"{pick['family']} 1Q parlay {odds:+d} ({public_book(pick.get('book'))})"
     if pick.get('parlayStyle') == 'stored-lotto':
-        return f"🎰 {odds:+d} {league} full-slate lotto ({public_book(pick.get('book'))})"
+        # The weekend football one covers the slate; any other night's is just the lotto (owner, Dec 3).
+        weekend = league in ('NFL', 'CFB') and gates.eastern_date(
+            gates.when(pick['legs'][0]['kickoff'])).weekday() in (5, 6)
+        words = ' '.join(word for word in (league, 'full-slate' if weekend else '', 'lotto') if word)
+        return f"🎰 {odds:+d} {words} ({public_book(pick.get('book'))})"
     if pick.get('slateWindow') in ('early', 'midday', 'late'):
         # Owner, Dec 1: early, midday and late slate parlays on Saturday and Sunday.
-        return f"🍳 {odds:+d} {league} {pick['slateWindow']}-slate Chef's Special ({public_book(pick.get('book'))})"
+        slate = ' '.join(word for word in (league, f"{pick['slateWindow']}-slate") if word)
+        return f"🍳 {odds:+d} {slate} Chef's Special ({public_book(pick.get('book'))})"
     return f"🎰 {odds:+d} Chef's Special ({public_book(pick.get('book'))})"
 
 
@@ -650,6 +655,9 @@ def draft(pick, game=None, weights=None, reason=None, now_quote=None, featured=F
     It was selected from structured evidence at publication; never select an arbitrary sentence as support.
     """
     league = (game or {}).get('league') or str(pick.get('id', '')).split('-')[0]
+    leagues = {pricing.leg_league(leg, pick) for leg in pick.get('legs') or []}
+    if 'NBA' in leagues and len(leagues) > 1:
+        league = ''                 # NBA legs with football ones: no single league to name or tag
     day = _caption_day(pick, game)
     history = history if history is not None else load_log().get('posts', [])
     tail = ' '.join(x for x in (PLAYBOOK, TAGS.get(league, '')) if x)
@@ -697,6 +705,13 @@ def draft(pick, game=None, weights=None, reason=None, now_quote=None, featured=F
             return full
         top = parlay_caption.layout(parlay_head(pick, league), legs, stake)
         options = ([top, f'{ASK}\n{tail}'], [top, tail])
+        if pick.get('selectionMethod') == 'stored-price-ticket-v1':
+            # A lotto's legs can run past one post. Last names first, then as many legs as fit; the card has them all.
+            short = parlay_caption.last_names(pick['legs'], legs)
+            head = parlay_head(pick, league)
+            options += ([parlay_caption.layout(head, short)],
+                        *([parlay_caption.layout(head, short[:count], "Every leg's on the card.")]
+                          for count in range(len(short) - 1, 2, -1)))
     else:
         prefix = _play_prefix(pick, game, featured)
         play_text = f"{prefix}{_searchable_play_title(pick, game)}"

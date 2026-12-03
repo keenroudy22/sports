@@ -488,6 +488,8 @@ def fun_final_svg(pick, games=None, player_team=None, **kwargs):
     if detailed:
         import prop_ticket_review
         stats = prop_ticket_review.STATS.get(pick.get('league'), {})
+        if pick.get('league') == 'NBA':             # an NBA ticket may hold football legs too
+            stats = {**prop_ticket_review.STATS['NFL'], **stats}
         rows = []
         for leg, actual, mark in zip(pick['legs'], actuals, marks):
             if nba_fun_record.team_leg(leg):

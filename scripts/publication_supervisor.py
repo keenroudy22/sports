@@ -4,6 +4,10 @@ This checks only Kook'n's committed public payload and its hosted copy.  It does
 not capture a price, select a play, edit a record or call a sports provider.
 After the normal deployment grace period, one mismatch can dispatch the
 publish-only workflow twice per production revision, at least 45 minutes apart.
+
+GitHub also skips its own timed refreshes (none ran from 5:57 AM to 6:14 PM Eastern
+on Dec 1), so refresh_if_late starts that same full refresh when four hours pass
+without one. Its feeds keep their own request budgets.
 """
 import json
 import subprocess
@@ -16,6 +20,9 @@ PUBLIC_TODAY = 'https://keenkooks.com/data/app/today.json'
 DEPLOY_GRACE = timedelta(minutes=15)
 RETRY_COOLDOWN = timedelta(minutes=45)
 MAX_RETRIES = 2
+REFRESH_LATE = timedelta(hours=4)
+REFRESH_COOLDOWN = timedelta(hours=2)
+REFRESH_AUTHOR = 'football-forecast'
 WORKFLOW = 'publish.yml'
 REPOSITORY = 'keenroudy22/sports'
 PICK_FIELDS = ('id', 'displayTitle', 'line', 'odds', 'book', 'status', 'riskUnits',
@@ -175,3 +182,20 @@ def supervise(root, conf, now=None, open_url=None, run=None, check_output=None):
     return observation(conf, {**health, 'state': 'repair-dispatched', 'attempts': attempts,
                        'issue': health['issue'] + ' Kook’n automatically dispatched a publish-only recovery.'}, now)
 
+
+def refresh_if_late(root, conf, now=None, run=None, check_output=None):
+    """Start the hosted refresh when GitHub has not run one for four hours. Returns the last one's time, or None."""
+    root, conf = Path(root), Path(conf)
+    now = now or datetime.now(timezone.utc)
+    last = moment((check_output or subprocess.check_output)(
+        ['git', 'log', '-1', '--format=%cI', f'--author={REFRESH_AUTHOR}', 'origin/main'], cwd=root, text=True).strip())
+    if last is None or now - last < REFRESH_LATE:
+        return None
+    path = conf / 'hosted-refresh.json'
+    asked = moment(read(path).get('askedAt'))
+    if asked and now - asked < REFRESH_COOLDOWN:
+        return None
+    answer = (run or subprocess.run)(['gh', 'workflow', 'run', WORKFLOW, '--repo', REPOSITORY, '--ref', 'main'],
+                                     cwd=root, capture_output=True, text=True)
+    write(path, {'askedAt': stamp(now), 'lastRefreshAt': stamp(last), 'accepted': answer.returncode == 0})
+    return last

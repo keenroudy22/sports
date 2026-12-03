@@ -7,7 +7,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import run
 import nba_capture
@@ -39,9 +39,10 @@ class SettlementScopeTests(unittest.TestCase):
                  patch.object(nba_player_props,'grade') as prop_grade:
                 env=dict(run.__dict__,settle_only=settle_only,now=now,
                          slot=now.astimezone(run.EASTERN),status={'errors':[]},
+                         ctx=SimpleNamespace(),games={},settlement_records=[],
                          args=SimpleNamespace(command='run',dry_run=False,no_push=False,now='explicit-replay'))
                 exec(code,env)
-                trial_grade.assert_called_once_with(now)
+                trial_grade.assert_called_once_with(now, football=ANY)
                 prop_grade.assert_called_once_with(now)
                 capture.assert_not_called() # run uses the earlier game capture
                 if settle_only:
@@ -64,9 +65,10 @@ class SettlementScopeTests(unittest.TestCase):
                  patch.object(nba_trial_runtime, 'grade') as grade, \
                  patch.object(nba_player_props, 'grade') as prop_grade, patch('cbb_picks.grade'):
                 status = {'errors': []}
-                exec(code, dict(run.__dict__, args=args, settle_only=True, now=now, status=status))
+                exec(code, dict(run.__dict__, args=args, settle_only=True, now=now, status=status,
+                                ctx=SimpleNamespace(), games={}, settlement_records=[]))
                 capture.assert_called_once_with(now)
-                grade.assert_called_once_with(received)
+                grade.assert_called_once_with(received, football=ANY)
                 prop_grade.assert_called_once_with(received)
                 self.assertEqual(bool(status['errors']), bool(failure))
 
@@ -142,11 +144,11 @@ class SettlementScopeTests(unittest.TestCase):
                  patch.object(run, 'ladder_step') as ladder, \
                  patch.object(run, 'longshot_exclusions', return_value=set()):
                 env = dict(run.__dict__, settle_only=command == 'results', args=args, now=now,
-                           slot=slot, kinds=kinds, status=status, ctx=ctx, games={}, records=[],
+                           slot=slot, kinds=kinds, status=status, ctx=ctx, games={}, records=[], settlement_records=[],
                            published=[], decided=[], screened=[], closed=[])
                 exec(code, env)
                 ladder.assert_called_once()
-                trial_grade.assert_called_once_with(now); prop_grade.assert_called_once_with(now)
+                trial_grade.assert_called_once_with(now, football=ANY); prop_grade.assert_called_once_with(now)
                 admit.assert_not_called()
                 if command == 'results':
                     capture.assert_not_called(); props.assert_not_called()

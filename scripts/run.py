@@ -27,6 +27,7 @@ import traceback
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import boxscores
@@ -600,6 +601,20 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
     return revisions, unclear
 
 
+def football_leg_grader(ctx, games, records, now, **sources):
+    """Settle one football leg of a ticket in the NBA ledger exactly as settle() would settle it as a straight."""
+    def grade(leg, ticket):
+        key = f"{ticket['id']}/{leg['id']}"
+        pick = dict(leg, id=key, league=pricing.leg_league(leg, ticket), gameIds=[leg['gameId']])
+        kind = 'gamePicks' if leg.get('marketType') else 'props'
+        one = SimpleNamespace(first={key: pick}, latest={}, names=getattr(ctx, 'names', {}))
+        revisions, unclear = settle(one, {key: (kind, pick)}, games, records, now, **sources)
+        for row in unclear:
+            log(f"{row['id']} not settled: {row['why']}")
+        return revisions[0][2] if revisions else None
+    return grade
+
+
 def lock_units(revision):
     """Write the units a graded play won or lost into its settlement, at its posted line, price and risk stake
     (one unit only when no explicit stake was saved; a push zero), so units stay saved with the result and never
@@ -677,7 +692,7 @@ def closed_reason(note):
 def leg_single(leg, parlay):
     """A parlay leg as a single play on its game: what a closed single is matched against and what the last look
     checks before the ticket posts."""
-    league = parlay.get('league') or parlay.get('_league') or str(parlay.get('id', '')).split('-')[0]
+    league = pricing.leg_league(leg, parlay)
     return dict(leg_pick(leg), id=f"{parlay.get('id')}/{leg.get('id')}", title=leg.get('title'), gameIds=[leg.get('gameId')],
                 odds=leg.get('odds'), book=leg.get('book') or parlay.get('book'), league=league, _league=league)
 
@@ -3508,7 +3523,8 @@ def _run(args, now, slot, kinds, status):
                 except (OSError, ValueError, RuntimeError) as error:
                     status['errors'].append(f'NBA final boxes: {type(error).__name__}: {error}')
             nba_grade_now = current_run_time(args, now)
-            status['nbaTrialGraded'] = nba_trial_runtime.grade(nba_grade_now)
+            status['nbaTrialGraded'] = nba_trial_runtime.grade(
+                nba_grade_now, football=football_leg_grader(ctx, games, settlement_records, nba_grade_now))
             import cbb_picks
             status['cbbPicksGraded'] = cbb_picks.grade(nba_grade_now)
             import nba_player_props
@@ -4394,13 +4410,16 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
 
         # Deterministic hard-news precheck.  A model concern never withdraws
         # an admitted play, but typed out/doubtful/inactive news still does.
-        if not nba_fun and (not row.get('precheckedAt') or now - gates.when(row['precheckedAt']) > timedelta(minutes=15)):
+        # An NBA ticket's own legs were just rechecked; only football legs mixed into it have typed football news.
+        football_legs = [leg for leg in pick.get('legs') or [] if pricing.leg_league(leg, pick) in ('NFL', 'CFB')]
+        if ((not nba_fun or football_legs)
+                and (not row.get('precheckedAt') or now - gates.when(row['precheckedAt']) > timedelta(minutes=15))):
             context_file = live_context(stores.context_file, now)
             check_status = {'llm': {'judged': 0},
                             'research': {'asked': 0, 'verified': 0, 'dropped': 0}}
             if pick.get('legs') or pick.get('parlayType'):
-                reason = parlay_last_look(dict(pick, _league=row.get('league')), ctx, context_file,
-                                          False, check_status, now)
+                reason = parlay_last_look(dict(pick, _league=row.get('league'), **({'legs': football_legs} if nba_fun else {})),
+                                          ctx, context_file, False, check_status, now)
             else:
                 case = dict(pick, _league=row.get('league'),
                             _team=ctx.player_team.get(str(pick.get('athleteId') or '')))
@@ -5886,6 +5905,8 @@ def precheck(args):
                                 lambda message: alert("Kook'n desk health", message, priority='default'))
         except Exception:
             log('cached desk-health check unavailable; pre-post review continues')
+    # The live site and GitHub are only touched at the real time; a test or a replay passes its own clock.
+    if not args.dry_run and not args.now:
         try:
             import publication_supervisor
             publication = publication_supervisor.supervise(ROOT, CONF, now=now)
@@ -5893,6 +5914,12 @@ def precheck(args):
                 alert("Kook'n publication recovery", publication['issue'], priority='high')
         except Exception:
             log('publication supervisor unavailable; pre-post review continues')
+        try:
+            last = publication_supervisor.refresh_if_late(ROOT, CONF, now=now)
+            if last:
+                log(f'hosted refresh: none since {stamp(last)}, so asked GitHub to start one')
+        except Exception:
+            log('hosted refresh check unavailable; pre-post review continues')
     pending_log = x_post.load_log()
     if not precheck_due(pending_log, now) and not hoops_precheck_due(pending_log, now):
         return 0

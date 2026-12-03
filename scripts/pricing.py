@@ -289,6 +289,14 @@ def calibrated_game(value, calibration=None):
     return p
 
 
+def leg_league(leg, ticket):
+    """The league one ticket leg is played in. An NBA ticket may hold NFL and CFB legs (owner, Dec 3), so the leg's own
+    game says it before the ticket does."""
+    own = str(leg.get('gameId') or '').split('-')[0]
+    return own if own in ('NFL', 'CFB', 'NBA') else (
+        leg.get('league') or ticket.get('league') or ticket.get('_league') or str(ticket.get('id') or '').split('-')[0])
+
+
 def market_of(pick):
     key = pick.get('market')
     if key in WORDS:

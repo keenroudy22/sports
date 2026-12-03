@@ -97,5 +97,31 @@ class PublicationSupervisorTests(unittest.TestCase):
             self.assertIn('matches production again', recovered['issue'])
 
 
+class LateRefreshTests(unittest.TestCase):
+    """GitHub skips timed runs; the Mac starts the refresh when four hours pass without one."""
+    def ask(self, folder, last, now=NOW, code=0):
+        calls = []
+        def run(command, **_kwargs):
+            calls.append(command)
+            return subprocess.CompletedProcess(command, code)
+        answer = P.refresh_if_late('.', folder, now, run, lambda *_a, **_k: last + '\n')
+        return answer, calls
+
+    def test_a_recent_refresh_or_an_unknown_one_asks_for_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.ask(folder, '2026-11-06T15:00:00+00:00'), (None, []))
+            self.assertEqual(self.ask(folder, ''), (None, []))
+
+    def test_a_late_one_is_asked_for_once_every_two_hours(self):
+        with tempfile.TemporaryDirectory() as folder:
+            late = '2026-11-06T14:00:00+00:00'
+            answer, [command] = self.ask(folder, late)
+            self.assertEqual(answer, P.moment(late))
+            self.assertIn('publish.yml', command)
+            self.assertNotIn('publish_only=true', command)
+            self.assertEqual(self.ask(folder, late, NOW + timedelta(minutes=30)), (None, []))
+            self.assertEqual(len(self.ask(folder, late, NOW + timedelta(hours=3))[1]), 1)
+
+
 if __name__ == '__main__':
     unittest.main()

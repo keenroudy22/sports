@@ -524,10 +524,10 @@ def ticket_art(pick, games=None, player_team=None, fetch=None):
     """One real player photo or relevant team mark per leg, with a safe empty fallback."""
     fetch = fetch or fetch_data_uri
     games, player_team = games or {}, player_team or {}
-    league = str(pick.get('league') or pick.get('id') or '').split('-')[0]
     result = []
-    sport = {'NFL': 'nfl', 'CFB': 'college-football', 'NBA': 'nba'}.get(league)
     for leg in pick.get('legs') or []:
+        league = pricing.leg_league(leg, pick)
+        sport = {'NFL': 'nfl', 'CFB': 'college-football', 'NBA': 'nba'}.get(league)
         athlete = leg_athlete_id(leg)
         uri = fetch(HEADSHOT.format(sport=sport, athlete=athlete)) if athlete and sport else None
         if uri:
