@@ -605,8 +605,9 @@ test('the prior-day recap lists every win and loss without truncation', async ()
   const big = await render([...settled, day(8, 'loss'), day(9, 'loss'), day(10, 'win')]);
   assert.equal((big.match(/class="receipt"/g) || []).length, 10, 'a bigger day keeps every play');
   assert.equal((big.match(/r-mark miss/g) || []).length, 4, 'and every miss');
-  assert.match(big, /<details class="plain-fold" data-box="previous-results"><summary>2 more<\/summary>/);
-  assert.match(big, /<small>Best Bets<\/small><b class="num">6–4<\/b>/, 'the count above the fold already includes the folded misses');
+  assert.match(big, /<details class="plain-fold" data-box="previous-results"><summary>2 more wins<\/summary>/);
+  assert.doesNotMatch(big.slice(big.indexOf('<details')), /r-mark miss/, 'a long day folds only wins, never a miss');
+  assert.match(big, /<small>Best Bets<\/small><b class="num">6–4<\/b>/, 'the count above the fold already includes the folded wins');
 });
 
 test('Today reconciles its last-slate headline and slips to released plays only', async () => {

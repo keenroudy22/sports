@@ -1132,11 +1132,13 @@
       return `<p><small>${esc(label)}</small><b class="num">${s.wins}–${s.losses}${s.pushes ? `–${s.pushes}` : ''}</b><span class="${net > 0 ? 'green' : net < 0 ? 'red' : ''}">${net == null ? 'some returns unconfirmed' : esc(units(net))}${cashouts.length ? ` · ${cashouts.length} cashed out` : ''}</span></p>`;
     }).join('');
     const order = { win: 0, push: 1, void: 1, loss: 2 }, rows = groups.flatMap(([, list]) => list.slice().sort((a, b) => order[a.result] - order[b.result]));
-    const SHOW = 8, line = p => receipt(p, new Map(), true);
+    /* A long day folds only wins: a miss is never the part that takes a tap to see. */
+    const SHOW = 8, line = p => receipt(p, new Map(), true), extra = rows.length - SHOW;
+    const folded = extra > 0 ? rows.filter(p => p.result === 'win').slice(-extra) : [], shown = rows.filter(p => !folded.includes(p));
     return `<section class="kt-sec kt-left" aria-labelledby="left-h"><h2 class="kt-head" id="left-h">${esc(head)}</h2>
       <div class="night">${tiles}</div>
-      ${waiting.map(p => slip(p, { spike: true, waiting: true })).join('')}<div class="receipts">${rows.slice(0, SHOW).map(line).join('')}</div>
-      ${rows.length > SHOW ? `<details class="plain-fold" data-box="previous-results"><summary>${rows.length - SHOW} more</summary><div class="receipts">${rows.slice(SHOW).map(line).join('')}</div></details>` : ''}
+      ${waiting.map(p => slip(p, { spike: true, waiting: true })).join('')}<div class="receipts">${shown.map(line).join('')}</div>
+      ${folded.length ? `<details class="plain-fold" data-box="previous-results"><summary>${folded.length} more win${folded.length === 1 ? '' : 's'}</summary><div class="receipts">${folded.map(line).join('')}</div></details>` : ''}
       <a class="kt-quiet" href="#record">The full record ›</a></section>`;
   };
   /* A visible Today section (no fold): a chalk heading, or the tape label that marks research, and an optional kind. */
