@@ -24,6 +24,33 @@ class ReleaseChecksTests(unittest.TestCase):
         self.assertNotIn('if now < due - post_windows.DISCORD_PLAY_LEAD',release)
         self.assertIn('buffer_post.free_slot',release)
         self.assertIn('post_windows.deadline',release)
+    def test_the_checks_never_see_or_repeat_a_private_destination(self):
+        link = 'https://discord.com/api/webhooks/123456789012345678/' + 'a' * 40
+        env = {'PATH': '/usr/bin', 'DISCORD_RECAPS_WEBHOOK_URL': link, 'BUFFER_TOKEN': 'b' * 24,
+               'KEENROUDY_CARD_PROOF': '0', 'HOME': '/Users/keen'}
+        removed = release_checks.clean_environment(env, settings={'KEENROUDY_CARD_PROOF'})
+        self.assertEqual(removed, ['BUFFER_TOKEN', 'DISCORD_RECAPS_WEBHOOK_URL', 'KEENROUDY_CARD_PROOF'])
+        self.assertEqual(env, {'PATH': '/usr/bin', 'HOME': '/Users/keen'})
+        text = release_checks.scrub(f"('{link}', 'Cooked') and {'b' * 24}",
+                                    {'BUFFER_TOKEN': 'b' * 24, 'PATH': '/usr/bin/with/a/long/path'})
+        self.assertNotIn('a' * 40, text)
+        self.assertNotIn('b' * 24, text)
+        self.assertIn('[private link]', text)
+        self.assertIn('[BUFFER_TOKEN]', text)
+
+    def test_a_failed_check_cannot_put_a_private_link_in_the_alert(self):
+        link = 'https://discord.com/api/webhooks/123456789012345678/' + 'z' * 40
+        failed = SimpleNamespace(returncode=1, stdout='', stderr=f"- ('{link}', 'Cooked')")
+        with patch.object(run.subprocess, 'run', return_value=failed), self.assertRaises(run.RunError) as caught:
+            run.run_tests()
+        self.assertNotIn('z' * 40, str(caught.exception))
+        sent = []
+        with tempfile.TemporaryDirectory() as folder, patch.object(run, 'CONF', Path(folder)), \
+                patch.dict(run.os.environ, {'KEENROUDY_NTFY_TOPIC': 'topic-for-test'}):
+            run.alert("Kook'n private play held", f'play: {link}', send=sent.append)
+        self.assertEqual(len(sent), 1)
+        self.assertNotIn(b'z' * 40, sent[0].data)
+
     def test_required_tests_cannot_silently_disappear(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(RuntimeError, 'Missing mandatory'):

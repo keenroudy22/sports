@@ -47,6 +47,7 @@ import model_v2
 import parlay
 import pick_card
 import post_windows
+import release_checks
 import pricing
 import projection_shadows
 import role_sanity
@@ -98,7 +99,9 @@ def et(moment, fmt='%-I:%M %p ET'):
 
 
 def log(*parts):
-    print(f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}]", *parts, flush=True)
+    # A failure message can quote a private destination; the log never keeps one.
+    print(f"[{datetime.now(timezone.utc).strftime('%H:%M:%S')}]",
+          *(release_checks.scrub(part) if isinstance(part, str) else part for part in parts), flush=True)
 
 
 # ------------------------------------------------------------------ slot, lock, git
@@ -2539,13 +2542,13 @@ def run_tests(python=sys.executable):
     except subprocess.TimeoutExpired as error:
         raise RunError('release checks exceeded 120 seconds; retry on the next delivery pass') from error
     if py.returncode:
-        raise RunError('unit tests failed:\n' + py.stderr[-1500:])
+        raise RunError('unit tests failed:\n' + release_checks.scrub(py.stderr[-1500:]))
     try:
         node = subprocess.run(['node', '--test', *sorted(str(p) for p in (ROOT / 'tests').glob('*.test.js'))], cwd=ROOT, capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired as error:
         raise RunError('release frontend checks exceeded 60 seconds; retry on the next delivery pass') from error
     if node.returncode:
-        raise RunError('node tests failed:\n' + (node.stderr or node.stdout)[-1500:])
+        raise RunError('node tests failed:\n' + release_checks.scrub((node.stderr or node.stdout)[-1500:]))
 
 
 PRIMETIME_COVERAGE_LANES = gates.OFFICIAL_STRAIGHT_LANES
@@ -5483,6 +5486,7 @@ def alert(title, message, priority='high', now=None, send=None, click=None, dela
     key = hashlib.sha256(f'{title}|{message}'.encode()).hexdigest()[:16]
     if key in sent and now - gates.when(sent[key]) < ALERT_QUIET:
         return False
+    title, message = release_checks.scrub(title), release_checks.scrub(message)
     body = f'{message}\n\n{et(now)}'.encode('utf-8')
     headers = {'Title': title.encode('ascii', 'ignore').decode(), 'Priority': priority, 'Tags': 'cook'}
     if click:

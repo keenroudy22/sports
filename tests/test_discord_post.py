@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import unittest
@@ -15,6 +16,13 @@ NOW = datetime(2026, 9, 28, 16, 0, tzinfo=timezone.utc)
 
 
 class DiscordPostTests(unittest.TestCase):
+    def setUp(self):
+        # The desk's real channels must never steer a test or appear in its failure text.
+        clean = {name: value for name, value in os.environ.items() if not name.startswith('DISCORD_')}
+        desk = patch.dict(os.environ, clean, clear=True)
+        desk.start()
+        self.addCleanup(desk.stop)
+
     def test_results_first_gate_holds_new_play_but_not_the_recap(self):
         play = {'id': 'new-play', 'kind': 'buffer:play',
                 'discord': {'state': 'pending', 'readyAt': '2026-09-28T15:00:00Z',
