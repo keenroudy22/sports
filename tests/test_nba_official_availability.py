@@ -49,6 +49,19 @@ class OfficialAvailabilityTests(unittest.TestCase):
                 self.assertEqual(team['rows'][0]['status'],'Out')
                 self.assertEqual(team['unmapped'],[])
 
+    def test_a_name_filed_in_the_other_order_is_the_same_player(self):
+        # The NBA files "Yang, Hansen" and ESPN lists "Yang Hansen"; every Portland pick was held over it.
+        for roster,ids in (([dict(id='5217746',name='Yang Hansen')],['5217746']),
+                           ([dict(id='1',name='Yang Hansen'),dict(id='2',name='Hansen Yang')],['2']),
+                           ([dict(id='1',name='Yang Hansen'),dict(id='2',name='Yang Hansen')],[]),
+                           ([dict(id='1',name='Yang Han')],[])):
+            with self.subTest(roster=roster):
+                games,rosters=fixtures();rosters['17']['players']=roster
+                report=official.parse(TEXT.replace('Player, Test','Yang, Hansen'),games,rosters,REPORTED,NOW,SOURCE)
+                team=next(t for t in report['teams'] if t['eventId']=='27' and t['team']=='17')
+                self.assertEqual([r['athleteId'] for r in team['rows']],ids)
+                self.assertEqual(team['unmapped'],[] if ids else ['Yang, Hansen'])
+
     def test_suffix_repair_does_not_infer_nicknames_or_ambiguous_names(self):
         for name,roster_name in [('Cenac Jr., Christopher','Chris Cenac Jr.'),
                                  ('Udeh, Ernest, Jr.','Ernest Udeh Jr.')]:

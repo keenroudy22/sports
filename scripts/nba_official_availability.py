@@ -45,6 +45,12 @@ def player_identity(value):
     return None
 
 
+def reversed_identity(value):
+    """The same two names in the other order: the NBA files "Yang, Hansen", ESPN lists "Yang Hansen"."""
+    parts=[p.strip() for p in value.split(',')]
+    return normal(parts[0]+' '+parts[1]) if len(parts)==2 and all(parts) else None
+
+
 def report_url(now):
     local=now.astimezone(EASTERN)-timedelta(minutes=15)
     local=local.replace(minute=15*(local.minute//15),second=0,microsecond=0)
@@ -207,7 +213,10 @@ def parse(text, games, rosters, expected_at, observed_at, source, *, archive=Fal
                    and (roster.get('identityOnly') is True if archive else
                         roster.get('identityOnly') is not True and roster.get('retrievedAt')
                         and timedelta(0)<=observed_at-boxscores.instant(roster['retrievedAt'])<=timedelta(hours=24)))
-        matches=[p for p in roster.get('players',[]) if normal(p.get('name'))==identity] if roster_ok else []
+        listed=roster.get('players',[]) if roster_ok else []
+        matches=[p for p in listed if normal(p.get('name'))==identity]
+        if not matches:
+            matches=[p for p in listed if normal(p.get('name'))==reversed_identity(player[1])]
         if len(matches)!=1:
             record['unmapped'].append(player[1]);record['unmappedRows'].append(dict(name=player[1],status=player[2]));continue
         record['rows'].append(dict(league='NBA',season=game['season'],team=team_id,
