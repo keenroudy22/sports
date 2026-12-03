@@ -125,6 +125,7 @@ def slot_for(now, forced=None):
 
 RUN_LOCK_WAIT = 15 * 60      # seconds a scheduled run waits out a price check before giving up its slot
 CAPTION_GUARD_VERSION = '2026-11-06-sourced-reason-1'
+TICKET_NEWS_VERSION = '2026-12-03-priced-absences-1'
 
 
 class Lock:
@@ -4268,6 +4269,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
 
     started = clock()
     release_queue.retry_caption_guards(CONF, CAPTION_GUARD_VERSION, log=log)
+    release_queue.retry_ticket_news(CONF, TICKET_NEWS_VERSION, log=log)
     book = release_queue.load(CONF)
     if not book.get('plays'):
         return []
@@ -4439,7 +4441,8 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                 if not row.get('discordSentAt') and not row.get('publicPath'):
                     reason = reason or unresolved_availability(material_facts)
             if reason:
-                release_queue.update(CONF, key, held=True, heldAt=stamp(now), holdReason=reason)
+                release_queue.update(CONF, key, held=True, heldAt=stamp(now), holdReason=reason,
+                                     ticketNewsVersion=TICKET_NEWS_VERSION)
                 log(f'release: {key} held by hard news: {reason}')
                 continue
             release_queue.update(CONF, key, precheckedAt=stamp(now))
@@ -5853,6 +5856,22 @@ def matches_reviewed_status_list(text, reviewed, game, *, injuries=None):
     return seen == placeholders.keys() and bool(re.fullmatch(r'[\s.!]*', text[end:]))
 
 
+def stored_ticket_news(single, fact, game, ctx):
+    """Whether news can still pull a ticket whose prices were read minutes before it was chosen.
+
+    The same rule as a reviewed straight: a player leg turns on that player. A team leg turns on a starting
+    quarterback or the weather. Any other absence is in the price (a Rams center ruled out the night before kept
+    a ticket already in Discord off X on Dec 3, with the leg's price unmoved)."""
+    if fact.get('kind') == 'weather':
+        return True
+    if single.get('athleteId'):
+        return own_fact(single, fact, ctx)
+    if fact.get('position') == 'QB':
+        return True
+    starters = {names[0] for names in quarterbacks(game, ctx).values() if names}
+    return bool(starters & set(fact.get('entities') or []))
+
+
 def parlay_last_look(pick, ctx, context_file, use_llm, status, now, closing=(), look=None):
     """Why a fun parlay should not post, or None.
 
@@ -5879,6 +5898,8 @@ def parlay_last_look(pick, ctx, context_file, use_llm, status, now, closing=(), 
         current = [fact for fact in material if not reviewed_ticket_absence(pick, leg, game, fact, ctx)]
         if len(current) != len(material):
             flag = judge(single, current, use_llm, status)
+        if pick.get('selectionMethod') == 'stored-price-ticket-v1':
+            current, flag = [fact for fact in current if stored_ticket_news(single, fact, game, ctx)], None
         reason = release_pull_reason(single, current) or flag
         if reason:
             return f"its {leg.get('title')} leg: {reason}"

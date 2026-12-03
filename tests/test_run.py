@@ -1592,6 +1592,30 @@ class ParlayGuardTests(unittest.TestCase):
         pulled = run.parlay_last_look(ticket, ctx, {}, False, {}, self.NOW, closing=closing, look=lambda *a: self.fail('pulled first'))
         self.assertTrue(pulled.startswith('its Navy at UAB over 51.5 leg was pulled'))
 
+    def test_a_stored_price_ticket_is_pulled_only_by_its_own_player_or_a_quarterback(self):
+        from types import SimpleNamespace
+        game = dict(league='NFL', home={'id': '14', 'abbreviation': 'LAR'}, away={'id': '12', 'abbreviation': 'KC'})
+        ctx = SimpleNamespace(games={'NFL-g': game}, player_team={'te': '12'}, injuries={},
+                              names={'te': 'Travis Kelce', 'qb1': 'Matthew Stafford', 'qb2': 'Patrick Mahomes'},
+                              passers={'NFL-14': ['qb1'], 'NFL-12': ['qb2']}, starters={})
+        out = lambda name, **more: dict({'id': 'w', 'kind': 'injury', 'direction': 'against', 'origin': 'claude researcher',
+                                         'verified': True, 'entities': [name], 'claim': f'{name} was ruled out.'}, **more)
+        rams = {'title': 'Rams +5.5', 'gameId': 'NFL-g', 'marketType': 'spread', 'market': 'spread', 'direction': 'home', 'line': 5.5}
+        kelce = {'title': 'Travis Kelce 5+ catches', 'gameId': 'NFL-g', 'athleteId': 'te', 'market': 'rec', 'direction': 'over', 'line': 4.5}
+
+        def reason(leg, fact, method='stored-price-ticket-v1'):
+            ticket = {'league': 'NFL', '_league': 'NFL', 'selectionMethod': method, 'parlayType': 'longshot', 'legs': [leg], 'gameIds': ['NFL-g']}
+            with mock.patch.object(run, 'pulled_leg', return_value=None), mock.patch.object(run, 'relevant_facts', side_effect=lambda c, f, x: f), \
+                    mock.patch.object(run, 'leg_single', return_value=dict(leg, gameIds=['NFL-g'])):
+                return run.parlay_last_look(ticket, ctx, {}, False, {'llm': {'judged': 0}}, self.NOW,
+                                            look=lambda *a: ('verified reporting argues against it', [], [fact]))
+        self.assertIsNone(reason(rams, out('Coleman Shelton')), 'a lineman ruled out last night is in the price')
+        self.assertIn('Coleman Shelton', reason(rams, out('Coleman Shelton'), 'sourced-fun-ticket-review-v1'))
+        self.assertIn('Matthew Stafford', reason(rams, out('Matthew Stafford')))
+        self.assertIn('Travis Kelce', reason(kelce, out('Travis Kelce')))
+        self.assertIsNone(reason(kelce, out('Trey Smith')))
+        self.assertIn('weather check', reason(rams, {'kind': 'weather', 'direction': 'against', 'claim': '30 mph wind'}))
+
     def test_neutral_opponent_injuries_cannot_withdraw_a_healthy_colts_prop(self):
         from types import SimpleNamespace
         game = dict(league='NFL', home={'id':'34'}, away={'id':'11'})

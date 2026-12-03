@@ -314,6 +314,21 @@ class ReleaseQueueTests(unittest.TestCase):
             self.assertTrue(rows['hard-news']['held'])
             self.assertEqual(release_queue.retry_caption_guards(root, 'v2', messages.append), [])
 
+    def test_a_ticket_held_on_old_leg_news_is_checked_once_under_the_new_rule(self):
+        with tempfile.TemporaryDirectory() as folder:
+            stored = {'selectionMethod': 'stored-price-ticket-v1'}
+            held = {'held': True, 'heldAt': 'x', 'precheckedAt': 'x', 'holdReason': 'its Rams +5.5 leg: verified availability report: center out'}
+            release_queue.save(folder, {'plays': [
+                dict(held, id='ticket', pick=stored),
+                dict(held, id='checked', pick=stored, ticketNewsVersion='v2'),
+                dict(held, id='other-kind', pick={'selectionMethod': 'sourced-fun-ticket-review-v1'}),
+                dict(held, id='caption', pick=stored, holdReason='caption guard')]})
+            self.assertEqual(release_queue.retry_ticket_news(folder, 'v2', lambda _: None), ['ticket'])
+            rows = {row['id']: row for row in release_queue.load(folder)['plays']}
+            self.assertEqual((rows['ticket']['held'], rows['ticket']['holdReason'], rows['ticket']['precheckedAt']), (False, None, None))
+            self.assertTrue(all(rows[key]['held'] for key in ('checked', 'other-kind', 'caption')))
+            self.assertEqual(release_queue.retry_ticket_news(folder, 'v2', lambda _: None), [])
+
     def test_expired_unreleased_admission_reopens_for_fresh_selection(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
