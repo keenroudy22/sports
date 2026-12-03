@@ -67,6 +67,21 @@ class SecretSantaTicket(unittest.TestCase):
         self.assertTrue(entry['quoteVerified'] and entry['unboosted'])
         self.assertIn('multiplied', entry['quoteSource'])
 
+    def test_the_step_carries_the_same_line_at_draftkings_as_a_button(self):
+        entry, _ = s.build(self.spec([self.leg('NFL-101', '11', 'rushYds', 59.5),
+                                      self.leg('NFL-102', '22', 'rec', 2.5)]), self.ctx, NOW)
+        url, asked = 'https://sportsbook.draftkings.com/?outcomes=0QA1%232_13L4Q1Q20+0QA3%234_13L4Q1Q20', []
+
+        def link(play):
+            asked.append(play)
+            return url
+        self.assertEqual(s.with_button(entry, link)['slipUrl'], url)
+        self.assertEqual([(leg['player'], leg['stat'], leg['line']) for leg in asked[0]['legs']],
+                         [('Ann Able', 'rushYds', 59.5), ('Ben Bell', 'rec', 2.5)])
+        import slip_links
+        self.assertEqual([leg['name'] for leg in slip_links.wanted(asked[0])], ['annable', 'benbell'])
+        self.assertIs(s.with_button(entry, lambda play: None, lambda play: (None, None)), entry)
+
     def test_a_single_and_the_price_floor(self):
         entry, held = s.build(self.spec([self.leg('NFL-101', '11', 'rushYds', 59.5)]), self.ctx, NOW)
         self.assertIn('-270 or better', held)                 # -500 alone is too short

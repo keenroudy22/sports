@@ -45,6 +45,8 @@ dd { margin: .2rem 0 0; font-size: 1.35rem; font-weight: 700; font-variant-numer
 .terms { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; margin: .7rem 0 .2rem; }
 .terms p { margin: 0; }
 .quote { margin: 0 0 .85rem; color: #405b50; font-size: .875rem; }
+.betlink { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; margin: 0 0 .85rem; border-radius: .5rem; background: var(--green); color: var(--cream); font-weight: 700; text-decoration: none; }
+.betlink[hidden] { display: none; }
 .price { font-weight: 700; }
 .details { --line: #aabbb0; }
 .details dt { color: #405b50; }

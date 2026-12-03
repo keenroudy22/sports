@@ -153,6 +153,13 @@ class SlipLinks(unittest.TestCase):
         import build_site
         self.assertEqual(build_site.slip_urls(posts), {'has': URL, 'dk': URL, 'fd': URL})
 
+    def test_the_address_is_read_back_out_of_the_discord_words(self):
+        self.assertEqual(slip_links.url_in(slip_links.WORDS.format(book='DraftKings', url=URL)), URL)
+        several = 'https://sportsbook.draftkings.com/?outcomes=0QA1%232_13L4Q1Q20+0HC87491404P550_1'
+        self.assertEqual(slip_links.url_in(f'👉 [Open it in DraftKings](<{several}>) and check'), several)
+        self.assertIsNone(slip_links.url_in('The facts only.'))
+        self.assertIsNone(slip_links.url_in(None))
+
     def test_one_failed_read_gets_a_second_try(self):
         good, tries = feed([ROW]), []
 

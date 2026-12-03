@@ -180,6 +180,12 @@ def twin(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
         return None, None
 
 
+def url_in(text):
+    """The sportsbook address inside words we posted, or None. The site keeps it, whether or not X got its reply."""
+    found = re.search(r'https://sportsbook\.draftkings\.com/(?:event/\d+)?\?outcomes=[\w%+.\-#]+', str(text or ''))
+    return found.group(0) if found else None
+
+
 def has_url(entry):
     return 'https://' in str(entry.get('slipUrl') or entry.get('slipReply') or '')
 

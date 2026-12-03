@@ -21,6 +21,7 @@ stat: rec, recYds, rushYds, passYds (NFL/CFB) or pts, reb, ast (NBA). One leg is
 two-player ticket from two different games.
 """
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -121,6 +122,19 @@ def build(spec, ctx, now):
     return entry, None
 
 
+def with_button(entry, link=None, twin=None):
+    """The step with its one-tap DraftKings button, when the same line is there (owner, Dec 3). The page is the only
+    place it shows; a missing link never holds the step."""
+    import slip_links
+    play = {'id': 'secret-santa', 'book': entry['book'], 'odds': entry['odds'], 'legs': [
+        {'gameId': f"{leg['league']}-{leg['eventId']}", 'league': leg['league'], 'athleteId': leg['athleteId'],
+         'player': re.split(r'\s+(?:\d|over\s|under\s)', leg['selection'], maxsplit=1, flags=re.I)[0], 'stat': leg['stat'],
+         'direction': leg['side'], 'line': leg['line'], 'book': entry['book'], 'kickoff': leg['startsAt']}
+        for leg in entry['legs']]}
+    url = (link or slip_links.link)(play) or (twin or slip_links.twin)(play)[0]
+    return dict(entry, slipUrl=url) if url else entry
+
+
 def publish(entry, now):
     """Append, prove the site build accepts it, then commit and push. Restores the file on failure."""
     import run
@@ -166,7 +180,7 @@ def main():
         with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):
             run.sync()
             now, entry, held = attempt()
-            current = publish(entry, now) if entry else None
+            current = publish(with_button(entry), now) if entry else None
     else:
         now, entry, held = attempt()
         current = None

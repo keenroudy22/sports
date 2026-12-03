@@ -114,6 +114,12 @@ function render({run = 1, balance, wins, losses, pushes, current, history, close
     }
     fill('.price', `${price(current.odds)} · ${current.book}`);
     fill('.quote', `Price checked ${eastern.format(new Date(current.checkedAt))}`);
+    const open = piece.querySelector('.betlink');
+    if (!gameStarted && /^https:\/\/sportsbook\.draftkings\.com\//.test(current.slipUrl || '')) {
+      open.href = current.slipUrl;
+      open.textContent = current.book === 'DraftKings' ? 'Open in DraftKings ↗' : 'Same line at DraftKings ↗';
+      open.hidden = false;
+    }
     fill('.risk', money(current.balance));
     fill('.return', money(current.winReturn));
     fill('.reason', current.reason);

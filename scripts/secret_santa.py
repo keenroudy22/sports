@@ -1,5 +1,6 @@
 """Derive the site-only rollover from reviewed selections and stored finals."""
 
+import re
 from collections import Counter
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
@@ -162,6 +163,7 @@ def build_singles(entries, football, basketball, now, football_revisions=()):
 
 
 PAIR_FORMAT = 'two-player-rollover-v1'
+SLIP_URL = re.compile(r'https://sportsbook\.draftkings\.com/(?:event/\d+)?\?outcomes=[\w%+.\-]+')      # the one-tap button
 GOAL_CENTS = 1_000_000
 PLAN_WINS = 20
 MIN_PAIR_ODDS = -270
@@ -271,7 +273,8 @@ def pair_ticket(play, day, balance, run, step):
         raise ValueError('Missing reviewed ticket rationale')
     return dict(run=run, step=step, selection=legs[0]['selection'] if single else 'Two-player parlay', legs=public,
                 startsAt=min(starts).isoformat(), checkedAt=play['checkedAt'], balance=balance,
-                winReturn=return_on_win(balance, odds), odds=odds, book=book, reason=play['reason'])
+                winReturn=return_on_win(balance, odds), odds=odds, book=book, reason=play['reason'],
+                **({'slipUrl': play['slipUrl']} if SLIP_URL.fullmatch(str(play.get('slipUrl') or '')) else {}))
 
 
 def pair_leg_final(leg, finals, player_boxes, now):

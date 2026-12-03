@@ -178,6 +178,12 @@ class SecretSantaPairTests(unittest.TestCase):
                                   [self.gilmer_loss,self.fb_game],{'NBA':[self.nba_game]},
                                   self.now,[self.box] if boxes is None else boxes)
 
+    def test_only_a_draftkings_betslip_address_becomes_the_button(self):
+        url = 'https://sportsbook.draftkings.com/event/35122501?outcomes=0QA394818582%232391553968_13L42648Q1Q20'
+        self.assertEqual(self.view([dict(self.pair, slipUrl=url)], boxes=[])['current']['slipUrl'], url)
+        for bad in (None, 'https://example.com/?outcomes=1', url + '"><script>'):
+            self.assertNotIn('slipUrl', self.view([dict(self.pair, slipUrl=bad)], boxes=[])['current'])
+
     def test_a_late_stat_correction_keeps_the_step_that_followed(self):
         follow = '2026-11-26T00:30:00Z'
         review = dict(self.pair['legs'][0]['review'], checkedAt=follow)

@@ -488,7 +488,9 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                                      'missing' if mirror['messageId'] else 'unverified')
         mirror['beforeX'] = not bool(entry.get('sentAt'))
         if one_tap and 'https://' in one_tap:
+            import slip_links
             mirror['slipLink'] = True
+            entry.setdefault('slipUrl', slip_links.url_in(one_tap))
         if recap_channel:
             mirror['channel'] = 'recaps'
         mirror.pop('error', None)
