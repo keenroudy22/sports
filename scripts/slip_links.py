@@ -10,9 +10,10 @@ The link is made as the play goes out, and only for the same player, stat, side,
 else (a moved line, a name that does not match, one leg missing, a slow or missing feed) means no link, and the play posts
 without one. The reader still checks the price and places it. Nothing here touches a play's terms.
 
-FanDuel's ids differ by state, so one address does not work for every reader. When DraftKings has the same line at close
-to the posted price, a FanDuel play carries that link instead (owner, Dec 3: "Can we tag gambly in discord so it adds the
-links?"). The play keeps its FanDuel terms; the link says which book it opens and the price there.
+FanDuel's ids differ by state, so one address does not work for every reader (the owner's test link on Dec 3 opened FanDuel
+with "Selection not added"). When DraftKings has the same line, a FanDuel play carries that link instead and says so when
+FanDuel pays more (owner, Dec 3: "put the DK link but just note that Fanduel or whatever has better odds"). The play keeps
+its FanDuel terms.
 """
 import os
 import re
@@ -41,8 +42,9 @@ RETRY_AFTER = 12                # seconds before the one second try after a fail
 FILL_LIMIT, FILL_GAP = 3, 1500   # open plays tried per pass, and seconds before the same play is tried again
 WORDS = '👉 [Open it in {book}](<{url}>) and check the price before you place it.'
 TWIN, TWIN_FROM = 'DraftKings', {'FanDuel'}
-TWIN_WORSE = .92                # a link that pays less than this share of the posted price is no help to the reader
-TWIN_WORDS = '👉 Same {what} at {book}{price}: [open it](<{url}>) and check the price before you place it.'
+TWIN_WORSE = .6                 # under this share of the posted payout it is not the same bet any more
+BETTER = '{book} has the better price'
+TWIN_WORDS = '👉 Same {what} at {book}{price}: [open it](<{url}>) and check the price before you place it.{better}'
 REPLY = '👉 One tap puts it on your {book} slip:\n{url}\n\nCheck the price before you place it. 21+ only'
 SAFE_ID = re.compile(r'[0-9A-Za-z#_.\-]{3,120}')
 
@@ -154,30 +156,37 @@ def link(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
 
 
 def twin(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
-    """(link, price) for a FanDuel play's same line at DraftKings, or (None, None). Never raises.
+    """(link, price, is FanDuel's price better) for a FanDuel play's same line at DraftKings, or three Nones. Never raises.
 
-    The price is DraftKings' own for a single. A ticket's is not quoted to us, so it is never printed; its legs only have
-    to multiply out close to what we posted.
+    The price is DraftKings' own for a single. A ticket's is not quoted to us, so it is never printed; its legs multiplied
+    out only say which book pays more.
     """
     try:
         legs = play.get('legs') or []
         books = {leg.get('book') or play.get('book') for leg in legs or [play]}
         secret = secret or key()
         if not secret or len(books) != 1 or not books <= TWIN_FROM:
-            return None, None
+            return None, None, None
         moved = dict(play, book=TWIN, **({'legs': [dict(leg, book=TWIN) for leg in legs]} if legs else {}))
         asked, prices = wanted(moved), []
         url = find(asked, fetch or sharp_odds.fetch, sleep, clock, secret, prices) if asked else None
         if not url or None in prices:
-            return None, None
+            return None, None, None
         pays = 1.0
         for price in prices:
             pays *= 1 + pricing.payout(price)
-        if pays - 1 < TWIN_WORSE * pricing.payout(play['odds']):
-            return None, None
-        return url, None if legs else prices[0]
+        posted = pricing.payout(play['odds'])
+        if pays - 1 < TWIN_WORSE * posted:
+            return None, None, None
+        return url, None if legs else prices[0], pays - 1 < posted - .005
     except Exception:                       # the same courtesy as link()
-        return None, None
+        return None, None, None
+
+
+def saved(text):
+    """What the site keeps from words we posted: the address, and whether they said the posted book pays more."""
+    url = url_in(text)
+    return {'slipUrl': url, **({'slipWorse': True} if BETTER.format(book='') in text else {})} if url else {}
 
 
 def url_in(text):
@@ -209,10 +218,13 @@ def fill(posts, plays, now, link=None, twin=None, log=print):
         if tried == FILL_LIMIT:
             break
         tried += 1
-        url = link(open_plays[key]) or twin(open_plays[key])[0]
+        url, worse = link(open_plays[key]), None
+        if not url:
+            url, _, worse = twin(open_plays[key])
         entry['slipCheckedAt'] = now.strftime('%Y-%m-%dT%H:%M:%SZ')
         if url:
-            entry['slipUrl'], found = url, found + 1
+            entry.update(slipUrl=url, **({'slipWorse': True} if worse else {}))
+            found += 1
             log(f'slip link: {key} now opens in {TWIN}')
     return found
 
@@ -279,10 +291,11 @@ def line(play, url=None, **kwargs):
     url = url or link(play, **kwargs)
     words = WORDS.format(book=book(play), url=url) if url else ''
     if not url:
-        url, price = twin(play, **kwargs)
+        url, price, worse = twin(play, **kwargs)
         if url:
             words = TWIN_WORDS.format(what='legs' if play.get('legs') else 'line', book=TWIN, url=url,
-                                      price=f' ({price:+d})' if price else '')
+                                      price=f' ({price:+d})' if price else '',
+                                      better=f' {BETTER.format(book=book(play))}.' if worse else '')
     parts = [play_case.listed(play_case.facts(play)), words]
     return '\n\n'.join(part for part in parts if part) or None
 
@@ -291,10 +304,11 @@ def reply(play, url=None, **kwargs):
     """Our own reply under the X post: the case, then the link. None when there is neither."""
     url, name, lead = url or link(play, **kwargs), book(play), None
     if not url:
-        url, price = twin(play, **kwargs)
+        url, price, worse = twin(play, **kwargs)
         if url:
+            lead = (f"👉 Same {'legs' if play.get('legs') else 'line'} at {TWIN}{f' ({price:+d})' if price else ''}"
+                    f"{f', but {BETTER.format(book=name)}' if worse else ''}:")
             name = TWIN
-            lead = f"👉 Same {'legs' if play.get('legs') else 'line'} at {TWIN}{f' ({price:+d})' if price else ''}:"
     if not url:
         return play_case.reply(play)
     return (play_case.reply(play, url, name, lead)

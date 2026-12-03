@@ -4245,8 +4245,8 @@ def remember_private_discord(row, text, log_book, now):
                          'attachmentReceipt': sent.get('image'),
                          'attachmentState': ('attached' if sent.get('image') else
                                              'missing' if sent.get('id') else 'unverified')}}
-    if row.get('slipUrl'):
-        entry['slipUrl'] = row['slipUrl']         # the site's button, even if the X reply has no link
+    # The site's button, even if the X reply has no link.
+    entry.update({name: row[name] for name in ('slipUrl', 'slipWorse') if row.get(name)})
     if social_style.active(now):
         entry.update(queuedText=text, socialStyleVersion=social_style.VERSION, socialAgeVersion=AGE_VERSION)
     if challenge := social_style.challenge_amounts(row.get('pick') or {}):
@@ -4530,7 +4530,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                 **({'challenge': challenge} if (challenge := social_style.challenge_amounts(pick)) else {}))
             discord_at = now + timedelta(seconds=clock() - started)
             row = release_queue.update(CONF, key, discordSentAt=stamp(discord_at), discordReceipt=receipt or {},
-                                       slipUrl=slip_links.url_in(one_tap),
+                                       **slip_links.saved(one_tap),
                                        **({'discordText': text} if nba_fun else {}))
             log(f'discord: {key} released before X')
 

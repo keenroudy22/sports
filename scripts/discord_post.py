@@ -490,7 +490,7 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         if one_tap and 'https://' in one_tap:
             import slip_links
             mirror['slipLink'] = True
-            entry.setdefault('slipUrl', slip_links.url_in(one_tap))
+            entry.update(slip_links.saved(one_tap))
         if recap_channel:
             mirror['channel'] = 'recaps'
         mirror.pop('error', None)

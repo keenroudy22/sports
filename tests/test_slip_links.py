@@ -109,25 +109,30 @@ class SlipLinks(unittest.TestCase):
         fanduel = dict(PLAY, book='FanDuel')
         kwargs = dict(sleep=lambda _: None, secret='k')
         row = dict(ROW, odds_american=-128)
-        self.assertEqual(slip_links.twin(fanduel, fetch=feed([row]), **kwargs), (URL, -128))
+        self.assertEqual(slip_links.twin(fanduel, fetch=feed([row]), **kwargs), (URL, -128, True))
         text = slip_links.reply(fanduel, fetch=feed([row]), **kwargs)
-        self.assertTrue(text.startswith(f'👉 Same line at DraftKings (-128):\n{URL}'))
+        self.assertTrue(text.startswith(f'👉 Same line at DraftKings (-128), but FanDuel has the better price:\n{URL}'))
         self.assertLessEqual(x_post.tweet_length(text), x_post.LIMIT)
         self.assertIn(f'Same line at DraftKings (-128): [open it](<{URL}>)', slip_links.line(fanduel, fetch=feed([row]), **kwargs))
-        for change in ({'odds_american': -150}, {'odds_american': None}, {'line': 15.5}, {'selection_type': 'over'}):
-            self.assertEqual(slip_links.twin(fanduel, fetch=feed([dict(row, **change)]), **kwargs), (None, None), change)
-        self.assertEqual(slip_links.twin(PLAY, fetch=feed([row]), **kwargs), (None, None))           # DraftKings has its own link
+        self.assertEqual(slip_links.saved(text), {'slipUrl': URL, 'slipWorse': True})
+        self.assertEqual(slip_links.saved(slip_links.line(fanduel, fetch=feed([row]), **kwargs)), {'slipUrl': URL, 'slipWorse': True})
+        self.assertEqual(slip_links.twin(fanduel, fetch=feed([dict(row, odds_american=-115)]), **kwargs), (URL, -115, False))
+        self.assertNotIn('better price', slip_links.line(fanduel, fetch=feed([dict(row, odds_american=-115)]), **kwargs))
+        self.assertEqual(slip_links.twin(fanduel, fetch=feed([dict(row, odds_american=-150)]), **kwargs), (URL, -150, True))
+        for change in ({'odds_american': -350}, {'odds_american': None}, {'line': 15.5}, {'selection_type': 'over'}):
+            self.assertEqual(slip_links.twin(fanduel, fetch=feed([dict(row, **change)]), **kwargs), (None, None, None), change)
+        self.assertEqual(slip_links.twin(PLAY, fetch=feed([row]), **kwargs), (None, None, None))           # DraftKings has its own link
 
     def test_a_fanduel_ticket_needs_every_leg_and_never_prints_a_price_we_worked_out(self):
         ticket = dict(TICKET, book='FanDuel', odds=110, legs=[dict(leg, book='FanDuel') for leg in TICKET['legs']])
         pages = lambda cut: feed([SPENCER_MAIN, dict(COLLINS, odds_american=cut)], [dict(SPENCER, odds_american=-250)])
         kwargs = dict(sleep=lambda _: None, secret='k')
         url = 'https://sportsbook.draftkings.com/?outcomes=0QA1%232_2+0QA2%233_3'
-        self.assertEqual(slip_links.twin(ticket, fetch=pages(-200), **kwargs), (url, None))
+        self.assertEqual(slip_links.twin(ticket, fetch=pages(-200), **kwargs), (url, None, False))
         self.assertTrue(slip_links.reply(ticket, fetch=pages(-200), **kwargs).startswith(f'👉 Same legs at DraftKings:\n{url}'))
-        self.assertEqual(slip_links.twin(ticket, fetch=pages(-400), **kwargs), (None, None))         # pays far less there
+        self.assertEqual(slip_links.twin(ticket, fetch=pages(-400), **kwargs), (url, None, True))         # pays far less there
         one_leg = feed([SPENCER_MAIN, dict(COLLINS, odds_american=-200)], [])
-        self.assertEqual(slip_links.twin(ticket, fetch=one_leg, **kwargs), (None, None))
+        self.assertEqual(slip_links.twin(ticket, fetch=one_leg, **kwargs), (None, None, None))
 
     def test_open_plays_without_a_button_keep_being_tried(self):
         now = datetime(2026, 12, 2, 18, tzinfo=timezone.utc)
@@ -141,17 +146,18 @@ class SlipLinks(unittest.TestCase):
         def own(play):
             asked.append(play['id'])
             return URL if play['id'] == 'dk' else None
-        found = slip_links.fill(posts, plays, now, link=own, twin=lambda play: (None, None), log=lambda *_: None)
+        found = slip_links.fill(posts, plays, now, link=own, twin=lambda play: (None, None, None), log=lambda *_: None)
         self.assertEqual((found, asked), (1, ['fd', 'dk']))
         self.assertEqual(posts[1]['slipUrl'], URL)
         self.assertEqual(posts[1]['slipReply'], 'The facts only.')          # what went out on X stays as it was
         again = dict(link=own, log=lambda *_: None)
-        slip_links.fill(posts, plays, now + timedelta(minutes=10), twin=lambda play: (None, None), **again)
+        slip_links.fill(posts, plays, now + timedelta(minutes=10), twin=lambda play: (None, None, None), **again)
         self.assertEqual(asked, ['fd', 'dk'])                                # not asked again so soon
-        self.assertEqual(slip_links.fill(posts, plays, now + timedelta(minutes=30), twin=lambda play: (URL, -113), **again), 1)
-        self.assertEqual(posts[2]['slipUrl'], URL)
+        self.assertEqual(slip_links.fill(posts, plays, now + timedelta(minutes=30), twin=lambda play: (URL, -113, True), **again), 1)
+        self.assertEqual((posts[2]['slipUrl'], posts[2]['slipWorse']), (URL, True))
         import build_site
         self.assertEqual(build_site.slip_urls(posts), {'has': URL, 'dk': URL, 'fd': URL})
+        self.assertEqual(build_site.slip_worse(posts), {'fd': True})
 
     def test_the_address_is_read_back_out_of_the_discord_words(self):
         self.assertEqual(slip_links.url_in(slip_links.WORDS.format(book='DraftKings', url=URL)), URL)
@@ -174,7 +180,7 @@ class SlipLinks(unittest.TestCase):
         def broken(*_, **__):
             raise OSError('down')
         self.assertIsNone(link(broken))
-        self.assertEqual(slip_links.twin(dict(PLAY, book='FanDuel'), fetch=broken, secret='k'), (None, None))
+        self.assertEqual(slip_links.twin(dict(PLAY, book='FanDuel'), fetch=broken, secret='k'), (None, None, None))
         with patch.object(slip_links, 'key', return_value=None):
             self.assertIsNone(slip_links.link(PLAY, fetch=broken))
 

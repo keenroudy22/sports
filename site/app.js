@@ -987,8 +987,8 @@
   const rail = (rows, opts = {}) => `<section${opts.id ? ` id="${esc(opts.id)}"` : ''} class="kt-pass${opts.onPage ? ' on-page' : ''}" aria-label="${esc(opts.label || (rows.length > 1 ? 'Best bets on the rail' : 'Best bet'))}"><div class="kt-rail" aria-hidden="true"></div>
     <div class="kt-tickets">${rows.map((p, i) => ticket(p, { ...opts, card: p.card || (opts.cards && opts.cards.get(p.id)), clip: i === 0, strip: i === 0, compact: i > 0 && !C.isLadder(p) })).join('')}</div></section>`;
   /* Five recent games for a basketball play; football rows carry their own (today.json strips). */
-  let recentStrips = {}, slipLinks = {};
-  const setPlayExtras = today => { recentStrips = today.strips || {}; slipLinks = today.slips || {}; };
+  let recentStrips = {}, slipLinks = {}, slipWorse = {};
+  const setPlayExtras = today => { recentStrips = today.strips || {}; slipLinks = today.slips || {}; slipWorse = today.slipWorse || {}; };
   const stripOf = pick => recentStrips[pick.id] || null;
   /* The DraftKings link we already post under the play (slip_links.py), until the game starts or the play is closed. A
      FanDuel play's link is the same line at DraftKings, and the button says so. */
@@ -998,6 +998,11 @@
       && !['Line moved', 'Pulled', 'Withdrawn'].includes(C.pickState(pick).word);
     if (live && /^https:\/\/sportsbook\.draftkings\.com\//.test(url || '')) return `<a class="betslip-action compact" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><strong>${at === 'DraftKings' ? 'Open in DraftKings' : 'Same line at DraftKings'}</strong><b aria-hidden="true">↗</b></a>`;
     return P.betslipAction(pick.betslip && at ? { ...pick, betslip: { ...pick.betslip, book: at } } : pick, Date.now(), compact);
+  };
+  /* The button opens DraftKings even when the book we posted pays more; then it says so (owner, Dec 3). */
+  const betNote = (pick, action) => {
+    const at = postedBook((pick.betslip || {}).book || pick.book);
+    return at && at !== 'DraftKings' && slipWorse[pick.id] === true && /Same line at DraftKings/.test(action) ? `${at} has the better price, ${odd(pick.odds)}.` : '';
   };
   /* Today's card: one design for every posted play (owner, Dec 3). What to bet, the price, why, and what the player has
      done lately. No formula number: those plays are chosen on the reasons shown. */
@@ -1027,7 +1032,7 @@
     const bars = best && !pick.result && !hold ? strip(pick.hitStrip || stripOf(pick), pick.line, String(pick.direction || '').toLowerCase()) : '';
     const stake = vm.kind === 'climb' ? isNum(info.stake) ? money(info.stake) : '' : isChefPick(pick) || /\du$/.test(tierOf(pick, vm)) ? '' : `${C.stakeOf(pick)}u`;
     const action = betAction(pick, hold, true);
-    const live = liveLine(pick);
+    const live = liveLine(pick), beside = [now, betNote(pick, action)].filter(Boolean).join(' ');
     const label = `${tierOf(pick, vm)}: ${vm.title}, ${oddsText(vm.odds)}${vm.book ? ` at ${vm.book}` : ''}${pick.result ? `. ${RESULT_WORD[pick.result] || ''}` : ''}`;
     return `<article class="pk${isChefPick(pick) ? ' is-chef' : ''}${open ? ' is-open' : ' is-closed'}${pick.result ? ` is-${esc(pick.result)}` : ''}" aria-label="${esc(label)}">
       <p class="pk-top"><b>${esc(tierOf(pick, vm))}</b><span>${esc(ticketWhen(pick.kickoff))}</span></p>
@@ -1035,7 +1040,7 @@
         <span class="pk-price"><b class="num">${esc(odd(vm.odds))}</b><small>${esc([vm.estimated ? `est. ${vm.book || ''}` : vm.book || '', stake].filter(Boolean).join(' · '))}</small></span></a>
       ${vm.legs.length ? `<ul class="pk-legs">${(pick.legs || []).map(leg => { const [a, b] = legParts(leg); return `<li>${typeof leg === 'string' ? '' : legArt(leg, legLeague(leg) || league)}<span>${esc(a)}</span>${b ? `<b>${esc(b)}</b>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${why || bars || more.length ? `<div class="pk-body">${why ? `<p class="pk-why">${esc(why)}</p>` : ''}${bars}${more.length ? `<details class="pk-more" data-box="why:${esc(pick.id)}"><summary>${more.length} more ${more.length === 1 ? 'reason' : 'reasons'}</summary><ul>${more.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
-      ${live || (now ? `<p class="pk-now">${esc(now)}</p>` : '')}
+      ${live || (beside ? `<p class="pk-now">${esc(beside)}</p>` : '')}
       ${pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">Full breakdown <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
   };
   const playCards = (rows, opts = {}) => `<div${opts.id ? ` id="${esc(opts.id)}"` : ''} class="pks">${rows.map(p => playCard(p, opts)).join('')}</div>`;
@@ -1499,7 +1504,7 @@
     return `${back}<p class="small muted">${esc(when(vm.kickoff))}${pick.quotedAt && vm.mode === 'open' ? ` · price quoted ${esc(ago(pick.quotedAt))}` : ''}</p>
       ${withdrawalNotice(pick) ? `<div class="card on-felt" style="margin-top:14px"><p><b>Recommendation withdrawn.</b> Original published result still counts.</p></div>` : ''}
       <div class="kt-page"><div style="margin-top:14px">${rail([pick], { onPage: true, lines: catalog?.lines, season: (today.season || {})[state.league] })}</div>
-      ${betAction(pick, hold, false)}
+      ${betAction(pick, hold, false)}${(note => note ? `<p class="small muted">${esc(note)}</p>` : '')(betNote(pick, betAction(pick, hold, false)))}
       ${result ? tape('Result', result) : ''}${price}${held}${notes}${stake}
       ${pick.whatChanged ? tape('What changed', `<p>${esc(pick.whatChanged)}</p>`) : ''}
       ${notices.length ? `<div class="card on-felt" style="margin-top:14px;display:grid;gap:8px">${notices.map(n => `<p class="small">${n}</p>`).join('')}</div>` : ''}

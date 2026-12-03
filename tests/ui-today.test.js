@@ -1323,7 +1323,7 @@ test('a reviewed side or total shows its reason and none of our numbers; the gam
 test('the DraftKings button needs our own https DraftKings link; every other play offers Copy posted bet', async () => {
   const url = 'https://sportsbook.draftkings.com/event/34118094?outcomes=0QA1%231_13L8&x=1';
   const fanduel = { ...prop, id: 'NFL-fd-play', book: 'FanDuel' };
-  const render = async (pick, slips) => { const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick, ...rungs], ...(slips ? { slips } : {}) } });
+  const render = async (pick, slips, slipWorse) => { const { api } = loadApp('#record', {}, { today: { ...TODAY, picks: [pick, ...rungs], ...(slips ? { slips } : {}), slipWorse } });
     const today = await api.views.today({ view: 'today' }); return { card: cards(today)[0] || '', today, page: await api.views.pick({ id: pick.id }) }; };
   const linked = await render(reviewed, { [reviewed.id]: url });
   for (const html of [linked.card, linked.page]) {
@@ -1333,6 +1333,10 @@ test('the DraftKings button needs our own https DraftKings link; every other pla
   const same = await render(fanduel, { [fanduel.id]: url });
   assert.match(same.card, /<strong>Same line at DraftKings<\/strong>/, 'a FanDuel play never pretends its price is DraftKings\'s');
   assert.match(same.card, /<b class="num">−110<\/b><small>FanDuel · 1u<\/small>/);
+  assert.doesNotMatch(same.card + same.page, /better price/);
+  const better = await render(fanduel, { [fanduel.id]: url }, { [fanduel.id]: true, [reviewed.id]: true });
+  for (const html of [better.card, better.page]) assert.match(html, /FanDuel has the better price, −110\./);
+  assert.doesNotMatch((await render(reviewed, { [reviewed.id]: url }, { [reviewed.id]: true })).card, /better price/, 'a DraftKings play opens at its own book');
   for (const slips of [undefined, {}, { 'another-play': url }, { [reviewed.id]: url.replace('https', 'http') }, { [reviewed.id]: 'https://sportsbook.draftkings.com.example.com/event/1' },
     { [reviewed.id]: 'javascript:alert(1)' }, { [reviewed.id]: null }]) {
     const { card, page } = await render(reviewed, slips);

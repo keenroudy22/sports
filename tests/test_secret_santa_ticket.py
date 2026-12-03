@@ -80,7 +80,7 @@ class SecretSantaTicket(unittest.TestCase):
                          [('Ann Able', 'rushYds', 59.5), ('Ben Bell', 'rec', 2.5)])
         import slip_links
         self.assertEqual([leg['name'] for leg in slip_links.wanted(asked[0])], ['annable', 'benbell'])
-        self.assertIs(s.with_button(entry, lambda play: None, lambda play: (None, None)), entry)
+        self.assertIs(s.with_button(entry, lambda play: None, lambda play: (None, None, None)), entry)
 
     def test_a_single_and_the_price_floor(self):
         entry, held = s.build(self.spec([self.leg('NFL-101', '11', 'rushYds', 59.5)]), self.ctx, NOW)

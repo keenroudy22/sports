@@ -1970,6 +1970,12 @@ def slip_urls(posts):
             and (found := SLIP_URL.search(str(entry.get('slipUrl') or entry.get('slipReply') or '')))}
 
 
+def slip_worse(posts):
+    """The plays whose own book pays more than the DraftKings button does: the site says so beside it."""
+    return {entry['id']: True for entry in posts if entry.get('id')
+            and (entry.get('slipWorse') or 'has the better price' in str(entry.get('slipReply') or ''))}
+
+
 def nba_hit_strip(pick, boxes):
     """The same five bars for an NBA player's play: games he played this season before tip, oldest first."""
     line, side, stat, tip = number(pick.get('line')), pick.get('direction'), pick.get('market'), instant(pick.get('kickoff'))
@@ -2726,7 +2732,9 @@ def build(now=None):
     strips = {p['id']: strip for p in nba_public if not p.get('result') and (strip := nba_hit_strip(p, nba_boxes))}
     posted_records = list({p['id']: p for p in picks + cbb_public + nba_public + community_records + nba_fun}.values())
     open_ids = {p['id'] for p in posted_records if not p.get('result')}
-    slips = {key: url for key, url in slip_urls(read(ROOT / 'data/x-posted.json', {}).get('posts', [])).items() if key in open_ids}
+    posted_log = read(ROOT / 'data/x-posted.json', {}).get('posts', [])
+    slips = {key: url for key, url in slip_urls(posted_log).items() if key in open_ids}
+    worse_slips = {key: True for key in slip_worse(posted_log) if key in slips}
     import daily_potd
     daily_potd.mark_delivered(posted_records, read(ROOT / 'data/x-posted.json', {}).get('posts', []), ROOT, now)
     import morning_brief
@@ -2735,6 +2743,7 @@ def build(now=None):
                                'health': research_views.health(freshness, now), 'games': cards,
                                'picks': recent_picks(posted_records, now),
                                'historyFile': 'record.json', 'model': summary, 'strips': strips, 'slips': slips,
+                               'slipWorse': worse_slips,
                                # Kitchen Ticket Today (decision 22): Prep List rows, the date line's last W-L, the
                                # stub's season record, all chosen here, never in the browser.
                                'prep': prep, 'lastSlate': last_slates(posted_records, eastern_date(now).isoformat()),
