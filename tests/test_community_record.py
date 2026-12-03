@@ -46,6 +46,20 @@ class CommunityRecordTests(unittest.TestCase):
             (root/'data/x-posted.json').write_text(json.dumps({'posts': [dict(post, sentAt='2026-10-20T03:00:00Z')]}))
             self.assertEqual(record.build(root), [])
 
+    def test_open_unit_ticket_shows_its_legs_and_an_older_one_only_their_words(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); (root/'data').mkdir()
+            leg = {'gameId': 'NFL-1', 'athleteId': '1', 'player': 'A Back', 'title': 'A Back 50+ rushing yards', 'secret': 'x'}
+            ticket = {'id': 'six', 'title': 'Six', 'league': 'NFL', 'odds': 321, 'riskUnits': .25,
+                      'kickoff': '2026-12-04T01:15:00Z', 'legs': [leg, leg]}
+            (root/'data/community.json').write_text(json.dumps({'tickets': [ticket, dict(ticket, id='old', riskUnits=None)]}))
+            (root/'data/x-posted.json').write_text(json.dumps({'posts': [
+                {'id': key, 'sentAt': '2026-12-03T21:00:00Z', 'link': 'https://x.com/a/status/1'} for key in ('six', 'old')]}))
+            six, old = record.build(root)
+            self.assertEqual(six['legs'][0], {k: v for k, v in leg.items() if k != 'secret'})
+            self.assertEqual(six['riskUnits'], .25)
+            self.assertEqual(old['legs'][0], {'title': leg['title']})
+
     def test_incomplete_settlement_rejected(self):
         with self.assertRaises(ValueError):
             record.append({'id': 'x', 'result': 'win'})

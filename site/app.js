@@ -1024,7 +1024,7 @@
     const art = photo ? `<span class="pk-ph" style="${panelVars(side ? teamPanel(side.color, side.alt) : HOUSE)}" aria-hidden="true">${photo}</span>`
       : best && g && g.away && g.home ? `<span class="pk-teams" aria-hidden="true">${side && parts.kind !== 'total' ? disc(side, league) : disc(g.away, league) + disc(g.home, league)}</span>` : '';
     const unit = prop ? STAT_WORD[C.marketKey(pick)] || LIVE_WORD[pick.market] || '' : parts.kind === 'total' ? 'total points' : '';
-    const game = g && g.away && g.home ? `${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}` : best ? pick.matchup || '' : ticketSports(pick) || pick.matchup || '';
+    const game = g && g.away && g.home ? `${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}` : best ? pick.matchup || '' : ticketSports(pick) || pick.matchup || (pick.community && pick.displayTitle) || '';
     const name = best ? parts.name : vm.kind === 'climb' ? `Step ${info.step || ''}`.trim() : `${vm.legs.length}-leg ticket`;
     const bet = best ? parts.kind === 'other' ? '' : parts.bet : '';
     const why = best && !pick.result ? reasonOf(pick, hold) : '';
@@ -1041,7 +1041,7 @@
       ${vm.legs.length ? `<ul class="pk-legs">${(pick.legs || []).map(leg => { const [a, b] = legParts(leg); return `<li>${typeof leg === 'string' ? '' : legArt(leg, legLeague(leg) || league)}<span>${esc(a)}</span>${b ? `<b>${esc(b)}</b>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${why || bars || more.length ? `<div class="pk-body">${why ? `<p class="pk-why">${esc(why)}</p>` : ''}${bars}${more.length ? `<details class="pk-more" data-box="why:${esc(pick.id)}"><summary>${more.length} more ${more.length === 1 ? 'reason' : 'reasons'}</summary><ul>${more.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
       ${live || (beside ? `<p class="pk-now">${esc(beside)}</p>` : '')}
-      ${pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">Full breakdown <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
+      ${pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">${vm.href.startsWith('#') ? 'Full breakdown' : 'See the ticket'} <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
   };
   const playCards = (rows, opts = {}) => `<div${opts.id ? ` id="${esc(opts.id)}"` : ''} class="pks">${rows.map(p => playCard(p, opts)).join('')}</div>`;
   const emptyRail = (note, id = '', compact = false) => `<section${id ? ` id="${esc(id)}"` : ''} class="decision-empty${compact ? ' is-compact' : ''}" aria-label="No best bet yet"><div class="decision-empty-head"><span>No official pick</span><h3>Nothing forced.</h3></div><p>${note}</p></section>`;
@@ -1382,7 +1382,9 @@
     const rest = hasGamesToday ? [] : later;
     const visibleDay = p => !hasGamesToday || C.dayOf(p.kickoff) === etDay();
     const off = allOff.filter(visibleDay), gone = allGone.filter(visibleDay);
-    const activeTickets = [...allFun.filter(p => !p.community && C.countsPublic(p) && C.dayOf(p.kickoff) === etDay() && !offCard(p)),
+    /* A ticket of ours that went out with its own legs hangs with tonight's other tickets (owner, Dec 3). */
+    const onCard = p => p.community ? p.posted === true && (p.legs || []).some(leg => leg && leg.title) : C.countsPublic(p);
+    const activeTickets = [...allFun.filter(p => onCard(p) && C.dayOf(p.kickoff) === etDay() && !offCard(p)),
       ...(ladder.open && inLeague(ladder.open) && C.countsPublic(ladder.open) && !pulled(ladder.open) && !offCard(ladder.open) ? [ladder.open] : [])];
     const activeIds = new Set(activeTickets.map(p => p.id));
     const fun = allFun.filter(p => visibleDay(p) && (p.community || C.countsPublic(p)) && !activeIds.has(p.id) && !offCard(p));
@@ -1427,7 +1429,7 @@
        a graded one moves under it with its result. */
     const posted = picks.filter(p => !p.community && !C.isParlay(p) && C.countsPublic(p) && C.dayOf(p.kickoff) === etDay());
     const mine = [...new Map([...rows, ...posted.filter(p => !p.result && !pulled(p) && !offCard(p))].map(p => [p.id, p])).values()].sort(order);
-    const tonightsTickets = picks.filter(p => !p.community && C.isParlay(p) && !C.isLadder(p) && C.countsPublic(p) && !pulled(p) && C.dayOf(p.kickoff) === etDay());
+    const tonightsTickets = picks.filter(p => C.isParlay(p) && !C.isLadder(p) && onCard(p) && !pulled(p) && C.dayOf(p.kickoff) === etDay());
     const started = tonightsTickets.filter(p => !p.result && !activeIds.has(p.id) && Date.parse(p.kickoff) <= now);
     const done = [...posted, ...tonightsTickets].filter(p => p.result).sort(order);
     queueLiveBoxes(posted, now);

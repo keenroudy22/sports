@@ -1130,6 +1130,20 @@ test('an owner community ticket is unmistakably personal and separate from best 
   assert.doesNotMatch(page.slice(page.indexOf('Personal fun ticket')), /Hot Plate \(POTD\)/);
 });
 
+test('a posted same-game ticket hangs with the night\'s other tickets, with its legs and its DraftKings button', async () => {
+  const leg = (player, athleteId, title) => ({ gameId: 'NFL-1', player, athleteId, title, line: 49.5, direction: 'over' });
+  const six = { ...total, id: 'community:personal-ticket:tnf', league: 'NFL', gameId: null, community: true, posted: true, personalTicket: true, lane: 'personal',
+    kind: 'parlays', parlayType: 'community', riskUnits: 0.25, odds: 321, book: 'DraftKings', card: 'img/tickets/tnf.png', displayTitle: 'Chiefs at Rams · six alts',
+    legs: [leg('Blake Corum', '4429096', 'Blake Corum 50+ rushing yards'), leg('Rashee Rice', '4428331', 'Rashee Rice 3+ receptions')] };
+  const url = 'https://sportsbook.draftkings.com/?outcomes=0QA1%23A_13L1Q11Q20+0QA2%23B_13L1Q12Q20';
+  const page = await loadApp('#record', {}, { today: { ...TODAY, picks: [...TODAY.picks, six], slips: { [six.id]: url } } }).api.views.today({ view: 'today' });
+  const card = page.slice(page.indexOf('<h2>2-leg ticket</h2><small>Chiefs at Rams · six alts</small>'));
+  assert.ok(card.length < page.length, 'it is a full card, not a line at the bottom');
+  assert.match(card, /<b class="num">\+321<\/b><small>DraftKings · 0\.25u<\/small>[\s\S]*Blake Corum[\s\S]*Rashee Rice[\s\S]*Open in DraftKings[\s\S]*See the ticket/);
+  assert.doesNotMatch(page, /Personal fun ticket/, 'and it is not listed a second time');
+  assert.match(page, /one parlay/i);
+});
+
 
 test('Today results keep personal losses and cash-outs separate from Best Bet units', async () => {
   const official = {...yesterday, result:'loss', units:-1};

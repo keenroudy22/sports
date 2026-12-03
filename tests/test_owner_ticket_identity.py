@@ -50,7 +50,8 @@ class OwnerTicketIdentityTests(unittest.TestCase):
             (root/'data/x-posted.json').write_text(json.dumps({'posts':[{'id':t['id'],
                 'sentAt':'2026-11-16T23:01Z','link':'https://x.com/test/status/123456789'}]}))
             row=community_record.build(root)[0]
-            self.assertEqual(row['legs'],[{'title':t['legs'][0]['title']},{'title':'Legacy exact leg'}])
+            self.assertEqual(row['legs'],[{k:v for k,v in t['legs'][0].items() if k in community_record.PUBLIC_LEG_FIELDS},
+                                          {'title':'Legacy exact leg'}])
             self.assertNotIn('privateSource',json.dumps(row))
             self.assertEqual(json.loads((root/'data/community.json').read_text())['tickets'][0],t)
 

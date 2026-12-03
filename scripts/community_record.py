@@ -215,7 +215,8 @@ def build(root=ROOT):
                     'parlayType': 'community' if len(ticket.get('legs', [])) > 1 else None,
                     'title': ticket.get('displayTitle') or ticket['title'],
                     'legs': [{k: v for k, v in leg.items() if k in PUBLIC_LEG_FIELDS}
-                             if isinstance(leg, dict) and result.get('settlementBasis') == 'published-unit-stake-v1'
+                             if isinstance(leg, dict) and (result.get('settlementBasis') == 'published-unit-stake-v1'
+                                                           or not result and ticket.get('riskUnits') == .25)
                              else {'title': leg.get('title', '') if isinstance(leg, dict) else leg}
                              for leg in ticket.get('legs', [])] if len(ticket.get('legs', [])) > 1 else [],
                     'result': result.get('result'), 'settledAt': result.get('settledAt'),
