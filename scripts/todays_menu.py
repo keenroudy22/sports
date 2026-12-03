@@ -13,6 +13,9 @@ import post_windows
 from sports_refresh import eastern_date
 
 FROM = date(2026, 11, 30)
+# The Nov 30 and Dec 1 menus got 35 and 39 views against 140 or more for a play, and they told readers when plays
+# were coming. Plays and the evening card carry the day; running() below still feeds the evening card.
+UNTIL = date(2026, 12, 4)
 DUE = (9, 50)             # Eastern: after the morning recap; the day's own wait is added to this
 SPREAD = 55               # minutes, so it never lands at the same time two days running
 LATEST = (14, 0)          # never after 2 PM Eastern
@@ -110,7 +113,7 @@ def text(day, today, summary, link, running=None):
 def post(first, latest, games, log_book, now, nba_games=None):
     """The day's menu as a house post, or None."""
     day = eastern_date(now)
-    if day < FROM:
+    if not FROM <= day < UNTIL:
         return None
     key = f'{PREFIX}{day.isoformat()}'
     if any(e.get('id') == key and not e.get('cancelledAt') and not e.get('deletedAt')

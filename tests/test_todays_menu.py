@@ -61,6 +61,15 @@ class TodaysMenu(unittest.TestCase):
             self.assertIsNone(menu.post({}, {}, self.games(), {'posts': []}, late, nba_games={}))
             self.assertIsNone(menu.post({}, {}, self.games(), {'posts': []}, NOW - timedelta(days=1), nba_games={}))
 
+    def test_the_menu_ended_on_december_3(self):
+        four = datetime(2026, 12, 4, 14, 0, tzinfo=timezone.utc)
+        games = {'g': dict(next(iter(self.games().values())), kickoff='2026-12-05T01:00:00Z')}
+        with mock.patch.object(menu, 'yesterday', return_value=({'win': 1, 'loss': 1, 'push': 0, 'units': 0.0}, None)), \
+                mock.patch.object(menu, 'running', return_value=None):
+            self.assertIsNone(menu.post({}, {}, games, {'posts': []}, four, nba_games={}))
+            with mock.patch.object(menu, 'UNTIL', date(2026, 12, 5)):
+                self.assertIsNotNone(menu.post({}, {}, games, {'posts': []}, four, nba_games={}))
+
     def test_menu_waits_for_the_morning_recap_and_skips_discord(self):
         import receipts
         self.assertTrue(receipts.waits_for_morning_results('menu:2026-11-30', 'buffer:menu', MONDAY))
