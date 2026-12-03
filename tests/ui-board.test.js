@@ -140,9 +140,10 @@ test('the college defense file name keeps its .json extension and cannot climb d
   assert.ok(!'../../x.json'.replace(re, '').includes('..'));
 });
 
-test('a published team moneyline below the current price margin has no live endorsement', () => {
-  const pick = {marketType:'moneyline', priceMarginHold:true};
-  const hold = M.pickHold(pick, []);
-  assert.equal(M.afterPostingWords(hold), 'Pass at the posted price under my current price rule.');
-  assert.equal(M.pickHold({...pick, result:'loss'}, []), null);
+test('a play we posted is never followed by words telling a reader to pass on it', () => {
+  assert.equal(M.pickHold({ marketType: 'moneyline', priceMarginHold: true }, []), null);
+  for (const kind of ['qb', 'price', 'workload', 'entryPrice']) {
+    assert.doesNotMatch(M.afterPostingWords({ kind, afterPosting: true }), /\bpass\b|than I like|lighter than my number/i);
+  }
+  assert.doesNotMatch(source, /Pass at the posted price/);
 });

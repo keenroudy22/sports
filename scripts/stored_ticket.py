@@ -567,7 +567,8 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
     if not send_recheck and gates.eastern_date(min(starts)) != gates.eastern_date(now):
         return 'Tickets are admitted on game day'
     if not send_recheck:
-        held = overlap_refusal(pick, ctx) or santa_refusal(pick)
+        import passed_today
+        held = passed_today.refusal(pick, now) or overlap_refusal(pick, ctx) or santa_refusal(pick)
         if held:
             return held
     leg_range = climb_leg_range() if climb else shape['legPrice']

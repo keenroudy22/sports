@@ -323,7 +323,14 @@ class ReleaseQueueTests(unittest.TestCase):
                 dict(held, id='checked', pick=stored, ticketNewsVersion='v2'),
                 dict(held, id='other-kind', pick={'selectionMethod': 'sourced-fun-ticket-review-v1'}),
                 dict(held, id='caption', pick=stored, holdReason='caption guard')]})
-            self.assertEqual(release_queue.retry_ticket_news(folder, 'v2', lambda _: None), ['ticket'])
+            with mock.patch.object(run, 'CONF', Path(folder)), mock.patch.object(run, 'TICKET_NEWS_VERSION', 'v2'):
+                release_queue.update(folder, 'ticket', discordSentAt='x')
+                self.assertTrue(run.private_release_ready(NOW), 'a held ticket the new rule has not seen wakes the job')
+                release_queue.update(folder, 'checked', discordSentAt='x')
+                self.assertEqual(release_queue.retry_ticket_news(folder, 'v2', lambda _: None), ['ticket'])
+                release_queue.update(folder, 'ticket', held=True, holdReason='its Rams +5.5 leg: out')
+                self.assertFalse(run.private_release_ready(NOW), 'the same rule does not loop on it')
+                release_queue.update(folder, 'ticket', held=False, holdReason=None)
             rows = {row['id']: row for row in release_queue.load(folder)['plays']}
             self.assertEqual((rows['ticket']['held'], rows['ticket']['holdReason'], rows['ticket']['precheckedAt']), (False, None, None))
             self.assertTrue(all(rows[key]['held'] for key in ('checked', 'other-kind', 'caption')))

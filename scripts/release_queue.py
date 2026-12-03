@@ -287,13 +287,18 @@ def retry_caption_guards(conf, version, log=print):
     return retried
 
 
+def ticket_news_due(row, version):
+    """A stored-price ticket held on a leg's news that this version of the news rule has not looked at yet."""
+    return bool(row.get('held') and (row.get('pick') or {}).get('selectionMethod') == 'stored-price-ticket-v1'
+                and ' leg: ' in str(row.get('holdReason') or '') and row.get('ticketNewsVersion') != version)
+
+
 def retry_ticket_news(conf, version, log=print):
     """Look once more at a stored-price ticket held on a leg's news, when the news rule itself has changed."""
     book = load(conf)
     retried = []
     for row in book['plays']:
-        if (not row.get('held') or (row.get('pick') or {}).get('selectionMethod') != 'stored-price-ticket-v1'
-                or ' leg: ' not in str(row.get('holdReason') or '') or row.get('ticketNewsVersion') == version):
+        if not ticket_news_due(row, version):
             continue
         row.update(held=False, heldAt=None, holdReason=None, precheckedAt=None, ticketNewsVersion=version)
         retried.append(row.get('id'))

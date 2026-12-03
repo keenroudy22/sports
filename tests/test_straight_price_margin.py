@@ -40,7 +40,7 @@ class StraightPriceMarginTests(unittest.TestCase):
                     cutoff=gates.pricing.cutoff('moneyline', 'home', 0, -170))
         self.assertEqual(build_site.cutoff_fields(pick)['cutoffOdds'], -184)
         held = build_site.cutoff_fields(pick, current_straight=True)
-        self.assertTrue(held['priceMarginHold'])
+        self.assertNotIn('priceMarginHold', held)
         self.assertIsNone(held['cutoff'])
         self.assertIsNone(held['cutoffOdds'])
         self.numbers['anchoredChance'] = .68

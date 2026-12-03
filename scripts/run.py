@@ -3883,7 +3883,7 @@ def private_release_ready(now):
     """A private admission is close enough to its morning X slot to release."""
     import release_queue
     for row in release_queue.load(CONF).get('plays', []):
-        if row.get('held'):
+        if row.get('held') and not release_queue.ticket_news_due(row, TICKET_NEWS_VERSION):
             continue
         pick = row.get('pick') or {}
         starts = [gates.when(value) for value in row.get('kickoffs') or []]

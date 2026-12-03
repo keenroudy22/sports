@@ -513,11 +513,13 @@ def main():
         if held:
             raise ValueError(held)
         import gates
+        import passed_today
         import release_queue
         import stored_ticket
         ctx = gates.Stores().as_of(now)
         release_queue.merge_context(ctx, run.CONF)
-        held = stored_ticket.overlap_refusal(offer, ctx) or stored_ticket.santa_refusal(offer)
+        held = (passed_today.refusal(offer, now) or stored_ticket.overlap_refusal(offer, ctx)
+                or stored_ticket.santa_refusal(offer))
         if held:
             raise ValueError(held)
         import daily_checklist

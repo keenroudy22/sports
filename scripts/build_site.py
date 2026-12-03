@@ -1601,7 +1601,7 @@ def cutoff_fields(pick, *, current_straight=False):
         probability = pick.get('probabilityAtPublication') or {}
         chance = probability.get('anchoredChance', probability.get('chance'))
         if not pricing.clears_straight_price(chance, pick.get('odds')):
-            return dict(priceMarginHold=True, cutoff=None, cutoffOdds=None, cutoffLine=None, cutoffBoundary=None)
+            return dict(cutoff=None, cutoffOdds=None, cutoffLine=None, cutoffBoundary=None)
     text = str(pick.get('cutoff') or '')
     price = re.search(r'(?:or|off the card) at ([+-]\d+) or worse at ([+-]?\d+(?:\.\d+)?)', text)
     boundary = re.search(r'(?:Closed to new entries|off the card) at ([+-]?\d+(?:\.\d+)?)', text, re.I)
@@ -1644,7 +1644,7 @@ HERO_ROWS = 6              # the weekend card cap is five straight plays; one sp
 HERO_FIELDS = ('id', 'league', 'kind', 'displayTitle', 'market', 'marketType', 'athleteId', 'position', 'line',
                'direction', 'odds', 'book', 'kickoff', 'featured', 'status', 'entryNote', 'expiresAt',
                'cutoffOdds', 'cutoffLine', 'gameId', 'side', 'ticketWhy', 'ticketBut', 'hitStrip', 'held',
-               'quote', 'lane', 'riskUnits', 'selectionPolicy', 'priceMarginHold', 'dailyChefDay')
+               'quote', 'lane', 'riskUnits', 'selectionPolicy', 'dailyChefDay')
 
 
 def hero_parlay(pick):

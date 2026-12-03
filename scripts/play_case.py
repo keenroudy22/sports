@@ -18,12 +18,17 @@ HELP = ('"case": two or three short facts with numbers that back the reason, str
         '["Nine shots a game since Castle came back, down from 14.", "San Antonio has won its last four by 15 or more."]')
 
 
+def spaced(text):
+    """"2,4,5 rebounds" reads as one number; "1,200 yards" is left alone."""
+    return re.sub(r'(?<=\d),(?=\d{1,2}(?!\d))', ', ', text)
+
+
 def facts(play):
     """The saved case for a posted straight, or an empty list."""
     case = (play.get('sourceReview') or {}).get('case') if not play.get('legs') else None
     if not isinstance(case, list) or not all(isinstance(fact, str) and fact.strip() for fact in case):
         return []
-    return [fact.strip() for fact in case]
+    return [spaced(fact.strip()) for fact in case]
 
 
 def refusal(play, review, at):
@@ -40,6 +45,8 @@ def refusal(play, review, at):
     if not isinstance(case, list) or not FEWEST <= len(case) <= MOST or len(facts({'sourceReview': review})) != len(case):
         return f'The case is {FEWEST} or {MOST} facts. Add {HELP}'
     why = str(review.get('why') or '')
+    if any(re.search(r'\bmedian\b', str(line), re.I) for line in (why, *case)):
+        return 'Readers do not say "median"; write what he usually plays, like "24, 29 and 21 minutes in his last three"'
     known = {float(n) for n in NUMBER.findall(' '.join(
         [why, *(str(review.get(key) or '') for key in ('role', 'matchup', 'risk', 'countercase')),
          *(str(row.get('fact') or '') for row in review.get('sources') or [] if isinstance(row, dict))]))}

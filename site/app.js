@@ -46,7 +46,6 @@
   const SAME_VOLUME = { recYds: 'targets', rec: 'targets', rushYds: 'carries', car: 'carries', passYds: 'att', att: 'att', cmp: 'att' };
   const pickHold = (pick, rows) => {
     if (!pick || pick.result) return null;
-    if (pick.priceMarginHold) return { kind: 'entryPrice', afterPosting: true };
     /* A hand-picked play never came from the projection, so a projection under review says nothing about it. */
     if (!pick.athleteId || pick.reviewed) return null;
     if (pick.held) return pick.held;
@@ -64,10 +63,10 @@
           : "No usable projection: the workload estimate doesn't match his recent full games.";
   const HELD_WORDS = /\bproject|\bchance\b|\bedge\b|\bmodel\b|\bfair\b|\d%|^Role: /i;
   const heldShort = hold => hold.kind === 'price' ? 'Price unavailable.' : 'Projection unavailable.';
-  const afterPostingWords = hold => hold.kind === 'entryPrice' ? 'Pass at the posted price under my current price rule.'
-    : hold.kind === 'qb' ? "His team's quarterback picture changed since I posted; no current projection is shown."
-    : hold.kind === 'price' ? 'That price moved further than I like since I posted.'
-      : 'His recent workload looks lighter than my number assumed since I posted.';
+  /* Facts only: a play we posted is ours, so nothing here tells a reader to pass on it (owner, Dec 3). */
+  const afterPostingWords = hold => hold.kind === 'qb' ? "His team's quarterback picture changed since I posted; no current projection is shown."
+    : hold.kind === 'price' ? 'The price has moved since I posted.'
+      : 'His workload has changed since I posted.';
   const heldQuote = (pick, rows, now = Date.now()) => {
     const same = [pick.quote, ...(rows || []).filter(r => officialKey(r) === officialKey(pick) && bookLabel(r.book) === bookLabel(pick.book) && r.state === 'open')]
       .filter(r => r && isNum(r.odds) && Date.parse(r.observedAt) <= now && now - Date.parse(r.observedAt) <= 4 * 3600000)
