@@ -1,0 +1,298 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-03T14:39:17Z",
+  "summary": "Released 1: Travis Kelce OVER 4.5 receptions +129 at DraftKings.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "TE",
+      "athleteId": "15847",
+      "market": "rec",
+      "line": 4.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873096"
+      ],
+      "book": "DraftKings",
+      "odds": 129,
+      "projection": 3.6,
+      "edge": "Price-checked chance 48.9% against the exact two-sided price; 43.7% needed at +129: +5.2 percentage points.",
+      "cutoff": "OVER 4.5 at +129 or better; off the card at 5+, or at +128 or worse at 4.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-03T04:36:02Z",
+      "quotedAt": "2026-12-03T14:32:45Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 9:32 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-03T16:32:45Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.34,
+        "chance": 0.489,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.437,
+        "edgePoints": 5.2,
+        "evPerUnit": 0.119,
+        "snapshotAt": "2026-12-03T04:36:02Z",
+        "probabilitySpec": "fbfa28890dbc6dffe3ec7c297aec34ffcc28408d01191ffad8e922b7651123fa",
+        "evaluatedAt": "2026-12-03T14:32:45Z",
+        "fairChance": 0.412,
+        "anchoredChance": 0.489,
+        "gap": 7.7,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Kansas City Chiefs at Los Angeles Rams",
+      "title": "Travis Kelce OVER 4.5 receptions",
+      "id": "NFL-2026-W13-kelce-over-4-5-rec-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873096",
+        "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873096",
+        "https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/15847/gamelog"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-03T14:25:43.212537+00:00",
+        "why": "The Rams keep losing tight ends: 5 of the last 6 lead tight ends caught at least 5 on them. Kelce has 7 targets in each of his last 2.",
+        "risk": "He stopped at 4 catches on 7 targets in Buffalo, and Kansas City has 2 offensive linemen Out.",
+        "role": "Kelce drew 7 targets in each of his last 2 games, catching 6 and 4. He caught 5 or more in 3 of the 5 games where he saw at least 7 targets.",
+        "case": [
+          "Lead tight ends caught 7, 6, 5, 6, 5 and 3 in the Rams' last 6 games.",
+          "He caught 5 or more in 3 of the 5 games where he saw at least 7 targets."
+        ],
+        "sources": [
+          {
+            "kind": "news",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873096",
+            "fact": "Kelce is not on the Chiefs injury list. Kansas City has 2 offensive linemen Out (Trey Smith, Jaylon Moore).",
+            "checkedAt": "2026-12-03T14:25:43.212537+00:00"
+          },
+          {
+            "kind": "stats",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/15847/gamelog",
+            "fact": "Kelce has 7 targets in each of his last 2 games with 6 and 4 catches, and caught 5 or more in 3 of the 5 games with at least 7 targets. Lead tight ends against the Rams in their last 6 games: McBride 7, Bowers 6, Gadsden 5, Okonkwo 6, McBride 5, Kraft 3; 5 of the last 6 caught at least 5.",
+            "checkedAt": "2026-12-03T14:25:43.212537+00:00"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "The Rams keep losing tight ends: 5 of the last 6 lead tight ends caught at least 5 on them. Kelce has 7 targets in each of his last 2.",
+      "risk": "He stopped at 4 catches on 7 targets in Buffalo, and Kansas City has 2 offensive linemen Out.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "The Rams keep losing tight ends: 5 of the last 6 lead tight ends caught at least 5 on them. Kelce has 7 targets in each of his last 2.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-03T14:32:45Z"
+          },
+          {
+            "text": "Kelce is not on the Chiefs injury list. Kansas City has 2 offensive linemen Out (Trey Smith, Jaylon Moore).",
+            "numbers": {},
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873096",
+            "time": "2026-12-03T14:25:43.212537+00:00"
+          },
+          {
+            "text": "Kelce has 7 targets in each of his last 2 games with 6 and 4 catches, and caught 5 or more in 3 of the 5 games with at least 7 targets. Lead tight ends against the Rams in their last 6 games: McBride 7, Bowers 6, Gadsden 5, Okonkwo 6, McBride 5, Kraft 3; 5 of the last 6 caught at least 5.",
+            "numbers": {},
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/15847/gamelog",
+            "time": "2026-12-03T14:25:43.212537+00:00"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 4.5. I say 3.6.",
+            "numbers": {
+              "projection": 3.6,
+              "line": 4.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-03T04:36:02Z"
+          },
+          {
+            "text": "2 of his last 5 games finished over 4.5 receptions.",
+            "numbers": {
+              "values": [
+                5,
+                4,
+                2,
+                6,
+                4
+              ],
+              "hits": 2,
+              "games": 5,
+              "line": 4.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-27T01:20Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Coleman Shelton (LAR) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3052180/coleman-shelton",
+            "time": "2026-12-03T02:50Z"
+          },
+          {
+            "text": "Joshua Ezeudu (KC) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4373280/joshua-ezeudu",
+            "time": "2026-12-03T02:54Z"
+          },
+          {
+            "text": "Peter Woods (KC) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4871063/peter-woods",
+            "time": "2026-12-03T02:52Z"
+          },
+          {
+            "text": "Jaylon Moore (KC) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4043041/jaylon-moore",
+            "time": "2026-12-03T02:45Z"
+          },
+          {
+            "text": "Trey Smith (KC) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4242459/trey-smith",
+            "time": "2026-12-03T02:40Z"
+          },
+          {
+            "text": "Omarr Norman-Lott (KC) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4591008/omarr-norman-lott",
+            "time": "2026-12-03T02:40Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 4.5,
+                "price": 129,
+                "time": "2026-12-03T14:02:33Z"
+              },
+              "now": {
+                "line": 4.5,
+                "price": 129,
+                "time": "2026-12-03T14:02:33Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 4.5,
+                "price": 118,
+                "time": "2026-12-03T14:02:33Z"
+              },
+              "now": {
+                "line": 4.5,
+                "price": 118,
+                "time": "2026-12-03T14:02:33Z"
+              }
+            }
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 4.5,
+            "price": 129,
+            "time": "2026-12-03T14:32:45Z"
+          }
+        },
+        "ours": {
+          "projection": 3.6,
+          "line": 4.5,
+          "market": "rec",
+          "text": "The Rams keep losing tight ends: 5 of the last 6 lead tight ends caught at least 5 on them. Kelce has 7 targets in each of his last 2.",
+          "snapshotAt": "2026-12-03T04:36:02Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "news",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873096",
+            "time": "2026-12-03T14:25:43.212537+00:00"
+          },
+          {
+            "label": "stats",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/15847/gamelog",
+            "time": "2026-12-03T14:25:43.212537+00:00"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3052180/coleman-shelton",
+            "time": "2026-12-03T02:50Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4373280/joshua-ezeudu",
+            "time": "2026-12-03T02:54Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4871063/peter-woods",
+            "time": "2026-12-03T02:52Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4043041/jaylon-moore",
+            "time": "2026-12-03T02:45Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4242459/trey-smith",
+            "time": "2026-12-03T02:40Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4591008/omarr-norman-lott",
+            "time": "2026-12-03T02:40Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873096",
+            "time": "2026-12-03T14:32:45Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873096",
+            "time": "2026-12-03T14:32:45Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/athletes/15847/gamelog",
+            "time": "2026-12-03T14:32:45Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-03T14:39:17Z"
+    }
+  ]
+}
