@@ -1,8 +1,10 @@
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import football_reviewed_props as f
@@ -124,6 +126,26 @@ class ReviewedFootballProps(unittest.TestCase):
         self.assertIn('The reason says under 3.5', held(why='Five targets a game and I still like him under 3.5 catches here.'))
         self.assertIsNone(held(case=None, why='He has 4 or more catches in 4 of the last 4 games, and FanDuel has the over at +124.',
                                reviewer='kookn-backstop', automated=True))
+
+    def test_the_post_says_the_desks_own_reason_or_the_play_is_not_queued(self):
+        """Dec 3: Kelce's reason was over the compact limit, so the post said he was not on the injury list instead."""
+        import x_post
+        why = ('The Rams keep losing tight ends: 5 of the last 6 lead tight ends caught at least 5 on them. '
+               'Kelce has 7 targets in each of his last 2.')
+        pick = dict(self.pick, id='NFL-kelce', title='Travis Kelce over 4.5 receptions', line=4.5, position='TE', lane='best_bet',
+                    sourceReview={**self.pick['sourceReview'], 'why': why}, why=why,
+                    dossier={'reasons': [{'text': 'Kelce is not on the Chiefs injury list.'}]})
+        history = [{'kind': 'buffer:play', 'reasonKind': x_post.reason_kind(why), 'postedAt': stamp(NOW)}] * 2
+        self.assertEqual(x_post._choose_reason(pick, why, history, stamp(NOW)[:10]), why)
+        self.assertNotEqual(x_post._choose_reason(dict(pick, selectionMethod=None), why, [], ''), why)      # other routes as before
+
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(x_post, 'do_draft', return_value=('Best Bet: Kelce over 4.5\n\nKelce is not on the injury list.', pick, None)), \
+                patch.object(x_post, 'guard', return_value=[]):
+            ctx = SimpleNamespace(games={'NFL-1': self.game}, first={}, latest={})
+            queued, held = f.enqueue(pick, ctx, NOW, folder)
+        self.assertIsNone(queued)
+        self.assertIn('Shorten "why"', held)
 
     def test_caption_guard_does_not_require_a_model_chance_for_this_route(self):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'x_post.py').read_text(encoding='utf-8')

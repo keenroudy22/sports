@@ -288,6 +288,9 @@ def enqueue(candidate, ctx, now, conf):
     held = x_post.guard(caption, pick, x_post.reason_in(caption), now=now)
     if held:
         return None, f'caption guard: {held}'
+    if candidate['sourceReview'].get('automated') is not True and reason not in caption:
+        return None, (f'The post has no room for this reason ({len(reason)} characters), so it would say something else. '
+                      'Shorten "why" and put the rest in "case"')
     target = folder / f"{candidate['id']}.png"
     try:
         run.render_private_play_card(candidate['id'], pick, ctx.games[candidate['gameIds'][0]], ctx.games,

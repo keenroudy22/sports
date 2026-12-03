@@ -536,6 +536,11 @@ def _choose_reason(pick, supplied, history, day):
     # usable, the caller's guard holds the post; a reason is never stripped and
     # sent blank.
     import market_support
+    # A desk review's own reason is the post. On Dec 3 Kelce's ran past the compact limit, and the caption said he was not on
+    # the injury list instead; football_reviewed_props.enqueue now refuses a reason the post cannot carry.
+    written = (pick.get('sourceReview') or {}).get('why') if pick.get('selectionMethod') == 'sourced-football-prop-v1' else None
+    if written and supplied in (None, written) and plain(written) and market_support.allowed(pick, written):
+        return written
     structured = []
     for row in [*((pick.get('dossier') or {}).get('reasons') or []), *(pick.get('reasons') or [])]:
         value = row.get('text') if isinstance(row, dict) else row

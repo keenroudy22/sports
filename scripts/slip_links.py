@@ -10,7 +10,9 @@ The link is made as the play goes out, and only for the same player, stat, side,
 else (a moved line, a name that does not match, one leg missing, a slow or missing feed) means no link, and the play posts
 without one. The reader still checks the price and places it. Nothing here touches a play's terms.
 
-FanDuel is left out: its ids differ by state, so one address does not work for every reader.
+FanDuel's ids differ by state, so one address does not work for every reader. When DraftKings has the same line at close
+to the posted price, a FanDuel play carries that link instead (owner, Dec 3: "Can we tag gambly in discord so it adds the
+links?"). The play keeps its FanDuel terms; the link says which book it opens and the price there.
 """
 import os
 import re
@@ -20,6 +22,7 @@ from urllib.parse import quote
 import boxscores
 import market_periods
 import play_case
+import pricing
 import sharp_odds
 from nba_player_props import MARKETS, normal
 
@@ -34,6 +37,9 @@ MAIN_PAGES, ALT_PAGES = 8, 6    # at most this many reads for a whole play
 BUDGET = 60                     # seconds for a single; a slow feed never holds it longer than this
 TICKET_BUDGET = 100             # and for a ticket, which may need two kinds of line
 WORDS = '👉 [Open it in {book}](<{url}>) and check the price before you place it.'
+TWIN, TWIN_FROM = 'DraftKings', {'FanDuel'}
+TWIN_WORSE = .92                # a link that pays less than this share of the posted price is no help to the reader
+TWIN_WORDS = '👉 Same {what} at {book}{price}: [open it](<{url}>) and check the price before you place it.'
 REPLY = '👉 One tap puts it on your {book} slip:\n{url}\n\nCheck the price before you place it. 21+ only'
 SAFE_ID = re.compile(r'[0-9A-Za-z#_.\-]{3,120}')
 
@@ -140,9 +146,36 @@ def link(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
         return None
 
 
-def find(legs, fetch, sleep, clock, secret):
+def twin(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
+    """(link, price) for a FanDuel play's same line at DraftKings, or (None, None). Never raises.
+
+    The price is DraftKings' own for a single. A ticket's is not quoted to us, so it is never printed; its legs only have
+    to multiply out close to what we posted.
+    """
+    try:
+        legs = play.get('legs') or []
+        books = {leg.get('book') or play.get('book') for leg in legs or [play]}
+        secret = secret or key()
+        if not secret or len(books) != 1 or not books <= TWIN_FROM:
+            return None, None
+        moved = dict(play, book=TWIN, **({'legs': [dict(leg, book=TWIN) for leg in legs]} if legs else {}))
+        asked, prices = wanted(moved), []
+        url = find(asked, fetch or sharp_odds.fetch, sleep, clock, secret, prices) if asked else None
+        if not url or None in prices:
+            return None, None
+        pays = 1.0
+        for price in prices:
+            pays *= 1 + pricing.payout(price)
+        if pays - 1 < TWIN_WORSE * pricing.payout(play['odds']):
+            return None, None
+        return url, None if legs else prices[0]
+    except Exception:                       # the same courtesy as link()
+        return None, None
+
+
+def find(legs, fetch, sleep, clock, secret, prices=None):
     end = clock() + (BUDGET if len(legs) == 1 else TICKET_BUDGET)
-    found, events, reads = [set() for _ in legs], [set() for _ in legs], 0
+    found, events, reads, seen = [set() for _ in legs], [set() for _ in legs], 0, [None] * len(legs)
     for main, limit in (('true', MAIN_PAGES), ('false', ALT_PAGES)):
         missing = [i for i in range(len(legs)) if not found[i]]
         if main == 'false' and not all(events[i] for i in missing):
@@ -164,6 +197,7 @@ def find(legs, fetch, sleep, clock, secret):
                         events[i].add(str(row.get('event_id')))
                         if exact(row, legs[i]):
                             found[i].add(ids(row))
+                            seen[i] = american(row)
             pages = payload.get('pagination') or {}
             following = pages.get('next_cursor')
             # A main-line read also says which feed game an alternate leg's player is in; that is all it needs here.
@@ -173,20 +207,45 @@ def find(legs, fetch, sleep, clock, secret):
             cursor = following
     if any(len(hit) != 1 or None in hit for hit in found):
         return None
+    if prices is not None:
+        prices += seen
     return address([next(iter(hit)) for hit in found])
+
+
+def american(row):
+    """The feed row's own price, or None."""
+    try:
+        price = int(row.get('odds_american'))
+        return price if abs(price) >= 100 else None
+    except (TypeError, ValueError):
+        return None
 
 
 def line(play, url=None, **kwargs):
     """What goes under the play in Discord: the case for it, then the link. None when there is neither."""
     url = url or link(play, **kwargs)
-    parts = [play_case.listed(play_case.facts(play)), WORDS.format(book=book(play), url=url) if url else '']
+    words = WORDS.format(book=book(play), url=url) if url else ''
+    if not url:
+        url, price = twin(play, **kwargs)
+        if url:
+            words = TWIN_WORDS.format(what='legs' if play.get('legs') else 'line', book=TWIN, url=url,
+                                      price=f' ({price:+d})' if price else '')
+    parts = [play_case.listed(play_case.facts(play)), words]
     return '\n\n'.join(part for part in parts if part) or None
 
 
 def reply(play, url=None, **kwargs):
     """Our own reply under the X post: the case, then the link. None when there is neither."""
-    url = url or link(play, **kwargs)
-    return play_case.reply(play, url, book(play)) or (REPLY.format(book=book(play), url=url) if url else None)
+    url, name, lead = url or link(play, **kwargs), book(play), None
+    if not url:
+        url, price = twin(play, **kwargs)
+        if url:
+            name = TWIN
+            lead = f"👉 Same {'legs' if play.get('legs') else 'line'} at {TWIN}{f' ({price:+d})' if price else ''}:"
+    if not url:
+        return play_case.reply(play)
+    return (play_case.reply(play, url, name, lead)
+            or (f'{lead}\n{url}\n\nCheck the price before you place it. 21+ only' if lead else REPLY.format(book=name, url=url)))
 
 
 def book(play):

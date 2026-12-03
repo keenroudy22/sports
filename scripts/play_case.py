@@ -66,11 +66,11 @@ def listed(rows):
     return '\n'.join(f'• {fact}' for fact in rows)
 
 
-def reply(play, url=None, book=None):
+def reply(play, url=None, book=None, lead=None):
     """Our own reply on X: as many facts as fit, strongest first, then the link when there is one."""
     import x_post
     rows = facts(play)
-    tail = f'👉 Add it on {book}: {url}\nCheck the price first. 21+ only' if url else '21+ only'
+    tail = f'{lead or f"👉 Add it on {book}:"} {url}\nCheck the price first. 21+ only' if url else '21+ only'
     while rows:
         text = f'{LEAD}\n{listed(rows)}\n\n{tail}'
         if x_post.tweet_length(text) <= x_post.LIMIT:

@@ -104,10 +104,36 @@ class SlipLinks(unittest.TestCase):
             self.assertLessEqual(x_post.tweet_length(text), x_post.LIMIT)
         self.assertIsNone(slip_links.reply(dict(PLAY, book='FanDuel')))
 
+    def test_a_fanduel_play_gets_the_same_line_at_draftkings_with_its_price(self):
+        import x_post
+        fanduel = dict(PLAY, book='FanDuel')
+        kwargs = dict(sleep=lambda _: None, secret='k')
+        row = dict(ROW, odds_american=-128)
+        self.assertEqual(slip_links.twin(fanduel, fetch=feed([row]), **kwargs), (URL, -128))
+        text = slip_links.reply(fanduel, fetch=feed([row]), **kwargs)
+        self.assertTrue(text.startswith(f'👉 Same line at DraftKings (-128):\n{URL}'))
+        self.assertLessEqual(x_post.tweet_length(text), x_post.LIMIT)
+        self.assertIn(f'Same line at DraftKings (-128): [open it](<{URL}>)', slip_links.line(fanduel, fetch=feed([row]), **kwargs))
+        for change in ({'odds_american': -150}, {'odds_american': None}, {'line': 15.5}, {'selection_type': 'over'}):
+            self.assertEqual(slip_links.twin(fanduel, fetch=feed([dict(row, **change)]), **kwargs), (None, None), change)
+        self.assertEqual(slip_links.twin(PLAY, fetch=feed([row]), **kwargs), (None, None))           # DraftKings has its own link
+
+    def test_a_fanduel_ticket_needs_every_leg_and_never_prints_a_price_we_worked_out(self):
+        ticket = dict(TICKET, book='FanDuel', odds=110, legs=[dict(leg, book='FanDuel') for leg in TICKET['legs']])
+        pages = lambda cut: feed([SPENCER_MAIN, dict(COLLINS, odds_american=cut)], [dict(SPENCER, odds_american=-250)])
+        kwargs = dict(sleep=lambda _: None, secret='k')
+        url = 'https://sportsbook.draftkings.com/?outcomes=0QA1%232_2+0QA2%233_3'
+        self.assertEqual(slip_links.twin(ticket, fetch=pages(-200), **kwargs), (url, None))
+        self.assertTrue(slip_links.reply(ticket, fetch=pages(-200), **kwargs).startswith(f'👉 Same legs at DraftKings:\n{url}'))
+        self.assertEqual(slip_links.twin(ticket, fetch=pages(-400), **kwargs), (None, None))         # pays far less there
+        one_leg = feed([SPENCER_MAIN, dict(COLLINS, odds_american=-200)], [])
+        self.assertEqual(slip_links.twin(ticket, fetch=one_leg, **kwargs), (None, None))
+
     def test_a_broken_feed_never_stops_the_play(self):
         def broken(*_, **__):
             raise OSError('down')
         self.assertIsNone(link(broken))
+        self.assertEqual(slip_links.twin(dict(PLAY, book='FanDuel'), fetch=broken, secret='k'), (None, None))
         with patch.object(slip_links, 'key', return_value=None):
             self.assertIsNone(slip_links.link(PLAY, fetch=broken))
 
