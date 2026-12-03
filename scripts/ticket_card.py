@@ -438,14 +438,40 @@ def daily_result_svg(rows, day, running=None):
     return card.svg()
 
 
-def fun_final_svg(pick):
-    """Render the settled fun ticket through the same art guard as other Finals."""
+def cooked_ticket_data(pick, games=None, player_team=None, **kwargs):
+    """A ticket whose every leg won, as the COOKED card's data: the original legs with what each finished with."""
+    import receipts
+    marks = receipts.leg_results(pick)
+    if (pick.get('result') != 'win' or len(marks) < 2 or any(mark != 'win' for mark in marks)
+            or receipts.repriced_odds(pick) is not None):
+        return None
+    try:
+        data = fun_data(pick, games or {}, player_team, **kwargs)
+    except (KeyError, TypeError, ValueError):
+        return None       # an older ticket without priced, titled legs keeps the plain list
+    for index, leg in enumerate(data['legs']):
+        leg['made'] = receipts.leg_made(pick, index).upper()
+    data['settled'] = pick.get('settledAt')
+    data['lotto'] = receipts.label(pick).endswith('lotto')
+    return data
+
+
+def fun_final_svg(pick, games=None, player_team=None, **kwargs):
+    """Render the settled fun ticket through the same art guard as other Finals. A clean sweep is the green
+    COOKED card (owner, Dec 3); every other outcome keeps the leg-by-leg list."""
     import nba_fun_record
     import receipts
     result = pick.get('result')
     allowed = ('win', 'loss', 'push', 'void') if receipts.supports_neutral_fun_final(pick) else ('win', 'loss')
     if not receipts.has_fun_final(pick) or result not in allowed:
         raise ValueError('Individual fun Final needs a settled ticket and every original leg grade')
+    cooked = cooked_ticket_data(pick, games, player_team, **kwargs)
+    if cooked:
+        card = ticket_cards.cooked_ticket_card(cooked)
+        problems = ticket_kit.qa(card, str(pick['id']))
+        if problems:
+            raise ValueError('; '.join(problems))
+        return card.svg()
     units = 0 if result == 'void' else x_post.units_for(pick)
     headline = {'win': 'TICKET WON', 'loss': 'TICKET LOST', 'push': 'TICKET PUSH', 'void': 'TICKET VOID'}[result]
     detail = f"{receipts.fun_final_price(pick)} · {receipts.result_detail(pick)}"

@@ -434,9 +434,20 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
         s += card.text(cx, y, text, size, INK, anchor='middle', tracking=1 if tracked else 0)
     # stub: the leg's own price
     s += f'<line x1="{x1 + 18}" y1="{perf}" x2="{x2 - 18}" y2="{perf}" stroke="{INK_SOFT}" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>'
-    if 'odds' in leg:
-        ps = 50 if not compact else 42
-        s += card.text(cx, perf + (bottom - perf) / 2 + ps * CAP / 2 - 4, kit.price(leg['odds']), ps, INK_SOFT, anchor='middle')
+    ps = 50 if not compact else 42
+    stub_y = perf + (bottom - perf) / 2 + ps * CAP / 2 - 4
+    if leg.get('made'):
+        # a settled leg: what he finished with, and a green check beside it
+        made = leg['made']
+        size = fit(made, ps, room - 58, floor=40)
+        tw = width(made, size)
+        left = cx - (tw + 52) / 2
+        s += (f'<circle cx="{left + 20:.0f}" cy="{stub_y - size * CAP / 2:.0f}" r="20" fill="{GREEN}"/>'
+              f'<path transform="translate({left + 9:.0f} {stub_y - size * CAP / 2 - 10:.0f}) scale(0.42)" d="{CHECK}" fill="none" '
+              f'stroke="{GREEN_INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>')
+        s += card.text(left + 52, stub_y, made, size, INK)
+    elif 'odds' in leg:
+        s += card.text(cx, stub_y, kit.price(leg['odds']), ps, INK_SOFT, anchor='middle')
     # the clip that holds it on the rail
     s += (f'<rect x="{cx - 26}" y="{top - 22}" width="52" height="36" rx="6" fill="#2A332F"/>'
           f'<rect x="{cx - 20}" y="{top - 18}" width="40" height="6" rx="3" fill="#8D9A93"/>')
@@ -533,6 +544,154 @@ def rail_card(p):
         start += count
     kit.chef_clip(card, hat=season == 'christmas')
     kit.footer(card)
+    return card
+
+
+COOKED_GREENS = ('#46EB9E', GREEN, '#0D9A57')    # the table turns winning green: light at the pass, deeper at the edges
+COOKED_SHADE = '#0A8249'                          # the headline's hard shadow, a darker cut of the same green
+
+
+def _cooked_table(card):
+    """The whole card in winning green with heat-lamp rays behind the headline."""
+    import math
+    card.defs.append(
+        f'<radialGradient id="cookedBg" cx="50%" cy="22%" r="90%"><stop offset="0" stop-color="{COOKED_GREENS[0]}"/>'
+        f'<stop offset="0.45" stop-color="{COOKED_GREENS[1]}"/><stop offset="1" stop-color="{COOKED_GREENS[2]}"/></radialGradient>')
+    cx, cy, reach, n = W / 2, 300, 1900, 20
+    rays = []
+    for i in range(n):
+        a0, a1 = 2 * math.pi * (i + 0.25) / n, 2 * math.pi * (i + 0.75) / n
+        rays.append(f'<path d="M{cx} {cy} L{cx + reach * math.cos(a0):.0f} {cy + reach * math.sin(a0):.0f} '
+                    f'L{cx + reach * math.cos(a1):.0f} {cy + reach * math.sin(a1):.0f} Z"/>')
+    card.add(f'<rect width="{W}" height="{card.h}" fill="url(#cookedBg)"/>',
+             f'<g fill="#FFFFFF" opacity="0.09">{"".join(rays)}</g>',
+             f'<rect width="{W}" height="{card.h}" filter="url(#grain)"/>')
+
+
+def _ink_brand(card, x=218, y=34):
+    """The wordmark in print ink for the green table (chalk on this green would be too faint to read)."""
+    card.add(f'<g transform="translate({x} {y}) scale(0.62)">{kit.MARK}</g>'
+             f'<g transform="translate({x + 88} {y + 26}) scale(0.46)"><path fill="{GREEN_INK}" fill-rule="evenodd" d="{kit.WORD}"/>'
+             f'<path transform="translate(278 0)" fill="{CHALK}" d="{kit.FLAME}"/></g>')
+
+
+def _ink_footer(card):
+    """The usual footer in print ink, straight on the green."""
+    y = card.h - 34
+    card.add(card.text(56, y, 'keenkooks.com', 26, GREEN_INK, 'd', 700, role='footer'),
+             card.text(W - 56, y, '@keenkooks', 26, GREEN_INK, 'd', 700, 'end', role='footer'))
+
+
+def _ink_pill(card, cx, cy, label, size=50):
+    """Chalk words on a print-ink pill, centred on cx."""
+    w = width(label, size, tracking=1) + 56
+    return (f'<rect x="{cx - w / 2:.0f}" y="{cy - size * 0.74:.0f}" width="{w:.0f}" height="{size * 1.48:.0f}" '
+            f'rx="{size * 0.74:.0f}" fill="{GREEN_INK}"/>'
+            + card.text(cx - w / 2 + 28, cy + size * CAP / 2, label, size, CHALK, tracking=1)), w
+
+
+def cooked_ticket_fits(legs):
+    """Two to six settled legs hang on the rail; anything else prints as a checked list."""
+    return rail_fits(legs)
+
+
+def cooked_ticket_card(p):
+    """A cashed ticket (owner, Dec 3: "more hype when we hit parlays ... a graphic thats green and shows COOKED").
+    The table turns winning green, COOKED runs across it in print ink, and every leg still hangs on the order
+    rail with its player, the bet, what he finished with and a check. Chalk never sits on the green: ink does."""
+    legs, n = p['legs'], len(p['legs'])
+    hang = cooked_ticket_fits(legs)
+    rows = rail_rows(n) if hang else []
+    two = len(rows) == 2
+    extra = 0 if hang else max(0, n - 10) * 70          # a long ticket grows the card; a leg is never dropped
+    card = kit.Card(kit.H + extra)
+    kit.base_defs(card, HOUSE, CHALK)
+    _cooked_table(card)
+    season = kit.holiday(p.get('settled') or p.get('published'))
+    if season == 'christmas':
+        kit.snow(card)
+    _ink_brand(card, 218)
+    series = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY'}.get(p.get('parlayStyle'), 'LOTTO' if p.get('lotto') else 'PARLAY')
+    top_line = ' · '.join(x for x in (p['book'].upper(), p.get('date')) if x)
+    card.add(card.text(X2, 96, top_line, fit(top_line, 40, X2 - 560, tracking=1), GREEN_INK, anchor='end', tracking=1))
+
+    # COOKED: the biggest thing on the card, stamped a few degrees off level
+    head = 'COOKED'
+    head_size = fit(head, 300 if not two else 232, X2 - X1 - 40, floor=160)
+    head_base = (200 if not two else 150) + round(head_size * CAP)
+    hx = W / 2 - width(head, head_size, tracking=4) / 2
+    mid = head_base - head_size * CAP / 2
+    card.add(f'<g transform="rotate(-3 {W / 2} {mid:.0f})">'
+             + f'<text x="{hx + 9:.1f}" y="{head_base + 10}" font-family="Barlow Condensed" font-weight="700" font-size="{head_size}" '
+               f'letter-spacing="4" fill="{COOKED_SHADE}" aria-hidden="true">{head}</text>'
+             + card.text(hx, head_base, head, head_size, GREEN_INK, tracking=4) + '</g>')
+    odds = kit.price(p['odds'])
+    personal = p.get('units') is None and p.get('social_units')
+    pills = [f'{n} FOR {n}'] + ([] if personal else [f"$50 PAID {kit.money(round(50 * kit.decimal(p['odds'])))}"])
+    if two:
+        # two rails need the height: the price joins the pills on one row
+        pills, pill_size, pill_y = [f'{odds} {series}', *pills], 48, head_base + 66
+        while sum(width(t, pill_size, tracking=1) + 56 for t in pills) + 20 * (len(pills) - 1) > X2 - X1 and pill_size > 40:
+            pill_size -= 2
+    else:
+        line = f'{odds} {series} CASHED'
+        line_y = head_base + 104
+        card.add(card.text(W / 2, line_y, line, fit(line, 76, X2 - X1, tracking=1), GREEN_INK, anchor='middle', tracking=1))
+        pill_size, pill_y = 50, line_y + 78
+    widths = [width(text, pill_size, tracking=1) + 56 for text in pills]
+    x = W / 2 - (sum(widths) + 20 * (len(pills) - 1)) / 2
+    for text, w in zip(pills, widths):
+        markup, _ = _ink_pill(card, x + w / 2, pill_y, text, pill_size)
+        card.add(markup)
+        x += w + 20
+    below = pill_y + pill_size * 0.74
+
+    if hang:
+        margin, gap = 100, 20
+        floor = card.h - 92
+        if not two:
+            rails = [(below + 34, below + 72, floor)]
+        else:
+            each = (floor - (below + 28) - 30) / 2
+            rails = [(below + 28, below + 64, below + 28 + each), (below + 58 + each, below + 94 + each, floor)]
+        start = 0
+        for (rail_y, top, bottom), count in zip(rails, rows):
+            rail_y, top, bottom = round(rail_y), round(top), round(bottom)
+            card.add(_order_rail(rail_y))
+            w = (W - 2 * margin - gap * (count - 1)) / count if count > 1 or not two else (W - 2 * margin - gap) / 2
+            left = (W - (count * w + gap * (count - 1))) / 2
+            perf = bottom - (90 if not two else 62)
+            for j in range(count):
+                x1 = left + j * (w + gap)
+                card.add(_hanging_ticket(card, legs[start + j], round(x1), round(x1 + w), top, perf, bottom,
+                                         RAIL_TILTS[(start + j) % len(RAIL_TILTS)], compact=two))
+            start += count
+    else:
+        # the checked list: one chalk slip, a row a leg, the bet on the left and what he finished with on the right
+        top, bottom = below + 40, card.h - 96
+        row = min(96, (bottom - top - 24) / n)
+        slip = (f'<g transform="translate(8 14)"><rect x="{X1 - 28}" y="{top:.0f}" width="{X2 - X1 + 56}" height="{bottom - top:.0f}" rx="18" '
+                f'fill="#000" opacity="0.35" filter="url(#soft)"/></g>'
+                f'<rect x="{X1 - 28}" y="{top:.0f}" width="{X2 - X1 + 56}" height="{bottom - top:.0f}" rx="18" fill="url(#paper)"/>')
+        y = top + 12 + (bottom - top - 24 - row * n) / 2
+        for i, leg in enumerate(legs):
+            cy = y + row * (i + 0.5)
+            made = leg.get('made') or ''
+            made_w = width(made, 40) if made else 0
+            title = kit.short_words(leg['title'])
+            size = fit(title, 46, X2 - X1 - 70 - made_w - (28 if made else 0), floor=40)
+            slip += (f'<circle cx="{X1 + 22}" cy="{cy:.0f}" r="22" fill="{GREEN}"/>'
+                     f'<path transform="translate({X1 + 10} {cy - 11:.0f}) scale(0.46)" d="{CHECK}" fill="none" stroke="{GREEN_INK}" '
+                     f'stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'
+                     + card.text(X1 + 62, cy + size * CAP / 2, title, size, INK))
+            if made:
+                slip += card.text(X2, cy + 40 * CAP / 2, made, 40, INK_SOFT, anchor='end')
+            if i:
+                slip += kit.dashed(X1, X2, round(cy - row / 2))
+        card.add(slip)
+    # the chef on a chalk disc keeps his usual place, with his December hat
+    kit.chef_clip(card, hat=season == 'christmas')
+    _ink_footer(card)
     return card
 
 

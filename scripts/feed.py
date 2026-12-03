@@ -314,7 +314,7 @@ def render_cards(items, folder=CARDS, log=print, games=None, player_team=None, p
                     pick = item['resultPick']
                     game = item['game']
                     if receipts.has_fun_final(pick):
-                        svg = ticket_card.fun_final_svg(pick)
+                        svg = ticket_card.fun_final_svg(pick, games or {}, player_team)
                     else:
                         side = player_side(pick, game, player_team or {})
                         art = pick_card.artwork(pick, game, player_side=side)

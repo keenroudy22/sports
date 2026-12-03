@@ -51,8 +51,9 @@ def challenge_amounts(pick):
 
 
 # Owner, Nov 30: a parlay card shows what an example $50 pays at the posted price ("just put like 50 pays x").
-# That exact phrase is a hypothetical, not anyone's stake; every other dollar amount is still refused.
-EXAMPLE_PAYOUT = re.compile(r'\$50\s+PAYS\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])', re.I)
+# That exact phrase is a hypothetical, not anyone's stake; every other dollar amount is still refused. The COOKED
+# card says the same thing in the past tense ("$50 PAID $200").
+EXAMPLE_PAYOUT = re.compile(r'\$50\s+(?:PAYS|PAID)\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])', re.I)
 
 
 def privacy_issues(text, *, challenge=()):

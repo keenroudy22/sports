@@ -117,10 +117,17 @@ def stake_text(pick):
     return f'{stake:g}u'
 
 
+LEG_GRADED = ('sourced-prop-ticket-v1', 'stored-price-ticket-v1')   # tickets settled leg by leg from official stats
+
+
+def stores_leg_grades(pick):
+    """Does this ticket's settlement save one grade per original leg (not the old 'legs: win, loss' text)?"""
+    return pick.get('selectionMethod') in LEG_GRADED or pick.get('settlementBasis') == 'published-unit-stake-v1'
+
+
 def leg_results(pick):
     """The settled result of each parlay leg from the immutable settlement text, when it was recorded."""
-    if (pick.get('selectionMethod') == 'sourced-prop-ticket-v1'
-            or pick.get('settlementBasis') == 'published-unit-stake-v1'):
+    if stores_leg_grades(pick):
         results = pick.get('settlementLegResults')
         if (isinstance(results, list) and len(results) == len(pick.get('legs') or [])
                 and all(isinstance(result, str) and result in MARKS for result in results)):
@@ -943,8 +950,7 @@ def supports_neutral_fun_final(pick):
 def has_fun_final(pick):
     """A fun ticket needs a stored grade for every original leg."""
     legs = pick.get('legs') or []
-    if (pick.get('selectionMethod') == 'sourced-prop-ticket-v1'
-            or pick.get('settlementBasis') == 'published-unit-stake-v1'):
+    if stores_leg_grades(pick):
         return pick_card.play_kind(pick) == 'parlay' and bool(legs) and len(leg_results(pick)) == len(legs)
     actual = str(pick.get('actual') or '')
     parts = [part.strip().lower() for part in actual.partition(':')[2].split(',')]
@@ -1112,6 +1118,8 @@ def cashed(first, latest, games, log_book, now, fresh_window=None):
             head, what = f"✅ {int(pick['odds']):+d} {label(pick, games)} cashed ({pick.get('book')})", ''
             if repriced_odds(pick) is not None:
                 head = f"✅ My {label(pick, games)} cashed. {fun_final_price(pick)}."
+            elif result == 'win':
+                head = cooked_head(pick, games) or head
             what = cashed_legs(pick, head)
         card = (result_card_key(pick) if neutral or fun_final or (not ladder and isinstance(pick.get('actualValue'), (int, float))
                 and pick_card.play_kind(pick) in ('player', 'team')) else None)
@@ -1160,27 +1168,59 @@ def cashed(first, latest, games, log_book, now, fresh_window=None):
     return out
 
 
+def cooked_head(pick, games=None):
+    """The first line when every leg of a ticket hit (owner, Dec 3: "more hype when we hit parlays").
+
+    Empty unless each original leg has a stored win, so a ticket that cashed with a void or pushed leg keeps
+    the plain line that says what happened.
+    """
+    marks = leg_results(pick)
+    legs = pick.get('legs') or []
+    if pick.get('result') != 'win' or not legs or len(marks) != len(legs) or any(mark != 'win' for mark in marks):
+        return ''
+    name = label(pick, games)
+    name = 'parlay' if name.endswith('-leg parlay') else 'lotto' if name.endswith('-leg lotto') else name
+    return f"COOKED ✅ {int(pick['odds']):+d} {name}, {len(legs)} for {len(legs)} ({pick.get('book')})"
+
+
+def leg_made(pick, index):
+    """'had 26' for a settled player leg, 'won by 7' for a side that won; empty when the final was not saved."""
+    legs, actuals = pick.get('legs') or [], pick.get('settlementLegActuals')
+    if not isinstance(actuals, list) or len(actuals) != len(legs) or not isinstance(legs[index], dict):
+        return ''
+    leg, actual = legs[index], actuals[index]
+    if type(actual) not in (int, float):
+        return ''
+    if leg.get('athleteId'):
+        return f'had {actual:g}'
+    return f'won by {actual:g}' if leg.get('marketType') in ('moneyline', 'spread') and actual > 0 else ''
+
+
 def cashed_legs(pick, head):
     """Name each leg of a cashed ticket in the words, as searchable as the card (owner, Dec 1).
 
-    A void or pushed leg is marked as removed. Empty when a leg has no saved
-    title or the full list would not fit X; the card still shows every leg.
+    A void or pushed leg is marked as removed. Each winning leg says what the player finished with when that
+    fits X; otherwise the legs go out by name alone. Empty when a leg has no saved title or the plain list
+    would not fit; the card still shows every leg.
     """
     legs = pick.get('legs') or []
     results = pick.get('settlementLegResults')
     if not isinstance(results, list) or len(results) != len(legs):
         results = [None] * len(legs)
-    lines = []
-    for leg, result in zip(legs, results):
+    lines, finals = [], []
+    for index, (leg, result) in enumerate(zip(legs, results)):
         title = leg.get('title') if isinstance(leg, dict) else leg if isinstance(leg, str) else None
         if not title or not str(title).strip():
             return ''
         mark = '➖ ' if result in ('void', 'push') else ''
         lines.append(f"{mark}{str(title).strip()}")
-    what = '\n'.join(lines)
+        made = leg_made(pick, index) if result == 'win' else ''
+        finals.append(f"{lines[-1]} ({made})" if made else lines[-1])
     tag = x_post.TAGS.get(str(pick.get('league') or pick.get('id', '')).split('-')[0], '')
-    trial = '\n'.join(x for x in (head, what, tag) if x)
-    return what if lines and recap_fits(trial) else ''
+    for what in dict.fromkeys(('\n'.join(finals), '\n'.join(lines))):
+        if lines and recap_fits('\n'.join(x for x in (head, what, tag) if x)):
+            return what
+    return ''
 
 
 def ladder_result(pick):

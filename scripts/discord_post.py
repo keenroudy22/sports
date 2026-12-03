@@ -226,7 +226,7 @@ def queue_results(log_book, first, latest, games, now):
                                     climbAmounts=list(challenge))
         if receipts.neutral_straight(pick):
             mirror['result'].update(cardKey=receipts.result_card_key(pick), text=text + '\nNet 0.00u')
-        if pick.get('selectionMethod') == 'sourced-prop-ticket-v1' and receipts.has_fun_final(pick):
+        if pick.get('selectionMethod') in receipts.LEG_GRADED and receipts.has_fun_final(pick):
             mirror['result'].update(cardKey=receipts.result_card_key(pick),
                                     text=f"{mark} FINAL · {word}: {title} ({pick['odds']:+d} {pick['book']})\n{receipts.result_detail(pick)}")
         entry['discord'] = mirror
@@ -235,6 +235,18 @@ def queue_results(log_book, first, latest, games, now):
     import cbb_picks
     return (queued + queue_nba_fun_results(log_book, now) + nba_trial_runtime.queue_discord_results(log_book, now)
             + cbb_picks.queue_results(log_book, now))
+
+
+def nba_fun_final_text(pick):
+    """The words for a settled NBA ticket's Final; a clean sweep leads with COOKED and names every leg."""
+    import receipts
+    heading = 'CORRECTION' if pick.get('correctedAt') else 'FINAL'
+    head = '' if pick.get('correctedAt') else receipts.cooked_head(pick)
+    if head:
+        legs = receipts.cashed_legs(pick, head)
+        return '\n'.join(part for part in (head, legs) if part) + '\n\n21+ only'
+    return (f"{heading} · {receipts.MARKS[pick['result']]} {receipts.label(pick)} "
+            f"({pick['odds']:+d} {pick['book']})\n{receipts.result_detail(pick)}\n\n21+ only")
 
 
 def queue_nba_fun_results(log_book, now, root=None):
@@ -261,13 +273,18 @@ def queue_nba_fun_results(log_book, now, root=None):
                 continue  # Give the scheduled original time to reach Sent.
         prior = mirror.get('result') or {}
         if prior.get('finalId') == final_id:
+            # A Final still waiting on its card takes the card and words this build draws; a sent one never changes.
+            card_key = receipts.result_card_key(pick)
+            if prior.get('state') == 'pending' and prior.get('cardKey') not in (None, card_key):
+                prior.update(cardKey=card_key, text=nba_fun_final_text(pick))
+                for stale in ('error', 'lastAttemptAt', 'attempts'):
+                    prior.pop(stale, None)
+                mirror['result'] = prior
+                entry['discord'] = mirror
             continue
         if prior:
             mirror.setdefault('previousResults', []).append(prior)
-        heading = 'CORRECTION' if pick.get('correctedAt') else 'FINAL'
-        text = (f"{heading} · {receipts.MARKS[pick['result']]} {receipts.label(pick)} "
-                f"({pick['odds']:+d} {pick['book']})\n{receipts.result_detail(pick)}\n\n21+ only")
-        mirror['result'] = {'state': 'pending', 'text': text, 'settledAt': pick['settledAt'],
+        mirror['result'] = {'state': 'pending', 'text': nba_fun_final_text(pick), 'settledAt': pick['settledAt'],
                             'finalId': final_id, 'cardKey': receipts.result_card_key(pick)}
         entry['discord'] = mirror
         queued += 1

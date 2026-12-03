@@ -4061,6 +4061,23 @@ def normalize_private_stake(row, ctx, now):
     return row
 
 
+PUBLIC_TICKET_X = timedelta(hours=6)     # how long after its quote a public ticket may still reach X
+
+
+def release_window_end(row, pick):
+    """When a queued play must be out: its saved quote's expiry.
+
+    A stored-price ticket already delivered to Discord is public and counts, so a slow card or a full hour must not
+    cost it the X post (Dec 2: the +113 Daily Double went out at 8:57, its two-hour quote ended at 9:05, X never got
+    it and it won). It stays open for six hours while every leg's current price still holds, which
+    stored_ticket.refusal rechecks on each pass; the kickoff deadline is separate and unchanged.
+    """
+    expires = gates.when(pick['expiresAt'])
+    if pick.get('selectionMethod') == 'stored-price-ticket-v1' and row.get('discordSentAt'):
+        return max(expires, gates.when(pick['quotedAt']) + PUBLIC_TICKET_X)
+    return expires
+
+
 def private_release_refusal(row, ctx, now):
     """Return the release-time reason a private admission must be withdrawn.
 
@@ -4089,8 +4106,8 @@ def private_release_refusal(row, ctx, now):
             return held
     try:
         quoted = gates.when(pick.get('quotedAt'))
-        expires = gates.when(pick.get('expiresAt'))
-    except (TypeError, ValueError):
+        expires = release_window_end(row, pick)
+    except (KeyError, TypeError, ValueError):
         return 'its saved quote has no valid release window'
     if not quoted <= now < expires:
         return f"its saved quote expired at {expires.astimezone(EASTERN):%-I:%M %p} ET"
@@ -4344,7 +4361,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                     raise buffer_post.BufferError(channel_error)
                 channel = channel or buffer_post.x_channel(wanted='keenkooks')
                 moved=buffer_post.yield_optional(log_book,due,now,channel['id'],
-                                                 expires=gates.when(pick['expiresAt']))
+                                                 expires=release_window_end(row, pick))
                 if moved:log(f'release: routine posts moved behind fresh play: {moved}')
             except (buffer_post.BufferError, buffer_post.MissingToken) as error:
                 channel_error = str(error)
@@ -4362,7 +4379,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                                  holdReason='no Discord-first X slot before kickoff')
             log(f'release: {key} moved to the near-miss log: no Discord-first X slot before kickoff')
             continue
-        if due >= gates.when(pick['expiresAt']):
+        if due >= release_window_end(row, pick):
             log(f'release: {key} waiting for an X slot before the saved quote expires')
             continue
         if not post_windows.public_release_open(now, target):
@@ -4572,7 +4589,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                 post_windows.play_due(submit_at, target, row['discordSentAt']), busy,
                 spacing=post_windows.play_gap(key))
             deadline = post_windows.deadline(row.get('league'), kickoff, submit_at, bool(pick.get('replacementOf')))
-            if due > deadline or due >= gates.when(pick['expiresAt']):
+            if due > deadline or due >= release_window_end(row, pick):
                 release_queue.update(CONF, key, held=True, heldAt=stamp(submit_at),
                                      holdReason='no verified X window after Discord and site release')
                 log(f'buffer: {key} has no verified X window after Discord and site release')
