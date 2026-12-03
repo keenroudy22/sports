@@ -3704,6 +3704,24 @@ def publish_waiting_basketball(now, status, *, push):
     commit_log(now, push=push, paths=('data/x-posted.json', 'data/cbb-picks/', 'data/nba-trial/'))
 
 
+def fill_slip_links(ctx, games, log_book, now):
+    """Keep looking for the DraftKings button of every open play that has none (slip_links.fill)."""
+    import nba_fun_record
+    import nba_trial_runtime
+    import slip_links
+    try:
+        plays = nba_trial_runtime.public_rows()
+        plays += nba_fun_record.public_rows(ROOT, log_book['posts'], now)
+        for key, pick in ctx.first.items():
+            pick = dict(pick, **ctx.latest.get(key, {}))
+            game = games.get((pick.get('gameIds') or [None])[0]) or {}
+            if pick.get('status') == 'active' and game.get('kickoff'):
+                plays.append(dict(pick, kickoff=pick.get('kickoff') or game['kickoff']))
+        slip_links.fill(log_book['posts'], plays, now, log=log)
+    except Exception as error:              # a button is a courtesy; posting goes on without it
+        log(f'slip links skipped: {type(error).__name__}')
+
+
 def buffer_posts(now, ctx, games, closed, status, deploying=False, sleep=time.sleep, clock=time.monotonic, *,
                  settlement_pass=False, basketball_only=False):
     """Schedule today's plays through Buffer (scripts/buffer_post.py), record what became of past posts and
@@ -3743,6 +3761,8 @@ def buffer_posts(now, ctx, games, closed, status, deploying=False, sleep=time.sl
         for entry in ([] if basketball_only else buffer_post.reconcile(log_book, now, log=log)):
             status['errors'].append(f"buffer: {entry['id']} failed to post: {entry['error']}")
             alert('KeenRoudy post did not go out', f"{entry['id']}: {entry['error']}")
+        if not basketball_only:
+            fill_slip_links(ctx, games, log_book, now)
         closed_ids = {revision['id'] for _, _, revision in closed}
         if closed_ids:
             buffer_post.cancel_closed(closed_ids, log_book, now, log=log)

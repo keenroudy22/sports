@@ -1,7 +1,7 @@
 """One-tap DraftKings links under plays in Discord (owner, Dec 2)."""
 import sys
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -128,6 +128,30 @@ class SlipLinks(unittest.TestCase):
         self.assertEqual(slip_links.twin(ticket, fetch=pages(-400), **kwargs), (None, None))         # pays far less there
         one_leg = feed([SPENCER_MAIN, dict(COLLINS, odds_american=-200)], [])
         self.assertEqual(slip_links.twin(ticket, fetch=one_leg, **kwargs), (None, None))
+
+    def test_open_plays_without_a_button_keep_being_tried(self):
+        now = datetime(2026, 12, 2, 18, tzinfo=timezone.utc)
+        later, over = '2026-12-03T00:00:00Z', '2026-12-02T17:00:00Z'
+        plays = [dict(id='fd', kickoff=later), dict(id='dk', kickoff=later), dict(id='has', kickoff=later),
+                 dict(id='started', kickoff=over), dict(id='graded', kickoff=later, result='win')]
+        posts = [dict(id='has', slipReply=f'one tap {URL}'), dict(id='dk', slipReply='The facts only.'), dict(id='fd'),
+                 dict(id='started'), dict(id='graded'), dict(id='story')]
+        asked = []
+
+        def own(play):
+            asked.append(play['id'])
+            return URL if play['id'] == 'dk' else None
+        found = slip_links.fill(posts, plays, now, link=own, twin=lambda play: (None, None), log=lambda *_: None)
+        self.assertEqual((found, asked), (1, ['fd', 'dk']))
+        self.assertEqual(posts[1]['slipUrl'], URL)
+        self.assertEqual(posts[1]['slipReply'], 'The facts only.')          # what went out on X stays as it was
+        again = dict(link=own, log=lambda *_: None)
+        slip_links.fill(posts, plays, now + timedelta(minutes=10), twin=lambda play: (None, None), **again)
+        self.assertEqual(asked, ['fd', 'dk'])                                # not asked again so soon
+        self.assertEqual(slip_links.fill(posts, plays, now + timedelta(minutes=30), twin=lambda play: (URL, -113), **again), 1)
+        self.assertEqual(posts[2]['slipUrl'], URL)
+        import build_site
+        self.assertEqual(build_site.slip_urls(posts), {'has': URL, 'dk': URL, 'fd': URL})
 
     def test_one_failed_read_gets_a_second_try(self):
         good, tries = feed([ROW]), []

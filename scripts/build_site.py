@@ -1965,9 +1965,9 @@ SLIP_URL = re.compile(r'https://sportsbook\.draftkings\.com/(?:event/\d+)?\?outc
 
 
 def slip_urls(posts):
-    """The one-tap DraftKings link already posted in our own reply under each play (slip_links.py), by play id."""
-    return {entry['id']: found.group(0) for entry in posts
-            if entry.get('id') and (found := SLIP_URL.search(str(entry.get('slipReply') or '')))}
+    """Each play's one-tap DraftKings link: the one in our own reply under it, or the one found since (slip_links.py)."""
+    return {entry['id']: found.group(0) for entry in posts if entry.get('id')
+            and (found := SLIP_URL.search(str(entry.get('slipUrl') or entry.get('slipReply') or '')))}
 
 
 def nba_hit_strip(pick, boxes):

@@ -17,6 +17,7 @@ links?"). The play keeps its FanDuel terms; the link says which book it opens an
 import os
 import re
 import time
+from datetime import timedelta
 from urllib.parse import quote
 
 import boxscores
@@ -37,6 +38,7 @@ MAIN_PAGES, ALT_PAGES = 8, 6    # at most this many reads for a whole play
 BUDGET = 60                     # seconds for a single; a slow feed never holds it longer than this
 TICKET_BUDGET = 100             # and for a ticket, which may need two kinds of line
 RETRY_AFTER = 12                # seconds before the one second try after a failed read
+FILL_LIMIT, FILL_GAP = 3, 1500   # open plays tried per pass, and seconds before the same play is tried again
 WORDS = '👉 [Open it in {book}](<{url}>) and check the price before you place it.'
 TWIN, TWIN_FROM = 'DraftKings', {'FanDuel'}
 TWIN_WORSE = .92                # a link that pays less than this share of the posted price is no help to the reader
@@ -176,6 +178,45 @@ def twin(play, fetch=None, sleep=time.sleep, clock=time.monotonic, secret=None):
         return url, None if legs else prices[0]
     except Exception:                       # the same courtesy as link()
         return None, None
+
+
+def has_url(entry):
+    return 'https://' in str(entry.get('slipUrl') or entry.get('slipReply') or '')
+
+
+def fill(posts, plays, now, link=None, twin=None, log=print):
+    """Keep looking for a DraftKings link for every play that is up and has none, so the site's button appears as soon as
+    the line is there (owner, Dec 3: "lets add all the DK links"). It is saved beside the post for the site only: what
+    went out on X and in Discord stays as it was. Returns how many were found.
+    """
+    link, twin, found, tried, seen = link or globals()['link'], twin or globals()['twin'], 0, 0, set()
+    open_plays = {play['id']: play for play in plays if not play.get('result')
+                  and (start := when(play)) and start > now + timedelta(minutes=5)}
+    linked = {entry.get('id') for entry in posts if has_url(entry)}
+    for entry in reversed(posts):                   # newest play first
+        key, last = entry.get('id'), entry.get('slipCheckedAt')
+        if key not in open_plays or key in linked or key in seen or entry.get('cancelledAt'):
+            continue
+        seen.add(key)
+        if last and (now - boxscores.instant(last)).total_seconds() < FILL_GAP:
+            continue
+        if tried == FILL_LIMIT:
+            break
+        tried += 1
+        url = link(open_plays[key]) or twin(open_plays[key])[0]
+        entry['slipCheckedAt'] = now.strftime('%Y-%m-%dT%H:%M:%SZ')
+        if url:
+            entry['slipUrl'], found = url, found + 1
+            log(f'slip link: {key} now opens in {TWIN}')
+    return found
+
+
+def when(play):
+    """The first start of a play or ticket, or None."""
+    try:
+        return min(boxscores.instant(leg.get('kickoff') or play.get('kickoff')) for leg in play.get('legs') or [play])
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def find(legs, fetch, sleep, clock, secret, prices=None):
