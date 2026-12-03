@@ -280,5 +280,16 @@ def step(now=None, root=STORE, budget=None, clock=lambda: datetime.now(timezone.
     return result
 
 
+def main():
+    """A capture asked for by hand. It writes the same tracked files as a desk run, so it takes the same lock and
+    saves what it wrote: an unlocked capture on Dec 3 left the checkout dirty and stopped a release at its last step."""
+    import run
+    with run.Lock(run.CONF/'run.lock', wait=run.RUN_LOCK_WAIT):
+        run.sync()
+        result = step()
+        result['commit'] = run.commit_log(datetime.now(timezone.utc), paths=('data/nba-capture/',))
+    print(json.dumps(result))
+
+
 if __name__ == '__main__':
-    print(json.dumps(step()))
+    main()

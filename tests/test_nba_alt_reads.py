@@ -306,6 +306,24 @@ class Shop(unittest.TestCase):
         self.assertIn("with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):", source)
         self.assertIn("paths=('data/nba-capture/alt-quotes/',)", source)
 
+    def test_a_capture_by_hand_holds_the_run_lock_and_saves_what_it_wrote(self):
+        import nba_capture
+        import run
+        order = []
+
+        class Lock:
+            def __init__(self, path, wait=0): order.append(('lock', Path(path).name, wait))
+            def __enter__(self): return self
+            def __exit__(self, *exc): order.append('unlock')
+
+        with patch.object(run, 'Lock', Lock), patch.object(run, 'sync', lambda: order.append('sync')), \
+                patch.object(nba_capture, 'step', lambda: order.append('capture') or {'quotes': 5}), \
+                patch.object(run, 'commit_log', lambda now, paths: order.append(paths) or {'committed': True}), \
+                patch('builtins.print') as shown:
+            nba_capture.main()
+        self.assertEqual(order, [('lock', 'run.lock', run.RUN_LOCK_WAIT), 'sync', 'capture', ('data/nba-capture/',), 'unlock'])
+        self.assertIn('"committed": true', shown.call_args[0][0])
+
 
 class PickCheck(unittest.TestCase):
     def test_lists_the_alternate_overs(self):
