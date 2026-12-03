@@ -2332,7 +2332,8 @@ def annotate_quotes(picks, lines, games, now):
             market = pricing.market_of(pick)
             volume = role_sanity.VOLUME.get(market)
             mine = [r for r in game_rows if str(r.get('athleteId')) == str(pick['athleteId'])]
-            hold = ticket_hold([r for r in mine if line_market(r) == market or (
+            # A hand-picked play never came from the projection, so a projection under review says nothing about it.
+            hold = None if pick.get('reviewed') else ticket_hold([r for r in mine if line_market(r) == market or (
                 volume and role_sanity.VOLUME.get(line_market(r)) == volume and r.get('roleSuspect'))])
             if hold:
                 delivered = pick.get('delivery') or {}
@@ -2360,6 +2361,7 @@ def annotate_quotes(picks, lines, games, now):
                  and isinstance(r.get('odds'), (int, float)) and instant(r.get('observedAt'))
                  and now - QUOTE_FRESH <= instant(r['observedAt']) <= now
                  and (pick.get('held', {}).get('afterPosting') or
+                      (pick.get('reviewed') and not r.get('priceSuspect')) or
                       not (r.get('roleSuspect') or r.get('priceSuspect') or r.get('roleHold')))]
         if fresh:
             best = max(fresh, key=lambda r: (instant(r['observedAt']), number(r.get('line')) == number(pick.get('line'))))
@@ -3119,7 +3121,8 @@ def nba_record_picks(now=None, root=ROOT, *, team_finals=()):
         if row.get('result') and row.get('actual') is not None:
             margin = abs(float(row['actual']) - float(row['line']))
             verb = 'cleared' if row['result'] == 'win' else 'missed'
-            result_detail = f"{row['actual']:g} {stat_name} · {verb} by {margin:g}"
+            unit = stat_name[:-1] if row['actual'] == 1 and stat_name.endswith('s') else stat_name
+            result_detail = f"{row['actual']:g} {unit} · {verb} by {margin:g}"
         review = row.get('sourceReview') if isinstance(row.get('sourceReview'), dict) else {}
         game = row.get('game') if isinstance(row.get('game'), dict) else {}
         event_id = row.get('eventId') or game.get('id')

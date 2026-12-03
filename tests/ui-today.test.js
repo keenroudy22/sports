@@ -693,6 +693,7 @@ test('a held market never yields a quote, and its hold comes from the build or f
   assert.equal(M.latestPickQuote(prop, [kingRow], NOW), null, 'a held same-book row is never a live quote');
   assert.deepEqual(M.pickHold(prop, [kingRow]), { kind: 'qb' }, 'no build field: the board rows hold it');
   assert.deepEqual(M.pickHold(prop, [{ ...kingRow, book: 'DraftKings', direction: 'under' }]), { kind: 'qb' }, 'any book, either side');
+  assert.equal(M.pickHold({ ...prop, reviewed: true }, [kingRow]), null, 'a hand-picked play never came from the projection');
   assert.equal(M.pickHold({ ...prop, result: 'win' }, [kingRow]), null, 'a settled play is graded, not held');
 });
 

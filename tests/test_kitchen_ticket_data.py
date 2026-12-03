@@ -400,6 +400,14 @@ class TicketQuoteAndHoldTests(unittest.TestCase):
         build_site.annotate_quotes([pick], rows, {}, NOW)
         return pick
 
+    def test_a_hand_picked_play_is_never_held_for_the_projection(self):
+        suspect = {**self.row, 'roleSuspect': True, 'roleHold': 'qb'}
+        self.assertIn('held', self.run_([suspect]))
+        mine = self.run_([suspect], {**self.pick, 'reviewed': True})
+        self.assertNotIn('held', mine)
+        self.assertEqual(mine['quote']['odds'], -104, 'the book price still shows')
+        self.assertNotIn('quote', self.run_([{**self.row, 'priceSuspect': True}], {**self.pick, 'reviewed': True}))
+
     def test_a_clean_market_gets_the_latest_fresh_same_book_quote(self):
         older = {**self.row, 'odds': -110, 'observedAt': '2026-10-07T15:00:00Z'}
         other_book = {**self.row, 'book': 'FanDuel', 'odds': 100}

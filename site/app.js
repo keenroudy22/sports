@@ -47,7 +47,8 @@
   const pickHold = (pick, rows) => {
     if (!pick || pick.result) return null;
     if (pick.priceMarginHold) return { kind: 'entryPrice', afterPosting: true };
-    if (!pick.athleteId) return null;
+    /* A hand-picked play never came from the projection, so a projection under review says nothing about it. */
+    if (!pick.athleteId || pick.reviewed) return null;
     if (pick.held) return pick.held;
     const key = C ? C.marketKey(pick) : pick.market;
     const hold = holdOf((rows || []).filter(r => r.gameId === pick.gameId && String(r.athleteId) === String(pick.athleteId)
