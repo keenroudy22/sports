@@ -12,7 +12,8 @@ from hours before the game (nba_reasons.py, nba_reb_matchup.py and fb_reasons.py
     nothing steady.
   - COLLEGE RUSHING AND PASSING UNDERS AGAINST A GOOD DEFENSE. When the opponent is in the stingiest 40% of the country at
     that stat, the rushing under won 58% of 509 (about +9%) and the passing under won 59% of 246 (about +11%). The overs
-    lost more than 20%, so a college rushing or passing over there needs a very good reason.
+    lost more than 20%, so a college rushing or passing over there needs a very good reason. The rushing under was best with
+    the line already below his season average (+11% on 402) and lost a little with it above.
   - Receiving yards and catches, and every NFL market, showed no matchup effect worth a bet. Role and news decide those.
 
 They were found by looking, in part of one season, so a spot is a place to start and not a pick. Run pick_check.py on the
