@@ -110,6 +110,56 @@ class SecretSantaTicket(unittest.TestCase):
                                                  self.ctx, NOW)[1])
         self.assertIn('no stored price', s.build(self.spec([self.leg('NFL-101', '11', 'rushYds', 49.5)]), self.ctx, NOW)[1])
 
+    def test_a_team_to_win_is_a_leg_and_grades_from_the_final_score(self):
+        import secret_santa
+        self.ctx.games['NFL-101'].update(marketRetrievedAt=stamp(NOW - timedelta(minutes=30)),
+                                         home={'id': '1', 'name': 'Falcons', 'short': 'Falcons'})
+        moneyline = {'book': 'DraftKings', 'homeML': -205, 'awayML': 170}
+        team = {'gameId': 'NFL-101', 'team': 'Falcons', 'market': 'moneyline', 'review': REVIEW}
+        with mock.patch('build_site.market', return_value=moneyline):
+            entry, held = s.build(self.spec([team]), self.ctx, NOW)
+            self.assertIsNone(held)
+            self.assertEqual((entry['odds'], entry['legs'][0]['selection'], entry['legs'][0]['teamId']),
+                             (-205, 'Falcons moneyline', '1'))
+            pair, held = s.build(self.spec([team, self.leg('NFL-102', '22', 'rec', 2.5)]), self.ctx, NOW)
+            self.assertIsNone(held)
+            self.assertEqual(secret_santa.pair_ticket(pair, s.gates.eastern_date(NOW), 2000, 3, 1)['selection'], 'Two-leg parlay')
+            self.ctx.first = {'NFL-ml': {'id': 'NFL-ml', 'gameIds': ['NFL-101'], 'marketType': 'moneyline'}}
+            self.assertIn('pick a different game', s.build(self.spec([team]), self.ctx, NOW)[1])
+        leg, kick = entry['legs'][0], NOW + timedelta(hours=3)
+        game = {'kickoff': stamp(kick), 'home': {'id': '1', 'score': 24}, 'away': {'id': '2', 'score': 20},
+                'retrievedAt': stamp(kick + timedelta(hours=4)),
+                'sources': {'page': 'https://www.espn.com/nfl/boxscore/_/gameId/101'}}
+        late = kick + timedelta(hours=5)
+        grade = lambda home, away: secret_santa.pair_leg_final(leg, {('NFL', '101'): dict(
+            game, home={'id': '1', 'score': home}, away={'id': '2', 'score': away})}, {}, late)
+        self.assertEqual((grade(24, 20)['result'], grade(24, 20)['score']), ('win', 'Won 24–20'))
+        self.assertEqual((grade(17, 20)['result'], grade(17, 20)['score']), ('loss', 'Lost 20–17'))
+        self.assertEqual(grade(20, 20)['result'], 'push')
+        self.assertIsNone(grade(None, 20))
+        ticket = lambda **change: secret_santa.pair_ticket(dict(entry, legs=[{**leg, **change}]), s.gates.eastern_date(NOW), 2000, 3, 1)
+        self.assertEqual(ticket()['selection'], 'Falcons moneyline')
+        for change in ({'side': 'away'}, {'teamId': '9'}, {'line': 3.5}, {'league': 'CBB'}):
+            with self.assertRaises(ValueError):
+                ticket(**change)
+        asked = []
+        s.with_button(entry, lambda play: asked.append(play) or 'x')
+        import slip_links
+        self.assertEqual([(leg['market'], leg['side'], leg['name']) for leg in slip_links.wanted(asked[0])],
+                         [('moneyline', 'home', 'falcons')])
+
+    def test_an_nba_team_to_win_grades_from_the_box_score(self):
+        import secret_santa
+        kick = NOW + timedelta(hours=3)
+        leg = {'league': 'NBA', 'eventId': '9', 'homeId': '1', 'awayId': '2', 'teamId': '2', 'market': 'moneyline',
+               'side': 'away', 'startsAt': stamp(kick)}
+        when = stamp(kick + timedelta(hours=3))
+        final = {'kickoff': stamp(kick), 'home': {'id': '1'}, 'away': {'id': '2'}, 'state': 'post', 'type': 2, 'retrievedAt': when}
+        box = {'kickoff': stamp(kick), 'teams': {'1': {'score': 101}, '2': {'score': 110}}, 'players': [],
+               'source': 'https://www.espn.com/nba/boxscore/_/gameId/9', 'retrievedAt': when}
+        found = secret_santa.pair_leg_final(leg, {('NBA', '9'): final}, {('NBA', '9'): box}, kick + timedelta(hours=4))
+        self.assertEqual((found['result'], found['score']), ('win', 'Won 110–101'))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,8 +1,9 @@
 """Secret Santa's next step from the desk's stored prices (owner, Nov 30). Private and website-only.
 
-The owner's private paper challenge: roll a simulated $20 toward $10,000 by Christmas with one player prop, or two
-from different games, priced -270 or better. This command prices every leg from the stored DraftKings or FanDuel
-capture (football: the main line or a listed alternate; NBA: the DraftKings main line), multiplies a two-player
+The owner's private paper challenge: roll a simulated $20 toward $10,000 by Christmas with one leg, or two from
+different games, priced -270 or better. A leg is a player prop or a team to win. This command prices every leg from the
+stored DraftKings or FanDuel capture (football: the main line or a listed alternate; NBA: the DraftKings main line; a
+team's moneyline: DraftKings only), multiplies a two-leg
 ticket the way the books price a cross-game ticket, writes the entry in the shape scripts/secret_santa.py validates,
 and with --publish appends it to data/secret-santa.json only after the full site build accepts it. It never posts to
 X or Discord and is never a wager.
@@ -17,8 +18,8 @@ Spec JSON:
                "review": {"workload": "...", "availability": "...", "matchup": "...", "countercase": "...",
                           "roleSource": "https://...", "matchupSource": "https://...",
                           "availabilitySource": "https://..."}}]}
-stat: rec, recYds, rushYds, passYds (NFL/CFB) or pts, reb, ast (NBA). One leg is a single; two legs are a
-two-player ticket from two different games.
+stat: rec, recYds, rushYds, passYds (NFL/CFB) or pts, reb, ast (NBA). One leg is a single; two legs come from two
+different games. A team to win is {"gameId": "NFL-401873084", "team": "ATL", "market": "moneyline", "review": {...}}.
 """
 import json
 import re
@@ -63,12 +64,14 @@ def build(spec, ctx, now):
     if book not in stored_ticket.BOOKS:
         return None, 'Book must be DraftKings or FanDuel'
     if len(legs) not in (1, 2):
-        return None, 'One player, or two players from different games'
+        return None, 'One leg, or two legs from different games'
     if len({leg.get('gameId') for leg in legs}) != len(legs):
-        return None, 'Two players must come from two different games'
-    shaped = [{'gameId': leg.get('gameId'), 'athleteId': str(leg.get('athleteId') or ''), 'market': leg.get('stat'),
-               'line': leg.get('line'), 'direction': leg.get('side'),
-               'reason': str((leg.get('review') or {}).get('workload') or '')} for leg in legs]
+        return None, 'Two legs must come from two different games'
+    why = lambda leg: str((leg.get('review') or {}).get('workload') or '')
+    shaped = [{'gameId': leg.get('gameId'), 'team': leg.get('team'), 'market': 'moneyline', 'reason': why(leg)}
+              if secret_santa.team_leg(leg) else
+              {'gameId': leg.get('gameId'), 'athleteId': str(leg.get('athleteId') or ''), 'market': leg.get('stat'),
+               'line': leg.get('line'), 'direction': leg.get('side'), 'reason': why(leg)} for leg in legs]
     priced, held = stored_ticket.price_legs(shaped, book, ctx, now, LEG_RANGE)
     if held:
         return None, held
@@ -76,15 +79,18 @@ def build(spec, ctx, now):
     for leg, quote in zip(legs, priced):
         game = ctx.games[leg['gameId']]
         league = game['league']
-        team = team_of(leg, game, ctx)
         home, away = str(game['home']['id']), str(game['away']['id'])
-        if team not in (home, away):
+        if secret_santa.team_leg(leg):
+            bet = {'teamId': quote['team'], 'market': 'moneyline', 'side': quote['direction'], 'selection': quote['title']}
+        else:
+            bet = {'teamId': team_of(leg, game, ctx), 'athleteId': str(leg['athleteId']), 'stat': leg['stat'],
+                   'side': leg['side'], 'line': quote['line'],
+                   'selection': stored_ticket.title(quote['player'], leg['stat'], quote['line'], leg['side'])}
+        if bet['teamId'] not in (home, away):
             return None, f"{quote['player']}: current team does not match this game"
         name = lambda side: game[side].get('name') or game[side].get('displayName') or game[side].get('abbreviation')
-        title = stored_ticket.title(quote['player'], leg['stat'], quote['line'], leg['side'])
         out.append({'league': league, 'eventId': str(game['id']).split('-', 1)[1], 'awayId': away, 'homeId': home,
-                    'teamId': team, 'athleteId': str(leg['athleteId']), 'stat': leg['stat'], 'side': leg['side'],
-                    'line': quote['line'], 'selection': title, 'matchup': f"{name('away')} at {name('home')}",
+                    **bet, 'matchup': f"{name('away')} at {name('home')}",
                     'startsAt': stamp(gates.when(game['kickoff'])), 'book': book, 'odds': quote['odds'],
                     'quoteUrl': BOOK_PAGES[(book, league)],
                     'quoteSource': f"Stored {book} price from the {quote['observedAt']} capture",
@@ -98,12 +104,13 @@ def build(spec, ctx, now):
     if len(out) == 1:
         entry = {'format': SINGLE, **entry}
     # One player, one place: the owner follows Secret Santa beside the daily card and never doubles down.
-    for leg in legs:
-        shared = stored_ticket.overlap_refusal(
-            {'legs': [{'gameId': leg['gameId'], 'athleteId': str(leg['athleteId'])}]}, ctx)
+    for leg, quote in zip(legs, priced):
+        team = secret_santa.team_leg(leg)
+        mine = {'market': 'moneyline'} if team else {'athleteId': str(leg['athleteId'])}
+        shared = stored_ticket.overlap_refusal({'legs': [{'gameId': leg['gameId'], **mine}]}, ctx)
         if shared:
-            name = next(q['player'] for q in priced if q['athleteId'] == str(leg['athleteId']))
-            return None, f"{name}: {shared.split(';')[0]}; pick a different player for Secret Santa"
+            return None, (f"{quote['title'] if team else quote['player']}: {shared.split(';')[0]}; "
+                          f"pick a different {'game' if team else 'player'} for Secret Santa")
     state = json.loads(BUILT.read_text(encoding='utf-8')) if BUILT.is_file() else {}
     if odds < secret_santa.MIN_PAIR_ODDS and not secret_santa.finishes(state.get('balance') or 0, odds):
         return None, (f'Ticket prices {odds:+d}; Secret Santa needs {secret_santa.MIN_PAIR_ODDS:+d} or better '
@@ -127,6 +134,9 @@ def with_button(entry, link=None, twin=None):
     place it shows; a missing link never holds the step."""
     import slip_links
     play = {'id': 'secret-santa', 'book': entry['book'], 'odds': entry['odds'], 'legs': [
+        {'gameId': f"{leg['league']}-{leg['eventId']}", 'league': leg['league'], 'marketType': 'moneyline',
+         'title': leg['selection'], 'direction': leg['side'], 'line': 0, 'book': entry['book'], 'kickoff': leg['startsAt']}
+        if secret_santa.team_leg(leg) else
         {'gameId': f"{leg['league']}-{leg['eventId']}", 'league': leg['league'], 'athleteId': leg['athleteId'],
          'player': re.split(r'\s+(?:\d|over\s|under\s)', leg['selection'], maxsplit=1, flags=re.I)[0], 'stat': leg['stat'],
          'direction': leg['side'], 'line': leg['line'], 'book': entry['book'], 'kickoff': leg['startsAt']}

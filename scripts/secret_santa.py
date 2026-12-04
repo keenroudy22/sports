@@ -229,6 +229,24 @@ def route(state, now, plan_odds=PLAN_ODDS):
     return out
 
 
+def team_leg(leg):
+    """A team to win instead of a player (Dec 4). Favorites' moneylines cost about 2% at the book; low player overs 6 to 12%."""
+    return leg.get('market') == 'moneyline' and not leg.get('athleteId')
+
+
+def supported_leg(leg):
+    """The exact bet a leg names: one player's number, or one of the two teams to win."""
+    if leg['homeId'] == leg['awayId'] or leg['teamId'] not in (leg['homeId'], leg['awayId']):
+        return False
+    if team_leg(leg):
+        return (leg['league'] in ('NFL', 'CFB', 'NBA') and leg.get('side') in ('home', 'away')
+                and leg['teamId'] == leg[leg['side'] + 'Id'] and not {'stat', 'line'} & set(leg))
+    stat_names = FOOTBALL_PROPS if leg['league'] in ('NFL', 'CFB') else HOOPS_PROPS
+    return (isinstance(leg['athleteId'], str) and leg['athleteId'].isdigit() and leg['stat'] in stat_names
+            and leg['side'] in ('over', 'under') and type(leg['line']) in (int, float) and 0 <= leg['line'] < 2000
+            and leg['line'] * 2 == int(leg['line'] * 2))
+
+
 def pair_ticket(play, day, balance, run, step):
     """Validate the prospective paper original before deriving anything public."""
     legs = play.get('legs', [])
@@ -245,17 +263,12 @@ def pair_ticket(play, day, balance, run, step):
     public = []
     for leg in legs:
         league, event = leg['league'], leg['eventId']
-        athlete = leg['athleteId']
+        athlete = leg['teamId'] if team_leg(leg) else leg['athleteId']
         key = league, event
         start = boxscores.instant(leg['startsAt'])
-        stat_names = FOOTBALL_PROPS if league in ('NFL', 'CFB') else HOOPS_PROPS
         if (leg.get('book') != book or league not in ('NFL', 'CFB', 'NBA', 'CBB') or not isinstance(event, str) or not event.isdigit()
-                or not isinstance(athlete, str) or not athlete.isdigit() or key in keys or (league, athlete) in players
-                or leg['homeId'] == leg['awayId'] or leg['teamId'] not in (leg['homeId'], leg['awayId'])
-                or leg['stat'] not in stat_names or leg['side'] not in ('over', 'under')
-                or type(leg['line']) not in (int, float) or not 0 <= leg['line'] < 2000
-                or leg['line'] * 2 != int(leg['line'] * 2) or not american_price(leg.get('odds'))):
-            raise ValueError('Each leg needs a distinct fixture and an exact supported player prop')
+                or key in keys or (league, athlete) in players or not supported_leg(leg) or not american_price(leg.get('odds'))):
+            raise ValueError('Each leg needs a distinct fixture and an exact supported player prop or team to win')
         if start.astimezone(EASTERN).date() != day or checked >= start:
             raise ValueError('Both legs must be reviewed before the first start on the same slate')
         review = leg['review']
@@ -271,7 +284,8 @@ def pair_ticket(play, day, balance, run, step):
         public.append({k: leg[k] for k in ('selection', 'matchup', 'startsAt', 'odds')})
     if not isinstance(play.get('reason'), str) or not play['reason'].strip():
         raise ValueError('Missing reviewed ticket rationale')
-    return dict(run=run, step=step, selection=legs[0]['selection'] if single else 'Two-player parlay', legs=public,
+    return dict(run=run, step=step, selection=legs[0]['selection'] if single else
+                'Two-leg parlay' if any(map(team_leg, legs)) else 'Two-player parlay', legs=public,
                 startsAt=min(starts).isoformat(), checkedAt=play['checkedAt'], balance=balance,
                 winReturn=return_on_win(balance, odds), odds=odds, book=book, reason=play['reason'],
                 **({'slipUrl': play['slipUrl']} if SLIP_URL.fullmatch(str(play.get('slipUrl') or '')) else {}))
@@ -300,6 +314,15 @@ def pair_leg_final(leg, finals, player_boxes, now):
     clocks = [boxscores.instant(row['retrievedAt']) for row in (game, box)]
     if not https(source) or min(clocks) < start or max(clocks) > now:
         return None
+    if team_leg(leg):
+        scores = {key: (box['teams'][leg[key + 'Id']] if league in ('NBA', 'CBB') else game[key]).get('score')
+                  for key in ('home', 'away')}
+        if any(type(score) is not int or score < 0 for score in scores.values()) or not any(scores.values()):
+            return None
+        margin = (scores['home'] - scores['away']) * (1 if leg['side'] == 'home' else -1)
+        return dict(result='win' if margin > 0 else 'loss' if margin < 0 else 'push',
+                    score=f"{'Won' if margin > 0 else 'Lost' if margin < 0 else 'Tied'} {max(scores.values())}–{min(scores.values())}",
+                    resultUrl=source, observed=max(clocks))
     found = [p for p in box.get('players', []) if str(p.get('id')) == leg['athleteId']]
     if len(found) != 1 or str(found[0].get('team')) != leg['teamId']:
         return None
