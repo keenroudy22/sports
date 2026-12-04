@@ -1,0 +1,136 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-04T12:23:09Z",
+  "summary": "Released 1: Daily Double at DraftKings +110 at DraftKings.",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "CFB-2026-12-04-dd-1405add01f37",
+      "title": "Daily Double at DraftKings",
+      "status": "active",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "daily-double",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401869533-4869422-recYds-49.5-over",
+          "title": "Braden Pegan 50+ receiving yards",
+          "gameId": "CFB-401869533",
+          "athleteId": "4869422",
+          "player": "Braden Pegan",
+          "market": "recYds",
+          "direction": "over",
+          "line": 49.5,
+          "odds": -207,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T01:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Pegan has 52,75,134 yards on 8,6,6 targets in his last three games."
+        },
+        {
+          "id": "stored-CFB-401874049-5146726-rushYds-59.5-over",
+          "title": "Kiefer Sibley 60+ rushing yards",
+          "gameId": "CFB-401874049",
+          "athleteId": "5146726",
+          "player": "Kiefer Sibley",
+          "market": "rushYds",
+          "direction": "over",
+          "line": 59.5,
+          "odds": -239,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T02:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Sibley produced 77,79,115 rushing yards on 13,20,16 carries in his last three games."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 110,
+      "gameIds": [
+        "CFB-401869533",
+        "CFB-401874049"
+      ],
+      "firstKickoff": "2026-12-05T01:00:00Z",
+      "quotedAt": "2026-12-04T11:27:04Z",
+      "admittedAt": "2026-12-04T12:16:36Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-04T14:16:36Z",
+      "confidence": 1,
+      "why": "I'm pairing Sibley's 13, 20 and 16 carries with Pegan's 52, 75 and 134 receiving yards in his last 3.",
+      "risk": "A low possession game in Albuquerque or Utah relying on the run can break the double.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "2 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +110. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401869533",
+        "https://www.espn.com/college-football/game/_/gameId/401874049"
+      ],
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm pairing Sibley's 13, 20 and 16 carries with Pegan's 52, 75 and 134 receiving yards in his last 3.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-04T12:16:36Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "A low possession game in Albuquerque or Utah relying on the run can break the double.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-04T12:16:36Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401869533",
+              "title": "Braden Pegan 50+ receiving yards",
+              "line": 49.5,
+              "price": -207,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401874049",
+              "title": "Kiefer Sibley 60+ rushing yards",
+              "line": 59.5,
+              "price": -239,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 110,
+            "time": "2026-12-04T11:27:04Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869533",
+            "time": "2026-12-04T12:16:36Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874049",
+            "time": "2026-12-04T12:16:36Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-04T12:23:09Z"
+    }
+  ]
+}
