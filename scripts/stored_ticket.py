@@ -1,7 +1,8 @@
 """Daily tickets from the desk's own stored leg prices (owner standard, Nov 30).
 
 Three styles, each at most once a day and 0.25u:
-  fun           the daily parlay: three to six heavy favorites (-200 or shorter; one conviction leg to -130), +300 to +500
+  fun           the daily parlay: three to six heavy favorites (-200 or shorter; one conviction leg to -130, and up to
+                two college rushing or passing unders at their main price), +300 to +500
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
   lotto         the long shot, any day (owner, Dec 3): five or more legs, one per game, +1000 or longer
 
@@ -79,7 +80,7 @@ STYLES = {
     # conviction leg down to -130 (owner, Dec 1: "if you have full confidence in a spread or money line
     # then we can make that a leg. It makes a 3 leg parlay safer and better odds").
     'fun': {'parlayStyle': 'stored-fun', 'legs': (3, 6), 'price': (300, 500), 'legPrice': (-600, -130),
-            'heavy': -200, 'convictionLegs': 1,
+            'heavy': -200, 'convictionLegs': 1, 'spotLegs': 2,
             'word': 'fun ticket', 'slug': 'fun'},
     # Two favorites near even money. Stored NBA prices are main lines only, so the
     # window is a little wider than the old reviewed -115..+115.
@@ -93,6 +94,11 @@ STYLES = {
 BY_PARLAY_STYLE = {value['parlayStyle']: key for key, value in STYLES.items()}
 LEGS = STYLES['fun']['legs']
 PRICE_RANGE = STYLES['fun']['price']
+# Dec 4: at this season's stored prices the cheap alternate overs lost 6 to 12% a leg, while college rushing and
+# passing unders against a stingy defense made about 10% at -114 (prop_spots.py). Two of those and a favorite is a
+# better +300 ticket than four alternates, so the daily parlay takes up to two of them.
+SPOT_MARKETS = ('rushYds', 'passYds')
+SPOT_PRICE = 110
 LEG_PRICE_RANGE = (-600, 250)      # what a stored leg may be priced at all; each style narrows it
 CAPTURE_AGE = timedelta(hours=6)
 HOLD = timedelta(hours=2)
@@ -385,7 +391,13 @@ def game_offer_hold(index, market, offer, book, game, now):
     return None
 
 
-def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE):
+def spot_leg(leg, ctx):
+    """A college rushing or passing under: the one longer-priced leg that has made money this season."""
+    return (leg.get('direction') == 'under' and leg.get('market') in SPOT_MARKETS
+            and (ctx.games.get(leg.get('gameId')) or {}).get('league') == 'CFB')
+
+
+def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False):
     """Priced legs from the latest stored capture, or (None, reason)."""
     priced = []
     for index, leg in enumerate(legs, 1):
@@ -446,7 +458,8 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE):
         if odds is None:
             return None, (f"Leg {index}: {book} has no stored price for {name} {leg['direction']} "
                           f"{line:g} {pricing.WORDS.get(leg['market'], leg['market'])}; pick a listed line")
-        if not leg_range[0] <= odds <= leg_range[1]:
+        top = max(leg_range[1], SPOT_PRICE) if spots and spot_leg(leg, ctx) else leg_range[1]
+        if not leg_range[0] <= odds <= top:
             return None, f'Leg {index}: {odds:+d} is outside the {leg_range[0]:+d} to {leg_range[1]:+d} leg range'
         if leg.get('odds') is not None and int(leg['odds']) != odds:
             return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {odds:+d}; re-rank"
@@ -549,7 +562,9 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
     if len({leg.get('gameId') for leg in legs}) != len(legs):
         return 'Every leg must come from a different game'
     if not climb and shape.get('heavy') is not None:
-        light = [leg for leg in legs if type(leg.get('odds')) in (int, float) and leg['odds'] > shape['heavy']]
+        longer = [leg for leg in legs if type(leg.get('odds')) in (int, float) and leg['odds'] > shape['heavy']]
+        spots = [leg for leg in longer if spot_leg(leg, ctx)]
+        light = [leg for leg in longer if leg not in spots] + spots[shape['spotLegs']:]
         if len(light) > shape['convictionLegs']:
             prices = ', '.join(format(int(leg['odds']), '+d') for leg in light)
             return (f"Only {shape['convictionLegs']} conviction leg may be longer than {shape['heavy']}; "
@@ -578,7 +593,8 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         if held:
             return held
     leg_range = climb_leg_range() if climb else shape['legPrice']
-    current, held = price_legs([dict(leg, odds=None) for leg in legs], pick['book'], ctx, now, leg_range)
+    current, held = price_legs([dict(leg, odds=None) for leg in legs], pick['book'], ctx, now, leg_range,
+                               spots=not climb and bool(shape.get('spotLegs')))
     if held:
         return held
     for leg, now_leg in zip(legs, current):
@@ -632,7 +648,7 @@ def build(spec, ctx, now, style='fun'):
         return best_book(spec, lambda one: build(one, ctx, now, style), ctx)
     if book not in BOOKS:
         return None, 'Book must be DraftKings, FanDuel or best'
-    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, shape['legPrice'])
+    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, shape['legPrice'], bool(shape.get('spotLegs')))
     if held:
         return None, held
     legs.sort(key=lambda leg: (leg['kickoff'], leg['title']))

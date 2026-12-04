@@ -1513,11 +1513,12 @@ def sunday_nfl_short_window(ticket):
 
 
 def weekend_parlay_window(ticket):
-    """'early', 'midday' or 'late' for a Saturday or Sunday daily parlay whose legs share one slate window.
+    """'early', 'midday' or 'late' for a Saturday or Sunday daily parlay, from its first kickoff.
 
     Owner, Dec 1: "Saturdays and Sundays I love early, midday and late slate parlays." Early is
-    before 2 PM Eastern, midday 2 to 6 PM, late from 6 PM. A ticket whose legs span windows, or a
-    weekday ticket, has no window and stays the day's single parlay.
+    before 2 PM Eastern, midday 2 to 6 PM, late from 6 PM. A midday ticket may finish with a night
+    game, since championship weekend has too few 2 to 6 PM games to fill one. A weekday ticket has no
+    window and stays the day's single parlay.
     """
     legs = ticket.get('legs') or []
     if ticket.get('parlayStyle') != 'stored-fun' or not legs:
@@ -1529,8 +1530,8 @@ def weekend_parlay_window(ticket):
     day = kickoffs[0].date()
     if day.weekday() not in (5, 6) or any(k.date() != day for k in kickoffs):
         return None
-    names = {'early' if k.hour < 14 else 'midday' if k.hour < 18 else 'late' for k in kickoffs}
-    return names.pop() if len(names) == 1 else None
+    first = min(kickoffs).hour
+    return 'early' if first < 14 else 'midday' if first < 18 else 'late'
 
 
 def longshot_one_per_day(candidate, ctx):
@@ -1560,7 +1561,7 @@ def longshot_one_per_day(candidate, ctx):
         word = f'Sunday {window} NFL parlay'
     slate = weekend_parlay_window(candidate)
     if slate:
-        # One daily parlay per weekend slate window; a ticket spanning windows still blocks the rest.
+        # One daily parlay per weekend slate window.
         today = [key for key in today if weekend_parlay_window(publications[key]) in (None, slate)]
         word = f'{slate}-slate parlay'
     if len(today) >= LONGSHOTS_PER_DAY:

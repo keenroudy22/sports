@@ -109,6 +109,37 @@ class DailyParlay(unittest.TestCase):
         records[1]['books']['draftkings']['markets']['rec']['Player 2']['alternates'][0]['over'] = -125
         self.assertIn('leg range', build(spec(5), flip, MONDAY, 'fun')[1] or '')
 
+    def test_two_college_unders_and_a_favorite_make_the_parlay(self):
+        # Dec 4: college rushing and passing unders made about 10% at -114 this season; cheap alternates lost money.
+        ctx = football(MONDAY, 5)
+        for i, market in ((1, 'rushYds'), (2, 'passYds'), (3, 'rushYds')):
+            book = ctx.prop_odds[f'CFB-{i}']['books']['draftkings']['markets']
+            book[market] = {f'Player {i}': {'line': 35.5, 'over': -114, 'under': -114}}
+
+        def under(i, market):
+            return {'gameId': f'CFB-{i}', 'athleteId': str(i), 'market': market, 'line': 35.5, 'direction': 'under',
+                    'reason': 'This defense gives up the fewest yards in the league at his position.'}
+
+        ticket = spec(4)
+        ticket['legs'] = [under(1, 'rushYds'), under(2, 'passYds'), *spec(5)['legs'][3:4]]
+        pick, held = build(ticket, ctx, MONDAY, 'fun')                         # -114, -114 and -300
+        self.assertIsNone(held)
+        self.assertEqual(pick['odds'], t.combined([-114, -114, -300]))
+        ticket['legs'][2] = under(3, 'rushYds')                                # a third one is too long a price
+        self.assertIn('+300 to +500', build(ticket, ctx, MONDAY, 'fun')[1] or '')
+        ctx.prop_odds['CFB-2']['books']['draftkings']['markets']['passYds']['Player 2']['under'] = 125
+        ticket['legs'][2] = spec(5)['legs'][3]
+        self.assertIn('leg range', build(ticket, ctx, MONDAY, 'fun')[1] or '')
+        ticket['legs'][1] = dict(under(2, 'passYds'), direction='over')        # only the under has paid
+        self.assertIn('leg range', build(ticket, ctx, MONDAY, 'fun')[1] or '')
+        nfl = football(MONDAY, 4, 'NFL')
+        nfl.prop_odds['NFL-1']['books']['draftkings']['markets']['rushYds'] = {'Player 1': {'line': 35.5, 'over': -114, 'under': -114}}
+        ticket = spec(4)
+        for leg in ticket['legs']:
+            leg['gameId'] = leg['gameId'].replace('CFB', 'NFL')
+        ticket['legs'][0] = dict(under(1, 'rushYds'), gameId='NFL-1')
+        self.assertIn('leg range', build(ticket, nfl, MONDAY, 'fun')[1] or '')
+
 
 class WeekendSlateParlays(unittest.TestCase):
     """Owner, Dec 1: "Saturdays and Sundays I love early, midday and late slate parlays." """
@@ -121,11 +152,11 @@ class WeekendSlateParlays(unittest.TestCase):
         self.assertEqual(gates.weekend_parlay_window(self.ticket([17, 17])), 'early')        # noon ET
         self.assertEqual(gates.weekend_parlay_window(self.ticket([20.5, 21])), 'midday')     # 3:30 PM ET
         self.assertEqual(gates.weekend_parlay_window(self.ticket([24.5, 25])), 'late')       # 7:30 PM ET
-        self.assertIsNone(gates.weekend_parlay_window(self.ticket([17, 24.5])))              # spans windows
+        self.assertEqual(gates.weekend_parlay_window(self.ticket([25, 21])), 'midday')       # 4 PM into the night
         self.assertIsNone(gates.weekend_parlay_window(self.ticket([17, 17], day=8)))         # a Tuesday
         self.assertIsNone(gates.weekend_parlay_window(dict(self.ticket([17]), parlayStyle='stored-lotto')))
 
-    def test_one_parlay_per_window_and_a_spanning_ticket_blocks_the_rest(self):
+    def test_one_parlay_per_window(self):
         now = datetime(2026, 12, 5, 16, tzinfo=timezone.utc)
         early = dict(self.ticket([17, 17]), id='early', publishedAt=stamp(now))
         ctx = SimpleNamespace(now=now, first={'early': early}, latest={})
@@ -136,7 +167,8 @@ class WeekendSlateParlays(unittest.TestCase):
             second_early = gates.longshot_one_per_day(dict(self.ticket([17.5]), id='early2'), ctx)
             self.assertFalse(second_early.ok)
             self.assertIn('early-slate parlay', second_early.reason)
-            self.assertFalse(gates.longshot_one_per_day(dict(self.ticket([17, 24.5]), id='span'), ctx).ok)
+            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([21, 25]), id='into-the-night'), ctx).ok)
+            self.assertFalse(gates.longshot_one_per_day(dict(self.ticket([17, 24.5]), id='all-day'), ctx).ok)
 
     def test_the_caption_names_the_slate(self):
         import x_post
