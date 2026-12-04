@@ -456,8 +456,6 @@
     .gb-stat small { color:var(--dim); font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
     .gb-stat b { font:700 22px/1.05 var(--font-display); }
     .gb-stat i { font-style:normal; color:var(--dim); font-size:12px; }
-    .gb-stat.good { border-color:var(--line-strong); background:var(--kookd-soft); }
-    .gb-stat.good b { color:var(--kookd); }
     .gb-note { margin:2px 0 12px; color:var(--dim); font-size:13px; }
     .gb-spot { display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; margin:4px 0 10px; }
     .gb-spot a { flex:0 0 auto; display:grid; gap:2px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--felt); color:var(--chalk); font-size:13px; }
@@ -596,9 +594,12 @@
   const countOf = r => r ? `${r[0].toLocaleString('en-US')}–${r[1].toLocaleString('en-US')}` : '';
   const boardScore = (league, rec) => {
     if (!rec) return '';
-    const tile = (label, r, good = false) => r ? `<span class="gb-stat${good ? ' good' : ''}"><small>${esc(label)}</small><b>${pctOf(r)}%</b><i>${esc(countOf(r))}</i></span>` : '';
-    return `<div class="gb-score" aria-label="${esc(BOARD_NAME[league])} record">${tile('Winner picks', rec.winner, true)}${tile('Upset alerts', rec.upset)}${tile('Spread leans', rec.side)}${tile('Total leans', rec.total)}</div>
-      <p class="gb-note">Our ${esc(BOARD_NAME[league])} reads, ${esc(rec.basis)}. Winner picks are the strong one. Leans (our number vs. Vegas) land about half the time, so treat them as tiebreakers. Research, not bets.</p>`;
+    const tile = (label, r) => r ? `<span class="gb-stat"><small>${esc(label)}</small><b>${pctOf(r)}%</b><i>${esc(countOf(r))}</i></span>` : '';
+    /* Owner, Dec 4: "If we win 67% of time thats crazy." It names who wins the game, and so does the favorite. Where we
+       disagree with the closing favorite, our loss is its win. */
+    const [w, l] = rec.winner || [], [uw, ul] = rec.upset || [], favorite = isNum(w) && isNum(uw) ? pctOf([w - uw + ul, l - ul + uw]) : null;
+    return `<div class="gb-score" aria-label="${esc(BOARD_NAME[league])} record">${tile('Winner picks', rec.winner)}${tile('Upset alerts', rec.upset)}${tile('Spread leans', rec.side)}${tile('Total leans', rec.total)}</div>
+      <p class="gb-note">How our ${esc(BOARD_NAME[league])} model did, ${esc(rec.basis)}. Winner picks only has to name the team that won${favorite ? `, and the Vegas favorite won ${favorite}% of the same games` : ''}. Spread and total leans land about half the time, so treat them as tiebreakers. Our bets are on <a href="#record">Results ›</a></p>`;
   };
   /* Posted plays and ticket legs by game, so a card can say "on the card". */
   const postedByGame = picks => {

@@ -326,7 +326,9 @@ test('the game board highlights the winner pick, upset alerts, leans with daylig
   assert.match(html, /<small>Winner picks<\/small><b>68%<\/b><i>301–142<\/i>/);
   assert.match(html, /<small>Upset alerts<\/small><b>44%<\/b><i>40–51<\/i>/);
   assert.match(html, /<small>Spread leans<\/small><b>49%<\/b>/);
-  assert.match(html, /this season, posted before kickoff\. Winner picks are the strong one\. Leans \(our number vs\. Vegas\) land about half the time, so treat them as tiebreakers\. Research, not bets\./);
+  assert.match(html, /this season, posted before kickoff\. Winner picks only has to name the team that won, and the Vegas favorite won 70% of the same games\./);
+  assert.match(html, /Our bets are on <a href="#record">Results ›<\/a>/);
+  assert.doesNotMatch(html, /gb-stat good/, 'picking winners is not an edge, so it is not green (owner, Dec 4)');
   assert.match(html, /<h2>College football · 4<\/h2>/);
   for (const word of ['desk', 'scan', 'automated', 'pipeline', 'calibration', 'model weights']) assert.ok(!new RegExp(`\\b${word}\\b`, 'i').test(html), word);
 });
