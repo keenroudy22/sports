@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T15:46:48Z",
+  "updatedAt": "2026-12-04T16:16:13Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -4377,6 +4377,33 @@
           "name": "Miami Dolphins",
           "players": [
             {
+              "id": "4430681",
+              "name": "Jared Wayne",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Quadriceps",
+              "reportedAt": "2026-12-04T15:41Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4430681/jared-wayne"
+            },
+            {
+              "id": "2977680",
+              "name": "Bradley Pinion",
+              "position": "P",
+              "status": "Out",
+              "injury": "Groin",
+              "reportedAt": "2026-12-04T15:41Z",
+              "source": "https://www.espn.com/nfl/player/_/id/2977680/bradley-pinion"
+            },
+            {
+              "id": "4271632",
+              "name": "Austin Jackson",
+              "position": "OT",
+              "status": "Out",
+              "injury": "Knee",
+              "reportedAt": "2026-12-04T15:40Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4271632/austin-jackson"
+            },
+            {
               "id": "4367209",
               "name": "Greg Dulcich",
               "position": "TE",
@@ -4402,15 +4429,6 @@
               "injury": null,
               "reportedAt": "2026-12-03T19:38Z",
               "source": "https://www.espn.com/nfl/player/_/id/4241802/jalen-reagor"
-            },
-            {
-              "id": "4271632",
-              "name": "Austin Jackson",
-              "position": "OT",
-              "status": "Questionable",
-              "injury": "Knee",
-              "reportedAt": "2026-12-03T02:34Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4271632/austin-jackson"
             },
             {
               "id": "4432730",
@@ -4456,15 +4474,6 @@
               "injury": "Hand",
               "reportedAt": "2026-12-03T02:02Z",
               "source": "https://www.espn.com/nfl/player/_/id/4566094/jacob-rodriguez"
-            },
-            {
-              "id": "4430681",
-              "name": "Jared Wayne",
-              "position": "WR",
-              "status": "Questionable",
-              "injury": "Quadriceps",
-              "reportedAt": "2026-12-03T01:55Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4430681/jared-wayne"
             },
             {
               "id": "4567225",
@@ -4537,15 +4546,6 @@
               "injury": null,
               "reportedAt": "2026-12-01T17:34Z",
               "source": "https://www.espn.com/nfl/player/_/id/4685116/dj-herman"
-            },
-            {
-              "id": "2977680",
-              "name": "Bradley Pinion",
-              "position": "P",
-              "status": "Questionable",
-              "injury": "Groin",
-              "reportedAt": "2026-12-01T12:33Z",
-              "source": "https://www.espn.com/nfl/player/_/id/2977680/bradley-pinion"
             },
             {
               "id": "4685246",
@@ -7367,30 +7367,6 @@
       "changes": [
         {
           "teamId": "1",
-          "name": "Zachariah Branch",
-          "from": "Active",
-          "to": "Questionable",
-          "observedAt": "2026-12-03T21:48:17Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4870612/zachariah-branch"
-        },
-        {
-          "teamId": "1",
-          "name": "Cameron Thomas",
-          "from": "Active",
-          "to": "Questionable",
-          "observedAt": "2026-12-03T21:48:17Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4361510/cameron-thomas"
-        },
-        {
-          "teamId": "1",
-          "name": "James Pearce Jr.",
-          "from": "Active",
-          "to": "Questionable",
-          "observedAt": "2026-12-03T21:48:17Z",
-          "source": "https://www.espn.com/nfl/player/_/id/5081394/james-pearce-jr"
-        },
-        {
-          "teamId": "1",
           "name": "Kendal Daniels",
           "from": "Active",
           "to": "Questionable",
@@ -7764,11 +7740,35 @@
           "to": "Active",
           "observedAt": "2026-12-04T04:20:07Z",
           "source": "https://www.espn.com/nfl/player/_/id/4427673/calijah-kancey"
+        },
+        {
+          "teamId": "15",
+          "name": "Jared Wayne",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-04T16:16:13Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4430681/jared-wayne"
+        },
+        {
+          "teamId": "15",
+          "name": "Bradley Pinion",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-04T16:16:13Z",
+          "source": "https://www.espn.com/nfl/player/_/id/2977680/bradley-pinion"
+        },
+        {
+          "teamId": "15",
+          "name": "Austin Jackson",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-04T16:16:13Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4271632/austin-jackson"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-04T15:46:48Z",
-      "lastAttemptAt": "2026-12-04T15:46:48Z",
+      "checkedAt": "2026-12-04T16:16:13Z",
+      "lastAttemptAt": "2026-12-04T16:16:13Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-04T15:46:48Z",
-      "lastAttemptAt": "2026-12-04T15:46:48Z",
+      "checkedAt": "2026-12-04T16:16:13Z",
+      "lastAttemptAt": "2026-12-04T16:16:13Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
