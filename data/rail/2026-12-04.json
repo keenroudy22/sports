@@ -1,0 +1,333 @@
+{
+ "day": "2026-12-04",
+ "due": "2026-12-04T22:40:00Z",
+ "savedAt": "2026-12-04T18:47:57Z",
+ "sources": {
+  "NBA-reviewed-401909451-4845367-ast-over-fd": [
+   "https://www.espn.com/nba/player/gamelog/_/id/4845367",
+   "https://www.espn.com/nba/stats/team/_/view/opponent"
+  ],
+  "CFB-2026-W14-taylor-over-5-5-rec-fd": [
+   "https://www.espn.com/college-football/boxscore/_/gameId/401869954",
+   "https://www.espn.com/college-football/boxscore/_/gameId/401869954"
+  ],
+  "CFB-2026-W14-parker-over-45-5-rushyds-fd": [
+   "https://www.sltrib.com/sports/utah-utes/2026/12/01/wayshawn-parker-injury-update/",
+   "https://www.espn.com/college-football/team/schedule/_/id/2641"
+  ],
+  "CFB-2026-W14-williams-over-57-5-recyds-fd": [
+   "https://www.espn.com/college-football/team/schedule/_/id/167",
+   "https://www.espn.com/college-football/team/schedule/_/id/167"
+  ]
+ },
+ "cards": [
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401909451-4845367-ast-over-fd",
+    "league": "NBA",
+    "athleteId": "4845367",
+    "player": "Stephon Castle",
+    "colors": [
+     "#000000",
+     "#c4ced4"
+    ],
+    "chef": true,
+    "bet": "over 5.5 assists",
+    "side": "over",
+    "line": 5.5,
+    "stat": "assists",
+    "games": [
+     {
+      "value": 6,
+      "opp": "GS"
+     },
+     {
+      "value": 9,
+      "opp": "UTAH"
+     },
+     {
+      "value": 7,
+      "opp": "DET"
+     },
+     {
+      "value": 12,
+      "opp": "LAC"
+     },
+     {
+      "value": 6,
+      "opp": "NO"
+     },
+     {
+      "value": 11,
+      "opp": "SAC"
+     },
+     {
+      "value": 9,
+      "opp": "POR"
+     },
+     {
+      "value": 9,
+      "opp": "LAL"
+     },
+     {
+      "value": 9,
+      "opp": "BOS"
+     },
+     {
+      "value": 8,
+      "opp": "MIL"
+     }
+    ],
+    "odds": -125,
+    "book": "FanDuel",
+    "units": 2,
+    "matchup": "Spurs at Mavericks",
+    "short": "SA at DAL",
+    "starts": "9:30 PM",
+    "reasons": [
+     "He still had 9 assists against the Lakers and Celtics with Fox and Harper both playing.",
+     "Dallas gives up 27.5 assists a game, one of the ten highest in the league."
+    ],
+    "when": "FRI, DEC 4",
+    "place": [
+     1,
+     4
+    ],
+    "published": "2026-12-04T16:00:00Z"
+   },
+   "key": "plays-2026-12-04-0902d99fc6-1"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "CFB-2026-W14-taylor-over-5-5-rec-fd",
+    "league": "CFB",
+    "athleteId": "5079736",
+    "player": "Alex Taylor",
+    "colors": [
+     "#041e42",
+     "#a3aaae"
+    ],
+    "chef": false,
+    "bet": "over 5.5 catches",
+    "side": "over",
+    "line": 5.5,
+    "stat": "catches",
+    "games": [
+     {
+      "value": 1,
+      "opp": "JXST"
+     },
+     {
+      "value": 6,
+      "opp": "HOU"
+     },
+     {
+      "value": 6,
+      "opp": "CCU"
+     },
+     {
+      "value": 1,
+      "opp": "JMU"
+     },
+     {
+      "value": 7,
+      "opp": "ODU"
+     },
+     {
+      "value": 10,
+      "opp": "APP"
+     },
+     {
+      "value": 4,
+      "opp": "MRSH"
+     },
+     {
+      "value": 6,
+      "opp": "GAST"
+     },
+     {
+      "value": 6,
+      "opp": "TROY"
+     },
+     {
+      "value": 6,
+      "opp": "LT"
+     }
+    ],
+    "odds": -114,
+    "book": "FanDuel",
+    "units": 1,
+    "matchup": "Louisiana Tech at GA Southern",
+    "short": "LT at GASO",
+    "starts": "7 PM",
+    "reasons": [
+     "Sun Belt title game, same opponent as last Saturday: 10 targets, 6 catches, 82 yards.",
+     "Georgia Southern completed 23 passes against them while winning 41-3. A lead won't end his night."
+    ],
+    "when": "FRI, DEC 4",
+    "place": [
+     2,
+     4
+    ],
+    "published": "2026-12-04T16:00:00Z"
+   },
+   "key": "plays-2026-12-04-0902d99fc6-2"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "CFB-2026-W14-parker-over-45-5-rushyds-fd",
+    "league": "CFB",
+    "athleteId": "5173431",
+    "player": "Wayshawn Parker",
+    "colors": [
+     "#be0000",
+     "#ffffff"
+    ],
+    "chef": false,
+    "bet": "over 45.5 rushing yards",
+    "side": "over",
+    "line": 45.5,
+    "stat": "rushing yards",
+    "games": [
+     {
+      "value": 30,
+      "opp": "USU"
+     },
+     {
+      "value": 174,
+      "opp": "ISU"
+     },
+     {
+      "value": 171,
+      "opp": "KU"
+     },
+     {
+      "value": 98,
+      "opp": "COLO"
+     },
+     {
+      "value": 47,
+      "opp": "HOU"
+     },
+     {
+      "value": 82,
+      "opp": "CIN"
+     },
+     {
+      "value": 36,
+      "opp": "BYU"
+     },
+     {
+      "value": 2,
+      "opp": "ARIZ"
+     },
+     {
+      "value": 1,
+      "opp": "TCU"
+     },
+     {
+      "value": 1,
+      "opp": "WVU"
+     }
+    ],
+    "odds": -118,
+    "book": "FanDuel",
+    "units": 1,
+    "matchup": "Texas Tech at Utah",
+    "short": "TTU at UTAH",
+    "starts": "8 PM",
+    "reasons": [
+     "A sore shin held him to 7 carries over three games. His coach expects him full go.",
+     "A runner has gone for 91 or more against Texas Tech in four of its last six."
+    ],
+    "when": "FRI, DEC 4",
+    "place": [
+     3,
+     4
+    ],
+    "published": "2026-12-04T16:00:00Z"
+   },
+   "key": "plays-2026-12-04-0902d99fc6-3"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "CFB-2026-W14-williams-over-57-5-recyds-fd",
+    "league": "CFB",
+    "athleteId": "5228002",
+    "player": "Jackson Williams",
+    "colors": [
+     "#01402A",
+     "#ffffff"
+    ],
+    "chef": false,
+    "bet": "over 57.5 receiving yards",
+    "side": "over",
+    "line": 57.5,
+    "stat": "receiving yards",
+    "games": [
+     {
+      "value": 53,
+      "opp": "AFA"
+     },
+     {
+      "value": 134,
+      "opp": "SAC"
+     },
+     {
+      "value": 75,
+      "opp": "WYO"
+     },
+     {
+      "value": 16,
+      "opp": "UNLV"
+     },
+     {
+      "value": 58,
+      "opp": "NEV"
+     },
+     {
+      "value": 71,
+      "opp": "UNM"
+     },
+     {
+      "value": 111,
+      "opp": "UTEP"
+     },
+     {
+      "value": 8,
+      "opp": "HAW"
+     },
+     {
+      "value": 104,
+      "opp": "NIU"
+     },
+     {
+      "value": 117,
+      "opp": "SJSU"
+     }
+    ],
+    "odds": -114,
+    "book": "FanDuel",
+    "units": 1,
+    "matchup": "N Dakota St at New Mexico",
+    "short": "NDSU at UNM",
+    "starts": "9 PM",
+    "reasons": [
+     "Mountain West title game. He had 71 yards on this New Mexico defense in October.",
+     "New Mexico has given up 64 or more yards to somebody's top target in 9 of 12 games."
+    ],
+    "when": "FRI, DEC 4",
+    "place": [
+     4,
+     4
+    ],
+    "published": "2026-12-04T16:00:00Z"
+   },
+   "key": "plays-2026-12-04-0902d99fc6-4"
+  }
+ ]
+}
