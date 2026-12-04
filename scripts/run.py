@@ -71,8 +71,9 @@ LADDER_SCAN_TIMES = ((10, 0), (13, 30), (16, 0), (20, 0))
 WHITELIST = ('site/data/research.json', 'data/morning-brief/', 'data/nba-editorial/', 'research/', 'data/odds/', 'data/prop-odds/', 'data/release-cards/', 'data/betslips.json', 'data/x-posted.json', 'data/x-reasons.json', 'data/learning/',
              'data/paper/', 'data/hoops/', 'data/sport-box/', 'data/nba-capture/', 'data/nba-roster-research/', 'data/nba-roster-exposure-v2/', 'data/nba-roster-exposure-v2-study/', 'data/nba-roster-confirmation-v2/', 'data/nba-roster-confirmation-v3/', 'data/nba-trial/', 'data/cbb-picks/', 'data/market-lab/', 'site/data/market-lab.json', 'data/featured.json', 'data/sports-social/', 'site/data/desk-notes.json',
              # Dec 1: the NBA ticket grader appends here every run; without it the commit step
-             # restored the file and every Daily Double / fun-ticket grade was thrown away.
-             'data/nba-fun/')
+             # restored the file and every Daily Double / fun-ticket grade was thrown away. Dec 4: the same
+             # happened to a same-game ticket's grade. tests/test_run.py now checks every saved path is here.
+             'data/nba-fun/', 'data/community-settlements.jsonl', 'data/daily-chef-designations.json')
 BOOK_SLUG = {'DraftKings': 'dk', 'FanDuel': 'fd', 'BetMGM': 'mgm', 'Caesars': 'czr', 'BetRivers': 'br',
              'ESPN BET': 'espnbet', 'Fanatics': 'fan'}
 VOLUME = {'recYds': 'targets', 'rec': 'targets', 'rushYds': 'carries', 'car': 'carries',
@@ -5526,12 +5527,14 @@ def homepage_editor(now, status, enabled=True):
     log('homepage editor:', status['localEditor'])
 
 
+LOG_PATHS = ('data/x-posted.json', 'site/data/desk-notes.json', 'data/nba-capture/', 'data/sport-box/',
+             'data/nba-trial/', 'data/cbb-picks/', 'data/community-settlements.jsonl', 'data/nba-fun/', 'data/release-cards/',
+             'data/daily-chef-designations.json')
+
+
 def commit_log(now, push=True, runner=git, cwd=ROOT, *, paths=None):
     """Commit delivery evidence and the optional local homepage notes after scheduling."""
-    if paths is None:
-        paths = ('data/x-posted.json', 'site/data/desk-notes.json', 'data/nba-capture/', 'data/sport-box/',
-                 'data/nba-trial/', 'data/cbb-picks/', 'data/community-settlements.jsonl', 'data/nba-fun/', 'data/release-cards/',
-                 'data/daily-chef-designations.json')
+    paths = LOG_PATHS if paths is None else paths
     changed = [p for p in paths if runner('status', '--porcelain', '--', p, cwd=cwd).stdout.strip()]
     if not changed:
         return {'committed': False, 'pushed': False}

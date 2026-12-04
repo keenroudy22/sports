@@ -947,6 +947,10 @@ class GitTests(unittest.TestCase):
         self.assertTrue(run.allowed('data/nba-fun/tickets.jsonl'))
         self.assertFalse(run.allowed('site/data/slate.json'))
 
+    def test_every_file_a_run_saves_survives_its_own_commit_step(self):
+        for path in (*run.LOG_PATHS, *run.LEFTOVER):
+            self.assertTrue(run.allowed(path), f'{path} would be written, then restored and lost')
+
     def test_commit_whitelist_restores_everything_else(self):
         (self.repo / 'site' / 'data' / 'slate.json').write_text('{"a": 2}')                 # the hosted workflow owns this
         (self.repo / 'data' / 'odds' / 'nfl.jsonl').write_text('{}\n{}\n')                     # a capture
