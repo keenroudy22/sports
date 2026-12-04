@@ -191,6 +191,29 @@ class QuoteTests(unittest.TestCase):
             self.assertEqual(reads, ['NFL-1', 'NFL-2'])
             self.assertEqual(json.loads((root / 'sharp-status.json').read_text())['confirmed'], {})
 
+    def test_a_game_cut_short_keeps_its_last_full_prices(self):
+        g = self.slate[0]
+        everything = [r for _, r in self.rows()]
+        half = [r for r in everything if r['sportsbook'] == 'draftkings']
+
+        def fetch(path, key, **params):
+            if path == '/events':
+                return {'data': [{'id': 'ev1', 'home_team': 'LAC Chargers', 'away_team': 'LV Raiders', 'event_start_time': g['kickoff']}]}
+            if params.get('cursor'):
+                return {'data': [r for r in everything if r['sportsbook'] != 'draftkings'], 'pagination': {'has_more': False}}
+            return {'data': half, 'pagination': {'has_more': True, 'next_cursor': 'two'}}
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            read = lambda requests, minute: sharp_odds.capture({'games': self.slate[:1]}, NOW.replace(minute=minute), 'key', fetch=fetch,
+                                                               sleep=lambda _: None, root=root, log=lambda *a: None, requests=requests)
+            self.assertEqual(read(2, 0), 0, 'one event list and one of two pages is not a reading of the game')
+            self.assertEqual(json.loads((root / 'sharp-status.json').read_text())['attempted'], {}, 'and it stays first in line')
+            self.assertEqual(read(3, 5), 1)
+            self.assertEqual(read(2, 10), 0)
+            stored = [json.loads(l) for l in (root / 'nfl-2026.jsonl').read_text(encoding='utf-8').splitlines()]
+            self.assertEqual(sorted(stored[-1]['books']), ['draftkings', 'fanduel'])
+
     def test_a_capture_merges_over_the_other_feeds_books_and_writes_once(self):
         g = self.slate[0]
         calls = []

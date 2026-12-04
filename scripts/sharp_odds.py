@@ -166,10 +166,11 @@ def fetch(path, key, opener=urllib.request.urlopen, sleep=time.sleep, **params):
             sleep(min(max(wait, 1.0), 60.0))
 
 
-def pages(league, key, fetch=fetch, sleep=time.sleep, log=print, budget=None, event_id=None):
+def pages(league, key, fetch=fetch, sleep=time.sleep, log=print, budget=None, event_id=None, cut=None):
     """Pre-match player-prop rows from the two books, one game at a time when event_id is given.
 
-    budget is a one-item list of requests left for the run, shared across games.
+    budget is a one-item list of requests left for the run, shared across games. cut is a list that gets one entry when
+    the reading stopped before the last page (a failed request, or no requests left).
     """
     cursor, count = None, 0
     while count < MAX_PAGES and (budget is None or budget[0] > 0):
@@ -178,6 +179,8 @@ def pages(league, key, fetch=fetch, sleep=time.sleep, log=print, budget=None, ev
                             event_id=event_id, limit=PAGE, cursor=cursor)
         except Exception as error:      # the key never reaches the log
             log(f'sharp: request failed for {league} ({type(error).__name__})')
+            if cut is not None:
+                cut.append('failed')
             return
         count += 1
         if budget is not None:
@@ -189,6 +192,8 @@ def pages(league, key, fetch=fetch, sleep=time.sleep, log=print, budget=None, ev
         if not pagination.get('has_more') or not cursor:
             return
         sleep(GAP)
+    if cut is not None and count < MAX_PAGES:
+        cut.append('out of requests')
 
 
 def events(league, key, fetch=fetch, log=print):
@@ -401,8 +406,16 @@ def capture(slate, now, key, fetch=fetch, sleep=time.sleep, root=STORE, log=prin
         for game in mine:
             if game['id'] not in ids or budget[0] <= 0:
                 continue
+            cut = []
+            rows = list(pages(code, key, fetch=fetch, sleep=sleep, log=log, budget=budget, event_id=ids[game['id']], cut=cut))
+            if cut and rows:
+                # Half a game's pages would erase the prices the other half holds (December 4: FanDuel's props for the
+                # MAC title game). Keep the last full reading and leave the game first in line for the next capture.
+                log(f"sharp {league}: {game['away']['name']} at {game['home']['name']} was cut short ({cut[0]}); its last full prices stay")
+                sleep(GAP)
+                continue
             attempted[game['id']] = boxscores.stamp(now)
-            for row in pages(code, key, fetch=fetch, sleep=sleep, log=log, budget=budget, event_id=ids[game['id']]):
+            for row in rows:
                 types[row.get('market_type')] = types.get(row.get('market_type'), 0) + 1
                 books_seen[row.get('sportsbook')] = books_seen.get(row.get('sportsbook'), 0) + 1
                 matched.append((game, row))
