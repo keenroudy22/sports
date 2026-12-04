@@ -371,7 +371,14 @@ class PickCheck(unittest.TestCase):
                                   'rungs': [(24.5, -210)]}]}
         out = pick_check.text(report)
         self.assertIn('last 10 [24, 27, 27, 24, 17, 22, 30, 14, 17, 29] · over 2 of 10, 3 of 11 season · hold:', out)
-        self.assertIn('o24.5 -210 (needs 68%: over 4 of 10, 5 of 11 season)', out)
+        self.assertIn('o24.5 -210 (needs 68%: over 4 of 10, 5 of 11 season, line is 105% of his average)', out)
+
+    def test_the_cushion_is_the_line_against_his_own_average(self):
+        # Dec 3: a 12+ points leg had cleared in 17 of 20 games, but 12 was 72% of the average behind it.
+        self.assertEqual(pick_check.cushion([20, 12, 14, 20], 11.5), 'line is 73% of his average')
+        self.assertEqual(pick_check.cushion([10, 10], 4.5), 'line is 50% of his average')
+        self.assertEqual(pick_check.cushion([], 4.5), 'no average yet')
+        self.assertEqual(pick_check.cushion([0, 0], .5), 'no average yet')
 
 
 if __name__ == '__main__':
