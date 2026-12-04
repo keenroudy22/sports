@@ -85,7 +85,7 @@ def _outcome(card, p, top, bottom):
 
 def slip(p):
     """One order slip. p: player, photo, colors, bet, stat, line, side, games[], odds, book, units, when, matchup, short,
-    place (i, n), and either reasons[] before the game or result, actual and made once it is graded."""
+    place (i, n), and either starts and reasons[] before the game or result, actual and made once it is graded."""
     card = kit.Card(H)
     top, bottom, glow = kit.team_panel(*p['colors'])
     result = p.get('result')
@@ -132,7 +132,10 @@ def slip(p):
         s += card.text(left, y, t, size, CHALK)
         y += size * 0.98
     clear = face_x - 272 - left
-    matchup = next((m for m in (p['matchup'].upper(), p['short'].upper()) if width(m, 44, tracking=1) <= clear), p['short'].upper())
+    named = [p['matchup'].upper(), p['short'].upper()]
+    if p.get('starts'):                          # before the game, when it starts matters more than full team names
+        named = [f"{m} · {p['starts']}" for m in named]
+    matchup = next((m for m in named if width(m, 44, tracking=1) <= clear), named[-1])
     s += card.text(left, wb - 34, matchup, fit(matchup, 44, clear, tracking=1), CHALK, tracking=1, extra=' opacity="0.92"')
 
     # the bet

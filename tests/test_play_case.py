@@ -49,6 +49,15 @@ class Case(unittest.TestCase):
         self.assertIn('same thing twice', refused(case=[CASE[0], CASE[0].replace('Nine', '9')]))
         self.assertIn('over 14.5', refused(case=[CASE[0], 'He went over 14.5 in 7 of 9.']))
 
+    def test_from_december_5_his_recent_games_are_not_enough(self):
+        counts = dict(why='He has stayed under 14.5 in 7 of his last 9.', case=['Under 14.5 in 7 of the 9.', 'Nine shots a night in 28 minutes.'],
+                      role='28 minutes a night.')
+        after = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
+        self.assertIsNone(refused(**counts))                                   # plays already posted keep their words
+        self.assertIn('a real reason', refused(after, **counts))
+        self.assertIsNone(refused(after))                                      # "since Castle came back" is one
+        self.assertIsNone(refused(after, **counts, automated=True))
+
     def test_x_gets_the_case_and_the_link_in_one_reply(self):
         text = slip_links.reply(PLAY, URL)
         self.assertTrue(text.startswith('The case:\n• Nine shots'))

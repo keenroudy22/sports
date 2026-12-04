@@ -452,6 +452,8 @@ def build(now=None, out=OUT, cards_folder=CARDS, with_cards=True, log=print):
         sent = {entry.get('id') for entry in post_log.get('posts', []) if entry.get('sentAt')}
         recap_rail.render_due([item['receipt'] for item in ready if item.get('receiptDay') and item['receipt']['key'] not in sent],
                               ctx.games, cards_folder, now, log)
+        import play_rail
+        play_rail.render_due(cards_folder, post_log, now, log)
         import ticket_climb_route
         # The HTML steps and image must be one snapshot even if a scan begins between build_site and feed.
         ticket_climb_route.render(Path(cards_folder) / 'climb-route.png', route_snapshot_time(now), stores)

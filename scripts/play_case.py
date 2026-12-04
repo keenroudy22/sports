@@ -14,6 +14,19 @@ FEWEST, MOST = 2, 3
 LENGTH = 90                  # two facts this long still fit on X with the link
 LEAD = 'The case:'
 NUMBER = re.compile(r'\d+(?:\.\d+)?')
+# Owner, Dec 4: "As long as the reasonings fit and actually are good reasons not just common sense". His last few box
+# scores are already in the line, so the card of Dec 5 is the first where something else has to be true as well.
+REAL_FROM = datetime(2026, 12, 5, 5, tzinfo=timezone.utc)
+CAUSE = re.compile(
+    r"\b(?:out|without|injur\w*|on IR|return(?:s|ed|ing)?|back from|(?:came|comes|coming|is|are) back|available|starters?|starting|bench\w*|"
+    r"role|share|snaps?|routes?|usage|rotation|traded?|against|on them|opponents?|allow\w*|g(?:ives?|iven|ave|iving) up|rank\w*|defen[sc]\w*|"
+    r"secondary|pace|coach\w*|wind|rain|snow|mph|blowouts?|blitz\w*|back-to-back|second game in|"
+    r"of (?:the|their|his) team's)\b|\b\d+% of", re.I)
+STREAK = re.compile(
+    r"\b(?:\w+|\d+)(?: out)? of (?:his|their|the)? ?(?:last|past|first|previous)\b|\bin each of\b|\bin a row\b|\bstraight (?:games|overs|unders)\b|"
+    r"\bhit rate\b|\b(?:last|past) (?:\d+|two|three|four|five|six|seven|eight|nine|ten)\s*:|\b\d+ (?:out )?of \d+\b", re.I)
+NEEDS_CAUSE = ('Every fact here is his recent games, and the line already knows those. Swap one for a real reason: who is out and what '
+               'he picks up, what this opponent gives up to his spot, a bigger share of the work, or his coach\'s words')
 HELP = ('"case": two or three short facts with numbers that back the reason, strongest first, like '
         '["Nine shots a game since Castle came back, down from 14.", "San Antonio has won its last four by 15 or more."]')
 
@@ -29,6 +42,11 @@ def facts(play):
     if not isinstance(case, list) or not all(isinstance(fact, str) and fact.strip() for fact in case):
         return []
     return [spaced(fact.strip()) for fact in case]
+
+
+def real(text):
+    """Is this a reason, rather than a count of his recent games or a better price?"""
+    return bool(CAUSE.search(re.sub(r'\b(\d+) out of (\d+)', r'\1 of \2', str(text))))
 
 
 def refusal(play, review, at):
@@ -66,6 +84,8 @@ def refusal(play, review, at):
             return wrong
         if x_post.x_style(fact) or social_style.issues(fact) or social_copy.decimal_projection(fact):
             return f'"{fact}" fails the public voice check'
+    if at >= REAL_FROM and not any(real(line) for line in (why, *case)):
+        return NEEDS_CAUSE
     return None
 
 

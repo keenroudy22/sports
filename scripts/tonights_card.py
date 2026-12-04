@@ -15,6 +15,7 @@ DUE = (17, 45)
 LEAD = timedelta(minutes=10)      # gone this long before the first listed start
 PREFIX = 'tonight:'
 MINIMUM = 3
+SWIPE = 'Swipe for why I like them 👉'
 SHORT = (('rebounds', 'reb'), ('assists', 'ast'), ('points', 'pts'), ('receiving yards', 'rec yds'),
          ('rushing yards', 'rush yds'), ('passing yards', 'pass yds'), ('receptions', 'catches'))
 
@@ -66,15 +67,17 @@ def line(row, games, words=0, book=True):
     return f"{'⭐ ' if daily_potd.designation(row) else ''}{name} ({price})"
 
 
-def text(day, rows, games, running=None):
+def text(day, rows, games, running=None, name="Tonight's", swipe=False):
     """Every play with its price and book, or None: the post never trims a play to fit."""
     import receipts
     import x_post
     books = {x_post.public_book(row.get('book')) for row in rows}
     one = len(books) == 1
-    head = f"Tonight's card 🍳 {day:%a %b} {day.day}" + (f' · {books.pop()}' if one else '')
-    tail = [receipts.running_line(running), ''] if running else []
-    for words in (0, 1, 2):
+    head = f"{name} card 🍳 {day:%a %b} {day.day}" + (f' · {books.pop()}' if one else '')
+    record = [receipts.running_line(running), ''] if running else []
+    ask = [SWIPE, ''] if swipe else []
+    # The record and the ask to swipe go before a play does.
+    for words, tail in [(n, ask + record) for n in (0, 1, 2)] + ([(n, ask) for n in (0, 1, 2)] if swipe else []):
         body = '\n'.join([head, '', *(line(row, games, words, not one) for row in rows), '', *tail, '21+ only'])
         if x_post.tweet_length(body) <= x_post.LIMIT:
             return body
@@ -86,16 +89,22 @@ def post(first, latest, games, log_book, now):
     import todays_menu
     day = eastern_date(now)
     key = f'{PREFIX}{day.isoformat()}'
-    if day < FROM or now < at(day, OPENS) or any(
+    import play_rail
+    rail = play_rail.saved(day)
+    when = gates.when(rail['due']) if rail else at(day, DUE)
+    if day < FROM or now < (when - play_rail.BEFORE if rail else at(day, OPENS)) or any(
             e.get('id') == key and not e.get('cancelledAt') and not e.get('deletedAt')
             for e in log_book.get('posts', [])):
         return None
     ready = plays(first, latest, games, log_book, now)
-    due = max(at(day, DUE), now + timedelta(minutes=2))
+    due = max(when, now + timedelta(minutes=2))
     ready = [(begins, row) for begins, row in ready if begins - LEAD > due]
-    if len(ready) < MINIMUM:
+    if len(ready) < (play_rail.FEWEST if rail else MINIMUM):
         return None
-    body = text(day, [row for _, row in ready], games, todays_menu.running(first, latest, games, log_book, now))
+    listed = {row['id'] for _, row in ready}
+    swipe = bool(rail) and all(card['data']['id'] in listed for card in rail['cards'])
+    name = "Tonight's" if due.astimezone(gates.EASTERN).hour >= 16 else "Today's"
+    body = text(day, [row for _, row in ready], games, todays_menu.running(first, latest, games, log_book, now), name, swipe)
     if not body:
         return None
     return {'key': key, 'kind': 'menu', 'card': None, 'text': body, 'due': due,

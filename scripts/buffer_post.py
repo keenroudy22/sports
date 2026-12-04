@@ -1003,6 +1003,15 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if wait:
                 log(f'buffer: {guid} waits: its swipe images are not live yet')
                 continue
+        if guid.startswith('tonight:'):
+            # The day's card carries its plays as slips when the website has them all up.
+            import play_rail
+            swipe, wait = play_rail.attach(guid, text, due, now, opener, log)
+            if wait:
+                log(f'buffer: {guid} waits: its slips are not live yet')
+                continue
+            if not swipe:
+                text = play_rail.without_swipe(text)
         # Resolve every fallible field before Buffer accepts the post. Otherwise a
         # local labeling error after createPost could leave an unlogged post that a
         # later run schedules again. Text-only posts do not enter card comparisons.

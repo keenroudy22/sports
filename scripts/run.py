@@ -5096,6 +5096,22 @@ def retry_stored_results(now, log_book):
     buffer_post.schedule(plans, channel['id'], log_book, now, log=log, items=items)
 
 
+def schedule_day_card(now, log_book):
+    """Hand the day's card and its slips to Buffer at its own time, between desk runs."""
+    import buffer_post
+    import tonights_card
+    ctx = gates.Stores().as_of(now)
+    post = tonights_card.post(ctx.first, ctx.latest, ctx.games, log_book, now)
+    if not post:
+        return
+    due = buffer_post.free_slot(max(post['due'] + post_windows.jitter(post['key']), now + timedelta(minutes=3)),
+                                buffer_post.taken(log_book, now))
+    if due >= post['stale'] or buffer_post.day_count(log_book, eastern_date(due)) >= buffer_post.MAX_PER_DAY:
+        return
+    channel = buffer_post.x_channel(wanted='keenkooks')
+    buffer_post.schedule([(post['key'], post['kind'], post['text'], due, None)], channel['id'], log_book, now, log=log)
+
+
 def mirror(args):
     """Every five minutes, observe public plays, send due Discord-first plays and mirror the rest from Buffer."""
     import buffer_post
@@ -5199,7 +5215,10 @@ def mirror(args):
                     return result
         except (OSError, TypeError, ValueError, AttributeError) as error:
             log(f'stored-price replacement check deferred: {error}')
-    if not chef_waiting and not nba_discord_waiting and not private_waiting and not retry_results and not basketball_due and not nba_result_due:
+    import play_rail
+    card_due = not result_transport_hold and play_rail.ready(now, observed_posts)
+    if not chef_waiting and not nba_discord_waiting and not private_waiting and not retry_results and not basketball_due \
+            and not nba_result_due and not card_due:
         if result_transport_hold:
             if not stored_discord_work_due(now, x_post.load_log()):
                 return 0
@@ -5248,6 +5267,13 @@ def mirror(args):
             if private_release_ready(now) and not results_first_hold:
                 release_private_isolated(now)
                 log_book = x_post.load_log()
+            if card_due and not results_first_hold:
+                try:
+                    schedule_day_card(now, log_book)
+                except (OSError, ValueError, RuntimeError) as error:
+                    log(f"today's card with its slips not scheduled: {type(error).__name__}: {error}")
+                x_post.save_log(log_book)
+                commit_log(now, push=not args.no_push)
             if nba_trial_runtime.discord_delivery_due(now, log_book) and not results_first_hold:
                 plans = nba_trial_runtime.social_plans(now, log_book, refresh=False)
                 nba_trial_runtime.queue_discord_first(now, log_book, plans)

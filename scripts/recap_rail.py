@@ -43,8 +43,9 @@ def _rows(box):
     return [(p, p.get('stats') if 'stats' in p else p) for p in box.get('players') or []]
 
 
-def game_log(row, root=ROOT, limit=10):
-    """(his games this season through the one we played, team id, opponent side): None when the box score is not in yet."""
+def game_log(row, root=ROOT, limit=10, played=True):
+    """(his games this season, team id), ending with the one we bet, or just before it when ``played`` is False.
+    None when that box score is not in yet or he has too few games to chart."""
     league, stat = row.get('league'), stat_of(row)
     if league not in ('NBA', 'NFL', 'CFB') or stat not in WORDS or not row.get('athleteId'):
         return None
@@ -57,12 +58,13 @@ def game_log(row, root=ROOT, limit=10):
     elif gates.when(row['kickoff']).month <= 2:
         season -= 1                                              # bowls and playoffs belong to the season before
     boxes = _store(league, season, root)
-    ours = next((b for key, b in boxes.items() if str(key).split('-')[-1] == event), None)
-    if not ours:
+    ours = next((b for key, b in boxes.items() if str(key).split('-')[-1] == event), None) if played else None
+    if played and not ours:
         return None
+    last = str(ours.get('kickoff')) if played else str(row['kickoff'])
     out = []
     for box in sorted(boxes.values(), key=lambda b: (str(b.get('kickoff')), str(b.get('eventId')))):
-        if str(box.get('kickoff')) > str(ours.get('kickoff')) or box.get('seasonType') == 1:
+        if str(box.get('kickoff')) > last or box.get('seasonType') == 1 or (not played and str(box.get('kickoff')) == last):
             continue
         for player, stats in _rows(box):
             if str(player.get('id')) != str(row['athleteId']) or (league == 'NBA' and not (stats or {}).get('min')):
@@ -78,9 +80,9 @@ def game_log(row, root=ROOT, limit=10):
             else:
                 opponent = next((box[s].get('abbr') or box[s].get('abbreviation') for s in ('away', 'home')
                                  if str((box.get(s) or {}).get('id')) != team), '')
-            mine = box is ours
+            mine = played and box is ours
             out.append({'value': value, 'opp': opponent or '', **({'final': True} if mine else {}), '_team': team})
-    if len(out) < MIN_GAMES or not out[-1].get('final'):
+    if len(out) < MIN_GAMES or (played and not out[-1].get('final')):
         return None
     team = out[-1]['_team']
     return [{k: v for k, v in g.items() if k != '_team'} for g in out[-limit:]], team
@@ -94,6 +96,39 @@ def _units(value):
     return f'{value:+.2f}u'.replace('-', '−')
 
 
+def slip_base(row, games, history, team, root=ROOT):
+    """What any slip shows about a play: the player, the bet, the price and his games. None when he is not in this game."""
+    line = row['line']
+    if row['league'] == 'NBA':
+        table, sides = nba_teams(root), row['game']['teams']
+        if team not in {str(sides[s]['id']) for s in ('away', 'home')}:
+            return None
+        mine = table.get(team) or {}
+        colors = mine.get('color'), mine.get('alternateColor')
+        names = {s: (table.get(str(sides[s]['id'])) or {}).get('short') or sides[s]['name'] for s in ('away', 'home')}
+        abbr = {s: sides[s]['abbreviation'] for s in ('away', 'home')}
+        player = row['player']
+    else:
+        game = (games or {}).get((row.get('gameIds') or [None])[0])
+        if not game:
+            return None
+        side = next((s for s in ('away', 'home') if str(game[s].get('id')) == team), None)
+        if not side:
+            return None
+        colors = pick_card.team_colors(game, side)
+        names = {s: game[s].get('short') or game[s]['name'] for s in ('away', 'home')}
+        abbr = {s: game[s]['abbreviation'] for s in ('away', 'home')}
+        player = re.split(r'\s+(?:over|under)\s+', str(row.get('title') or ''), flags=re.I)[0].strip()
+        if not player:
+            return None
+    words = WORDS[stat_of(row)]
+    return {'id': row['id'], 'league': row['league'], 'athleteId': str(row['athleteId']), 'player': player,
+            'colors': list(colors), 'chef': bool(row.get('dailyChef') or row.get('lane') == 'chef_pick'),
+            'bet': f"{row['direction']} {line:g} {words}", 'side': row['direction'], 'line': line, 'stat': words,
+            'games': history, 'odds': row['odds'], 'book': x_post.public_book(row['book']), 'units': row.get('riskUnits') or 1,
+            'matchup': f"{names['away']} at {names['home']}", 'short': f"{abbr['away']} at {abbr['home']}"}
+
+
 def slip_data(row, games, root=ROOT):
     """One settled play as a slip, or None when its box score cannot be shown."""
     if row.get('result') not in ('win', 'loss') or row.get('direction') not in ('over', 'under'):
@@ -105,31 +140,8 @@ def slip_data(row, games, root=ROOT):
     made, line = history[-1]['value'], row['line']
     if (made > line if row['direction'] == 'over' else made < line) != (row['result'] == 'win'):
         return None                 # the box score and the official grade disagree: show neither
-    if row['league'] == 'NBA':
-        table, sides = nba_teams(root), row['game']['teams']
-        mine = table.get(team) or {}
-        colors = mine.get('color'), mine.get('alternateColor')
-        names = {s: (table.get(str(sides[s]['id'])) or {}).get('short') or sides[s]['name'] for s in ('away', 'home')}
-        abbr = {s: sides[s]['abbreviation'] for s in ('away', 'home')}
-        player = row['player']
-    else:
-        game = (games or {}).get((row.get('gameIds') or [None])[0])
-        if not game:
-            return None
-        side = next((s for s in ('away', 'home') if str(game[s].get('id')) == team), None)
-        colors = pick_card.team_colors(game, side) if side else (None, None)
-        names = {s: game[s].get('short') or game[s]['name'] for s in ('away', 'home')}
-        abbr = {s: game[s]['abbreviation'] for s in ('away', 'home')}
-        player = re.split(r'\s+(?:over|under)\s+', str(row.get('title') or ''), flags=re.I)[0].strip()
-        if not player:
-            return None
-    words = WORDS[stat_of(row)]
-    return {'id': row['id'], 'league': row['league'], 'athleteId': str(row['athleteId']), 'player': player,
-            'colors': list(colors), 'chef': bool(row.get('dailyChef') or row.get('lane') == 'chef_pick'),
-            'bet': f"{row['direction']} {line:g} {words}", 'side': row['direction'], 'line': line, 'stat': words,
-            'games': history, 'odds': row['odds'], 'book': x_post.public_book(row['book']), 'units': row.get('riskUnits') or 1,
-            'matchup': f"{names['away']} at {names['home']}", 'short': f"{abbr['away']} at {abbr['home']}",
-            'result': row['result'], 'actual': made, 'made': _units(x_post.units_for(row))}
+    base = slip_base(row, games, history, team, root)
+    return base and dict(base, result=row['result'], actual=made, made=_units(x_post.units_for(row)))
 
 
 def _amount(value, words):
