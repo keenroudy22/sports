@@ -112,6 +112,15 @@ def warnings(report):
     return out
 
 
+def gap(report, stat):
+    """A line for two books 15% apart on his main receiving number. book_gaps.py has the season's results."""
+    import book_gaps
+    found = book_gaps.compare({book: {stat: {report['player']: rung}} for book, title in BOOKS.items()
+                               for rung in report['rungs'] if rung['stat'] == stat and rung['main'] and rung['book'] == title})
+    return [f"  BOOKS FAR APART: {row['book']} {row['line']:g}, {row['other']} {row['otherLine']:g}. Near kickoff the over "
+            'at the lower number won about 65% this season, so find out what the slow book missed.' for row in found]
+
+
 def check(who, now=None, root=ROOT):
     now = now or datetime.now(timezone.utc)
     season = season_of(now)
@@ -129,7 +138,9 @@ def check(who, now=None, root=ROOT):
         report = {'player': name, 'athleteId': me['id'], 'league': league.upper(), 'games': games,
                   'kickoff': (quoted or {}).get('kickoff'), 'gameId': (quoted or {}).get('gameId'),
                   'readAt': (quoted or {}).get('retrievedAt'), 'rungs': rungs,
-                  'carryShare': round(100 * mine / backs) if backs and carries >= 4 * len(games) else None}
+                  # A quarterback's runs are not part of the backs' split, so he has no share to warn about.
+                  'carryShare': (round(100 * mine / backs) if backs and carries >= 4 * len(games)
+                                 and sum(g['stats'].get('att') or 0 for g in games) < 5 * len(games) else None)}
         report['warnings'] = warnings(report)
         return report
     return None
@@ -169,6 +180,7 @@ def text(report, root=ROOT):
         out.append(f"{STATS[stat]}: average {sum(values) / len(values):.1f}, season in order {values}")
         if before:
             out.append(f"  already played {against} this season: {[g['stats'].get(stat) or 0 for g in before]}")
+        out += gap(report, stat)
         for book in BOOKS.values():
             for rung in sorted((r for r in report['rungs'] if r['stat'] == stat and r['book'] == book
                                 and (r['main'] or SHOWN[0] <= r['over'] <= SHOWN[1])),
