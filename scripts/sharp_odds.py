@@ -174,7 +174,7 @@ def pages(league, key, fetch=fetch, sleep=time.sleep, log=print, budget=None, ev
     cursor, count = None, 0
     while count < MAX_PAGES and (budget is None or budget[0] > 0):
         try:
-            payload = fetch('/odds', key, league=league, market='props,point_spread', sportsbook=','.join(BOOKS), is_live='false',
+            payload = fetch('/odds', key, league=league, market='props,point_spread,moneyline', sportsbook=','.join(BOOKS), is_live='false',
                             event_id=event_id, limit=PAGE, cursor=cursor)
         except Exception as error:      # the key never reaches the log
             log(f'sharp: request failed for {league} ({type(error).__name__})')
@@ -419,7 +419,7 @@ def capture(slate, now, key, fetch=fetch, sleep=time.sleep, root=STORE, log=prin
         by_game = quotes_from(matched)
         import game_alternates
         captured_at = now + timedelta(seconds=max(0, time.monotonic()-started))
-        game_quotes = game_alternates.parse(matched, captured_at)
+        game_quotes = game_alternates.moneylines(matched, captured_at, game_alternates.parse(matched, captured_at))
         for game in mine:
             fresh_books = by_game.get(game['id']) or {}
             sides = game_quotes.get(game['id']) or {}

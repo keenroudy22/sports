@@ -47,7 +47,7 @@ class GameAlternateTests(unittest.TestCase):
         def fetch(path,key,**params):
             if path=='/events':
                 return {'data':[dict(id='event1',home_team='Home Team',away_team='Away Team',event_start_time=game['kickoff'])]}
-            self.assertEqual(params['market'],'props,point_spread')
+            self.assertEqual(params['market'],'props,point_spread,moneyline')
             return {'data':data}
         with tempfile.TemporaryDirectory() as folder, patch.object(sharp_odds.time,'monotonic',side_effect=[0,65]):
             root=Path(folder)
@@ -55,6 +55,23 @@ class GameAlternateTests(unittest.TestCase):
             capture=json.loads((root/'cfb-2026.jsonl').read_text().splitlines()[0])
             self.assertEqual(capture['retrievedAt'],'2026-10-22T18:01:05Z')
             self.assertEqual(len(list(a.quotes(capture))),2)
+
+    def test_a_captured_game_keeps_both_teams_to_win_prices(self):
+        def money(**extra):
+            return [(GAME, dict(dict(market_type='moneyline', sportsbook='fanduel', selection_type=side, selection=GAME[side]['name'],
+                                     line=None, odds_american=price, is_main_line=True, is_live=False, is_active=True,
+                                     timestamp='2026-10-22T17:59:00Z'), **extra)) for side, price in (('home', -285), ('away', 235))]
+        found = a.moneylines(money(), NOW, a.parse(rows(), NOW))['CFB-1']['fanduel']
+        self.assertEqual(found['moneyline'], {'homePrice': -285, 'awayPrice': 235, 'observedAt': '2026-10-22T17:59:00Z'})
+        self.assertEqual(found['spread']['home'], -7.5)
+        alone = a.moneylines(money(), NOW)['CFB-1']['fanduel']      # small-school games have no alternate spreads
+        self.assertEqual((alone['schemaVersion'], sorted(alone)), (1, ['moneyline', 'schemaVersion']))
+        self.assertEqual(list(a.quotes({'books': {'fanduel': {'gameMarkets': alone}}})), [])
+        for wrong in (dict(is_active=False), dict(is_live=True), dict(timestamp='2026-10-22T17:00:00Z'), dict(selection='Other'),
+                      dict(odds_american=-110.5)):
+            self.assertEqual(a.moneylines(money(**wrong), NOW), {}, wrong)
+        self.assertEqual(a.moneylines(money()[:1], NOW), {})
+        self.assertEqual(a.moneylines(money() + money(odds_american=-400)[:1], NOW), {}, 'two prices for one team')
 
     def test_rate_collision_waits_without_bypassing_reservation(self):
         from unittest.mock import MagicMock

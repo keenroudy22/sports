@@ -78,6 +78,42 @@ def parse(rows, now, resolve=None):
     return out
 
 
+def moneylines(rows, now, out=None):
+    """Each book's price on both teams to win, added to parse's result under the same game and book.
+
+    ESPN only carries DraftKings. A FanDuel ticket can mix a college under, which only FanDuel posts, with a team to win.
+    """
+    import sharp_odds
+    groups = {}
+    for game, row in rows:
+        if (row.get('market_type') != 'moneyline' or row.get('sportsbook') not in ('draftkings', 'fanduel')
+                or not market_periods.full_game(row) or row.get('is_live') is not False or row.get('is_active') is not True):
+            continue
+        try:
+            at = features.when(row['timestamp'])
+            if not timedelta(0) <= now-at <= timedelta(minutes=15):
+                continue
+        except (KeyError, TypeError, ValueError):
+            continue
+        names = [s for s in ('home', 'away') if sharp_odds.team_matches(game[s], row.get('selection') or '')]
+        price = row.get('odds_american')
+        if len(names) != 1 or not number(price) or int(price) != price or abs(price) < 100:
+            continue
+        pair = groups.setdefault((game['id'], row['sportsbook']), {})
+        if pair.get(names[0], (int(price),))[0] != int(price):
+            pair['conflict'] = True
+        pair[names[0]] = (int(price), row['timestamp'])
+    out = {} if out is None else out
+    for (gid, book), pair in groups.items():
+        home, away = pair.get('home'), pair.get('away')
+        if (not home or not away or pair.get('conflict')
+                or not .99 <= pricing.break_even(home[0])+pricing.break_even(away[0]) <= 1.15):
+            continue
+        markets = out.setdefault(gid, {}).setdefault(book, {'schemaVersion': 1})
+        markets['moneyline'] = dict(homePrice=home[0], awayPrice=away[0], observedAt=min(home[1], away[1]))
+    return out
+
+
 def quotes(record):
     for book, data in (record.get('books') or {}).items():
         markets = data.get('gameMarkets') or {}

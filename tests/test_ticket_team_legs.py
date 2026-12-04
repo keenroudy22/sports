@@ -205,6 +205,21 @@ class FootballTeamLegs(unittest.TestCase):
         self.assertEqual((legs[0]['title'], legs[0]['odds']), ('Rams moneyline', -140))
         self.assertIn('no stored FanDuel moneyline', self.price('FanDuel', market='moneyline')[1])
 
+    def test_a_fanduel_moneyline_comes_from_the_football_capture(self):
+        seen = stamp(NOW - timedelta(minutes=30))
+        markets = {'schemaVersion': 1, 'moneyline': {'homePrice': -142, 'awayPrice': 120, 'observedAt': seen}}
+        self.ctx.prop_odds['NFL-1'] = {'retrievedAt': seen, 'books': {'fanduel': {'gameMarkets': markets}}}
+        legs, held = self.price('FanDuel', market='moneyline', team='Rams')
+        self.assertIsNone(held)
+        self.assertEqual((legs[0]['title'], legs[0]['odds'], legs[0]['book']), ('Rams moneyline', -142, 'FanDuel'))
+        self.assertEqual(self.price('DraftKings', market='moneyline', team='Rams')[0][0]['odds'], -140)
+        markets['moneyline']['observedAt'] = stamp(NOW - timedelta(hours=7))
+        self.assertIn('needs renewal', self.price('FanDuel', market='moneyline', team='Rams')[1])
+        self.ctx.games['NFL-1']['market'] = None             # a small-school game ESPN has no price for
+        markets['moneyline']['observedAt'] = seen
+        self.ctx.prop_odds['NFL-1']['books']['draftkings'] = {'gameMarkets': markets}
+        self.assertEqual(self.price('DraftKings', market='moneyline', team='Rams')[0][0]['odds'], -142)
+
     def test_an_alternate_football_spread_comes_from_the_same_capture(self):
         seen = stamp(NOW - timedelta(minutes=30))
         self.ctx.prop_odds['NFL-1'] = {'retrievedAt': seen, 'books': {'fanduel': {'gameMarkets': {'schemaVersion': 1, 'spread': {

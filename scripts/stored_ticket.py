@@ -47,8 +47,8 @@ you can mixmatch them"), one leg per game like any other:
 Without "line" a spread is the book's main one. With it, a different number is the book's own stored
 alternate ("I feel like thunder alt spread would be better"). Football captures store alternates at
 both books; for NBA run scripts/nba_alt_shop.py --events <id> --spreads first, which prints every
-rung. DraftKings has every stored moneyline and the NBA main spreads. Alternates and football
-spreads need a half point, so the leg cannot push.
+rung. Football moneylines are stored at both books (FanDuel's since Dec 4); NBA moneylines and main
+spreads are DraftKings. Alternates and football spreads need a half point, so the leg cannot push.
 """
 import hashlib
 import json
@@ -280,9 +280,14 @@ def game_line_offer(game, market, side, book, ctx, now):
     if market == 'moneyline':
         import build_site
         quote = build_site.market(game) or {}
-        if quote.get('book') != book:
+        if quote.get('book') == book and type(quote.get(f'{side}ML')) in (int, float):
+            return 0.0, quote[f'{side}ML'], quote.get(f'{other}ML'), game.get('marketRetrievedAt')
+        record = ctx.prop_odds.get(game['id']) or {}        # ESPN has DraftKings only; the prop captures read both books
+        markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
+        prices = markets.get('moneyline') or {}
+        if markets.get('schemaVersion') != 1 or not prices:
             return None
-        return 0.0, quote.get(f'{side}ML'), quote.get(f'{other}ML'), game.get('marketRetrievedAt')
+        return 0.0, prices.get(f'{side}Price'), prices.get(f'{other}Price'), prices.get('observedAt')
     entry = ((ctx.odds.get(game['id']) or {}).get('books') or {}).get(BOOKS[book]) or {}
     offer = entry.get('spread') or {}
     if type(offer.get('home')) not in (int, float):
