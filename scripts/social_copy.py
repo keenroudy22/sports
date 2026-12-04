@@ -3,6 +3,7 @@ import re
 from datetime import datetime, timezone
 
 PLAYBOOK_CTA = 'Copy the bet 👇 @Playbook'
+FOLLOW_CTA = 'Follow for today’s card 🍳'
 AGE_NOTICE = '21+ only'
 AGE_VERSION = 'age-20261023'
 AGE_EFFECTIVE = datetime(2026, 10, 23, 21, 15, tzinfo=timezone.utc)
@@ -52,8 +53,16 @@ def x_ticket_copy(text, kind, guid='', item=None):
     return with_age_notice(clean + '\n\n' + PLAYBOOK_CTA if eligible else clean)
 
 
+def with_follow_ask(text):
+    """A winning recap asks for the follow, in the line above the age notice. It never goes to Discord."""
+    clean = with_age_notice(without_playbook(text)).removesuffix(AGE_NOTICE).rstrip()
+    return with_age_notice(clean + ('\n' if clean.splitlines()[-1].startswith('Since ') else '\n\n') + FOLLOW_CTA)
+
+
 def without_playbook(text):
-    """The betslip bot is tagged only on new X plays, never in Discord mirrors."""
+    """The betslip bot is tagged only on new X plays, never in Discord mirrors. Same for the ask to follow on X."""
+    if FOLLOW_CTA in text:
+        text = re.sub(r'\n{3,}', '\n\n', re.sub(rf'(?m)^{re.escape(FOLLOW_CTA)}$\n?', '', text)).strip()
     if re.search(r'(?im)^\s*Copy the bet\s*👇\s*@playbook\s*$', text):
         text = re.sub(r'(?im)^\s*Copy the bet\s*👇\s*@playbook\s*$', '', text).strip()
     if not re.search(r'(?<![\w/])@playbook(?!\w)', text, re.I):

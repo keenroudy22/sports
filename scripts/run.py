@@ -5082,6 +5082,9 @@ def retry_stored_results(now, log_book):
     # No discovery for missing hosted art. The existing five-minute mirror
     # retries; scheduling still rechecks reachability and duplicate/cap guards.
     plans = [p for p in plans if p[4] and buffer_post.reachable(buffer_post.card_url(p[4]))]
+    # Same for the recap's swipe images: look at our own site, never at Buffer, until they are up.
+    import recap_rail
+    plans = [p for p in plans if not recap_rail.waiting(p, ctx, games, log_book, now)]
     if not plans:
         return
     mark_result_recovery(now, len(plans))

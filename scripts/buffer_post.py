@@ -42,7 +42,7 @@ import social_style
 import parlay_caption
 import social_voice
 import social_learning
-from social_copy import (without_playbook, x_ticket_copy, with_age_notice,
+from social_copy import (without_playbook, with_follow_ask, x_ticket_copy, with_age_notice,
                          age_notice_current, AGE_VERSION, AGE_EFFECTIVE, canonical_caption)
 from sports_refresh import eastern_date
 
@@ -62,6 +62,7 @@ SOON = timedelta(minutes=2)          # a post scheduled "now" goes out this far 
 ORDER = {'player': 0, 'team': 1, 'ladder': 2, 'parlay': 3}   # inside one kickoff: player props, game lines, the ladder, the parlay
 MAX_PER_DAY = 20                     # our ceiling; Buffer's free queue holds only 10 scheduled posts at once
 BUFFER_QUEUE = 10
+X_IMAGES = 4                         # Buffer's limit on one X post
 BUFFER_NORMAL_LIMIT = 9              # keep the tenth place free for relabels and reschedules
 BUFFER_RESERVED = 3                  # preserve the final places for plays, relabels/reschedules and receipts
 BUFFER_OPTIONAL_AT = BUFFER_QUEUE - BUFFER_RESERVED
@@ -290,6 +291,7 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
                 quote_tweet_id=None, reply=None):
     """Schedule one post for an exact time. Returns Buffer's post id.
 
+    ``image_url`` is one card, or a list of up to four that X shows as a row you swipe.
     ``reply`` is our own second post, published right under the first (the one-tap betslip link). If Buffer refuses the
     pair, the post itself is still scheduled without it.
     """
@@ -298,8 +300,11 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
         raise BufferError('complete caption including age notice exceeds X limit')
     if x_post.x_style(text):
         raise BufferError('outgoing copy fails the public voice check')
+    urls = [image_url] if isinstance(image_url, str) else list(image_url or [])
+    if len(urls) > X_IMAGES:
+        raise BufferError(f'X posts take at most {X_IMAGES} images')
     payload = {'text': text, 'channelId': channel_id, 'schedulingType': 'automatic', 'mode': 'customScheduled', 'dueAt': stamp(due_at),
-               'needsApproval': False, 'tagIds': [], 'assets': [{'image': {'url': image_url}}] if image_url else []}
+               'needsApproval': False, 'tagIds': [], 'assets': [{'image': {'url': url}} for url in urls]}
     if quote_tweet_id:
         quote_tweet_id = str(quote_tweet_id)
         if not re.fullmatch(r'\d{8,30}', quote_tweet_id):
@@ -904,6 +909,7 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
         daily_receipt = None
         if guid.startswith('receipt:day:'):
             context = gates.Stores().as_of(now)
+            receipt_games = context.games
             daily_receipt = next((p for p in receipts.ready(
                 context.first, context.latest, context.games, log_book, now)
                 if p['key'] == guid and p.get('text') == text and p.get('card') == card_key), None)
@@ -955,6 +961,9 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 continue
         text = social_voice.finish(text)
         text = x_ticket_copy(text, 'play' if combined or nba_regular or cbb_regular else kind, guid, item)
+        if daily_receipt and daily_receipt.get('railRows') and x_post.summarize(daily_receipt['railRows'])['units'] > 0:
+            asked = with_follow_ask(text)
+            text = asked if x_post.tweet_length(asked) <= x_post.LIMIT else text
         if nba_discord and text != nba_discord['queuedText']:
             log(f'buffer: {guid} held: canonical Discord-first caption changed')
             continue
@@ -985,6 +994,14 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if pick_card.ticket_enabled(moment=due) and not projection_sheet \
                     and not owner_slip_image(guid, kind, card_key, items, now=now) and not ticket_art_live(image):
                 log(f'buffer: {guid} waits: the live card is not Kitchen Ticket art')
+                continue
+        swipe = []
+        if daily_receipt and image:
+            # The recap's swipe version, when the website has finished drawing all of it.
+            import recap_rail
+            swipe, wait = recap_rail.images(daily_receipt, receipt_games, due, now, opener, log)
+            if wait:
+                log(f'buffer: {guid} waits: its swipe images are not live yet')
                 continue
         # Resolve every fallible field before Buffer accepts the post. Otherwise a
         # local labeling error after createPost could leave an unlogged post that a
@@ -1035,9 +1052,18 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 continue
         try:
             reply = slip_reply(guid, kind, send) if kind == 'nba-trial' and not native_quote_id else None
-            post_id = create_post(text, channel_id, due, image, key=key, send=send,
-                                  essential=kind in BUFFER_DELIVERY_ESSENTIAL,
-                                  quote_tweet_id=native_quote_id, **({'reply': reply} if reply else {}))
+            options = dict(key=key, send=send, essential=kind in BUFFER_DELIVERY_ESSENTIAL,
+                           quote_tweet_id=native_quote_id, **({'reply': reply} if reply else {}))
+            try:
+                post_id = create_post(text, channel_id, due, swipe or image, **options)
+            except BufferError as error:
+                # Only an outright refusal is safe to answer with a second request.
+                if not swipe or not str(error).startswith('createPost refused') \
+                        or isinstance(error, (BufferPastDue, BufferCaptionTooLong)):
+                    raise
+                log(f'buffer: {guid} swipe images refused ({error}); using its one card')
+                swipe = []
+                post_id = create_post(text, channel_id, due, image, **options)
         except BufferError as error:
             if cbb_regular:
                 cbb_picks.delivery_failed(guid, now)
@@ -1079,6 +1105,8 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             entry['straightCardResult'] = combined_result
         if daily_receipt and daily_receipt.get('pickIds'):
             entry['resultPickIds'] = list(daily_receipt['pickIds'])
+        if swipe:
+            entry['swipeImages'] = list(swipe)
         if social_style.active(now):
             entry.update(queuedText=text, socialStyleVersion=social_style.VERSION,
                          socialVoiceVersion=social_voice.VERSION, socialAgeVersion=AGE_VERSION)

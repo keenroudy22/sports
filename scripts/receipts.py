@@ -416,7 +416,8 @@ def nba_daily_rows(day, as_of, log_book, start=None):
         if not row.get('settledAt') or gates.when(row['settledAt']) > as_of:
             row.pop('result', None)
         if row.get('result') and row.get('actual') is not None:
-            row['dailyActual'] = f"Final: {row['actual']:g} {nba_prop_release.STATS[row['stat']]}"
+            words = nba_prop_release.STATS[row['stat']]
+            row['dailyActual'] = f"Final: {row['actual']:g} {words[:-1] if row['actual'] == 1 else words}"
         published.append(row)
     return published
 
@@ -607,6 +608,8 @@ def day_receipt(day, first, latest, games, ids, as_of=None, log_book=None):
             'title': headline(rows), 'label': 'FINAL',
             'when': f'{day:%A, %b %-d}',
             **({'running': running} if running else {}),
+            # Every straight, for the swipe version of this recap on X.
+            **({'railRows': straight} if day >= DATED_RECAP_FROM else {}),
             # Retained art keeps the record followers saw when the receipt became
             # due, even when its image is rebuilt several days later.
             'season': record_scope.text(season_as_of(first, latest, due)),

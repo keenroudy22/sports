@@ -682,12 +682,12 @@ GUARANTEE = re.compile(r'\b(lock|locks|free money|can.?t lose|guarantee[ds]?|sur
 
 
 def qa(card, name):
-    """Every readable text >= 40 px (footer 24 px), inside the canvas, no en/em dash, no guarantee words,
+    """Every readable text >= 40 px (footer 24 px, a chart's opponent labels 34 px), inside the canvas, no en/em dash, no guarantee words,
     and 'plate' only inside 'HOT PLATE (POTD)'."""
     problems = []
     for node in card.texts:
         s, size, role = node['text'], node['size'], node['role']
-        floor = 24 if role == 'footer' else 40
+        floor = {'footer': 24, 'axis': 34}.get(role, 40)
         if size < floor:
             problems.append(f'{name}: {size}px < {floor}px: {s!r}')
         if re.search('[–—]', s):
