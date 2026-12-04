@@ -335,6 +335,15 @@ class PickCheck(unittest.TestCase):
         self.assertIn('pts: o14.5 -400 · o16.5 -250 (read 8:31 AM ET)', out)
         self.assertIn('none stored for this game yet', pick_check.text(dict(report, alternates=[])))
 
+    def test_warns_before_an_over_on_a_hot_scorer(self):
+        line = {'stat': 'pts', 'book': 'DraftKings', 'line': 17.5, 'over': -109, 'under': -117, 'openedAt': 17.5,
+                'last10': [32, 20, 10, 21, 19, 28, 20, 26, 17, 27], 'cleared': 'over 8 of 10', 'hold': None}
+        report = {'player': 'Hot Guard', 'team': 'SA', 'tip': '2026-12-05T02:30:00Z', 'minutes': [36], 'medianMinutes': 36,
+                  'starts': 1, 'absent': [], 'lines': [line], 'event': '1'}
+        self.assertIn('HOT SCORER: his last five average 23.6 against 17.5', pick_check.text(report))
+        for change in ({'line': 22.5}, {'stat': 'ast'}, {'last10': [30, 30]}):
+            self.assertNotIn('HOT SCORER', pick_check.text({**report, 'lines': [{**line, **change}]}))
+
     def test_lists_both_books_and_how_to_read_fanduel(self):
         report = {'player': 'Kris Murray', 'team': 'POR', 'tip': '2026-12-02T03:00:00Z', 'minutes': [30, 31, 29],
                   'medianMinutes': 30, 'starts': 3, 'absent': [], 'lines': [], 'event': '401910080',

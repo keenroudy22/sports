@@ -114,6 +114,12 @@ def check(who, now=None):
             'alternates': alternates, 'games': log}
 
 
+def hot_scorer(line):
+    """Points only: last five 15% or more above the book's number (work/studies/nba_pts_under.py, Dec 4)."""
+    five = [v for v in (line.get('last10') or [])[-5:] if isinstance(v, (int, float))]
+    return line.get('stat') == 'pts' and len(five) == 5 and bool(line.get('line')) and sum(five) / 5 >= 1.15 * line['line']
+
+
 def text(report):
     tip = gates.when(report['tip']).astimezone(gates.EASTERN)
     out = [f"{report['player']} ({report['team']}) · tip {tip:%-I:%M %p} ET",
@@ -127,6 +133,10 @@ def text(report):
         moved = f" (opened {l['openedAt']:g})" if isinstance(l['openedAt'], (int, float)) and l['openedAt'] != l['line'] else ''
         out.append(f"  {l['stat']} {l['book']}: {l['line']:g}{moved} o{l['over']} u{l['under']} · last 10 {l['last10']} · {l['cleared']}"
                    + (f" · hold: {l['hold']}" if l['hold'] else ''))
+        if hot_scorer(l):
+            out.append(f'    HOT SCORER: his last five average {sum(l["last10"][-5:]) / 5:g} against {l["line"]:g}. This season the '
+                       'under won 55% of 860 spots like this (61% at 18+ points) and the over lost 16% at real prices. '
+                       'Take the under, or name what changed for an over.')
     for book in BOOKS:
         ladders = [a for a in report.get('alternates') or [] if a.get('book', 'DraftKings') == book]
         if ladders:
