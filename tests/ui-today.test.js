@@ -893,14 +893,14 @@ test('Today keeps countdowns and social-card links out of the browsing summary',
     for (const page of [app.api.firstPaint(withCard(path)), await app.api.views.today({ view: 'today' })]) {
       const shown = cardFor(page, prop.id);
       assert.match(shown, /Today 4:00 PM/);
-      assert.doesNotMatch(shown, /Kicks off in|See the card|data\/cards|example\.com/, 'the fast view shows the scheduled time without social-art controls');
+      assert.doesNotMatch(shown, /Starts in|See the card|data\/cards|example\.com/, 'the fast view shows the scheduled time without social-art controls');
     }
   }
   const started = { ...prop, kickoff: '2026-10-10T13:30:00Z', expiresAt: '2026-10-10T13:00:00Z' };
   const after = cardFor(await loadApp('#record', {}, { today: { ...TODAY, picks: [started, total, ...rungs] } }).api.views.today({ view: 'today' }), started.id);
   assert.match(after, /<p class="pk-now">In play · graded at -110 \(FanDuel\)<\/p>/, 'a started play stays on the card and says so');
   assert.match(after, /^<article class="pk is-closed"/);
-  assert.doesNotMatch(after, /kt-cd|Kicks off|Still good to|data-copy-bet/);
+  assert.doesNotMatch(after, /kt-cd|Starts in|Still good to|data-copy-bet/);
 });
 
 test('the season tile is the Record page\'s headline, from the same plays', async () => {

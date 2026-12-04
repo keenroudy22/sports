@@ -3,6 +3,10 @@
 This records performance at the published allocation, never personal cash or a
 claimed sportsbook payout. Legacy tickets without a published unit stake keep
 their existing cash-evidence accounting. Removed/protected legs remain held.
+
+``settle_official`` (Dec 4) grades a plain full-game football ticket on its own, leg by leg from the official final
+stats, the same way the football desk grades a straight. A same-game ticket is posted through this ledger, so it used to
+sit open on the site until somebody filled in the attended packet below.
 """
 import json
 from datetime import datetime, timezone
@@ -131,6 +135,61 @@ def _review(ticket, evidence, posts, now):
             'settlementLegResults': results, 'settlementLegActuals': [r['actual'] for r in rows],
             'accountingUnknown': False,
             'riskUnits': .25, 'units': units}, None
+
+
+def official(ticket, posts, football, now):
+    """(public settlement, None) from official finals, or (None, why it stays open)."""
+    legs = ticket.get('legs')
+    stats = tickets.STATS['NFL']
+    if (ticket.get('league') not in ('NFL', 'CFB') or not isinstance(legs, list) or not 2 <= len(legs) <= 8
+            or type(ticket.get('riskUnits')) is not float or ticket['riskUnits'] != .25
+            or ticket.get('book') not in ('DraftKings', 'FanDuel') or not tickets.price(ticket.get('odds'))
+            or ticket.get('priceBoosted') or ticket.get('paidProtection')
+            or any(not isinstance(leg, dict) or leg.get('period') != 'full_game' or leg.get('market') not in stats
+                   or not str(leg.get('athleteId') or '') or leg.get('book') != ticket['book']
+                   or leg.get('direction') not in ('over', 'under') or not tickets.numeric(leg.get('line'))
+                   for leg in legs)):
+        return None, 'only a plain 0.25u full-game football player ticket grades itself'
+    kickoff = min(gates.when(leg['kickoff']) for leg in legs)
+    if not any(p.get('id') == ticket['id'] and p.get('sentAt') and p.get('link') and not p.get('cancelledAt')
+               and not p.get('deletedAt') and gates.when(p['sentAt']) < kickoff < now for p in posts):
+        return None, 'no confirmed post before kickoff'
+    results, actuals, words = [], [], []
+    for index, leg in enumerate(legs):
+        row = football(dict(leg, id=f'leg-{index + 1}'), ticket) or {}
+        value = row.get('actualValue')
+        if row.get('result') not in ('win', 'loss') or not tickets.numeric(value):
+            return None, f"{leg['player']}: no final number yet, or a push or void that a person has to settle"
+        results.append(row['result'])
+        actuals.append(int(value) if float(value).is_integer() else value)
+        words.append(f"{leg['player']}: {value:g} {stats[leg['market']]} (full_game; {row['result']})")
+    result = 'loss' if 'loss' in results else 'win'
+    odds = ticket['odds']
+    return {'id': ticket['id'], 'result': result, 'settledAt': gates.stamp(now), 'cashout': False,
+            'publicNote': 'Result at the published unit allocation.', 'settlementBasis': BASIS,
+            'actual': '; '.join(words), 'settlementLegResults': results, 'settlementLegActuals': actuals,
+            'accountingUnknown': False, 'riskUnits': .25,
+            'units': -.25 if result == 'loss' else round(.25 * (odds / 100 if odds > 0 else 100 / -odds), 6)}, None
+
+
+def settle_official(root, posts, football, now):
+    """Append a grade for each open ticket official() can settle. Returns the ticket ids; the caller owns the run lock."""
+    root = Path(root)
+    target = root/'data/community-settlements.jsonl'
+    done = ({json.loads(line)['id'] for line in target.read_text().splitlines() if line.strip()}
+            if target.exists() else set())
+    added = []
+    for ticket in record.read(root/'data/community.json', {'tickets': []})['tickets']:
+        if ticket.get('id') in done:
+            continue
+        row, _ = official(ticket, posts, football, now)
+        if row is None:
+            continue
+        record.public_accounting(row)
+        with target.open('a') as stream:
+            stream.write(json.dumps(row, sort_keys=True) + '\n')
+        added.append(ticket['id'])
+    return added
 
 
 def append(ticket_id, evidence, now, *, root=record.ROOT, private=None):

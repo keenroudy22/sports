@@ -248,6 +248,51 @@ class CommunityUnitSettlementTests(unittest.TestCase):
                                              'messageId': '1571763542208675944'}})
             self.assertIsNone(receipts.prior_day_results_hold({}, {}, {}, book, tomorrow))
 
+    def same_game(self):
+        ticket, _, posts, now = fixture()
+        for leg in ticket['legs']:
+            leg['period'] = 'full_game'
+        numbers = {'0': 25, '1': 14}
+        def football(leg, owner):
+            value = numbers.get(leg['athleteId'])
+            return None if value is None else {'actualValue': value, 'result': 'win' if value > leg['line'] else
+                                               'push' if value == leg['line'] else 'loss'}
+        return ticket, posts, now, numbers, football
+
+    def test_a_same_game_ticket_grades_itself_from_official_finals(self):
+        ticket, posts, now, numbers, football = self.same_game()
+        row, held = unit.official(ticket, posts, football, now)
+        self.assertIsNone(held)
+        self.assertEqual((row['result'], row['units'], row['settlementLegActuals']), ('loss', -.25, [25, 14]))
+        record.public_accounting(row)
+        numbers['1'] = 30
+        self.assertEqual(unit.official(ticket, posts, football, now)[0]['units'], .42)
+        numbers['1'] = None
+        self.assertIn('no final number yet', unit.official(ticket, posts, football, now)[1])
+        ticket['legs'][1]['line'], numbers['1'] = 14, 14
+        self.assertIn('push or void', unit.official(ticket, posts, football, now)[1])
+
+    def test_a_ticket_posted_late_boosted_or_by_the_quarter_waits_for_a_person(self):
+        ticket, posts, now, _, football = self.same_game()
+        late = [dict(posts[0], sentAt='2026-11-17T02:00:00Z')]
+        self.assertIn('before kickoff', unit.official(ticket, late, football, now)[1])
+        for change in ({'priceBoosted': True}, {'riskUnits': None}, {'legs': ['words only', 'words only']}):
+            self.assertIsNone(unit.official({**ticket, **change}, posts, football, now)[0], change)
+        ticket['legs'][0]['period'] = '1Q'
+        self.assertIsNone(unit.official(ticket, posts, football, now)[0])
+
+    def test_each_ticket_is_graded_once(self):
+        ticket, posts, now, _, football = self.same_game()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'data').mkdir()
+            (root/'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
+            (root/'data/x-posted.json').write_text(json.dumps({'posts': posts}))
+            self.assertEqual(unit.settle_official(root, posts, football, now), [ticket['id']])
+            self.assertEqual(unit.settle_official(root, posts, football, now), [])
+            self.assertEqual(record.source_privacy_issues(root), [])
+            self.assertEqual(record.build(root)[0]['result'], 'loss')
+
 
 if __name__ == '__main__':
     unittest.main()

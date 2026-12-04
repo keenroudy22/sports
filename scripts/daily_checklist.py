@@ -26,6 +26,8 @@ STRAIGHTS = 5
 STRAIGHT_CAP_FROM = date(2026, 12, 1)
 FOOTBALL = ('NFL', 'CFB')
 SUPPORTED = ('NFL', 'CFB', 'NBA')
+SITE = 'https://keenkooks.com/data/app/today-hero.json'      # rewritten by every publish
+SITE_LAG = timedelta(minutes=90)      # a hosted build takes 7 to 25 minutes and a newer push can replace a waiting one
 
 
 def kind_of(row):
@@ -210,6 +212,8 @@ def text(report):
     climb = report['climb']
     lines.append(f"Climb run {climb['run']} step {climb['step']} (${climb['stake']}): {climb['state']}")
     lines.append(f"Yesterday's recap: {report['recapHold'] or 'done'}")
+    if report.get('site'):
+        lines.append(report['site'])
     if report['needed']:
         lines.append('Still needed:')
         lines += [f'  - {item}' for item in report['needed']]
@@ -218,8 +222,44 @@ def text(report):
     return '\n'.join(lines)
 
 
+def published_at(url=SITE):
+    """When keenkooks.com last changed, or None when it cannot be read."""
+    import urllib.request
+    from email.utils import parsedate_to_datetime
+    try:
+        ask = urllib.request.Request(url, method='HEAD', headers={'User-Agent': 'KooknDesk'})
+        with urllib.request.urlopen(ask, timeout=10) as answer:
+            return parsedate_to_datetime(answer.headers['Last-Modified']).astimezone(timezone.utc)
+    except (OSError, TypeError, ValueError, KeyError):
+        return None
+
+
+def waiting_since(now, root=None):
+    """The newest pushed change that has had long enough to reach the site."""
+    import subprocess
+    try:
+        out = subprocess.run(['git', 'log', '-1', f'--before={int((now - SITE_LAG).timestamp())}', '--format=%ct', 'origin/main'],
+                             cwd=root or ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+        return datetime.fromtimestamp(int(out), timezone.utc)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def site_line(now, published, pushed):
+    """On Dec 3 a failed hosted build froze the site for hours and nothing said so."""
+    if published is None:
+        return 'Website: could not read it just now; check keenkooks.com before the next play'
+    clock = published.astimezone(gates.EASTERN)
+    if pushed and published < pushed:
+        return (f'WEBSITE IS STUCK: it last changed {clock:%a %-I:%M %p} ET and newer work has been waiting over '
+                f'{int(SITE_LAG.total_seconds() // 60)} minutes. Look at gh run list -R keenroudy22/sports and tell the lead')
+    return f'Website: up to date ({clock:%-I:%M %p} ET)'
+
+
 def main():
     report = checklist()
+    now = datetime.now(timezone.utc)
+    report['site'] = site_line(now, published_at(), waiting_since(now))
     print(json.dumps(report, indent=1, default=str) if '--json' in sys.argv else text(report))
 
 

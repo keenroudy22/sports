@@ -877,7 +877,7 @@
   };
   /* The kickoff countdown inside the last day (ported from the pre-Kitchen-Ticket ticket). */
   const countdown = iso => { const ms = Date.parse(iso) - Date.now(); if (!(ms > 0) || ms > 864e5) return '';
-    const n = Math.ceil(ms / 6e4); return ms < 6e4 ? 'Kicks off in under a minute' : `Kicks off in ${n >= 60 ? `${Math.floor(n / 60)}h ` : ''}${n % 60}m`; };
+    const n = Math.ceil(ms / 6e4); return ms < 6e4 ? 'Starts in under a minute' : `Starts in ${n >= 60 ? `${Math.floor(n / 60)}h ` : ''}${n % 60}m`; };
   const CARD_PATH = /^data\/cards\/[\w.-]+\.png$/;
   const logoImg = (team, league) => { const src = logoUrl(team, league); return src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''; };
   const disc = (team, league) => team ? `<span class="kt-disc">${logoImg(team, league)}</span>` : '';

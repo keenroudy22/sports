@@ -61,7 +61,11 @@ def verify(candidate):
     if not node_tests:
         raise RuntimeError('No frontend tests found; release stopped')
     plans = [[python, '-m', 'unittest', 'discover', '-s', 'tests'],
-             ['node', '--test', *node_tests], [python, 'scripts/clean_export_tests.py']]
+             ['node', '--test', *node_tests],
+             # The same tests a month from now: a fixture that expires would freeze the site after this release.
+             ['env', 'SHIFT_DAYS=30', f"NODE_OPTIONS=--require {candidate/'tests/clock-ahead.cjs'}",
+              'node', '--test', *node_tests],
+             [python, 'scripts/clean_export_tests.py']]
     plans += [[python, 'scripts/' + name] for name in
               ('materialize_research.py', 'build_site.py', 'feed.py', 'payload_budget.py')]
     plans += [[python, 'scripts/record_audit.py', '--today', 'site/data/app/record.json'],

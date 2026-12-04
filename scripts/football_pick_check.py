@@ -1,0 +1,190 @@
+"""One NFL or CFB player's real games beside every stored price for today's game. Read-only.
+
+scripts/pick_check.py opens this when the name is a football player. It exists because of Dec 3: Kyren Williams 25+
+rushing yards looked safe at 42% of his average, but he had 12 of his backfield's last 44 carries, and Travis Kelce over
+4.5 catches had cleared in 3 of 11 games. Both were in the box scores before kickoff.
+
+What the stored prices say (44,576 real DraftKings and FanDuel prices, September to December 2026):
+  - low player overs lost 6 to 12% a leg whatever the streak, and lines at 85% or more of the average lost the most;
+  - a back with under 35% of his team's carries over two games returned -17% on low rushing lines;
+  - favorites' moneylines lost 0.5% (NFL) and 2.8% (college), so a ticket starts with teams.
+"""
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+import boxscores
+import gates
+from sports_refresh import eastern_date
+
+ROOT = Path(__file__).resolve().parents[1]
+STATS = {'passYds': 'passing yards', 'rushYds': 'rushing yards', 'car': 'carries', 'rec': 'catches',
+         'recYds': 'receiving yards', 'cmp': 'completions', 'att': 'pass attempts'}
+BOOKS = {'draftkings': 'DraftKings', 'fanduel': 'FanDuel'}
+SHARE_FLOOR = 35      # percent of the backs' carries over two games; below it a rushing over is a bad price
+CLOSE = 85            # percent of his average; a line this close is a coin flip at a favorite's price
+SHOWN = (-900, 200)   # alternate prices worth printing
+
+
+def plain(name):
+    return re.sub(r'[^a-z]', '', re.sub(r'\b(jr|sr|ii|iii|iv|v)\b\.?', '', str(name or '').lower()))
+
+
+def needs(odds):
+    return 100 * (-odds / (100 - odds) if odds < 0 else 100 / (100 + odds))
+
+
+def finals(league, season, root=ROOT):
+    path = Path(root) / 'data/boxscores' / f'{league}-{season}.jsonl'
+    latest = {row['eventId']: row for row in boxscores.read_store(path)} if path.exists() else {}
+    return sorted(latest.values(), key=lambda row: row['kickoff'])
+
+
+def season_of(now):
+    return now.year if now.month > 2 else now.year - 1
+
+
+def log(games, who):
+    """His games this season, oldest first: the box line, the opponent and his share of the backs' carries."""
+    out = []
+    for game in games:
+        me = next((p for p in game['players'] if str(p.get('id')) == who or plain(p.get('name')) == plain(who)), None)
+        if me is None:
+            continue
+        sides = [game['home'], game['away']]
+        other = next((side for side in sides if str(side['id']) != str(me.get('team'))), {})
+        backs = sum(p.get('car') or 0 for p in game['players']
+                    if str(p.get('team')) == str(me.get('team')) and (p.get('att') or 0) < 5)
+        out.append({'kickoff': game['kickoff'], 'against': other.get('abbreviation'), 'againstId': str(other.get('id')),
+                    'stats': me, 'id': str(me.get('id')), 'name': me.get('name'), 'team': str(me.get('team')),
+                    'backCarries': backs})
+    return out
+
+
+def prices(league, season, name, now, root=ROOT):
+    """The last stored price of every rung for his next game, at both books."""
+    path = Path(root) / 'data/prop-odds' / f'{league}-{season}.jsonl'
+    latest = None
+    if path.exists():
+        for text in path.read_text(encoding='utf-8').splitlines():
+            if not text.strip():
+                continue
+            row = json.loads(text)
+            if gates.when(row['kickoff']) <= now:
+                continue
+            mine = any(plain(player) == plain(name) for book in BOOKS
+                       for players in ((row['books'].get(book) or {}).get('markets') or {}).values() for player in players)
+            if mine and (latest is None or (row['kickoff'], latest['retrievedAt']) <= (latest['kickoff'], row['retrievedAt'])):
+                latest = row
+    rungs = []
+    for book, title in BOOKS.items():
+        markets = ((latest or {}).get('books', {}).get(book) or {}).get('markets') or {}
+        for stat in STATS:
+            for player, quote in (markets.get(stat) or {}).items():
+                if plain(player) != plain(name):
+                    continue
+                if quote.get('line') is not None:
+                    rungs.append({'book': title, 'stat': stat, 'line': quote['line'], 'over': quote.get('over'),
+                                  'under': quote.get('under'), 'main': True})
+                rungs += [{'book': title, 'stat': stat, 'line': rung['line'], 'over': rung.get('over'),
+                           'under': None, 'main': False} for rung in quote.get('alternates') or []
+                          if rung.get('line') is not None and rung.get('over') is not None]
+    return latest, rungs
+
+
+def read(values, rung):
+    """What his games say about one price: how often it won, what it needs and where the line sits."""
+    average = sum(values) / len(values)
+    over = sum(value > rung['line'] for value in values)
+    under = sum(value < rung['line'] for value in values)
+    return {'games': len(values), 'over': over, 'under': under,
+            'share': round(100 * (rung['line'] + .5) / average) if average > 0 else None}
+
+
+def warnings(report):
+    """The two facts that cost Dec 3's tickets, in words, before anyone falls for a low number."""
+    out = []
+    share = report.get('carryShare')
+    if share is not None and share < SHARE_FLOOR:
+        out.append(f"He has {share}% of his team's running back carries over the last two games. "
+                   'Leave his rushing overs off every ticket, however low the number is.')
+    return out
+
+
+def check(who, now=None, root=ROOT):
+    now = now or datetime.now(timezone.utc)
+    season = season_of(now)
+    for league in ('nfl', 'cfb'):
+        games = log(finals(league, season, root), str(who))
+        if not games:
+            continue
+        me = games[-1]
+        name = me['name'] or who
+        quoted, rungs = prices(league, season, name, now, root)
+        last = games[-2:]
+        mine, backs = (sum(g[key] if key == 'backCarries' else g['stats'].get('car') or 0 for g in last)
+                       for key in ('car', 'backCarries'))
+        carries = sum(g['stats'].get('car') or 0 for g in games)
+        report = {'player': name, 'athleteId': me['id'], 'league': league.upper(), 'games': games,
+                  'kickoff': (quoted or {}).get('kickoff'), 'gameId': (quoted or {}).get('gameId'),
+                  'readAt': (quoted or {}).get('retrievedAt'), 'rungs': rungs,
+                  'carryShare': round(100 * mine / backs) if backs and carries >= 4 * len(games) else None}
+        report['warnings'] = warnings(report)
+        return report
+    return None
+
+
+def opponent(report, root=ROOT):
+    """Earlier games this season against the team he plays next."""
+    try:
+        slate = json.loads((Path(root) / 'site/data/slate.json').read_text(encoding='utf-8'))['games']
+    except (OSError, ValueError, KeyError):
+        return None, []
+    game = next((g for g in slate if g.get('id') == report.get('gameId')), None)
+    team = report['games'][-1]['team']
+    sides = [game.get('home') or {}, game.get('away') or {}] if game else []
+    other = next((s for s in sides if str(s.get('id') or s.get('teamId')) != team), None) if len(sides) == 2 else None
+    if not other:
+        return None, []
+    key = str(other.get('id') or other.get('teamId'))
+    return other.get('abbreviation') or other.get('name'), [g for g in report['games'] if g['againstId'] == key]
+
+
+def text(report, root=ROOT):
+    games = report['games']
+    against, before = opponent(report, root)
+    head = f"{report['player']} ({report['league']} {report['athleteId']})"
+    if report['kickoff']:
+        kick = gates.when(report['kickoff']).astimezone(gates.EASTERN)
+        head += f" · {'vs ' + against + ', ' if against else ''}{kick:%a %-I:%M %p} ET · prices read " \
+                f"{gates.when(report['readAt']).astimezone(gates.EASTERN):%a %-I:%M %p}"
+    out = [head, *('WATCH OUT: ' + warning for warning in report['warnings'])]
+    if report['carryShare'] is not None:
+        out.append(f"Share of his team's running back carries, last two games: {report['carryShare']}%")
+    shown = [stat for stat in STATS if any(r['stat'] == stat for r in report['rungs'])
+             or sum(g['stats'].get(stat) or 0 for g in games) >= 2 * len(games)]
+    for stat in shown:
+        values = [g['stats'].get(stat) or 0 for g in games]
+        out.append(f"{STATS[stat]}: average {sum(values) / len(values):.1f}, season in order {values}")
+        if before:
+            out.append(f"  already played {against} this season: {[g['stats'].get(stat) or 0 for g in before]}")
+        for book in BOOKS.values():
+            for rung in sorted((r for r in report['rungs'] if r['stat'] == stat and r['book'] == book
+                                and (r['main'] or SHOWN[0] <= r['over'] <= SHOWN[1])),
+                               key=lambda r: (not r['main'], r['line'])):
+                seen = read(values, rung)
+                sides = []
+                for side in ('over', 'under'):
+                    if rung[side] is not None:
+                        sides.append(f"{side[0]}{rung['line']:g} {int(rung[side]):+d} "
+                                     f"(needs {needs(rung[side]):.0f}%, won {seen[side]} of {seen['games']})")
+                where = '' if seen['share'] is None else f" · line is {seen['share']}% of his average"
+                flag = ' · too close for a ticket leg' if (not rung['main'] and seen['share'] or 0) >= CLOSE else ''
+                out.append(f"  {book}{'' if rung['main'] else ' alt'}: {' · '.join(sides)}{where}{flag}")
+    if not report['rungs']:
+        out.append('No stored DraftKings or FanDuel price for his next game')
+    out += ['Straight: name what is different this week, and check he has won this bet about as often as the price needs.',
+            'Ticket: start with favorites\' moneylines. Low player overs have lost 6 to 12% a leg this season, so each one '
+            'needs its own reason, not a streak.']
+    return '\n'.join(out)

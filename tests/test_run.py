@@ -542,7 +542,9 @@ class CandidateCatalogTests(unittest.TestCase):
         row = {'gameId': 'CFB-1', 'state': 'open', 'gameMarket': True, 'market': 'point spread',
                'side': 'away', 'line': 3.5, 'book': 'FanDuel', 'odds': -110,
                'grade': {'tier': 'strong', 'edge': 6.0, 'raw': 0.60}}
-        picks = run.candidates([row], {'CFB-1': game}, now)
+        self.assertEqual(run.candidates([row], {'CFB-1': game}, now), [], 'our number alone never bets a game line')
+        with mock.patch.object(run, 'AUTO_GAME_LINES', True):
+            picks = run.candidates([row], {'CFB-1': game}, now)
         self.assertEqual((len(picks), picks[0]['marketType'], picks[0]['direction'], picks[0]['modelLean']),
                          (1, 'spread', 'away', False))
 
@@ -553,7 +555,9 @@ class CandidateCatalogTests(unittest.TestCase):
                 'stat': 'recYds', 'direction': 'over', 'line': 59.5, 'odds': 180, 'book': 'DraftKings',
                 'grade': {'raw': .41, 'edge': 2}, 'id': 'plus-prop'}
         side = {**prop, 'athleteId': None, 'gameMarket': True, 'market': 'moneyline', 'side': 'away', 'line': 0, 'id': 'plus-side'}
-        picks = run.candidates([prop, side], {game['id']: game}, now)
+        self.assertEqual([p['athleteId'] for p in run.candidates([prop, side], {game['id']: game}, now)], ['77'])
+        with mock.patch.object(run, 'AUTO_GAME_LINES', True):
+            picks = run.candidates([prop, side], {game['id']: game}, now)
         self.assertEqual(len(picks), 2, 'both candidates must reach price, reason and injury checks; this is not admission')
 
     def test_a_future_game_stays_on_the_board_but_cannot_be_admitted_early(self):
@@ -2392,8 +2396,9 @@ class CardRankTests(unittest.TestCase):
              'gameMarket': True, 'market': 'total points', 'direction': 'under', 'line': 45.5,
              'book': 'DraftKings', 'odds': -110, 'grade': {'tier': 'lean', 'edge': 3.0, 'raw': 0.60}},
         ]
-        first = run.candidates(rows, {'NFL-1': game}, now)
-        second = run.candidates(list(reversed(rows)), {'NFL-1': game}, now)
+        with mock.patch.object(run, 'AUTO_GAME_LINES', True):
+            first = run.candidates(rows, {'NFL-1': game}, now)
+            second = run.candidates(list(reversed(rows)), {'NFL-1': game}, now)
         self.assertEqual([row['_row']['id'] for row in first], ['a-line', 'z-line'])
         self.assertEqual([row['_row']['id'] for row in second], ['a-line', 'z-line'])
         ctx = context()

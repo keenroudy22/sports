@@ -68,6 +68,16 @@ class RuledOut(unittest.TestCase):
         for name in ('nba_reviewed_props.py', 'football_reviewed_props.py', 'stored_ticket.py'):
             self.assertIn('passed_today.refusal(', (scripts / name).read_text(encoding='utf-8'))
 
+    def test_a_queued_play_is_pulled_at_the_next_release_pass_and_a_posted_one_is_not(self):
+        import run
+        self.run_main('add', 'Colby Parkinson', '--why', 'two targets in each of his last two')
+        waiting = {'league': 'NFL', 'pick': FOOTBALL}
+        self.assertIn('two targets in each', run.private_release_refusal(waiting, None, NOW))
+        with mock.patch.object(run, 'cfb_player_review_hold', return_value='the next check ran'):
+            for posted in ({'discordSentAt': 'x'}, {'publicPath': 'x'}):
+                self.assertEqual(run.private_release_refusal({**waiting, **posted}, None, NOW), 'the next check ran')
+            self.assertEqual(run.private_release_refusal({'league': 'NFL', 'pick': TICKET}, None, NOW), 'the next check ran')
+
 
 class PlainFacts(unittest.TestCase):
     def test_a_run_of_numbers_is_spaced_and_thousands_are_not(self):

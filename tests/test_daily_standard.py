@@ -304,6 +304,18 @@ class Checklist(unittest.TestCase):
         with mock.patch('ladder.state', return_value=dict(state, open=True)):
             self.assertIn('open', daily_checklist.climb_status(ctx, date(2026, 12, 9), True, SATURDAY)['state'])
 
+    def test_a_frozen_site_says_so(self):
+        # Dec 3: a failed hosted build froze keenkooks.com for hours and nothing told the desk.
+        now = SATURDAY
+        stuck = daily_checklist.site_line(now, now - timedelta(hours=5), now - timedelta(hours=2))
+        self.assertIn('WEBSITE IS STUCK', stuck)
+        self.assertIn('up to date', daily_checklist.site_line(now, now - timedelta(hours=1), now - timedelta(hours=2)))
+        self.assertIn('could not read', daily_checklist.site_line(now, None, now))
+        self.assertIn('WEBSITE IS STUCK', daily_checklist.text({
+            'day': '2026-12-05', 'slate': {}, 'card': {k: [] for k in ('straight', 'daily-double', 'parlay', 'lotto', 'ladder')},
+            'chef': False, 'climb': {'run': 1, 'step': 1, 'stake': 50, 'state': 'optional'}, 'recapHold': None,
+            'needed': [], 'site': stuck}))
+
 
 if __name__ == '__main__':
     unittest.main()

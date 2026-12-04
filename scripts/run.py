@@ -815,6 +815,12 @@ def line_slug(line):
     return f'{float(line):g}'.replace('.', '-').replace('-', 'minus-', 1) if float(line) < 0 else f'{float(line):g}'.replace('.', '-')
 
 
+# Our own number against a game line is not a reason to bet it (owner, Nov 30 and Dec 4). From October 19 to
+# December 3 the automatic moneylines, spreads and totals went 12-24 for -11.0u. A person or the desk can still take a
+# side or a total with a real reason; the board only offers player props by itself.
+AUTO_GAME_LINES = False
+
+
 def candidates(lines, games, now):
     """Game-day board rows our number likes, as unpriced candidate picks.
 
@@ -835,7 +841,7 @@ def candidates(lines, games, now):
         books = [(q['book'], q['line'], q.get('odds')) for q in row.get('books') or []
                  if isinstance(q.get('odds'), (int, float))] or [(row['book'], row['line'], row.get('odds'))]
         if row.get('gameMarket'):
-            if row.get('market') not in ('total points', 'point spread', 'moneyline'):
+            if not AUTO_GAME_LINES or row.get('market') not in ('total points', 'point spread', 'moneyline'):
                 continue
             spread, moneyline = row['market'] == 'point spread', row['market'] == 'moneyline'
             direction = row.get('side') if (spread or moneyline) else row['direction']
@@ -3526,6 +3532,11 @@ def _run(args, now, slot, kinds, status):
             nba_grade_now = current_run_time(args, now)
             status['nbaTrialGraded'] = nba_trial_runtime.grade(
                 nba_grade_now, football=football_leg_grader(ctx, games, settlement_records, nba_grade_now))
+            import community_unit_settlement
+            import x_post
+            status['sameGameTicketsGraded'] = community_unit_settlement.settle_official(
+                ROOT, x_post.load_log().get('posts', []),
+                football_leg_grader(ctx, games, settlement_records, nba_grade_now), nba_grade_now)
             import cbb_picks
             status['cbbPicksGraded'] = cbb_picks.grade(nba_grade_now)
             import nba_player_props
@@ -4123,6 +4134,11 @@ def private_release_refusal(row, ctx, now):
     effective market rule.
     """
     pick = dict(row.get('pick') or {}, league=row.get('league'))
+    if not row.get('discordSentAt') and not row.get('publicPath'):
+        import passed_today
+        held = passed_today.refusal(pick, now)
+        if held:
+            return held
     reviewed_prop = pick.get('selectionMethod') == 'sourced-football-prop-v1'
     held = ((None if reviewed_prop else cfb_player_review_hold(pick, ctx, now))
             or gates.staking.cbb_review_hold(pick, now))

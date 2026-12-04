@@ -2,8 +2,8 @@
 
 That morning the lead ruled out Colby Parkinson and took him out of the queue, and the desk's next run admitted him
 again. "You should've caught Parkinson prior": once a play is posted it is ours, so the no has to hold beforehand.
-Every admission route asks ``refusal`` first. The list is private, one Eastern day long, and never touches a play
-that is already queued or posted.
+Every admission route asks ``refusal`` first, and the football queue asks again before a play goes out, so a play that
+is still waiting is withdrawn (Dec 4). The list is private, one Eastern day long, and never touches a posted play.
 
 Usage: scripts/passed_today.py add "Colby Parkinson" --why "two targets in each of his last two" [--tickets]
        scripts/passed_today.py remove "Colby Parkinson"
@@ -70,7 +70,7 @@ def save(kept):
 
 
 def waiting(name):
-    """Plays already in the private queue for this player; the list does not withdraw them."""
+    """Plays still in the private queue for this player; the next release pass withdraws the ones the list covers."""
     import release_queue
     return [row.get('id') for row in release_queue.load(CONF).get('plays', [])
             if plain(name) in players(row.get('pick') or {})]

@@ -1,10 +1,10 @@
-"""Everything worth knowing about one NBA player before a play or a ticket leg (owner, Nov 30). Read-only.
+"""Everything worth knowing about one NBA, NFL or CFB player before a play or a ticket leg (owner, Nov 30). Read-only.
 
 The owner caught a history-only under (Kel'el Ware: 8 of 10 under, but his starting center was out and his
 last game ran 31 minutes and 30 points). Run this before every NBA play or leg and answer what it shows in the
 role sentence: the minutes trend, who is out on both teams, how the line moved today and the recent games.
 
-Usage: scripts/pick_check.py "Kel'el Ware"   (or an ESPN athlete id)
+Usage: scripts/pick_check.py "Kel'el Ware"   (or an ESPN athlete id; football players use football_pick_check.py)
 """
 import json
 import sys
@@ -152,5 +152,11 @@ def text(report):
 
 
 if __name__ == '__main__':
-    found = check(sys.argv[1]) if len(sys.argv) > 1 else None
-    print(text(found) if found else 'No current NBA line for that player')
+    who = sys.argv[1] if len(sys.argv) > 1 else ''
+    found = check(who) if who else None
+    if found:
+        print(text(found))
+    else:
+        import football_pick_check
+        football = football_pick_check.check(who) if who else None
+        print(football_pick_check.text(football) if football else 'No current NBA, NFL or CFB line for that player')
