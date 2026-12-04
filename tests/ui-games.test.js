@@ -296,6 +296,7 @@ test('Favorite Lines keeps actual posted prices on earlier dates without recreat
 test('the game board highlights the winner pick, upset alerts, leans with daylight, posted plays and the real records', async () => {
   const { api, factory } = loadBrowserApi();
   const games = slate();
+  games[1] = { ...games[1], market: { ...games[1].market, homeML: -180, awayML: 155 } };
   games[3] = { ...games[3], v2: { ...games[3].v2, margin: -2, total: 47, winProb: 0.45 } };   // UF by 2 while the book has UK -3
   const model = { live: [{ league: 'CFB', model: 'v2.1', season: 2026, summary: { winner: [301, 142, 0], upset: [40, 51, 0], side: [214, 222, 7], ou: [205, 236, 0] } }] };
   const picks = [{ id: 'CFB-posted', gameIds: ['CFB-2'], title: 'PITT -4', league: 'CFB', kickoff: games[1].kickoff },
@@ -314,7 +315,9 @@ test('the game board highlights the winner pick, upset alerts, leans with daylig
   assert.doesNotMatch(bama, /Upset alert|On the card/, 'a friend slip is not our play');
   assert.match(card('CFB-2'), /PITT -4<\/b><span>Kook'n PITT -4\.6<\/span><em class="gb-lean none">Close to Vegas<\/em>/, 'six tenths of a point is no lean');
   assert.match(card('CFB-2'), /gb-flag on">🍳 On the card[^]*🍳 PITT -4/);
+  assert.match(card('CFB-2'), /<small>To win<\/small><b>PITT -180<\/b><span>[A-Z]+ \+155<\/span><em class="gb-lean">Pick PITT<\/em>/, 'the third box says which team we pick and its price (owner, Dec 4: "what is this box for?")');
   assert.match(card('CFB-3'), /🍳 Ohio State moneyline \(Daily Double\)/);
+  assert.match(gamesSource, /\.gb-top::after \{ content:""; position:absolute; inset:0; z-index:1;/, 'the whole card opens the game page (owner, Dec 4)');
   const upset = card('CFB-4');
   assert.match(upset, /class="gb-card is-up"[^]*🚨 Upset alert/, 'our winner is the book underdog');
   assert.match(upset, /Florida<span class="gb-badge">PICK/);

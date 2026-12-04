@@ -110,6 +110,22 @@ class SecretSantaTicket(unittest.TestCase):
                                                  self.ctx, NOW)[1])
         self.assertIn('no stored price', s.build(self.spec([self.leg('NFL-101', '11', 'rushYds', 49.5)]), self.ctx, NOW)[1])
 
+    def test_only_an_open_step_that_has_not_started_can_be_replaced(self):
+        spec = self.spec([self.leg('NFL-101', '11', 'rushYds', 74.5)])
+        state = lambda starts: self.built.write_text(json.dumps({'run': 3, 'balance': 3851, 'current': starts and {
+            'odds': -250, 'startsAt': stamp(starts)}}))
+        state(NOW + timedelta(hours=1))
+        self.assertIn('still open', s.build(spec, self.ctx, NOW)[1])
+        self.assertIsNone(s.build(spec, self.ctx, NOW, swap=True)[1])
+        for starts in (NOW - timedelta(minutes=1), None):
+            state(starts)
+            self.assertIn('has not started', s.build(spec, self.ctx, NOW, swap=True)[1])
+        old = {'legs': [{}], 'checkedAt': '2026-12-04T16:20:00Z'}
+        self.assertEqual(s.withdrawal([old], ' The line moved. ', NOW), {
+            'withdrawStep': old['checkedAt'], 'withdrawnAt': stamp(NOW - timedelta(seconds=1)), 'reason': 'The line moved.'})
+        with self.assertRaises(ValueError):
+            s.withdrawal([old], '', NOW)
+
     def test_a_team_to_win_is_a_leg_and_grades_from_the_final_score(self):
         import secret_santa
         self.ctx.games['NFL-101'].update(marketRetrievedAt=stamp(NOW - timedelta(minutes=30)),

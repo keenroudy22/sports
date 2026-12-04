@@ -2205,7 +2205,7 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-4197fb7b8831';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ed15d9fbf628';
-  const GAMES_ASSET = 'app-games.js?v=sha256-c393f600c3a7';
+  const GAMES_ASSET = 'app-games.js?v=sha256-a0f26c78a356';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-298ae1d9ce58';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
   const RESEARCH_CSS = 'research.css?v=sha256-1c657e39252f';
@@ -2328,6 +2328,33 @@
     box.innerHTML = '<p class="small muted">Loading history…</p>';
     propHistory(d.league, d.athlete, d.stat, Number(d.line), d.dir, d.game, d.before || null, null, d.held === '1').then(html => { box.innerHTML = html; }).catch(() => { box.innerHTML = '<p class="small muted">History unavailable right now.</p>'; });
   };
+  /* While someone types in a search box, its own node stays on the page and only what is around it changes.
+     Swapping the box out mid-word dropped letters and shut the phone keyboard (owner, Dec 4). */
+  const swapView = (view, html) => {
+    const live = document.activeElement;
+    const typing = live && live.dataset && live.dataset.input && live.id && view.contains(live);
+    if (!typing) { view.innerHTML = html; return false; }
+    const next = document.createElement('div');
+    next.innerHTML = html;
+    const twin = next.querySelector(`#${CSS.escape(live.id)}`);
+    const path = (node, root) => { const out = []; for (let n = node; n && n !== root; n = n.parentNode) out.unshift(n); return out; };
+    const kept = twin ? path(live, view) : [], fresh = twin ? path(twin, next) : [];
+    if (!kept.length || kept.length !== fresh.length) {
+      const typed = live.value, caret = live.selectionStart;
+      view.innerHTML = html;
+      const box = twin && view.querySelector(`#${CSS.escape(live.id)}`);
+      if (box) { box.value = typed; box.focus({ preventScroll: true }); try { box.setSelectionRange(caret, caret); } catch (_) { /* number inputs */ } }
+      return true;
+    }
+    kept.forEach((node, i) => {
+      const around = [...node.parentNode.childNodes], nodes = [...fresh[i].parentNode.childNodes], at = nodes.indexOf(fresh[i]);
+      around.forEach(n => { if (n !== node) n.remove(); });
+      node.before(...nodes.slice(0, at));
+      node.after(...nodes.slice(at + 1));
+      if (node !== live) node.className = fresh[i].className;
+    });
+    return true;
+  };
   /* A newer render always wins: a slow fetch from an older one never paints over it. */
   let renderToken = 0, rendering = false;
   /* Folds the reader opened or closed this visit. */
@@ -2352,7 +2379,8 @@
     const ae = document.activeElement;
     const focusSel = soft && ae && ae !== document.body && !focusKey ? (ae.id ? `#${CSS.escape(ae.id)}` : ['set', 'flagTrend', 'select', 'watch', 'watchPick', 'addLine', 'accept', 'removeLeg'].map(k => ae.dataset && ae.dataset[k] != null ? `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${CSS.escape(ae.dataset[k])}"]` : null).find(Boolean)) : null;
     const openRows = [...document.querySelectorAll('details[open][data-row]')].map(d => d.dataset.row);
-    const sideScroll = soft ? [...document.querySelectorAll('#view .chart-wrap, #view .table-wrap, #view .chip-scroll')].map(e => e.scrollLeft) : [];
+    /* A chart inside a closed fold can't have been scrolled, and measuring hundreds of them froze the page for a second. */
+    const sideScroll = soft ? [...document.querySelectorAll('#view .chart-wrap, #view .table-wrap, #view .chip-scroll')].map(e => e.closest('details:not([open])') ? 0 : e.scrollLeft) : [];
     const boxes = soft ? new Map([...document.querySelectorAll('details[data-box]')].map(d => [d.dataset.box, d.open])) : new Map();
     const openBoxes = soft ? [...document.querySelectorAll('details[open]:not([data-row]):not([data-box]) > summary')].map(x => x.textContent.trim()) : [];
     /* A painted Today hero stays while Today loads; any other page gets the placeholder, never Today's hero. */
@@ -2368,12 +2396,12 @@
     if (token !== renderToken) return;
     rendering = false;
     const navigated = location.hash !== lastHash;
-    view.innerHTML = html;
+    const typing = swapView(view, html);
     if ($('#league').value !== state.league) $('#league').value = state.league;
     if (navigated) countVisit(route.view);
     for (const id of openRows) { const d = document.querySelector(`details[data-row="${CSS.escape(id)}"]`); if (d) { d.open = true; loadRowDetail(d); } }
     for (const box of document.querySelectorAll('[data-prop-history]')) if (!box.closest('details:not([open])')) loadPropBox(box);
-    if (focusKey) { const el = document.querySelector(`[data-input="${focusKey}"]`); if (el) { el.focus(); try { el.setSelectionRange(caret, caret); } catch (_) { /* number inputs */ } } }
+    if (focusKey && !typing) { const el = document.querySelector(`[data-input="${focusKey}"]`); if (el) { el.focus(); try { el.setSelectionRange(caret, caret); } catch (_) { /* number inputs */ } } }
     if (sideScroll.length) [...document.querySelectorAll('#view .chart-wrap, #view .table-wrap, #view .chip-scroll')].forEach((e, i) => { if (sideScroll[i]) e.scrollLeft = sideScroll[i]; });
     if (focusSel) { const el = document.querySelector(focusSel); if (el) { el.focus({ preventScroll: true }); if (el.closest('.chip-scroll')) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }
     for (const d of document.querySelectorAll('details[data-box]')) if (boxes.has(d.dataset.box)) d.open = boxes.get(d.dataset.box); else if (boxMemory.has(d.dataset.box)) d.open = boxMemory.get(d.dataset.box);
@@ -2571,5 +2599,5 @@
     render();
   }
 
-  return { model, boot, moreContext, gamesContext, ensureMore, ensureGames, firstPaint, render, views: VIEWS };
+  return { model, boot, moreContext, gamesContext, ensureMore, ensureGames, firstPaint, render, swapView, views: VIEWS };
 });

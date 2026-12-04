@@ -117,7 +117,7 @@ test('NBA board shows both books\' numbers, the fair Vegas chance, leans with da
   firstQuote:{book:'DraftKings',retrievedAt:'2026-11-30T21:00:00Z',homeLine:-2.5,total:222.5},out:{'2':[{name:'Bench Player',status:'Out',minutes:18}]}};
  const ctx=api.gamesContext({get:async()=>({games:[g],modelCheck:{basis:'replayed',seasons:[2025,2026],side:[1138,1193],total:[1209,1220],winner:[1776,865],upset:[160,197]}})});ctx.state.league='NBA';const views=s.KRGames(ctx);
  let html=(await views.games({tab:'upcoming'})).replace(/&#39;/g,"'");
- for(const word of ['<b>HOM -3.5</b>',"Kook'n HOM -5.0",'Lean HOM -3.5','<b>220.5</b>','Lean Over','<b>AWY +130</b>','HOM -150','Kook\'n: <b>HOM 64%</b>','Vegas: <b>HOM 58%</b>','Bench Player <span class="gb-move">18 min</span>','spread HOM -2.5 → HOM -3.5 · total 222.5 → 220.5','<small>Winner picks</small><b>67%</b><i>1,776–865</i>','<small>Upset alerts</small><b>45%</b>','replayed over the 2025–26 seasons'])assert.ok(html.includes(word),word);
+ for(const word of ['<b>HOM -3.5</b>',"Kook'n HOM -5.0",'Lean HOM -3.5','<b>220.5</b>','Lean Over','<small>To win</small><b>HOM -150</b><span>AWY +130</span><em class="gb-lean">Pick HOM</em>','Kook\'n: <b>HOM 64%</b>','Vegas: <b>HOM 58%</b>','Bench Player <span class="gb-move">18 min</span>','spread HOM -2.5 → HOM -3.5 · total 222.5 → 220.5','<small>Winner picks</small><b>67%</b><i>1,776–865</i>','<small>Upset alerts</small><b>45%</b>','replayed over the 2025–26 seasons'])assert.ok(html.includes(word),word);
  assert.doesNotMatch(html,/Upset alert<\/span>/,'our winner is the Vegas favorite');
  // A 25-minute player out: the replay found our injury-blind reads hold up on those nights, so they stay on and the
  // card says so (Dec 1 study, about 2,700 games); nothing is held.

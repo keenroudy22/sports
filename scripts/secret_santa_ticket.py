@@ -11,6 +11,9 @@ X or Discord and is never a wager.
 Usage (through the standard wrapper, from the production checkout):
     scripts/secret_santa_ticket.py --spec PATH             # preview
     scripts/secret_santa_ticket.py --spec PATH --publish   # append, rebuild the site, commit and push
+    scripts/secret_santa_ticket.py --spec PATH --swap "why" [--publish]
+                                                           # replace the open step before its first leg starts;
+                                                           # the original stays in the history as withdrawn
 
 Spec JSON:
     {"book": "DraftKings", "reason": "two or three sentences in Kook'n's voice",
@@ -25,7 +28,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import gates
@@ -58,8 +61,8 @@ def team_of(leg, game, ctx):
     return ctx.player_team.get(str(leg['athleteId']))
 
 
-def build(spec, ctx, now):
-    """(entry, None) for a valid next step, else (None, reason)."""
+def build(spec, ctx, now, swap=False):
+    """(entry, None) for a valid next step, else (None, reason). ``swap`` replaces the step that is open now."""
     book, legs = spec.get('book'), spec.get('legs') or []
     if book not in stored_ticket.BOOKS:
         return None, 'Book must be DraftKings or FanDuel'
@@ -117,8 +120,11 @@ def build(spec, ctx, now):
                       '(only a step that finishes at $10,000 may be shorter)')
     if len(entry['reason']) < 40:
         return None, 'A two- or three-sentence reason is required'
-    if state.get('current'):
+    current = state.get('current')
+    if current and not swap:
         return None, 'The current Secret Santa step is still open'
+    if swap and (not current or gates.when(current['startsAt']) <= now):
+        return None, 'Only an open step that has not started can be replaced'
     if state.get('closed'):
         return None, 'The Secret Santa run is closed'
     try:
@@ -145,11 +151,21 @@ def with_button(entry, link=None, twin=None):
     return dict(entry, slipUrl=url) if url else entry
 
 
-def publish(entry, now):
+def withdrawal(entries, reason, now):
+    """The entry that pulls the last step, one second before the step that replaces it."""
+    last = entries[-1]
+    if not last.get('legs') or not str(reason or '').strip():
+        raise ValueError('Name why the open step is being replaced')
+    return {'withdrawStep': last['checkedAt'], 'withdrawnAt': stamp(now - timedelta(seconds=1)), 'reason': reason.strip()}
+
+
+def publish(entry, now, swap=None):
     """Append, prove the site build accepts it, then commit and push. Restores the file on failure."""
     import run
     before = DATA.read_text(encoding='utf-8')
     entries = json.loads(before)
+    if swap:
+        entries.append(withdrawal(entries, swap, now))
     entries.append(entry)
     DATA.write_text(json.dumps(entries, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     try:
@@ -175,6 +191,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--spec', required=True, type=Path)
     parser.add_argument('--publish', action='store_true', help='append to the private website ledger; never a wager')
+    parser.add_argument('--swap', metavar='WHY', help='replace the open step before it starts; say why')
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 
@@ -184,13 +201,13 @@ def main():
         release_queue.merge_context(ctx, run.CONF)
         import prop_ticket_review
         ctx.games.update(prop_ticket_review.nba_fixtures(ROOT))
-        return now, *build(spec, ctx, now)
+        return now, *build(spec, ctx, now, bool(args.swap))
 
     if args.publish:
         with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):
             run.sync()
             now, entry, held = attempt()
-            current = publish(with_button(entry), now) if entry else None
+            current = publish(with_button(entry), now, args.swap) if entry else None
     else:
         now, entry, held = attempt()
         current = None

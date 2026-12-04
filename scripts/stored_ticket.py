@@ -503,12 +503,13 @@ def santa_refusal(candidate):
     Kept apart from overlap_refusal, which also decides whether an earlier ticket used up the
     day's slot; a Secret Santa step published after a Daily Double must not open a second one.
     """
+    import secret_santa
     try:
         entries = json.loads(SANTA.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return None
     taken = {(str(leg.get('eventId')), str(leg.get('athleteId') or 'line'))
-             for entry in entries if isinstance(entry, dict)
+             for entry in secret_santa.standing(entries)
              for leg in entry.get('legs') or [entry]
              if isinstance(leg, dict) and leg.get('eventId')
              and (leg.get('athleteId') or leg.get('market') in GAME_LINES)}

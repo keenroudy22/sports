@@ -201,6 +201,26 @@ class SecretSantaPairTests(unittest.TestCase):
         with self.assertRaises(ValueError):                 # nothing shows the earlier final
             secret_santa.build(entries, football, nba, self.now, [self.box], [fixed])
 
+    def test_a_step_pulled_before_it_starts_is_replaced_without_costing_a_step(self):
+        pull = {'withdrawStep': self.check, 'withdrawnAt': '2026-11-25T17:45:00Z', 'reason': 'The book cut the line.'}
+        swap = '2026-11-25T17:45:01Z'
+        again = dict(self.pair, checkedAt=swap, odds=-200, legs=[
+            dict(leg, review=dict(leg['review'], checkedAt=swap)) for leg in self.pair['legs']])
+        open_ = self.view([self.pair, pull, again], boxes=[])
+        self.assertEqual((open_['current']['step'], open_['current']['odds'], open_['balance']), (1, -200, 2000))
+        original = open_['history'][-1]
+        self.assertEqual((original['result'], original['odds'], original['after'], original['withdrawalReason']),
+                         ('withdrawn', -178, 2000, 'The book cut the line.'))
+        self.assertEqual([step['kind'] for step in open_['route']['steps']][0], 'open')
+        done = self.view([self.pair, pull, again])
+        self.assertEqual((done['wins'], done['balance'], done['current']), (1, 3000, None))
+        self.assertEqual([p['checkedAt'] for p in secret_santa.standing([self.pair, pull, again])], [swap])
+        before = secret_santa.build(self.prefix + [self.pair, pull], [self.gilmer_loss], {}, datetime(2026, 11, 25, 17, tzinfo=timezone.utc))
+        self.assertEqual(before['current']['odds'], -178)
+        for bad in (dict(pull, withdrawnAt=self.start), dict(pull, reason=' '), dict(pull, withdrawStep='2026-11-25T11:00:00Z')):
+            with self.assertRaises(ValueError):
+                self.view([self.pair, bad, again])
+
     def test_pair_plan_and_legacy_history(self):
         v=self.view([]); self.assertEqual((v['balance'],v['run'],v['history'][0]['result']), (2000,2,'loss'))
         balance=v['balance']

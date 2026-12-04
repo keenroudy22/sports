@@ -471,6 +471,9 @@
     .gb-card.is-on { border-color:var(--kookd); box-shadow:0 0 0 1px rgba(32,199,116,.25) inset; }
     .gb-top { display:flex; justify-content:space-between; gap:8px; align-items:center; color:var(--dim); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
     .gb-top:hover { text-decoration:none; color:var(--chalk); }
+    .gb-top::after { content:""; position:absolute; inset:0; z-index:1; border-radius:16px; }
+    .gb-card:hover { border-color:var(--kookd); }
+    .gb-top:focus-visible { outline:none; } .gb-top:focus-visible::after { outline:3px solid var(--kookd); outline-offset:2px; }
     .gb-flags { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
     .gb-flag { padding:3px 8px; border-radius:999px; font:700 12px/1.2 var(--font-display); letter-spacing:.06em; }
     .gb-flag.up { background:var(--burnt); color:var(--burnt-ink); } .gb-flag.on { background:var(--kookd); color:var(--kookd-ink); }
@@ -630,10 +633,11 @@
     const old = '<em class="gb-lean none">Old line · no lean</em>';
     const leanSpread = !sp ? '' : !current(sp, b.kickoff) ? old : r.spreadLean ? `<em class="gb-lean">Lean ${esc(C.spreadText(sideName(b, r.spreadLean), r.spreadLean === 'home' ? sp.home : -sp.home))}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
     const leanTotal = !tt ? '' : !current(tt, b.kickoff) ? old : r.totalLean ? `<em class="gb-lean">Lean ${r.totalLean === 'over' ? 'Over' : 'Under'}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
+    const first = r.pickShown ? r.pick : 'away', second = first === 'home' ? 'away' : 'home';
     const lines = `<div class="gb-lines">
       <div class="gb-line"><small>Spread</small><b>${esc(bookSpread)}</b><span>Kook'n ${esc(C.modelSpread(H, A, p.margin))}</span>${leanSpread}</div>
       <div class="gb-line"><small>Total${tt?.opened && b.league === 'CBB' ? ' · opened' : ''}</small><b>${tt ? esc(tt.line) : 'No line'}</b><span>Kook'n ${isNum(p.total) ? esc(C.fixed(p.total, 1)) : '–'}</span>${leanTotal}</div>
-      <div class="gb-line ml"><small>Moneyline</small>${ml ? `<b>${esc(A)} ${esc(oddsText(ml.away))}</b><span>${esc(H)} ${esc(oddsText(ml.home))}</span>` : `<b>–</b><span>${b.league === 'CBB' ? 'Spread only' : 'Not captured'}</span>`}</div></div>`;
+      <div class="gb-line ml"><small>To win</small>${ml ? `<b>${esc(sideName(b, first))} ${esc(oddsText(ml[first]))}</b><span>${esc(sideName(b, second))} ${esc(oddsText(ml[second]))}</span>` : `<b>–</b><span>${b.league === 'CBB' ? 'Spread only' : 'Not captured'}</span>`}${r.pickShown ? `<em class="gb-lean">Pick ${esc(sideName(b, r.pick))}</em>` : ''}</div></div>`;
     const outs = ['away', 'home'].map(side => { const list = outFor(side); return list.length ? `<b>${esc(sideName(b, side))}:</b> ${list.map(o => `${esc(o.name)}${o.status === 'Doubtful' ? ' (doubtful)' : ''} <span class="gb-move">${esc(o.minutes)} min</span>`).join(', ')}` : ''; }).filter(Boolean);
     const moves = [sp && isNum(sp.first) ? `spread ${esc(favSpread(H, A, sp.first))} → ${esc(favSpread(H, A, sp.home))}` : '',
       tt && isNum(tt.first) ? `total ${esc(tt.first)} → ${esc(tt.line)}` : ''].filter(Boolean);

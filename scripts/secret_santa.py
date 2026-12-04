@@ -364,6 +364,24 @@ def settled_at(leg, final, finals, boxes, revisions, now):
     return min(final['observed'], max(times)) if complete else final['observed']
 
 
+def pulled(play, action, now):
+    """The pregame withdrawal that directly follows this step, once its time has come; else None."""
+    if 'withdrawStep' not in action or action['withdrawStep'] != play['checkedAt']:
+        return None
+    at, reason = boxscores.instant(action['withdrawnAt']), action.get('reason')
+    if (not boxscores.instant(play['checkedAt']) < at < min(boxscores.instant(leg['startsAt']) for leg in play['legs'])
+            or not isinstance(reason, str) or not reason.strip()):
+        raise ValueError('A withdrawal needs a reason and a time before the first leg starts')
+    return {'withdrawnAt': action['withdrawnAt'], 'withdrawalReason': reason} if at <= now else None
+
+
+def standing(entries):
+    """The ledger without steps pulled before they started; those players and games are free again."""
+    gone = {entry['withdrawStep'] for entry in entries if isinstance(entry, dict) and 'withdrawStep' in entry}
+    return [entry for entry in entries if isinstance(entry, dict) and 'withdrawStep' not in entry
+            and not (entry.get('legs') and entry.get('checkedAt') in gone)]
+
+
 def build(entries, football, basketball, now, basketball_boxes=(), football_revisions=()):
     split = next((i for i, p in enumerate(entries) if p.get('format') == PAIR_FORMAT), len(entries))
     old = build_singles(entries[:split], football, basketball, now, football_revisions)
@@ -385,7 +403,12 @@ def build(entries, football, basketball, now, basketball_boxes=(), football_revi
     days = Counter()
     totals = Counter()
     seen = set()
-    for play in entries[split+1:]:
+    rest = entries[split+1:]
+    for index, play in enumerate(rest):
+        if 'withdrawStep' in play:
+            if index and rest[index-1].get('checkedAt') == play['withdrawStep']:
+                continue            # read with its original, below
+            raise ValueError('A withdrawal must directly follow the step it names')
         checked = boxscores.instant(play['checkedAt'])
         if checked > now:
             break
@@ -397,6 +420,14 @@ def build(entries, football, basketball, now, basketball_boxes=(), football_revi
         keys = {(leg['league'], leg['eventId']) for leg in play['legs']}
         if keys & seen:
             raise ValueError('A new rollover step must use new games')
+        withdrawn = pulled(play, rest[index+1] if index + 1 < len(rest) else {}, now)
+        if withdrawn:
+            # Changed before the first leg started: the original stays in the history, and the step, balance, games
+            # and the day's count are as if it had not been placed.
+            step -= 1
+            history.append(dict(ticket, result='withdrawn', after=balance, **withdrawn))
+            ready = boxscores.instant(withdrawn['withdrawnAt'])
+            continue
         seen.update(keys)
         days[day] += 1
         grades = [pair_leg_final(leg, finals, boxes, now) for leg in play['legs']]

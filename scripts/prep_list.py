@@ -239,6 +239,7 @@ def taken_players(now):
     """(event, athlete) already on a straight, ticket or Secret Santa step: one player, one place."""
     import release_queue
     import run
+    import secret_santa
     import stored_ticket
     ctx = gates.Stores().as_of(now)
     release_queue.merge_context(ctx, run.CONF)
@@ -250,8 +251,8 @@ def taken_players(now):
         santa = json.loads(stored_ticket.SANTA.read_text(encoding='utf-8'))
     except (OSError, ValueError):
         santa = []
-    for entry in santa:
-        for leg in (entry.get('legs') or [entry]) if isinstance(entry, dict) else []:
+    for entry in secret_santa.standing(santa):
+        for leg in entry.get('legs') or [entry]:
             if isinstance(leg, dict):
                 out.add((str(leg.get('eventId')), str(leg.get('athleteId'))))
     return out

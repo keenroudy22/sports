@@ -149,7 +149,8 @@ function render({run = 1, balance, wins, losses, pushes, current, history, close
     const withdrawn = step.result === 'withdrawn';
     const result = document.createElement(withdrawn || step.legs ? 'span' : 'a');
     if (withdrawn) {
-      result.textContent = `WITHDRAWN PREGAME · ${money(step.after)} carried forward`;
+      result.textContent = `SWAPPED BEFORE THE GAME · ${money(step.after)} carried forward`;
+      if (step.legs) label.append(document.createElement('br'), step.legs.map(leg => leg.selection).join(' + '));
     } else if (step.legs) {
       result.textContent = `${step.result.toUpperCase()} · ${money(step.after)}`;
       for (const leg of step.legs) {
