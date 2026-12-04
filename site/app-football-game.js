@@ -4,7 +4,7 @@
   root.KRFootballGame = factory;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (ctx) {
   const { C, esc, head, section, teamDirectory, get, indexGames, withLive, defenseRows, projCard, headshot, bookLabel, ago,
-    oddsText, isNum, watchButton, liveStamp, STAT_WORD, favSpread, pctText, modelRecord, gamePlays, propTeams, setPlayExtras, injuryList } = ctx;
+    oddsText, isNum, watchButton, liveStamp, STAT_WORD, favSpread, pctText, modelRecord, gamePlays, propTeams, ticketPlayers, setPlayExtras, injuryList } = ctx;
   const FOOTBALL_GAME_CSS = `.kt-why .vs { grid-template-columns: auto 1fr 1fr auto; font-size: 15px; }
 .kt-why .vs .num { font-variant-numeric: tabular-nums; }
 .kt-drivers { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
@@ -228,7 +228,9 @@
 
     /* Player props: the book's line, both prices, and this season's games against that number. */
     const recent = detail.recentValues || {}, defRowsL = defenseRows(teams, g.league);
+    const STATS = ['passYds', 'cmp', 'att', 'rushYds', 'car', 'rec', 'recYds'], onTicket = ticketPlayers(g.id, picks);
     const ORDER = { QB: ['passYds', 'cmp', 'att', 'rushYds'], RB: ['rushYds', 'car', 'rec', 'recYds'], WR: ['rec', 'recYds'], TE: ['rec', 'recYds'] };
+    const orderOf = who => [...new Set([...(ORDER[C.POS_GROUP[who.pos]] || []), ...STATS])];
     const people = new Map();
     const person = (id, name, pos) => { const key = String(id); if (!people.has(key)) people.set(key, { id: key, name, pos, side: null, rows: new Map(), alts: [] }); return people.get(key); };
     for (const entry of marketPlayers) if (entry && entry[0]) {
@@ -239,10 +241,15 @@
     const stamp = row => Date.parse(row.observedAt) || 0;
     for (const row of detail.lines || []) {
       const stat = C.marketKey(row), who = row.athleteId && people.get(String(row.athleteId));
-      if (!who || !who.side || row.alternate || !isNum(row.line) || !(ORDER[C.POS_GROUP[who.pos]] || []).includes(stat)) continue;
+      if (!who || !who.side || row.alternate || !isNum(row.line) || !STATS.includes(stat)) continue;
       const kept = who.rows.get(stat), mine = own.find(p => String(p.athleteId) === who.id && C.marketKey(p) === stat);
       const score = r => Number(Boolean(mine) && r.line === mine.line && bookLabel(r.book) === bookLabel(mine.book)) * 1e15 + stamp(r);
       if (!kept || score(row) > score(kept)) who.rows.set(stat, row);
+    }
+    /* What the books list beyond that, and the real price where my own check had held one back. */
+    for (const row of detail.bookLines || []) {
+      const stat = C.marketKey(row), who = people.get(String(row.athleteId)), kept = who && who.rows.get(stat);
+      if (who && who.side && isNum(row.line) && STATS.includes(stat) && (!kept || kept.priceSuspect || !isNum(kept.odds))) who.rows.set(stat, row);
     }
     for (const row of pregame ? detail.alternateLines || [] : []) {
       const who = people.get(String(row.athleteId)), stat = C.marketKey(row);
@@ -260,16 +267,17 @@
     const propSide = side => {
       const other = g[side === 'away' ? 'home' : 'away'];
       const size = who => C.POS_GROUP[who.pos] === 'QB' ? 1000 : Math.max(0, ...['rushYds', 'recYds'].map(stat => who.rows.get(stat)?.line || 0));
+      const ours = who => own.some(p => String(p.athleteId) === who.id) ? 2 : onTicket.has(who.id) ? 1 : 0;
       const listed = who => injured(side).find(row => String(row.id || '') === who.id || row.name === who.name);
       return { team: g[side], players: [...people.values()].filter(who => who.side === side && who.rows.size)
-        .sort((a, b) => Number(own.some(p => String(p.athleteId) === b.id)) - Number(own.some(p => String(p.athleteId) === a.id)) || size(b) - size(a))
+        .sort((a, b) => ours(b) - ours(a) || size(b) - size(a) || a.name.localeCompare(b.name))
         .map(who => {
-          const stats = ORDER[C.POS_GROUP[who.pos]].filter(stat => who.rows.has(stat)), hurt = listed(who);
-          return { id: who.id, name: who.name, pos: who.pos, status: hurt ? hurt.status : '', note: allowedWords(defRowsL, other, who.pos, stats[0]), lines: stats.map(stat => lineVM(who, stat, who.rows.get(stat))),
+          const stats = orderOf(who).filter(stat => who.rows.has(stat)), hurt = listed(who);
+          return { id: who.id, name: who.name, pos: who.pos, status: hurt ? hurt.status : '', ours: ours(who) > 0, ticket: onTicket.get(who.id) || null, note: allowedWords(defRowsL, other, who.pos, stats[0]), lines: stats.map(stat => lineVM(who, stat, who.rows.get(stat))),
             alts: who.alts.sort((a, b) => String(a.stat).localeCompare(String(b.stat)) || a.line - b.line).map(row => lineVM(who, C.marketKey(row), row)) };
         }) };
     };
-    const sides = ['away', 'home'].map(propSide), checkedAt = (detail.lines || []).filter(r => C.quoteStatus({ state: 'open', ...r }, g.kickoff, now).current).map(r => r.observedAt).filter(Boolean).sort().pop();
+    const sides = ['away', 'home'].map(propSide), checkedAt = [...(detail.lines || []), ...(detail.bookLines || [])].filter(r => C.quoteStatus({ state: 'open', ...r }, g.kickoff, now).current).map(r => r.observedAt).filter(Boolean).sort().pop();
     const propsHtml = sides.some(t => t.players.length) ? anchored('props', section('Player props', propTeams(g.league, sides), `<a class="more" href="#research/trends?game=${esc(g.id)}">Season trends ›</a>`,
       `${pregame ? `Each number is the book’s line. The boxes are his last five games, newest on the right, green when he beat it.${checkedAt ? ` Prices checked ${esc(ago(checkedAt))}.` : ''}` : 'The lines from before kickoff, against his last five games. These are not live prices.'}${g.garbageTime ? ` <b>${GARBAGE}</b> Starters may sit early.` : ''}`)) : '';
 

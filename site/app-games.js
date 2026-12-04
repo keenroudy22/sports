@@ -7,7 +7,7 @@
   const { C, L, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME, teamDirectory,
     maybe, get, indexGames, withLive, defenseRows, projCard, teamMark, headshot, whenShort, dayLabel,
     bookLabel, ago, oddsText, isNum, inLeague, setLeague, liveStamp, liveFor, LIVE, favSpread, quoteAge,
-    etDay, lineData, niceTitle, favoritePath, pctText, modelRecord, allPicks, gameRow, clock, gamePlays, propTeams, setPlayExtras } = ctx;
+    etDay, lineData, niceTitle, favoritePath, pctText, modelRecord, allPicks, gameRow, clock, gamePlays, propTeams, ticketPlayers, setPlayExtras } = ctx;
   const views = {};
   /* Navigator, "why" and badge styles arrive with this bundle, so the first-load shell stays inside its budget. */
   const GAMES_CSS = ".kt-worth-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, 1fr); gap: 10px; margin: 10px 0 6px; padding-bottom: 6px; }\n.kt-worth-card { display: grid; gap: 4px; align-content: start; padding: 10px 12px; background: var(--felt); border: 1px solid var(--line); border-radius: var(--radius); color: var(--chalk); min-width: 0; }\n.kt-worth-card:hover { text-decoration: none; border-color: var(--line-strong); }\n.kt-worth-card .wc-t { font: 700 15px/1.1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.kt-worth-card b { font: 500 14px/1.3 var(--font-body); color: var(--kookd); }\n.kt-worth-card small { font-size: 13px; color: var(--dim); }\n"
@@ -112,6 +112,7 @@
       const r = recent[id] || {}, parts = BBALL_PARTS[stat];
       return (parts ? r[parts[0]] ? r[parts[0]].map((v, i) => parts.reduce((sum, key) => sum + r[key][i], 0)) : [] : r[stat]) || [];
     };
+    const onTicket = ticketPlayers(game.id, picks);
     const average = values => values.length ? values.reduce((sum, v) => sum + v, 0) / values.length : null;
     const minutesOf = id => average(((recent[id] || {}).min || []).slice(-5));
     const teams = ['away', 'home'].map(side => {
@@ -127,13 +128,13 @@
       const entries = new Map((detail.players || []).map(entry => [String(entry[0]), entry]));
       return { team: bballTeam(game, side), players: [...players.values()].map(who => {
         const minutes = minutesOf(who.id), own = mine.filter(p => String(p.athleteId) === who.id);
-        return { id: who.id, name: who.name, pos: entries.get(who.id)?.[2] || '', sub: minutes != null ? `${Math.round(minutes)} minutes a game lately` : '', status: bballStatus(who.rows), own: own.length, weight: who.stats.get('pts')?.line || 0,
+        return { id: who.id, name: who.name, pos: entries.get(who.id)?.[2] || '', sub: minutes != null ? `${Math.round(minutes)} minutes a game lately` : '', status: bballStatus(who.rows), own: own.length, ours: own.length > 0 || onTicket.has(who.id), ticket: onTicket.get(who.id) || null, weight: who.stats.get('pts')?.line || 0,
           lines: Object.keys(BBALL).filter(stat => who.stats.has(stat)).map(stat => {
             const row = who.stats.get(stat), play = own.find(p => (p.stat || p.market) === stat);
             return { line: row.line, word: BBALL[stat], over: fresh(row) ? row.over : null, under: fresh(row) ? row.under : null, values: valuesOf(who.id, stat), mine: play ? `${play.direction} ${play.line} at ${oddsText(play.odds)}` : '',
               href: C.playerLineHref({ league, athleteId: who.id, stat, line: row.line, direction: play?.direction || 'over', book: bookLabel(row.book), gameId: game.id }) };
           }) };
-      }).sort((a, b) => b.own - a.own || b.weight - a.weight || a.name.localeCompare(b.name)) };
+      }).sort((a, b) => b.own - a.own || Number(b.ours) - Number(a.ours) || b.weight - a.weight || a.name.localeCompare(b.name)) };
     });
     if (teams.some(t => t.players.length)) {
       const checked = rows.filter(fresh).map(row => row.sourceAt).filter(Boolean).sort().pop();

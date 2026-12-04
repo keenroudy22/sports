@@ -546,6 +546,26 @@ test('a game page marks the prop I posted as My play and shows both prices besid
   assert.doesNotMatch(html, /Research lean|lean-tag|prop-cell|3\.1/);
 });
 
+test('every player a book lists is on the page by name, and the ones on my tickets come first', async () => {
+  const names = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'], ids = names.map((_, i) => String(i + 1));
+  const listed = (id, stat, line, extra = {}) => quote(id, stat, line, { listedOnly: true, ...extra });
+  const detail = { marketPlayers: [...names.map((name, i) => [ids[i], `${name} Catcher`, 'WR', '3', 'PITT']), ['9', 'Ticket Tight', 'TE', '3', 'PITT']],
+    lines: [...ids.map((id, i) => quote(id, 'recYds', 70.5 - 10 * i)), quote('9', 'rec', 1.5, { priceSuspect: true })],
+    bookLines: [listed('9', 'rec', 1.5, { book: 'FanDuel', odds: -205, pair: { over: -205, under: 152 } }), listed('6', 'rushYds', 4.5), listed('1', 'recYds', 99.5)] };
+  const ticket = play({ id: 'CFB-T', gameIds: ['CFB-2', 'CFB-3'], title: 'Two legs', parlayStyle: 'daily-double', athleteId: null });
+  ticket.legs = [{ athleteId: '9', player: 'Ticket Tight', title: 'Ticket Tight 2+ receptions', gameId: 'CFB-2' }, { athleteId: '88', gameId: 'CFB-3', title: 'Other' }];
+  const { html } = await footballPage({ ...detail, picks: [ticket] });
+  const part = html.split('<section class="pr-team">')[1].split('</section>')[0];
+  for (const name of names) assert.match(part, new RegExp(`${name} Catcher`));
+  assert.ok(part.indexOf('Ticket Tight') < part.indexOf('Alpha Catcher'), 'the player on my ticket is first on his team');
+  assert.match(part, /class="pr-mine" href="#pick\/CFB-T">On my Daily Double: 2\+ receptions ›/);
+  assert.match(part, /O −205 · U \+152/, 'the real price shows where my own check had held it back');
+  assert.equal((part.match(/<article class="pr">/g) || []).length, 4);
+  assert.equal((part.match(/<details class="pr pr-fold"/g) || []).length, 3, 'the rest are one row each, not a hidden group');
+  assert.match(part, /Foxtrot Catcher[\s\S]*4\.5<\/b> rushing yards/, 'a receiver keeps a rushing line a book lists');
+  assert.doesNotMatch(part, /99\.5|\d more (?:Pitt|PITT)/, 'a line already on the page is not doubled');
+});
+
 test('a withdrawn, never-posted or other-game play is not marked My play', async () => {
   const lines = [quote('1', 'rushYds', 41.5)], marketPlayers = [['1', 'Test Runner', 'RB', '3', 'PITT']];
   const base = { athleteId: '1', stat: 'rushYds', direction: 'over', line: 41.5, odds: -110, title: 'Test Runner over 41.5 rushing yards' };

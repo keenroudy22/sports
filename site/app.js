@@ -2110,9 +2110,25 @@
     return `<a class="pr-line${x.mine ? ' is-mine' : ''}" href="${esc(x.href)}"><span class="pr-m"><b class="num">${esc(x.line)}</b> ${esc(x.word)}</span><span class="pr-o num">${esc(price)}</span>
       <span class="pr-v" aria-label="Last ${Math.min(5, v.length)} games: ${esc(v.slice(-5).join(', ') || 'none')}">${v.slice(-5).map(n => `<i class="num${n > x.line ? ' hit' : ''}">${esc(n)}</i>`).join('')}</span><span class="pr-h">${v.length ? `Over in ${over} of ${v.length}` : 'No games yet'}</span>${x.mine ? `<span class="pr-mine">My play: ${esc(x.mine)}</span>` : ''}</a>`;
   };
-  const propPlayer = (league, p) => `<article class="pr"><div class="pr-top"><a class="pr-who" href="#player/${esc(league)}/${esc(p.id)}">${headshot(league, p.id, 'sm')}<span><b>${esc(p.name)}</b><small>${esc([p.pos, p.sub].filter(Boolean).join(' · '))}</small></span></a>${p.status ? `<span class="badge warn">${esc(p.status)}</span>` : ''}</div>
-    ${p.note ? `<p class="pr-note">${esc(p.note)}</p>` : ''}${p.lines.slice(0, 3).map(propLine).join('')}${p.lines.length > 3 ? `<details class="pr-more" data-box="pr:${esc(p.id)}"><summary>${p.lines.length - 3} more line${p.lines.length === 4 ? '' : 's'}</summary>${p.lines.slice(3).map(propLine).join('')}</details>` : ''}${(p.alts || []).length ? `<details class="pr-more" data-box="alt:${esc(p.id)}"><summary>Alternate lines · ${p.alts.length}</summary>${p.alts.map(propLine).join('')}</details>` : ''}</article>`;
-  const propTeams = (league, teams, first = 4) => `<div class="pr-teams">${teams.filter(t => t.players.length).map(t => `<section class="pr-team"><h3>${teamMark(t.team, 'sm', league)} ${esc(t.team.name || t.team.abbr)}</h3>${t.players.slice(0, first).map(p => propPlayer(league, p)).join('')}${t.players.length > first ? `<details class="more-box" data-box="pr-team:${esc(t.team.id)}"><summary>${t.players.length - first} more ${esc(t.team.name || t.team.abbr)}</summary>${t.players.slice(first).map(p => propPlayer(league, p)).join('')}</details>` : ''}</section>`).join('')}</div>`;
+  const propWho = (league, p, tag) => `<${tag}${tag === 'a' ? ` href="#player/${esc(league)}/${esc(p.id)}"` : ''} class="pr-who">${headshot(league, p.id, 'sm')}<span><b>${esc(p.name)}</b><small>${esc([p.pos, p.sub].filter(Boolean).join(' · '))}</small></span></${tag}>${p.status ? `<span class="badge warn">${esc(p.status)}</span>` : ''}`;
+  const propBody = p => `${p.ticket ? `<a class="pr-mine" href="${esc(p.ticket.href)}">${esc(p.ticket.text)} ›</a>` : ''}${p.note ? `<p class="pr-note">${esc(p.note)}</p>` : ''}${p.lines.slice(0, 3).map(propLine).join('')}${p.lines.length > 3 ? `<details class="pr-more" data-box="pr:${esc(p.id)}"><summary>${p.lines.length - 3} more line${p.lines.length === 4 ? '' : 's'}</summary>${p.lines.slice(3).map(propLine).join('')}</details>` : ''}${(p.alts || []).length ? `<details class="pr-more" data-box="alt:${esc(p.id)}"><summary>Alternate lines · ${p.alts.length}</summary>${p.alts.map(propLine).join('')}</details>` : ''}`;
+  const propPlayer = (league, p) => `<article class="pr"><div class="pr-top">${propWho(league, p, 'a')}</div>${propBody(p)}</article>`;
+  /* Every player a book lists is on the page by name (owner, Dec 4): the top few open, the rest one tappable row each. */
+  const propRow = (league, p) => `<details class="pr pr-fold" data-box="pr-who:${esc(p.id)}"><summary class="pr-top">${propWho(league, p, 'span')}<span class="pr-peek"><b class="num">${esc(p.lines[0].line)}</b> ${esc(p.lines[0].word)}</span></summary>${propBody(p)}<a class="pr-all" href="#player/${esc(league)}/${esc(p.id)}">All of his games ›</a></details>`;
+  const propTeams = (league, teams, first = 4) => `<div class="pr-teams">${teams.filter(t => t.players.length).map(t => {
+    const open = Math.max(first, t.players.filter(p => p.ours).length);
+    return `<section class="pr-team"><h3>${teamMark(t.team, 'sm', league)} ${esc(t.team.name || t.team.abbr)}</h3>${t.players.map((p, i) => (i < open ? propPlayer : propRow)(league, p)).join('')}</section>`;
+  }).join('')}</div>`;
+  /* The players on my open tickets in this game, so their names come first and say which ticket they are on. */
+  const ticketPlayers = (gameId, picks) => {
+    const out = new Map();
+    for (const p of picks) if (p && p.posted !== false && p.status !== 'withdrawn' && !p.result) for (const leg of p.legs || []) {
+      if (String(leg.gameId) !== String(gameId) || !leg.athleteId || out.has(String(leg.athleteId))) continue;
+      const vm = pickVM(p), label = String(leg.title || '').replace(leg.player || '', '').trim();
+      out.set(String(leg.athleteId), { href: vm.href, text: `On my ${tierOf(p, vm)}${label ? `: ${label}` : ''}` });
+    }
+    return out;
+  };
 
   /* One game on Today: the score once it starts; before that the time and the book's line. */
   const gameRow = ({ href, away, home, league, live, score, status, line, total }) => {
@@ -2215,8 +2231,8 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-13a565895b17';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ed15d9fbf628';
-  const GAMES_ASSET = 'app-games.js?v=sha256-f8c84f68c765';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-21d401b53079';
+  const GAMES_ASSET = 'app-games.js?v=sha256-c393f600c3a7';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-298ae1d9ce58';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
   const RESEARCH_CSS = 'research.css?v=sha256-1c657e39252f';
   let researchCssLoading = null;
@@ -2230,7 +2246,7 @@
     dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, roiOf, rate, receipt, climbRow, cumulativeUnits, OWNER_FLAGS, kpiStrip, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
     GAMES, HEADSHOT, MARK, STAT_UNITS, clock, gameRow, defGames, defenseVerdict, disc, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
   const gamesContext = (overrides = {}) => moreContext({ setLeague, favoritePath, liveStamp, liveFor, LIVE, gapScore, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican,
-    boardRow, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, propTeams, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
+    boardRow, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, propTeams, ticketPlayers, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
   const BUNDLES = { more: { asset: MORE_ASSET, global: 'KRMore', context: moreContext, word: 'More pages' },
     player: { asset: PLAYER_ASSET, global: 'KRPlayer', context: moreContext, word: 'Player research' },
     games: { asset: GAMES_ASSET, global: 'KRGames', context: gamesContext, word: 'Games pages' },

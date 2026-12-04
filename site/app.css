@@ -309,7 +309,7 @@ details.more-box > div { padding: 0 0 14px; }
 .pc-move { font-size: 15px; line-height: 1.4; }
 .gp-also { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .gp-also a { display: block; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--felt); color: var(--chalk); font-weight: 600; }
 .pr-teams { display: grid; gap: 22px 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
-.pr-team { display: grid; gap: 10px; min-width: 0; } .pr-team h3 { display: flex; align-items: center; gap: 9px; font: 700 22px/1.1 var(--font-display); } .pr-team > .more-box { margin: 0; } .pr-team > .more-box .pr { margin-top: 10px; }
+.pr-team { display: grid; gap: 10px; min-width: 0; } .pr-team h3 { display: flex; align-items: center; gap: 9px; font: 700 22px/1.1 var(--font-display); }
 .pr { border: 1px solid var(--line); border-radius: var(--radius); background: var(--felt); padding: 12px 14px 4px; min-width: 0; }
 .pr-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .pr-who { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--chalk); } .pr-who > span:last-child { display: grid; min-width: 0; } .pr-who b { font: 700 18px/1.2 var(--font-body); } .pr-who small { font-size: 14px; color: var(--dim); }
 .pr-note { margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--dim); }
@@ -317,6 +317,8 @@ details.more-box > div { padding: 0 0 14px; }
 .pr-m { font-size: 16px; line-height: 1.2; } .pr-m b { font-size: 19px; } .pr-o { font-size: 15px; text-align: right; white-space: nowrap; } .pr-h { font-size: 14px; color: var(--dim); text-align: right; }
 .pr-v { display: flex; gap: 4px; } .pr-v i { min-width: 30px; padding: 4px 5px; border-radius: 6px; background: var(--felt-high); font: 600 14px/1 var(--font-body); text-align: center; } .pr-v i.hit { background: var(--kookd); color: #07120D; }
 .pr-mine { grid-column: 1 / -1; justify-self: start; padding: 4px 9px; border-radius: 999px; background: var(--kookd-soft); color: var(--kookd); font-size: 14px; font-weight: 700; }
+.pr-fold { padding: 0 14px; } .pr-fold > summary { padding: 10px 0; min-height: var(--tap); cursor: pointer; list-style: none; } .pr-fold > summary::-webkit-details-marker { display: none; } .pr-fold > summary::after { content: '▾'; flex: none; color: var(--kookd); } .pr-fold[open] > summary::after { content: '▴'; } .pr-fold[open] .pr-peek { display: none; }
+.pr-fold .pr-who { flex: 1 1 auto; } .pr-peek { flex: none; font-size: 14px; color: var(--dim); text-align: right; } .pr-peek b { font-size: 17px; color: var(--chalk); } .pr-fold > .pr-top + .pr-line { margin-top: 0; } .pr-all { display: block; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--kookd); } a.pr-mine { display: inline-block; margin-top: 8px; }
 .pr-more > summary { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; color: var(--kookd); cursor: pointer; }
 @media (max-width: 420px) { .mk:not(.has-score, .no-lines) .mk-name { display: none; } .mk:not(.has-score, .no-lines) .mk-abbr { display: block; } .proj.big .mk-team b { font-size: 17px; } .proj.big .mk .tm.md { width: 34px; height: 34px; } .mk:not(.has-score, .no-lines) .mk-team { gap: 7px; } }
 .pc-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; font-size: 12px; font-weight: 700; }

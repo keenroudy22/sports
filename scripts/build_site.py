@@ -50,6 +50,7 @@ import features
 import game_alternates
 import game_context
 import line_payload
+import listed_props
 import market_read
 import model_v2
 import odds_api
@@ -2685,6 +2686,12 @@ def build(now=None):
         market_players = {str(pid) for pid in (detail.get('props') or {}).get('lines', {})}
         market_players.update(str(row['athleteId']) for row in detail['lines'] + detail['modelReads']
                               if row.get('athleteId'))
+        detail['bookLines'] = listed_props.rows(
+            game, prop_prices.get(game['id']), football_indexes[game['league']].values(),
+            {(str(row['athleteId']), row.get('stat')) for row in detail['lines']
+             if row.get('athleteId') and row.get('line') is not None and not row.get('alternate')
+             and not row.get('priceSuspect') and row.get('odds') is not None}) if features.when(game['kickoff']) > now else []
+        market_players.update(row['athleteId'] for row in detail['bookLines'])
         detail['marketPlayers'] = matchup_market_players(
             market_players, football_indexes[game['league']], game, depth_charts, now,
             final_box=stored.get(game['id']))
