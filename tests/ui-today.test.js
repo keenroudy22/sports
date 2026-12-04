@@ -1017,6 +1017,7 @@ test('first-quarter trends can filter one matchup from the upcoming slate', asyn
     [key]: { league: 'NFL', season: 2026, period: '1Q', athleteId: key, player,
       team: { abbr: matchup.split(' at ')[0] }, gameId, kickoff, matchup, stat: 'att' },
   });
+  const soon = days => new Date(Date.now() + days * 86400000).toISOString();     // always upcoming; a fixed date would expire
   const history = [6, 8, 7, 9, 5].map((value, i) => ({ date: `2026-09-${String(i + 1).padStart(2, '0')}`, value }));
   const file = 'NFL-2026-10-10-1Q-milestones.json';
   const extra = {
@@ -1024,8 +1025,8 @@ test('first-quarter trends can filter one matchup from the upcoming slate', asyn
       { league: 'NFL', date: '2026-10-10', kind: 'milestone', period: '1Q', file },
     ] },
     [`data/app/trends/${file}`]: { generatedAt: '2026-10-10T13:50:00Z',
-      contexts: { ...context('9', 'NFL-1', 'AWY at HOM', '2026-12-10T20:00:00Z', 'Fixture Quarterback'),
-        ...context('10', 'NFL-3', 'NE at DET', '2026-12-10T15:30:00Z', 'New England Quarterback') },
+      contexts: { ...context('9', 'NFL-1', 'AWY at HOM', soon(2), 'Fixture Quarterback'),
+        ...context('10', 'NFL-3', 'NE at DET', soon(1), 'New England Quarterback') },
       histories: { 9: history, 10: history }, rows: [
         { contextKey: '9', kind: 'milestone', direction: 'at-least', line: 5 },
         { contextKey: '10', kind: 'milestone', direction: 'at-least', line: 5 },

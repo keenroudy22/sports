@@ -246,7 +246,9 @@ test('NBA milestone board groups verified history by matchup and keeps milestone
  const keys=['pts','reb','ast','fg3m','pra','pa','pr','ra','min','fgm','fga','ftm','fta','stl','blk','tov','plusMinus'];
  const values=[12,4,3,1,19,15,16,7,30,4,8,3,4,1,0,1,5];
  const rows=Array.from({length:6},(_,i)=>[`g${i}`,`2026-11-${String(i+1).padStart(2,'0')}`,2027,0,2,'1','2',i%2,'BBB',...values]);
- const index={season:2027,shards:2,players:[['1','Example Guard','G','1','AAA','2026-11-12',6,{games:6,minutes:30,values:{pts:17.3,ast:8.6}}]]};
+ // His last game stays recent: the board drops anyone idle 21 days, and a fixed date here blocked every publish on Dec 3.
+ const lastGame=new Date(Date.now()-3*86400000).toISOString().slice(0,10);
+ const index={season:2027,shards:2,players:[['1','Example Guard','G','1','AAA',lastGame,6,{games:6,minutes:30,values:{pts:17.3,ast:8.6}}]]};
  const games={games:[{id:'NBA-77',providerId:'77',kickoff,status:'scheduled',teams:{away:{id:'1',name:'Alpha Aces',shortName:'Aces',abbreviation:'AAA'},home:{id:'2',name:'Beta Bears',shortName:'Bears',abbreviation:'BBB'}}}]};
  const props={rows:[{eventId:'77',athleteId:'1',stat:'pts',kickoff,line:11.5,over:-110,under:100,book:'DraftKings',sourceAt:checked,projection:{value:17.3}}]};
  const ctx=api.moreContext({get:async path=>path==='app/players/NBA.json'?index:path==='app/nba.json'?games:path==='app/nba-props.json'?props:path==='app/players/NBA/1.json'?{keys,players:{1:{name:'Example Guard',pos:'G',projection:index.players[0][7],rows}}}:null,
