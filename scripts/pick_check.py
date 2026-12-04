@@ -17,6 +17,7 @@ from sports_refresh import eastern_date
 ROOT = Path(__file__).resolve().parents[1]
 STATS = ('pts', 'reb', 'ast', 'fg3m', 'pra')
 BOOKS = ('DraftKings', 'FanDuel')
+GONE = ('Out', 'Doubtful', 'Suspended')
 
 
 def game_log(athlete, now, boxes=None):
@@ -62,8 +63,8 @@ def check(who, now=None):
     import nba_player_props
     import nba_reviewed_props
     now = now or datetime.now(timezone.utc)
-    rows = [r for r in nba_player_props.build(now, nba_capture.STORE, limit=None)['rows']
-            if who in (str(r.get('athleteId')), r.get('name'))]
+    board = nba_player_props.build(now, nba_capture.STORE, limit=None)['rows']
+    rows = [r for r in board if who in (str(r.get('athleteId')), r.get('name'))]
     if not rows:
         return None
     first = rows[0]
@@ -76,7 +77,8 @@ def check(who, now=None):
     rotation = nba_reviewed_props.rotation_players(nba_capture.STORE, now)
     team = str(first.get('team'))
     absent = [{'name': a.get('name'), 'status': a.get('status'), 'team': 'his team' if str(a.get('team')) == team
-               else 'opponent', 'rotation': str(a.get('athleteId')) in rotation} for a in game.get('rows') or []]
+               else 'opponent', 'rotation': str(a.get('athleteId')) in rotation, 'id': str(a.get('athleteId'))}
+              for a in game.get('rows') or []]
     quotes = ROOT / 'data/nba-capture/player-quotes' / f'nba-2027-{eastern_date(now).isoformat()}.jsonl'
     opening = {}
     if quotes.is_file():
@@ -108,10 +110,26 @@ def check(who, now=None):
                 alternates.append({'stat': stat, 'book': book, 'readAt': rungs[0]['retrievedAt'],
                                    'rungs': [(r['line'], int(r['odds'])) for r in rungs]})
     role = first.get('currentRole') or {}
+    other = next((r for r in board if r['eventId'] == first['eventId'] and str(r.get('team')) != team), {})
     return {'player': first.get('name'), 'team': first.get('teamAbbr'), 'event': event,
             'tip': first.get('kickoff'), 'minutes': role.get('minutes'), 'starts': role.get('starts'),
             'medianMinutes': role.get('medianMinutes'), 'absent': absent, 'lines': lines,
-            'alternates': alternates, 'games': log}
+            'alternates': alternates, 'games': log,
+            'reasons': reasons(str(first['athleteId']), other, lines, absent, now)}
+
+
+def reasons(athlete, other, lines, absent, now, boxes=None):
+    """{stat: the facts a play can say}, for every market he has tonight."""
+    import boxscores
+    import why_facts
+    if not other.get('team'):
+        return {}
+    if boxes is None:
+        boxes = [r for path in (ROOT / 'data/sport-box').glob('nba-*.jsonl') for r in boxscores.read_store(path)]
+    games = why_facts.finals(boxes, now)
+    out = [a for a in absent if a['team'] == 'his team' and a['rotation'] and a['status'] in GONE]
+    return {l['stat']: why_facts.lines(games, athlete, other['team'], l['stat'], l['line'], other.get('teamAbbr'), out, 5)
+            for l in reversed(lines)}
 
 
 def hot_scorer(line):
@@ -137,6 +155,9 @@ def text(report):
             out.append(f'    HOT SCORER: his last five average {sum(l["last10"][-5:]) / 5:g} against {l["line"]:g}. This season the '
                        'under won 55% of 860 spots like this (61% at 18+ points) and the over lost 16% at real prices. '
                        'Take the under, or name what changed for an over.')
+    if any((report.get('reasons') or {}).values()):
+        out.append('REAL REASONS, from the box scores (a straight needs one of these or real news, not a count of overs):')
+        out += [f'  {stat}: {fact.strip()}' for stat in STATS for fact in (report['reasons'].get(stat) or [])]
     for book in BOOKS:
         ladders = [a for a in report.get('alternates') or [] if a.get('book', 'DraftKings') == book]
         if ladders:

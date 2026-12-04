@@ -16,6 +16,7 @@ from pathlib import Path
 
 import boxscores
 import gates
+import why_facts
 from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -147,24 +148,28 @@ def check(who, now=None, root=ROOT):
 
 
 def opponent(report, root=ROOT):
-    """Earlier games this season against the team he plays next."""
+    """The team he plays next, by short name and id, and his earlier games against it this season."""
     try:
         slate = json.loads((Path(root) / 'site/data/slate.json').read_text(encoding='utf-8'))['games']
     except (OSError, ValueError, KeyError):
-        return None, []
+        return None, None, []
     game = next((g for g in slate if g.get('id') == report.get('gameId')), None)
     team = report['games'][-1]['team']
     sides = [game.get('home') or {}, game.get('away') or {}] if game else []
     other = next((s for s in sides if str(s.get('id') or s.get('teamId')) != team), None) if len(sides) == 2 else None
     if not other:
-        return None, []
+        return None, None, []
     key = str(other.get('id') or other.get('teamId'))
-    return other.get('abbreviation') or other.get('name'), [g for g in report['games'] if g['againstId'] == key]
+    return other.get('abbreviation') or other.get('name'), key, [g for g in report['games'] if g['againstId'] == key]
 
 
 def text(report, root=ROOT):
     games = report['games']
-    against, before = opponent(report, root)
+    against, key, before = opponent(report, root)
+    league = []
+    if key:
+        path = Path(root) / 'data/boxscores' / f"{report['league'].lower()}-{season_of(gates.when(report['kickoff']))}.jsonl"
+        league = why_facts.finals(boxscores.read_store(path))
     head = f"{report['player']} ({report['league']} {report['athleteId']})"
     if report['kickoff']:
         kick = gates.when(report['kickoff']).astimezone(gates.EASTERN)
@@ -180,6 +185,10 @@ def text(report, root=ROOT):
         out.append(f"{STATS[stat]}: average {sum(values) / len(values):.1f}, season in order {values}")
         if before:
             out.append(f"  already played {against} this season: {[g['stats'].get(stat) or 0 for g in before]}")
+        if league:
+            main = next((r['line'] for r in report['rungs'] if r['stat'] == stat and r['main']), None)
+            out += ['  ' + fact.strip() for fact in why_facts.lines(league, report['athleteId'], key, stat, main, against)
+                    if not fact.startswith('Already played')]
         out += gap(report, stat)
         for book in BOOKS.values():
             for rung in sorted((r for r in report['rungs'] if r['stat'] == stat and r['book'] == book
