@@ -5,11 +5,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (ctx) {
   const { C, P, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME, maybe, get,
     indexGames, whenShort, dayLabel, bookLabel, ago, niceTitle, allPicks, lineData,
-    oddsText, units, wl, roiOf, rate, receipt, climbRow, cumulativeUnits, OWNER_FLAGS,
-    kpiStrip, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague,
+    oddsText, units, wl, rate, receipt, climbRow, cumulativeUnits, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague,
     pickVM } = ctx;
   const { rail, slip, etDay } = ctx;
-  const CALENDAR_CSS = `.cl-hero { margin: 6px 0 16px; padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: linear-gradient(150deg, rgba(32,199,116,.16), rgba(9,24,17,.95)); } .cl-status { margin: 0; font-size: 17px; line-height: 1.35; } .cl-sub { margin: 4px 0 14px; color: var(--dim); font-size: 14px; } .cl-track { position: relative; padding: 4px 0 26px; } .cl-rail { position: relative; height: 14px; border-radius: 99px; background: var(--line); overflow: visible; } .cl-fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--kookd), #7BE3AE); } .cl-now { position: absolute; top: -4px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--chalk); box-shadow: 0 0 0 4px var(--kookd); } .cl-stops { position: relative; height: 18px; margin-top: 6px; font: 700 13px/1 var(--font-display); color: var(--dim); letter-spacing: .04em; } .cl-stops span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .cl-stops span.first { transform: none; } .cl-stops span.last { transform: translateX(-100%); color: var(--chalk); } .cl-best { margin: 0; font-size: 14px; color: var(--dim); } .cl-best b { color: var(--kookd); font: 700 18px/1 var(--font-display); } .cl-ledger { margin: -6px 0 14px; font-size: 13px; color: var(--dim); } .cl-ledger b { color: var(--chalk); font-weight: 600; white-space: nowrap; } .cl-how { margin-bottom: 6px; } .cl-run { border: 1px solid var(--line); border-radius: var(--radius); background: var(--felt); margin: 0 0 10px; } .cl-run > summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 12px 14px; cursor: pointer; list-style: none; } .cl-run > summary::-webkit-details-marker { display: none; } .cl-run > summary b { font: 700 18px/1.1 var(--font-display); } .cl-story { grid-column: 1 / -1; color: var(--dim); font-size: 13px; } .cl-run .receipts { padding: 0 10px 10px; } .cl-dots { display: inline-flex; gap: 4px; } .cl-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px; font-weight: 700; } .cl-dot.hit { background: var(--kookd); color: var(--kookd-ink); } .cl-dot.miss { background: var(--burnt-soft); color: var(--burnt-text); border: 1px solid rgba(242,65,78,.5); } .cl-dot.push { background: var(--line); color: var(--dim); } .since { margin: 4px 0 16px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--kookd-soft); } .since-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin: 6px 0 8px; } .since-row small { display: block; font-size: 12px; color: var(--dim); } .since-row b { display: block; font: 700 26px/1.1 var(--font-display); } .since-row span { display: block; font-size: 13px; color: var(--dim); } .since-row span.green { color: var(--kookd); font-weight: 700; } .since-row span.red { color: var(--burnt-text); font-weight: 700; } /* The results calendar (owner, Oct 7, item 27). Ink on every fill; a number or word beside every colour. */
+  const CALENDAR_CSS = `.cl-hero { margin: 6px 0 16px; padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: linear-gradient(150deg, rgba(32,199,116,.16), rgba(9,24,17,.95)); } .cl-status { margin: 0; font-size: 17px; line-height: 1.35; } .cl-sub { margin: 4px 0 14px; color: var(--dim); font-size: 14px; } .cl-track { position: relative; padding: 4px 0 26px; } .cl-rail { position: relative; height: 14px; border-radius: 99px; background: var(--line); overflow: visible; } .cl-fill { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--kookd), #7BE3AE); } .cl-now { position: absolute; top: -4px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--chalk); box-shadow: 0 0 0 4px var(--kookd); } .cl-stops { position: relative; height: 18px; margin-top: 6px; font: 700 13px/1 var(--font-display); color: var(--dim); letter-spacing: .04em; } .cl-stops span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .cl-stops span.first { transform: none; } .cl-stops span.last { transform: translateX(-100%); color: var(--chalk); } .cl-best { margin: 0; font-size: 14px; color: var(--dim); } .cl-best b { color: var(--kookd); font: 700 18px/1 var(--font-display); } .cl-ledger { margin: -6px 0 14px; font-size: 13px; color: var(--dim); } .cl-ledger b { color: var(--chalk); font-weight: 600; white-space: nowrap; } .cl-how { margin-bottom: 6px; } .cl-run { border: 1px solid var(--line); border-radius: var(--radius); background: var(--felt); margin: 0 0 10px; } .cl-run > summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 12px 14px; cursor: pointer; list-style: none; } .cl-run > summary::-webkit-details-marker { display: none; } .cl-run > summary b { font: 700 18px/1.1 var(--font-display); } .cl-story { grid-column: 1 / -1; color: var(--dim); font-size: 13px; } .cl-run .receipts { padding: 0 10px 10px; } .cl-dots { display: inline-flex; gap: 4px; } .cl-dot { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px; font-weight: 700; } .cl-dot.hit { background: var(--kookd); color: var(--kookd-ink); } .cl-dot.miss { background: var(--burnt-soft); color: var(--burnt-text); border: 1px solid rgba(242,65,78,.5); } .cl-dot.push { background: var(--line); color: var(--dim); } .since { margin: 4px 0 16px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--kookd-soft); } .split { margin-bottom: 12px; } .split table.t th { white-space: normal; } .split table.t th:first-child { width: 44%; }
+.since-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin: 6px 0 8px; } .since-row small { display: block; font-size: 12px; color: var(--dim); } .since-row b { display: block; font: 700 26px/1.1 var(--font-display); } .since-row span { display: block; font-size: 13px; color: var(--dim); } .since-row span.green { color: var(--kookd); font-weight: 700; } .since-row span.red { color: var(--burnt-text); font-weight: 700; } /* The results calendar (owner, Oct 7, item 27). Ink on every fill; a number or word beside every colour. */
 .cal { margin: 0 0 22px; scroll-margin-top: 64px; }
 .cal:focus { outline: none; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -61,8 +61,6 @@ button.cal-day { cursor: pointer; }
     const band = inRange.length ? `<rect x="${(x(inRange[0]) - 6).toFixed(1)}" y="0" width="${(x(inRange[inRange.length - 1]) - x(inRange[0]) + 12).toFixed(1)}" height="${h}" fill="rgba(242, 247, 244, .08)" rx="6"><title>${esc(range.label || 'This month')}</title></rect>` : '';
     return `<svg class="units-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Units over the season, ending at ${units(end)}${inRange.length ? `; ${esc(range.label || 'this month')} highlighted` : ''}">${band}<line x1="${padL}" x2="${w - pad}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="#3D7356" stroke-dasharray="4 4"/><path d="${path}" fill="none" stroke="${end < 0 ? '#FF6B75' : '#20C774'}" stroke-width="3" stroke-linejoin="round"/><circle cx="${x(points.length - 1).toFixed(1)}" cy="${y(end).toFixed(1)}" r="5" fill="${end < 0 ? '#FF6B75' : '#20C774'}"/><text x="${(x(points.length - 1) - 6).toFixed(1)}" y="${(y(end) - 10).toFixed(1)}" text-anchor="end" fill="#F2F7F4" font-size="14" font-family="DM Sans, sans-serif">${esc(units(end))}</text><text x="4" y="${(y(0) + 4).toFixed(1)}" fill="#A9C0B3" font-size="12" font-family="DM Sans, sans-serif">0u</text></svg>`;
   };
-  const tableOf = (first, rows, showVoids = false) => `<div class="table-wrap"><table class="t"><thead><tr><th>${esc(first)}</th><th class="n">W–L–P</th><th class="n">Units</th><th class="n">Pending</th>${showVoids ? '<th class="n">Void</th>' : ''}</tr></thead><tbody>${rows.map(([name, t]) =>
-    `<tr><td>${esc(name)}</td><td class="n">${t.wins}–${t.losses}–${t.pushes}</td><td class="n ${t.units < 0 ? 'red' : t.units > 0 ? 'green' : ''}">${esc(units(t.units))}</td><td class="n">${t.pending}</td>${showVoids ? `<td class="n">${t.voids}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   const postedChanceResults = picks => {
     const buckets = new Map();
     for (const pick of picks) {
@@ -93,35 +91,26 @@ button.cal-day { cursor: pointer; }
      their own official headline count. Fun tickets and the Climb remain separate ledgers. Days are keyed by the
      Eastern kickoff date, and every unit total uses the stake and price that were actually posted. */
   const CARD_PATH = /^data\/cards\/[\w.-]+\.png$/;
-  const CAL_LEDGERS = [['all', 'All plays'], ['best', 'Best bets'], ['fun', 'Fun tickets'], ['climb', 'Climb']];
+  /* Results filters (owner, Dec 4): straights open first, and every other kind of bet has its own tab. [ledger, tab, name] */
+  const LEDGERS = [['best', 'official', 'Straights'], ['chef', 'chef', 'Chef’s Picks'], ['double', 'double', 'Daily Doubles'], ['fun', 'fun', 'Parlays'], ['all', 'all', 'All']];
+  const straightOnly = ledger => ledger === 'best' || ledger === 'chef';
+  const RESULTS = ['win', 'loss', 'push', 'void'];
   const cal = {
     dayKey: p => C.dayOf(p.kickoff || p.publishedAt),
-    ledgerRows: (picks, ledger) => picks.filter(p => !C.isUnpricedImport(p) && C.countsPublic(p) && (ledger === 'climb' ? C.isLadder(p) : ledger === 'fun' ? C.isParlay(p) && !C.isLadder(p) : ledger === 'best' ? !C.isParlay(p) && C.isHeadline(p) : !C.isLadder(p))),
+    /* The Climb is a dollar story with its own page, so no ledger here counts it. */
+    ledgerRows: (picks, ledger) => picks.filter(p => !C.isUnpricedImport(p) && C.countsPublic(p) && !C.isLadder(p) && (ledger === 'all'
+      || (C.isParlay(p) ? ledger === (p.parlayStyle === 'daily-double' ? 'double' : 'fun')
+        : C.isHeadline(p) && (ledger === 'best' || (ledger === 'chef' && Boolean(p.dailyChefDay)))))),
     headlineUnits: p => C.recordBreakdown([p]).captured.units,
     postedUnits: p => p.priceAssumed || C.isUnpricedImport(p) ? null : C.unitsFor(p),
-    climbMoney: p => { const info = p.ladder || {}, stake = Number(info.stake) || 0;
-      const back = p.result === 'win' ? Number(info.payout) || 0 : p.result === 'loss' ? 0 : ['push', 'void'].includes(p.result) ? stake : null;
-      return { stake, back, net: back == null ? null : back - stake }; },
     stats: (rows, ledger) => {
-      const settled = rows.filter(p => ['win', 'loss', 'push', 'void'].includes(p.result));
-      const open = rows.length - settled.length;
-      if (ledger === 'climb') {
-        const money = settled.map(cal.climbMoney);
-        return { wins: settled.filter(p => p.result === 'win').length, losses: settled.filter(p => p.result === 'loss').length,
-          pushes: settled.filter(p => p.result === 'push').length, voids: settled.filter(p => p.result === 'void').length, plays: settled.length, open,
-          net: money.reduce((s, m) => s + (m.net || 0), 0), priced: money.length, assumed: 0 };
-      }
-      if (ledger === 'fun') {
-        const s = C.summaryOf(settled);
-        return { wins: s.wins, losses: s.losses, pushes: s.pushes, voids: s.voids, plays: settled.length, open, net: s.units ?? 0, priced: s.priced, assumed: 0 };
-      }
-      const br = ledger === 'best' ? C.recordBreakdown(settled) : null;
-      const all = ledger === 'all' ? C.summaryOf(settled) : null;
-      const captured = ledger === 'all' ? C.summaryOf(settled.filter(p => !p.priceAssumed && !C.isUnpricedImport(p))) : null;
+      const settled = rows.filter(p => RESULTS.includes(p.result));
+      const br = straightOnly(ledger) ? C.recordBreakdown(settled) : null;
+      const full = br ? br.all : C.summaryOf(settled);
+      const priced = br ? br.captured : C.summaryOf(settled.filter(p => !p.priceAssumed && !C.isUnpricedImport(p)));
       /* Voids stay out of the P, as the Record headline counts them; the legend says how many there were. */
-      return { wins: (br ? br.all : all).wins, losses: (br ? br.all : all).losses, pushes: (br ? br.all : all).pushes,
-        voids: (br ? br.all : all).voids, plays: settled.length, open,
-        net: br ? br.captured.units ?? 0 : captured.units ?? 0, priced: (br ? br.captured : captured).priced,
+      return { wins: full.wins, losses: full.losses, pushes: full.pushes, voids: full.voids, plays: settled.length, open: rows.length - settled.length,
+        net: priced.units ?? 0, priced: priced.priced, credits: br ? br.credits : 0,
         assumed: br ? br.assumed.wins + br.assumed.losses + br.assumed.pushes : settled.filter(p => p.priceAssumed || C.isUnpricedImport(p)).length };
     },
     month: (picks, ym, ledger = 'best', league = 'ALL') => {
@@ -143,16 +132,13 @@ button.cal-day { cursor: pointer; }
     shift: (ym, by) => { const [y, m] = ym.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + by, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`; },
     label: ym => new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-15T12:00:00Z`)),
   };
-  const calMoney = n => `${n < 0 ? '−' : n > 0 ? '+' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
-  const calNet = (n, ledger) => ledger === 'climb' ? calMoney(n) : units(n);
   /* A small loss never reads as −0.0 beside a red fill: under a tenth of a unit the cell shows two decimals. */
-  const calShort = (n, ledger) => ledger === 'climb' ? calMoney(n) : `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(n && Math.abs(n) < 0.1 ? 2 : 1)}`;
+  const calShort = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(n && Math.abs(n) < 0.1 ? 2 : 1)}`;
   const calDate = d => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
-  const calendar = (every, clvById) => {
-    const c = state.record.cal || (state.record.cal = { month: null, league: 'ALL', ledger: 'all', day: null });
+  const calendar = (every, ledger) => {
+    const c = state.record.cal || (state.record.cal = { month: null, league: 'ALL', day: null });
     const now = etDay(), current = now.slice(0, 7);
     const ym = /^\d{4}-\d{2}$/.test(c.month || '') && c.month <= current ? c.month : current;
-    const ledger = CAL_LEDGERS.some(([k]) => k === c.ledger) ? c.ledger : 'all';
     const leagues = ['ALL', 'NFL', 'CFB', ...[...new Set(every.filter(p => !C.isUnpricedImport(p)).map(p => p.league))].filter(l => l && !['NFL', 'CFB'].includes(l)).sort()];
     /* The header's sport wins: its pick filters the whole Record page; the chips appear only when it shows every sport. */
     const league = state.league !== 'ALL' ? state.league : leagues.includes(c.league) ? c.league : 'ALL';
@@ -168,46 +154,67 @@ button.cal-day { cursor: pointer; }
       const today = key === now ? ' today' : '';
       if (!s) { cells.push(`<span class="cal-day none${today}"><span class="d">${d}</span></span>`); continue; }
       const tone = !s.plays ? 'none' : s.net > 0 ? 'pos' : s.net < 0 ? 'neg' : 'zero';
-      const label = s.plays ? `${calDate(key)}: ${s.wins}-${s.losses}${s.pushes ? `-${s.pushes}` : ''}, ${calNet(s.net, ledger)}${s.open ? `, ${s.open} open` : ''}` : `${calDate(key)}: ${s.open} open, nothing graded yet`;
-      cells.push(`<button type="button" class="cal-day ${tone}${today}${s.open ? ' open' : ''}" data-set="rcal:day=${key}" aria-pressed="${c.day === key}" aria-label="${esc(label)}"><span class="d">${d}</span>${s.plays ? `<b class="n num">${esc(calShort(s.net, ledger))}</b><small>${s.wins}-${s.losses}${s.pushes ? `-${s.pushes}` : ''}</small>` : '<small>open</small>'}</button>`);
+      const label = s.plays ? `${calDate(key)}: ${s.wins}-${s.losses}${s.pushes ? `-${s.pushes}` : ''}, ${units(s.net)}${s.open ? `, ${s.open} open` : ''}` : `${calDate(key)}: ${s.open} open, nothing graded yet`;
+      cells.push(`<button type="button" class="cal-day ${tone}${today}${s.open ? ' open' : ''}" data-set="rcal:day=${key}" aria-pressed="${c.day === key}" aria-label="${esc(label)}"><span class="d">${d}</span>${s.plays ? `<b class="n num">${esc(calShort(s.net))}</b><small>${s.wins}-${s.losses}${s.pushes ? `-${s.pushes}` : ''}</small>` : '<small>open</small>'}</button>`);
     }
     const picked = c.day && m.days.get(c.day);
-    const slips = !picked ? '' : `<div class="cal-slips" id="cal-day"><p class="eyebrow" style="margin-bottom:8px">${esc(calDate(c.day))} · ${esc(`${picked.wins}-${picked.losses}${picked.pushes ? `-${picked.pushes}` : ''}`)} · ${esc(calNet(picked.net, ledger))}</p>
-      ${ledger === 'climb' ? `<div class="receipts">${picked.rows.map(climbRow).join('')}</div>` : `<div class="kt-slips">${picked.rows.map(p => `${slip(p, { spike: true })}${CARD_PATH.test(p.card || '') ? `<a class="cal-card" href="${esc(p.card)}" target="_blank" rel="noopener">See the card ↗</a>` : ''}`).join('')}</div>`}</div>`;
+    const slips = !picked ? '' : `<div class="cal-slips" id="cal-day"><p class="eyebrow" style="margin-bottom:8px">${esc(calDate(c.day))} · ${esc(`${picked.wins}-${picked.losses}${picked.pushes ? `-${picked.pushes}` : ''}`)} · ${esc(units(picked.net))}</p>
+      <div class="kt-slips">${picked.rows.map(p => `${slip(p, { spike: true })}${CARD_PATH.test(p.card || '') ? `<a class="cal-card" href="${esc(p.card)}" target="_blank" rel="noopener">See the card ↗</a>` : ''}`).join('')}</div></div>`;
     const assumedNote = t.assumed ? '<p class="cal-legend">Week 1 at an assumed −115: those plays count in W–L and stay out of the units and Per play.</p>' : '';
-    const voidNote = t.voids ? `<p class="cal-legend">${t.voids === 1 ? 'One void play' : `${t.voids} void plays`} this month: not counted in W–L or units, the same as the Record headline.</p>` : '';
-    const straight = cal.ledgerRows(every, ledger);
-    const points = ['all', 'best'].includes(ledger) ? cumulativeUnits(straight.filter(p => league === 'ALL' || p.league === league), ledger === 'best' ? cal.headlineUnits : cal.postedUnits, ledger === 'all') : [];
+    const voidNote = t.voids ? `<p class="cal-legend">${t.voids === 1 ? 'One void play' : `${t.voids} void plays`} this month: not counted in W–L or units.</p>` : '';
+    const points = cumulativeUnits(cal.ledgerRows(every, ledger).filter(p => league === 'ALL' || p.league === league), straightOnly(ledger) ? cal.headlineUnits : cal.postedUnits, !straightOnly(ledger));
     const line = points.length > 1 ? `<div class="card" style="margin-top:14px">${unitsChart(points, { from: `${ym}-01`, to: `${ym}-31`, label: cal.label(ym) })}<p class="chart-cap">Cumulative units at posted prices${league !== 'ALL' ? ` · ${esc(LEAGUE_NAME[league])}` : ''}; ${esc(cal.label(ym))} is the lighter band.</p></div>` : '';
-    const per = t.perPlay == null ? '–' : ledger === 'climb' ? calMoney(t.perPlay) : `${t.perPlay > 0 ? '+' : t.perPlay < 0 ? '−' : ''}${Math.abs(t.perPlay).toFixed(2)}u`;
+    const per = t.perPlay == null ? '–' : `${t.perPlay > 0 ? '+' : t.perPlay < 0 ? '−' : ''}${Math.abs(t.perPlay).toFixed(2)}u`;
     return `<section class="cal" id="calendar" aria-labelledby="cal-h">
       <div class="cal-head"><h2 id="cal-h">${esc(cal.label(ym))}</h2><div class="cal-nav"><button type="button" data-set="rcal:month=${cal.shift(ym, -1)}" aria-label="Previous month">‹</button><button type="button" data-set="rcal:month=${cal.shift(ym, 1)}" aria-label="Next month"${ym >= current ? ' disabled' : ''}>›</button></div></div>
-      <div class="cal-ctl">${state.league === 'ALL' ? `<div class="chips" role="group" aria-label="League">${leagues.map(l => `<button type="button" class="chip" data-set="rcal:league=${l}" aria-pressed="${l === league}">${esc(l === 'ALL' ? 'All' : l)}</button>`).join('')}</div>` : `<span class="small muted">${esc(LEAGUE_NAME[league] || league)} only · pick All sports above for every league</span>`}${seg('rcal', CAL_LEDGERS.map(([k, l]) => [`ledger=${k}`, l]), `ledger=${ledger}`)}</div>
-      <div class="cal-tot"><div><small>${ledger === 'climb' ? 'Steps' : 'Record'}</small><b class="num">${esc(wl)}</b><span>${t.plays ? `${t.plays} graded` : 'nothing graded'}${t.open ? ` · ${t.open} open` : ''}</span></div>
-        <div><small>Net</small><b class="num ${t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}">${esc(t.priced ? calNet(t.net, ledger) : '–')}</b><span>${ledger === 'climb' ? 'dollars, stake to return' : 'verified unit stakes only'}</span></div>
+      <div class="cal-ctl">${state.league === 'ALL' ? `<div class="chips" role="group" aria-label="League">${leagues.map(l => `<button type="button" class="chip" data-set="rcal:league=${l}" aria-pressed="${l === league}">${esc(l === 'ALL' ? 'All' : l)}</button>`).join('')}</div>` : `<span class="small muted">${esc(LEAGUE_NAME[league] || league)} only · pick All sports above for every league</span>`}</div>
+      <div class="cal-tot"><div><small>Record</small><b class="num">${esc(wl)}</b><span>${t.plays ? `${t.plays} graded` : 'nothing graded'}${t.open ? ` · ${t.open} open` : ''}</span></div>
+        <div><small>Net</small><b class="num ${t.net > 0 ? 'green' : t.net < 0 ? 'red' : ''}">${esc(t.priced ? units(t.net) : '–')}</b><span>at posted prices</span></div>
         <div><small>Per play</small><b class="num">${esc(t.priced ? per : '–')}</b><span>net ÷ priced plays</span></div>
-        <div><small>Best day</small><b class="num green">${t.best ? esc(calNet(t.best.net, ledger)) : '–'}</b><span>${t.best ? esc(calDate(t.best.day)) : 'none yet'}</span></div>
-        <div><small>Worst day</small><b class="num red">${t.worst ? esc(calNet(t.worst.net, ledger)) : '–'}</b><span>${t.worst ? esc(calDate(t.worst.day)) : 'none'}</span></div></div>
+        <div><small>Best day</small><b class="num green">${t.best ? esc(units(t.best.net)) : '–'}</b><span>${t.best ? esc(calDate(t.best.day)) : 'none yet'}</span></div>
+        <div><small>Worst day</small><b class="num red">${t.worst ? esc(units(t.worst.net)) : '–'}</b><span>${t.worst ? esc(calDate(t.worst.day)) : 'none'}</span></div></div>
       <div class="cal-dow" aria-hidden="true">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div>
       <div class="cal-grid" role="group" aria-label="${esc(cal.label(ym))}: tap a day for its plays">${cells.join('')}</div>
-      <p class="cal-legend">Green with a plus is a winning day, red with a minus a losing day, gray is even. A ring marks a day still waiting on a result. ${ledger === 'all' ? 'Every released straight and fun ticket counts once; Best bets keep their own record. Personal tickets without verified unit stakes count in W–L, not net units.' : ledger === 'best' ? 'W–L counts every graded best bet; units use recorded prices only.' : ledger === 'fun' ? 'Each posted parlay counts as one ticket, never one win per leg. Personal stakes and injury-adjusted payouts are not assumed.' : 'The Climb is tracked in dollars from each step\'s ledger, apart from best bets.'}</p>${assumedNote}${voidNote}${slips}${line}</section>`;
+      <p class="cal-legend">Green with a plus is a winning day, red with a minus a losing day, gray is even. A ring marks a day still waiting on a result.${straightOnly(ledger) ? '' : ' A parlay counts once, never one win per leg. Personal tickets without a posted unit stake count in W–L, not units.'}</p>${assumedNote}${voidNote}${slips}${line}</section>`;
   };
-  /* Since the new kitchen opened (owner, Dec 1: "add the since Nov 29 view"). The same ledgers and unit math as the
-     calendar, from Nov 29 Eastern on. A view of the record, never a restart: the season headline stays below. */
+  /* The top of every Results tab: since Nov 29, when the way we pick changed (owner, Dec 1), beside the whole season
+     and the last game day. A view of the same record, never a restart. */
   const SINCE_DAY = '2026-11-29';
-  const sinceRebuild = (every, league = 'ALL', today = etDay()) => {
-    const pick = ledger => cal.ledgerRows(every, ledger).filter(p => (league === 'ALL' || p.league === league) && cal.dayKey(p) >= SINCE_DAY);
-    const best = cal.stats(pick('best'), 'best'), all = cal.stats(pick('all'), 'all'), fun = cal.stats(pick('fun'), 'fun');
-    if (!all.plays && !all.open) return '';
-    const days = Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${SINCE_DAY}T12:00:00Z`)) / 86400000) + 1;
-    const rec = t => `${t.wins}–${t.losses}${t.pushes ? `–${t.pushes}` : ''}`;
-    const net = t => t.priced ? units(t.net) : '–';
-    const tone = t => t.priced && t.net > 0 ? 'green' : t.priced && t.net < 0 ? 'red' : '';
-    const tile = (label, t, note) => `<div><small>${esc(label)}</small><b class="num">${esc(rec(t))}</b><span class="${tone(t)}">${esc(net(t))}</span><span>${esc(note)}</span></div>`;
-    const graded = all.plays;
-    return `<section class="since" aria-labelledby="since-h"><p class="eyebrow" id="since-h">Since the new kitchen opened · Nov 29</p>
-      <div class="since-row">${tile('Best bets', best, `${best.plays} graded`)}${tile('All plays', all, `${all.plays} graded${all.open ? ` · ${all.open} open` : ''}`)}${fun.plays || fun.open ? tile('Fun tickets', fun, `${fun.plays} graded`) : ''}</div>
-      <p class="small muted">${days} day${days === 1 ? '' : 's'}, ${graded} graded play${graded === 1 ? '' : 's'}${graded < 50 ? ': an early sample, so the full season below is the real test' : ''}. Every play before Nov 29 still counts in the season record.</p></section>`;
+  const isSince = p => String(cal.dayKey(p)) >= SINCE_DAY;
+  const tone = t => t.priced && t.net > 0 ? ' green' : t.priced && t.net < 0 ? ' red' : '';
+  const resultTiles = (every, rows, ledger, label) => {
+    const mine = cal.ledgerRows(every, ledger), full = cal.stats(cal.ledgerRows(rows, ledger), ledger);
+    const last = mine.filter(p => RESULTS.includes(p.result)).map(cal.dayKey).filter(Boolean).sort().at(-1);
+    const tile = (name, t) => `<div><small>${esc(name)}</small><b class="num">${esc(wl(t))}</b><span class="${tone(t).trim()}">${esc(t.priced ? units(t.net) : '–')}</span><span>${t.plays} graded</span></div>`;
+    return `<section class="since" id="results-top" aria-label="${esc(LEDGERS.find(([k]) => k === ledger)[2])} record"><div class="since-row">${tile('Since Nov 29', cal.stats(mine.filter(isSince), ledger))}${tile(label, full)}${last ? tile(calDate(last), cal.stats(mine.filter(p => cal.dayKey(p) === last), ledger)) : ''}</div>
+      <p class="small muted">We changed how we pick on Nov 29. Every play before that still counts in the season.</p></section>`;
+  };
+  /* What's working (owner, Dec 4: "learn and track it better to see where we need to improve"): the same graded plays by
+     sport, by kind of bet and by side. A kind with under five graded plays joins one last row, so luck never tops the list. */
+  const BET = { pts: 'points', reb: 'rebounds', ast: 'assists', rec: 'catches', recYds: 'receiving yards', rushYds: 'rushing yards', car: 'carries', passYds: 'passing yards',
+    cmp: 'completions', att: 'pass attempts', moneyline: 'teams to win', spread: 'spreads', total: 'game totals' };
+  const LANE = { gut_call: 'Full Sends', safer_combo: 'Safer combos', upset: 'Upset picks', personal: 'Personal straights' };
+  const SPLITS = {
+    best: [['Sport', p => p.league, 1], ['Bet', p => `${p.league} ${BET[p.kind === 'gamePicks' ? p.marketType : p.market] || 'other'}`, 5],
+      ['Side', p => /\bunder\b/i.test(`${p.direction} ${p.title}`) ? 'Unders' : /\bover\b/i.test(`${p.direction} ${p.title}`) ? 'Overs' : 'Teams', 1]],
+    chef: [['Sport', p => p.league, 1]],
+    double: [],
+    fun: [['Legs', p => (p.legs || []).length > 5 ? '6 or more legs' : `${(p.legs || []).length} legs`, 1]],
+    all: [['Kind', p => p.parlayStyle === 'daily-double' ? 'Daily Doubles' : C.isParlay(p) ? 'Parlays' : C.isHeadline(p) ? 'Straights' : LANE[p.lane] || 'Other straights', 1]],
+  };
+  const working = (rows, ledger) => {
+    const tables = SPLITS[ledger].map(([name, key, min]) => {
+      const groups = new Map();
+      rows.filter(p => RESULTS.includes(p.result)).forEach(p => { const k = key(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
+      const small = [...groups].filter(([, list]) => list.length < min).flatMap(([k, list]) => { groups.delete(k); return list; });
+      /* The straights row keeps the Straights tab's own units, promo credits out. */
+      const line = ([k, list]) => { const l = k === 'Straights' ? 'best' : ledger; return { k, all: cal.stats(list, l), now: cal.stats(list.filter(isSince), l) }; };
+      const lines = [...groups].map(line).sort((a, b) => b.all.net - a.all.net);
+      if (small.length) lines.push(line(['Everything else', small]));
+      return !lines.length ? '' : `<div class="table-wrap split"><table class="t"><thead><tr><th>${esc(name)}</th><th class="n">Since Nov&nbsp;29</th><th class="n">Season</th><th class="n">Units</th></tr></thead><tbody>${lines.map(r =>
+        `<tr><td>${esc(r.k)}</td><td class="n">${r.now.plays ? esc(wl(r.now)) : '–'}</td><td class="n">${esc(wl(r.all))}</td><td class="n${tone(r.all)}">${esc(r.all.priced ? units(r.all.net) : '–')}</td></tr>`).join('')}</tbody></table></div>`;
+    }).filter(Boolean).join('');
+    return tables ? section('What’s working', tables, '', 'Season units at the prices we posted, best to worst. This is how we decide what to play more of and what to drop.') : '';
   };
   const moreGroup = (title, links) => `<p class="eyebrow more-group">${title}</p><div class="list-links">${links}</div>`;
   /* One sport's research status: a paper trial, data collection or scores only. Shared by Today and Record › Trials. */
@@ -228,7 +235,7 @@ button.cal-day { cursor: pointer; }
       <p class="small" style="margin-top:8px"><a href="#games/live?sport=${esc(lg)}">Live scores →</a></p></div>`;
   };
 
-  const views = { trialCard, sinceRebuild };
+  const views = { trialCard, resultTiles, working };
   /* ---------- player page (lazy since the Kitchen Ticket release, to keep the first-load shell in budget) ---------- */
   views.record = async route => {
     const tab = route.tab || 'official';
@@ -246,17 +253,14 @@ button.cal-day { cursor: pointer; }
     const curPhaseLabel = curPhases.length === 1 ? `Current stage · ${curPhases[0] === 'playoffs' ? 'Playoffs' : 'Regular season'}` : 'Current stages';
     const seasonLabel = archive.selectedSeason === 'current' ? curSeasonLabel.replace('This season · ', '') : archive.selectedSeason === 'all' ? 'All seasons' : String(archive.selectedSeason);
     const phaseLabel = archive.selectedPhase === 'current' ? curPhaseLabel.replace('Current stage · ', '') : archive.selectedPhase === 'all' ? 'Full season' : archive.selectedPhase === 'playoffs' ? 'Playoffs' : 'Regular season';
-    const kLabel = `Record · ${archive.selectedSeason === 'all' ? 'all seasons' : seasonLabel} · ${phaseLabel}`;
     const showSeason = archive.seasons.length > 1, hasPlayoffs = all.some(p => C.recordPhaseOf(p) === 'playoffs');
     const nonDefault = state.record.season !== 'current' || state.record.phase !== 'current';
-    const recordLabel = nonDefault ? kLabel : curPhases.length === 1 && curPhases[0] === 'playoffs' ? 'Playoff record' : 'Season record';
-    const k = kpiStrip(all, board, rows, recordLabel, { showFeatured: false });
+    const recordLabel = nonDefault ? (archive.selectedSeason === 'all' ? 'All seasons' : `${seasonLabel} · ${phaseLabel}`) : curPhases.length === 1 && curPhases[0] === 'playoffs' ? 'Playoffs' : 'This season';
     const recordHref = path => `${path}${state.league === 'ALL' ? '' : `?sport=${encodeURIComponent(state.league)}`}`;
-    /* Results has two tabs (owner, Nov 30: simpler). The Climb has its own page; the model scorecard is one link away. */
-    const tabs = route.standalone ? '' : `<div class="toolbar"><div class="chip-scroll">${segLinks([[recordHref('#record'), 'Best bets', 'official'], [recordHref('#record/fun'), 'Tickets', 'fun']], tab)}</div></div>`;
+    const tabs = route.standalone ? '' : `<div class="toolbar">${segLinks(LEDGERS.map(([, key, name]) => [recordHref(key === 'official' ? '#record' : `#record/${key}`), name, key]), tab)}</div>`;
     const top = route.standalone ? head('The Climb', '$50 to $1,000, one step at a time', 'Each winning step rides into the next. A step posts only when a great one shows up, and every step is graded here in dollars.')
-      : head('Results', 'Every play, graded in public', `Win or lose, at the price and book we posted.${state.league !== 'ALL' ? ` Showing ${esc(LEAGUE_NAME[state.league])}.` : ' All posted sports are counted together.'}`)
-        + (tab === 'model' ? '<a class="back" href="#record">← Best bets</a>' : '');
+      : head('Results', 'Every play, graded in public', `Win or lose, at the price and book we posted.${state.league !== 'ALL' ? ` Showing ${esc(LEAGUE_NAME[state.league])}.` : ''}`)
+        + (tab === 'model' ? '<a class="back" href="#record">← Results</a>' : '');
     const clvById = new Map(((board || {}).picks || {}).rows?.map(r => [r.id, r.clv]) || []);
     const pickers = !showSeason && !hasPlayoffs ? '' : `<div class="toolbar">${showSeason ? `<label class="sr" for="rs">Season</label><select id="rs" class="select" data-select="season">${[['current', curSeasonLabel], ...archive.seasons.filter(v => curSeasons.length !== 1 || String(v) !== String(curSeasons[0])).map(v => [String(v), String(v)]), ['all', 'All seasons']].map(([v, l]) => `<option value="${esc(v)}"${String(archive.selectedSeason) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}
       ${hasPlayoffs ? `<label class="sr" for="rp">Stage</label><select id="rp" class="select" data-select="phase">${[['current', curPhaseLabel], ['regular', 'Regular season'], ['playoffs', 'Playoffs'], ['all', 'Full season']].filter(([v]) => curPhases.length !== 1 || v !== curPhases[0]).map(([v, l]) => `<option value="${v}"${archive.selectedPhase === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` : ''}</div>
@@ -264,89 +268,46 @@ button.cal-day { cursor: pointer; }
     const rq = state.record.q.trim().toLowerCase();
     const matches = p => !rq || [p.title, p.displayTitle, p.player, p.kind, p.result, p.book, bookLabel(p.book)].some(v => String(v || '').toLowerCase().includes(rq));
     const search = `<div class="toolbar"><div class="grow"><label class="sr" for="rq">Search the plays</label><input id="rq" class="search" type="search" placeholder="Search by player, team or market" value="${esc(state.record.q)}" data-input="rq" autocomplete="off" maxlength="160"></div></div>`;
-    const weeksOf = (list, renderRow, scope) => {
+    const ledger = (LEDGERS.find(([, key]) => key === tab) || [])[0];
+    const weeksOf = list => {
       const byWeek = new Map();
       list.forEach(p => { const w = C.weekOf(p.kickoff || p.settledAt || p.publishedAt) || '0000-00-00'; if (!byWeek.has(w)) byWeek.set(w, []); byWeek.get(w).push(p); });
       return [...byWeek].sort((a, b) => b[0].localeCompare(a[0])).map(([w, items], i) => {
-        const t = C.summaryOf(items, 10);
-        const br = C.recordBreakdown(items.filter(p => !C.isParlay(p)));
-        const fun = scope === 'fun';
-        const label = w === '0000-00-00' ? 'Undated' : `Week of ${weekLabel(w)}`;
-        const assumedNote = !fun && br.assumed.wins + br.assumed.losses ? ` · incl. ${wl(br.assumed)} at assumed −115` : '';
-        const sum = `${scope === 'climb' ? '' : `${wl(t)} · ${units(fun ? t.units : br.captured.units)}${assumedNote} · `}${items.length} ${scope === 'climb' ? 'step' : 'play'}${items.length === 1 ? '' : 's'}`;
-        return `<details class="week" data-box="week:${esc(w)}${rq ? ':q' : ''}"${i === 0 || rq ? ' open' : ''}><summary class="week-head"><span><b>${esc(label)}</b></span><span>${esc(sum)}</span></summary><div class="receipts">${items.map(renderRow).join('')}</div></details>`;
+        const t = cal.stats(items, ledger);
+        return `<details class="week" data-box="week:${esc(w)}${rq ? ':q' : ''}"${i === 0 || rq ? ' open' : ''}><summary class="week-head"><span><b>${w === '0000-00-00' ? 'Undated' : `Week of ${esc(weekLabel(w))}`}</b></span><span>${esc(`${wl(t)} · ${units(t.net)}${t.assumed ? ` · incl. ${t.assumed} at assumed −115` : ''} · ${items.length} play${items.length === 1 ? '' : 's'}`)}</span></summary><div class="receipts">${items.map(p => receipt(p, clvById)).join('')}</div></details>`;
       }).join('');
     };
 
-    if (tab === 'official') {
-      const straight = rows.filter(p => !C.isParlay(p) && C.isHeadline(p));
-      const notPosted = rows.filter(p => !C.countsPublic(p));
-      const laneResults = Object.entries({ gut_call: 'Full Sends', safer_combo: 'Safer combos', upset: 'Upset picks' }).map(([lane, name]) => {
-        const items = rows.filter(p => p.lane === lane && C.countsPublic(p) && !C.isUnpricedImport(p));
-        if (!items.length) return '';
-        const stats = C.summaryOf(items, 10);
-        const ordered = [...items].sort((a, b) => String(b.kickoff || b.settledAt).localeCompare(String(a.kickoff || a.settledAt)));
-        return section(`${name} · ${wl(stats)} · ${units(stats.units)}`, `<div class="receipts">${ordered.map(p => receipt(p, clvById)).join('')}</div>`);
-      }).join('');
-      const daily = straight.filter(p => p.dailyChefDay).sort((a, b) => b.dailyChefDay.localeCompare(a.dailyChefDay));
-      const dailyRecord = C.summaryOf(daily, 1);
-      const dailyPanel = section("Daily Chef’s Pick", `<div class="card" id="daily-chef-record"><p><b>${esc(wl(dailyRecord))}</b> · ${esc(units(dailyRecord.units))} · ${esc(dailyRecord.pending)} open</p>
-        ${daily.length ? `<div class="receipts">${daily.map(p => receipt(p, clvById)).join('')}</div>` : '<p class="small muted">The record starts with the first daily favorite posted at its original price.</p>'}</div>`);
-      const rec = C.recordBreakdown(straight);
-      rec.captured.roi = OWNER_FLAGS.roi ? roiOf(rec.captured) : null;
-      const points = cumulativeUnits(straight, cal.headlineUnits);
-      const open = straight.filter(p => !p.result && !p.historicalImport).sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)));
+    if (ledger) {
+      const list = cal.ledgerRows(rows, ledger), straight = rows.filter(p => !C.isParlay(p) && C.isHeadline(p));
+      const notPosted = rows.filter(p => !C.countsPublic(p)), imported = straight.filter(p => p.result && C.isUnpricedImport(p));
+      const open = list.filter(p => !p.result && !p.historicalImport).sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)));
+      const settled = list.filter(p => p.result && matches(p)).sort((a, b) => String(b.kickoff || b.settledAt).localeCompare(String(a.kickoff || a.settledAt)));
+      const full = cal.stats(list, ledger);
       /* Did the market move our way before the game? Football: our posted line against the last comparable line
          (scoreboard). NBA: the last stored same-book price before tip (build: market_move). A market read, not a result. */
-      const moveRows = [['Football', straight.filter(p => ['NFL', 'CFB'].includes(p.league)).map(p => clvById.get(p.id)).filter(isNum).map(c => c > 0 ? 'toward' : c < 0 ? 'against' : 'flat')],
+      const moveRows = ledger !== 'best' ? [] : [['Football', straight.filter(p => ['NFL', 'CFB'].includes(p.league)).map(p => clvById.get(p.id)).filter(isNum).map(c => c > 0 ? 'toward' : c < 0 ? 'against' : 'flat')],
         ['NBA', straight.filter(p => p.league === 'NBA' && p.marketMove).map(p => p.marketMove.moved)]]
         .map(([sport, moves]) => [sport, ['toward', 'against', 'flat'].map(kind => moves.filter(m => m === kind).length)]).filter(([, n]) => n[0] + n[1] + n[2]);
       const marketPanel = moveRows.length ? section('Did the market move our way?', `<div class="table-wrap"><table class="t"><thead><tr><th>Sport</th><th class="n">Our way</th><th class="n">Against us</th><th class="n">Held</th></tr></thead><tbody>${moveRows.map(([sport, [toward, against, flat]]) =>
         `<tr><td>${esc(sport)}</td><td class="n">${toward}</td><td class="n">${against}</td><td class="n">${flat}</td></tr>`).join('')}</tbody></table></div>`, '',
-        'Before each game, did the line or price move toward the side we posted? Moving our way more often than not is the earliest sign of real skill; it is not a result. Football compares our posted line with the last comparable line before kickoff. NBA uses the last DraftKings or FanDuel price we stored before tip, at least 30 minutes after posting, usually a few hours early.') : '';
-      const imported = straight.filter(p => p.result && C.isUnpricedImport(p));
-      const settled = straight.filter(p => p.result && !C.isUnpricedImport(p) && matches(p)).sort((a, b) => String(b.kickoff || b.settledAt).localeCompare(String(a.kickoff || a.settledAt)));
-      const counted = rows.filter(p => !C.isUnpricedImport(p) && C.countsPublic(p));
-      const st = counted.filter(p => !C.isParlay(p) && C.isHeadline(p));
-      const MARKET_NAME = { Totals: 'Game totals', Straights: 'Player props', 'Risky lines': 'Risky player lines' };
-      const marketRows = [...new Set(straight.map(C.category))].sort()
-        .map(market => [MARKET_NAME[market] || market, C.recordBreakdown(straight.filter(p => C.category(p) === market)).captured])
-        .filter(([, stats]) => stats.wins || stats.losses || stats.pushes || stats.voids || stats.pending);
-      const byWeek = [...new Set(st.map(p => C.weekOf(p.kickoff || p.publishedAt)).filter(Boolean))].sort().reverse().map(w => [weekLabel(w), C.summaryOf(st.filter(p => C.weekOf(p.kickoff || p.publishedAt) === w))]);
-      const archiveGroups = new Map();
-      for (const p of all) { if (!Number.isInteger(Number(p.season))) continue; const key = [p.league, p.season, C.recordPhaseOf(p)].join('|'); if (!archiveGroups.has(key)) archiveGroups.set(key, []); archiveGroups.get(key).push(p); }
+        'Did the line or price move toward our side between posting and the game? Our way more often than not is an early sign of real skill; it is not a result. NBA uses the last DraftKings or FanDuel price stored before tip.') : '';
+      const groups = new Map();
+      for (const p of all) { if (!Number.isInteger(Number(p.season))) continue; const key = [p.league, p.season, C.recordPhaseOf(p)].join('|'); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(p); }
       const compact = items => { const t = C.summaryOf(items); return items.length ? `${wl(t)}${t.pending ? ` · ${t.pending} pending` : ''}` : '—'; };
-      const archiveRows = [...archiveGroups].sort((a, b) => b[0].localeCompare(a[0])).map(([key, items]) => { const [lg, season, phase] = key.split('|');
-        return [`${lg} ${season} · ${phase === 'playoffs' ? 'Playoffs' : 'Regular season'}`, compact(items.filter(p => !C.isParlay(p) && !C.isUnpricedImport(p) && C.isHeadline(p))), compact(items.filter(p => C.isParlay(p) && !C.isLadder(p) && !C.isUnpricedImport(p) && C.countsPublic(p))), compact(items.filter(p => C.isLadder(p) && C.countsPublic(p)))]; });
-      const since = state.record.season === 'current' && state.record.phase === 'current' ? sinceRebuild(every.filter(inLeague), state.league) : '';
-      return `${top}${tabs}${pickers}${since}${calendar(every, clvById)}${k.html}${dailyPanel}
-        ${section('Units over the season', `<div class="card">${unitsChart(points) || '<p class="muted small">Not enough graded plays yet.</p>'}<p class="chart-cap">${esc(wl(rec.captured))} at posted prices · ${esc(units(rec.captured.units))}${rec.captured.roi != null ? ` · ROI ${rec.captured.roi > 0 ? '+' : ''}${rec.captured.roi.toFixed(1)}%` : ''}. ${rec.assumed.wins + rec.assumed.losses ? `${esc(wl(rec.assumed))} more from before prices were recorded, counted at an assumed −115 and kept out of the units line.` : ''}${rec.credits ? ` Promo credits of ${rec.credits}u are not counted as winnings.` : ''}</p></div>`)}
-        ${marketPanel}
+      const archiveRows = [...groups].sort((a, b) => b[0].localeCompare(a[0])).map(([key, items]) => { const [lg, season, phase] = key.split('|');
+        return [`${lg} ${season} · ${phase === 'playoffs' ? 'Playoffs' : 'Regular season'}`, compact(cal.ledgerRows(items, 'best')), compact([...cal.ledgerRows(items, 'double'), ...cal.ledgerRows(items, 'fun')]), compact(items.filter(p => C.isLadder(p) && C.countsPublic(p)))]; });
+      return `${top}${tabs}${resultTiles(every.filter(inLeague), rows, ledger, recordLabel)}${calendar(every, ledger)}${pickers}
+        ${working(list, ledger)}
         ${open.length ? section('Not graded yet', `<div class="receipts">${open.map(p => receipt(p, clvById)).join('')}</div>`, '', 'Graded at the price we posted, even if the price has moved since.') : ''}
-        ${notPosted.length ? section('Not posted', `<div class="receipts">${notPosted.map(p => `<p><a href="#pick/${esc(p.id)}">${esc(niceTitle(p.displayTitle || p.title))}</a> · Not posted; excluded from the record.</p>`).join('')}</div>`) : ''}
-        ${laneResults}
-        ${section('Every result', `${search}${settled.length ? weeksOf(settled, p => receipt(p, clvById)) : `<p class="muted">${rq ? 'No play matches. Try a player, a team or a market.' : 'Nothing settled yet. Plays show here once their games are final.'}</p>`}`)}
-        ${marketRows.length ? section('Results by market', tableOf('Market', marketRows, marketRows.some(([, stats]) => stats.voids)), '', 'Official straights at recorded prices. Units exclude promotional credits.') : ''}
-        ${postedChanceResults(straight)}
-        ${imported.length ? `<details class="more-box"><summary>Week 1 hand-posted legs (no prices) · ${esc(wl(C.summaryOf(imported)))} · not counted</summary><div class="receipts">${imported.map(p => receipt(p, clvById)).join('')}</div></details>` : ''}
-        <details class="more-box" data-box="more-numbers" style="margin-top:12px"><summary>More numbers</summary><div><p class="small muted" style="margin-bottom:8px">Same plays, cut different ways. These include assumed prices and promo credits; the units line above does not.</p>
-          <p class="eyebrow" style="margin:10px 0 6px">By sport</p>${tableOf('Sport', [['NFL', C.summaryOf(st.filter(p => p.league === 'NFL'))], ['College football', C.summaryOf(st.filter(p => p.league === 'CFB'))], ['College basketball', C.summaryOf(st.filter(p => p.league === 'CBB'))], ['NBA', C.summaryOf(st.filter(p => p.league === 'NBA'))]].filter(([, summary]) => summary.wins + summary.losses + summary.pushes + summary.pending))}
-          <p class="eyebrow" style="margin:14px 0 6px">By kind</p>${tableOf('Kind', [['Researched plays', C.summaryOf(st.filter(p => !p.modelLean))], ['Model plays', C.summaryOf(st.filter(p => p.modelLean))], ['Fun tickets', C.summaryOf(counted.filter(p => C.isParlay(p) && !C.isLadder(p)))]])}
-          <p class="small muted" style="margin-top:6px">Researched plays are backed by a checked news fact. Model plays go out on our number alone.</p>
-          ${byWeek.length ? `<p class="eyebrow" style="margin:14px 0 6px">By week</p>${tableOf('Week', byWeek)}` : ''}</div></details>
-        <p class="small" style="margin-top:14px"><a href="#record/model">How our model did against the closing line ›</a> · <a href="#vegas">Vegas vs reality ›</a></p>
-        ${archiveRows.length ? `<details class="more-box" data-box="archive" style="margin-top:12px"><summary>Season archive</summary><div><p class="small muted" style="margin-bottom:8px">Official posted results only. Personal tickets never enter these totals.</p><div class="table-wrap"><table class="t"><thead><tr><th>Season</th><th class="n">Best bets</th><th class="n">Fun tickets</th><th class="n">Climb steps</th></tr></thead><tbody>${archiveRows.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></div></details>` : ''}`;
-    }
-    if (tab === 'fun') {
-      const fun = rows.filter(p => C.isParlay(p) && !C.isLadder(p) && !C.isUnpricedImport(p) && C.countsPublic(p));
-      const doubleRows = rows.filter(p => p.parlayStyle === 'daily-double' && (p.delivery?.xAt || p.delivery?.discordAt));
-      const doubleRecord = C.summaryOf(doubleRows, 10);
-      const s = C.summaryOf(fun, 10);
-      const settled = fun.filter(p => p.result && matches(p)).sort((a, b) => String(b.kickoff).localeCompare(String(a.kickoff)));
-      const open = fun.filter(p => !p.result);
-      return `${top}${tabs}${pickers}<div class="kpis"><div class="kpi"><small>Fun tickets</small><b class="num">${esc(wl(s))}</b><span>longshots at a smaller stake</span></div><div class="kpi"><small>Units</small><b class="num ${s.units < 0 ? 'red' : 'green'}">${esc(units(s.units))}</b><span>recorded ticket stakes · never in the best-bet record</span></div><div class="kpi"><small>Pending</small><b class="num">${s.pending}</b><span>not settled</span></div><div class="kpi"><small>Daily Double</small><b class="num">${esc(wl(doubleRecord))}</b><span>${doubleRows.length ? esc(units(doubleRecord.units)) + ' · ' + doubleRecord.pending + ' pending' : 'No tickets posted yet'}</span></div></div>
-        ${open.length ? section('Not graded yet', `<div class="receipts">${open.map(p => receipt(p, clvById)).join('')}</div>`) : ''}
-        ${section('Every fun ticket', `${search}${settled.length ? weeksOf(settled, p => receipt(p, clvById), 'fun') : '<p class="muted">No fun tickets match.</p>'}`)}`;
+        ${marketPanel}
+        ${section('Every result', `${search}${settled.length ? weeksOf(settled) : `<p class="muted">${rq ? 'No play matches. Try a player, a team or a market.' : 'Nothing settled yet. Plays show here once their games are final.'}</p>`}`)}
+        ${full.assumed || full.credits ? `<p class="small muted">${full.assumed ? `${full.assumed} Week 1 plays had no recorded price. They count in W–L at an assumed −115 and stay out of the units.` : ''}${full.credits ? ` Promo credits of ${full.credits}u are not counted as winnings.` : ''}</p>` : ''}
+        ${ledger === 'best' ? postedChanceResults(straight) : ''}
+        ${ledger === 'best' && imported.length ? `<details class="more-box"><summary>Week 1 hand-posted legs (no prices) · ${esc(wl(C.summaryOf(imported)))} · not counted</summary><div class="receipts">${imported.map(p => receipt(p, clvById)).join('')}</div></details>` : ''}
+        ${notPosted.length ? `<details class="more-box" data-box="not-posted"><summary>Not posted · ${notPosted.length} · not counted</summary><div class="receipts">${notPosted.map(p => `<p><a href="#pick/${esc(p.id)}">${esc(niceTitle(p.displayTitle || p.title))}</a></p>`).join('')}</div></details>` : ''}
+        ${archiveRows.length ? `<details class="more-box" data-box="archive"><summary>Season archive</summary><div class="table-wrap"><table class="t"><thead><tr><th>Season</th><th class="n">Straights</th><th class="n">Tickets</th><th class="n">Climb steps</th></tr></thead><tbody>${archiveRows.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+        <p class="small" style="margin-top:14px"><a href="#climb">The Climb ›</a> · <a href="#record/model">How our model did against the closing line ›</a> · <a href="#vegas">Vegas vs reality ›</a></p>`;
     }
     if (tab === 'climb') {
       const lad = C.theLadder(every);

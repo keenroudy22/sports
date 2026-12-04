@@ -22,13 +22,13 @@ test('legacy ticket titles use the current public book brand without changing th
   assert.equal(stored.title, '3-leg longshot at ESPN BET');
 });
 
-test('Record headline is the shared core recordBreakdown, not separate UI math', () => {
+test('Results totals are the shared core recordBreakdown, not separate UI math', () => {
   const rec = C.recordBreakdown(picks.filter(p => !C.isParlay(p)));
   assert.deepEqual([rec.all.wins, rec.all.losses, rec.all.pushes], [2, 1, 1]);
-  const kpi = source.slice(source.indexOf('const kpiStrip ='), source.indexOf('const plainRecord', source.indexOf('const kpiStrip =')));
-  assert.match(kpi, /const rec = C\.recordBreakdown\(straight\)/);
-  assert.match(kpi, /wl\(rec\.all\)/);
-  assert.doesNotMatch(kpi, /summarizePicks\(straight\)/);
+  const stats = moreSource.slice(moreSource.indexOf('    stats: (rows, ledger) =>'), moreSource.indexOf('    month: (picks, ym, ledger'));
+  assert.match(stats, /straightOnly\(ledger\) \? C\.recordBreakdown\(settled\) : null/);
+  assert.match(stats, /C\.summaryOf\(settled\)/);
+  assert.doesNotMatch(source, /kpiStrip|OWNER_FLAGS/, 'one record path: the old strip is gone from the first-load shell');
 });
 
 test('season chart ends at captured-price units exactly', () => {
@@ -37,10 +37,7 @@ test('season chart ends at captured-price units exactly', () => {
   const points = M.cumulativeUnits(straight, p => C.recordBreakdown([p]).captured.units);
   assert.ok(points.length > 0);
   assert.equal(points.at(-1).units, Math.round(rec.captured.units * 100) / 100);
-  const recordView = moreSource.slice(moreSource.indexOf("if (tab === 'official')"), moreSource.indexOf("if (tab === 'fun')"));
-  assert.match(recordView, /const points = cumulativeUnits\(straight, cal\.headlineUnits\)/);
-  assert.match(recordView, /unitsChart\(points\)/);
-  assert.match(recordView, /units\(rec\.captured\.units\)/);
+  assert.match(moreSource, /straightOnly\(ledger\) \? cal\.headlineUnits : cal\.postedUnits, !straightOnly\(ledger\)\)/);
 });
 
 test('Model restores projected-winner and fun-ticket scorecard tiles', () => {

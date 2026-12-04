@@ -903,16 +903,12 @@ test('Today keeps countdowns and social-card links out of the browsing summary',
   assert.doesNotMatch(after, /kt-cd|Starts in|Still good to|data-copy-bet/);
 });
 
-test('the season tile is the Record page\'s headline, from the same plays', async () => {
+test('the season tile on Today is the Results page\'s straights, from the same plays', async () => {
   const played = [yesterday, { ...yesterday, id: 'y2', result: 'loss', units: -1 }, { ...yesterday, id: 'y3', result: 'loss', units: -1 }];
-  const { api } = loadApp('#record');
-  const k = api.moreContext().kpiStrip(played, null);
-  const archive = C.recordArchive(played), rec = C.recordBreakdown(archive.rows.filter(p => !C.isParlay(p)));
-  assert.equal(k.rec.captured.units, rec.captured.units);
-  const season = { ALL: { wins: k.rec.all.wins, losses: k.rec.all.losses, pushes: k.rec.all.pushes, units: k.rec.captured.units, playoffs: false } };
+  const rec = C.recordBreakdown(C.recordArchive(played).rows.filter(p => !C.isParlay(p)));
+  const season = { ALL: { wins: rec.all.wins, losses: rec.all.losses, pushes: rec.all.pushes, units: rec.captured.units, playoffs: false } };
   const page = await loadApp('#record', {}, { today: { ...TODAY, picks: played, season } }).api.views.today({ view: 'today' });
   assert.match(page, /<span><small>Season<\/small><b class="num">1–2<\/b><i class="red">−1\.05u<\/i><\/span><\/a>/);
-  assert.ok(k.html.includes('1–2'), 'Record prints the same wins and losses');
 });
 
 test('Today merges settled personal tickets once and reconciles all five prior-day plays to the calendar', async () => {

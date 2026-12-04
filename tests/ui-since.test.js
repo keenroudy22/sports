@@ -1,6 +1,7 @@
 'use strict';
-/* Results › Since the new kitchen opened (owner, Dec 1: "add the since Nov 29 view"): the calendar's own ledgers and
-   unit math from Nov 29 Eastern on, beside, never instead of, the season record. */
+/* Results (owner, Dec 4: "the main page should just be straights. This way we can learn and track it better"): every tab
+   opens with since Nov 29 beside the whole season, then shows which bets make money. Same ledgers and unit math as the
+   calendar, so nothing here recounts the record. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -21,30 +22,41 @@ const load = () => {
 const play = (id, kickoff, result, odds = -110, extra = {}) => ({ id, league: 'NBA', kind: 'props', odds, result, kickoff, posted: true,
   delivery: { xAt: kickoff }, title: id, displayTitle: id, book: 'DraftKings', ...extra });
 
-test('the since view counts only plays from Nov 29 Eastern on, with the calendar ledgers and posted prices', () => {
-  const picks = [
-    play('before', '2026-11-28T23:00:00Z', 'loss'),
-    play('late-28th', '2026-11-29T03:30:00Z', 'loss'),            // 10:30 PM Eastern on Nov 28: before the new kitchen
-    play('w1', '2026-11-29T18:00:00Z', 'win', 100),
-    play('w2', '2026-11-30T00:00:00Z', 'win', -200),
-    play('l1', '2026-11-30T18:00:00Z', 'loss'),
-    play('open', '2026-12-02T00:00:00Z', null),
-    play('unposted', '2026-11-30T18:00:00Z', 'win', -110, { posted: false, delivery: {} }),
-    { id: 'ticket', league: 'NBA', kind: 'parlays', parlayType: 'longshot', odds: 400, riskUnits: 0.25, result: 'loss', posted: true,
-      kickoff: '2026-11-30T01:00:00Z', legs: ['a', 'b'], title: 'Fun ticket', displayTitle: 'Fun ticket' }];
-  const html = load().sinceRebuild(picks, 'ALL', '2026-12-01');
-  assert.match(html, /Since the new kitchen opened · Nov 29/);
-  assert.match(html, /<small>Best bets<\/small><b class="num">2–1<\/b><span class="green">\+0\.50u<\/span><span>3 graded<\/span>/,
-    '+1.00 and +0.50 won, 1.00 lost; the unposted play and everything before Nov 29 Eastern stay out');
-  assert.match(html, /<small>All plays<\/small><b class="num">2–2<\/b><span class="green">\+0\.25u<\/span><span>4 graded · 1 open<\/span>/);
-  assert.match(html, /<small>Fun tickets<\/small><b class="num">0–1<\/b><span class="red">−0\.25u<\/span>/);
-  assert.match(html, /3 days, 4 graded plays: an early sample, so the full season below is the real test\. Every play before Nov 29 still counts in the season record\./);
-  assert.equal(load().sinceRebuild(picks.slice(0, 2), 'ALL', '2026-12-01'), '', 'nothing since Nov 29: no panel');
-  assert.equal(load().sinceRebuild(picks, 'NFL', '2026-12-01'), '', 'the sport filter applies');
+const picks = [
+  play('before', '2026-11-28T23:00:00Z', 'loss'),
+  play('late-28th', '2026-11-29T03:30:00Z', 'loss'),            // 10:30 PM Eastern on Nov 28: before the change
+  play('w1', '2026-11-29T18:00:00Z', 'win', 100, { market: 'reb', direction: 'under', dailyChefDay: '2026-11-29' }),
+  play('w2', '2026-11-30T00:00:00Z', 'win', -200, { market: 'reb', direction: 'over' }),
+  play('l1', '2026-11-30T18:00:00Z', 'loss', -110, { league: 'NFL', kind: 'gamePicks', marketType: 'moneyline' }),
+  play('open', '2026-12-02T00:00:00Z', null),
+  play('unposted', '2026-11-30T18:00:00Z', 'win', -110, { posted: false, delivery: {} }),
+  play('full', '2026-11-30T18:00:00Z', 'win', 100, { lane: 'gut_call', riskUnits: 0.5 }),
+  { id: 'ticket', league: 'NBA', kind: 'parlays', parlayType: 'longshot', odds: 400, riskUnits: 0.25, result: 'loss', posted: true,
+    kickoff: '2026-11-30T01:00:00Z', legs: ['a', 'b'], title: 'Fun ticket', displayTitle: 'Fun ticket' },
+  { id: 'double', league: 'NBA', kind: 'parlays', parlayType: 'longshot', parlayStyle: 'daily-double', odds: 100, riskUnits: 0.25, result: 'win',
+    posted: true, kickoff: '2026-11-30T01:00:00Z', legs: ['a', 'b'], title: 'Daily Double', displayTitle: 'Daily Double' }];
+const tiles = (html) => [...html.matchAll(/<small>([^<]+)<\/small><b class="num">([^<]+)<\/b><span class="(\w*)">([^<]+)<\/span><span>([^<]+)<\/span>/g)].map(m => m.slice(1));
+
+test('the top card counts only plays from Nov 29 Eastern on beside the season, for the tab it is on', () => {
+  const V = load(), top = ledger => tiles(V.resultTiles(picks, picks, ledger, 'This season'));
+  assert.deepEqual(top('best'), [['Since Nov 29', '2–1', 'green', '+0.50u', '3 graded'], ['This season', '2–3', 'red', '−1.50u', '5 graded'],
+    ['Nov 30', '0–1', 'red', '−1.00u', '1 graded']], 'the unposted play, the Full Send and the tickets never enter the straights');
+  assert.deepEqual(top('chef').map(t => t[1]), ['1–0', '1–0', '1–0']);
+  assert.deepEqual(top('double').map(t => [t[1], t[3]]), [['1–0', '+0.25u'], ['1–0', '+0.25u'], ['1–0', '+0.25u']]);
+  assert.deepEqual(top('fun').map(t => [t[1], t[3]]), [['0–1', '−0.25u'], ['0–1', '−0.25u'], ['0–1', '−0.25u']], 'a Daily Double is never also a parlay');
+  assert.deepEqual(top('all')[1].slice(1, 4), ['4–4', 'red', '−1.00u'], 'All holds every posted play once, except the Climb');
+  assert.match(V.resultTiles(picks, picks, 'best', 'This season'), /Every play before that still counts in the season/);
 });
 
-test('Results shows the since view above the calendar only on the default season view', () => {
-  const src = fs.readFileSync('site/app-more.js', 'utf8');
-  assert.match(src, /const since = state\.record\.season === 'current' && state\.record\.phase === 'current' \? sinceRebuild\(every\.filter\(inLeague\), state\.league\) : '';/);
-  assert.match(src, /\$\{pickers\}\$\{since\}\$\{calendar\(every, clvById\)\}\$\{k\.html\}/);
+test("What's working ranks the same straights by sport, bet and side, and pools the small samples", () => {
+  const V = load(), rows = (html, name) => [...html.split(`<th>${name}</th>`)[1].split('</table>')[0].matchAll(/<tr><td>([^<]+)<\/td><td class="n">([^<]+)<\/td><td class="n">([^<]+)<\/td><td class="n ?(\w*)">([^<]+)<\/td><\/tr>/g)].map(m => m.slice(1));
+  const straights = picks.filter(p => ['before', 'late-28th', 'w1', 'w2', 'l1', 'open'].includes(p.id)), html = V.working(straights, 'best');
+  assert.deepEqual(rows(html, 'Sport'), [['NBA', '2–0', '2–2', 'red', '−0.50u'], ['NFL', '0–1', '0–1', 'red', '−1.00u']]);
+  assert.deepEqual(rows(html, 'Bet'), [['Everything else', '2–1', '2–3', 'red', '−1.50u']], 'under five graded plays a kind of bet has no row of its own');
+  assert.deepEqual(rows(html, 'Side').map(r => r[0]), ['Unders', 'Overs', 'Teams']);
+  const five = V.working([1, 2, 3, 4, 5].map(i => play(`r${i}`, '2026-11-30T18:00:00Z', 'win', 100, { market: 'reb', direction: 'over' })), 'best');
+  assert.deepEqual(rows(five, 'Bet'), [['NBA rebounds', '5–0', '5–0', 'green', '+5.00u']]);
+  assert.deepEqual(rows(V.working(picks.filter(p => p.id === 'ticket'), 'fun'), 'Legs').map(r => r[0]), ['2 legs']);
+  assert.deepEqual(rows(V.working(picks.filter(p => p.posted), 'all'), 'Kind').map(r => r[0]), ['Full Sends', 'Daily Doubles', 'Parlays', 'Straights']);
+  assert.equal(V.working([], 'best'), '');
 });

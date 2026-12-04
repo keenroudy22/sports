@@ -35,7 +35,6 @@ test('the real app shared interface renders every lazy view with fixture data', 
 
   const base = api.moreContext();
   assert.equal(typeof base.wl, 'function');
-  assert.equal(typeof base.roiOf, 'function');
   assert.equal(typeof base.opponentTrendText, 'function', 'the lazy player page receives its opponent-adjusted trend helper');
   Object.assign(base.state, {
     league: 'ALL', record: { season: 'current', phase: 'current', q: '' },
@@ -68,7 +67,7 @@ test('the real app shared interface renders every lazy view with fixture data', 
   const views = factory(context);
   const cases = [
     ['record', views.record, { tab: 'official' }],
-    ['fun', views.record, { tab: 'fun' }],
+    ['fun', views.record, { tab: 'fun' }], ['chef', views.record, { tab: 'chef' }], ['double', views.record, { tab: 'double' }], ['all', views.record, { tab: 'all' }],
     ['climb', views.record, { tab: 'climb' }],
     ['start', views.start, {}],
     ['saved', views.saved, {}],
@@ -172,15 +171,14 @@ test('Results tracks daily Chef designations and keeps legacy picks in Every res
   const ctx = api.moreContext({ allPicks: async () => [legacy, daily], get: async () => ({}), maybe: async () => null });
   Object.assign(ctx.state, { league: 'CFB', record: { season: 'current', phase: 'current', q: '' } });
   const html = await factory(ctx).record({ tab: 'official' });
-  const tracker = html.split('id="daily-chef-record"')[1].split('</section>')[0];
-  assert.match(tracker, /1–0<\/b> · \+1\.20u · 0 open/);
-  assert.match(tracker, /#pick\/daily-chef/);
-  assert.doesNotMatch(tracker, /#pick\/legacy-chef/);
-  assert.doesNotMatch(html, /id="chef-record"|<small>Pick of the Day<\/small>|Forward EV policy/);
+  const chef = await factory(ctx).record({ tab: 'chef' });
+  assert.match(chef, /aria-label="Chef’s Picks record"[\s\S]*?<small>This season<\/small><b class="num">1–0<\/b><span class="green">\+1\.20u<\/span>/);
+  assert.match(chef, /#pick\/daily-chef/);
+  assert.doesNotMatch(chef, /#pick\/legacy-chef/, 'only a pick named Chef’s Pick of its day counts on the Chef tab');
   const history = html.split('Every result')[1].split('</section>')[0];
   assert.match(history, /#pick\/daily-chef/);
   assert.match(history, /#pick\/legacy-chef/);
-  assert.match(html, /1–1 at posted prices · −0\.80u/);
+  assert.match(html, /<small>This season<\/small><b class="num">1–1<\/b><span class="red">−0\.80u<\/span>/);
 });
 
 
@@ -197,21 +195,23 @@ test('Results splits moneylines from spreads and uses saved graded estimates', a
   const ctx = api.moreContext({allPicks:async()=>picks,get:async()=>({}),maybe:async()=>null});
   Object.assign(ctx.state,{league:'CFB',record:{season:'current',phase:'current',q:''}});
   const html = await factory(ctx).record({tab:'official'});
-  assert.match(html, /Results by market[\s\S]*Moneylines<\/td><td class="n">1–0–0/);
-  assert.match(html, /Spreads<\/td><td class="n">0–1–1<\/td><td class="n red">−1\.00u/);
+  const all = [...picks, ...[1, 2, 3, 4, 5].flatMap(i => [{...pick,id:`m${i}`,marketType:'moneyline',result:'loss'}, {...pick,id:`s${i}`,marketType:'spread',result:'win'}])];
+  const split = await factory(api.moreContext({allPicks:async()=>all,get:async()=>({}),maybe:async()=>null})).record({tab:'official'});
+  assert.match(split, /<td>CFB spreads<\/td><td class="n">–<\/td><td class="n">5–1–1<\/td><td class="n green">\+4\.00u/);
+  assert.match(split, /<td>CFB teams to win<\/td><td class="n">–<\/td><td class="n">1–5<\/td><td class="n red">−4\.00u/);
   const calibration = html.split('Posted win chances vs results')[1].split('</details>')[0];
   assert.match(calibration, /50–&lt;60%[\s\S]*55\.5%[\s\S]*1\/2 · 50\.0%/);
   assert.doesNotMatch(calibration, /60–&lt;70%/);
 });
 
-test('the daily Chef tracker explains its empty state', async () => {
+test('an empty Results tab says so instead of showing a blank record', async () => {
   const { api, factory } = loadBrowserApi();
   const ctx = api.moreContext({ allPicks: async () => [], get: async () => ({}), maybe: async () => null });
   Object.assign(ctx.state, { league: 'CFB', record: { season: 'current', phase: 'current', q: '' } });
-  const html = await factory(ctx).record({ tab: 'official' });
-  assert.match(html, /id="daily-chef-record"/);
-  assert.match(html, /first daily favorite posted at its original price/);
-  assert.doesNotMatch(html, /id="chef-record"/);
+  const html = await factory(ctx).record({ tab: 'chef' });
+  assert.match(html, /<small>This season<\/small><b class="num">0–0<\/b>/);
+  assert.match(html, /Nothing settled yet\. Plays show here once their games are final\./);
+  assert.doesNotMatch(html, /What’s working|undefined|NaN/);
 });
 
 test('NBA record keeps posted player terms and voids separate from team margins', async()=>{

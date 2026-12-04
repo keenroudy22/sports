@@ -1,6 +1,6 @@
 'use strict';
-/* The results calendar (owner, Oct 7, item 27): Eastern kickoff days, three ledgers that never mix, month totals that
-   equal the day cells, best and worst days, filters, today, open rings, tap-to-open slips, and no colour-only meaning. */
+/* The results calendar (owner, Oct 7, item 27; one tab per kind of bet since Dec 4): Eastern kickoff days, ledgers that
+   never mix, month totals that equal the day cells, best and worst days, today, open rings and tap-to-open slips. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -52,7 +52,7 @@ const picks = [
 const views = (overrides = {}) => {
   const { api, factory } = load();
   const base = api.moreContext();
-  Object.assign(base.state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', ledger: 'all', day: null, ...overrides } }, watchlist: [], ticket: [] });
+  Object.assign(base.state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', day: null, ...overrides } }, watchlist: [], ticket: [] });
   const today = { games: [], picks: [], freshness: {}, health: [] };
   const ctx = api.moreContext({ get: async () => today, maybe: async () => null, allPicks: async () => picks, teamDirectory: async () => ({ teams: {}, defense: {} }), lineData: async () => ({ lines: [] }) });
   return factory(ctx);
@@ -141,7 +141,7 @@ test('All plays calendar shows a delivered Full Send on its game day without cha
 test('Record lists unposted rows separately without a pending receipt or a loss total', async () => {
   const { api, factory } = load();
   const base = api.moreContext();
-  Object.assign(base.state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', ledger: 'best', day: null } } });
+  Object.assign(base.state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', day: null } } });
   const held = { ...picks[7], id: 'held', posted: false, title: 'Held total', displayTitle: 'Held total', status: 'withdrawn' };
   const ctx = api.moreContext({ get: async () => ({ games: [], picks: [] }), maybe: async () => null, allPicks: async () => [held] });
   const html = await factory(ctx).record({ tab: 'official' });
@@ -154,12 +154,13 @@ test('Record lists unposted rows separately without a pending receipt or a loss 
 test('delivered fallback results retain their own visible Full Send lane and units', async () => {
   const { api, factory } = load();
   const base = api.moreContext();
-  Object.assign(base.state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', ledger: 'best', day: null } } });
+  Object.assign(base.state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', day: null } } });
   const gut = { ...picks[7], id: 'gut-win', posted: true, lane: 'gut_call', result: 'win',
     riskUnits: .5, odds: 100, units: .5, title: 'Gut winner', displayTitle: 'Gut winner', settledAt: '2026-10-11T21:00:00Z' };
   const ctx = api.moreContext({ get: async () => ({ games: [], picks: [] }), maybe: async () => null, allPicks: async () => [gut] });
-  const html = await factory(ctx).record({ tab: 'official' });
-  assert.match(html, /Full Sends/);
+  const html = await factory(ctx).record({ tab: 'all' });
+  assert.match(html, /<td>Full Sends<\/td>/);
+  assert.doesNotMatch(await factory(ctx).record({ tab: 'official' }), /Gut winner/, 'a Full Send never joins the straights');
   assert.match(html, /1–0/);
   assert.match(html, /\+0\.50u/);
   assert.match(html, /Gut winner/);
@@ -183,7 +184,7 @@ test('days are keyed by the Eastern kickoff date and month totals equal the sum 
   assert.ok(near(m.totals.worst.net, oct4.net));
 });
 
-test('the three ledgers never mix and the Climb is in dollars', () => {
+test('straights, tickets and the Climb never mix', () => {
   const cal = views().calendarModel;
   const best = cal.month(picks, '2026-10', 'best', 'ALL');
   assert.ok(![...best.days.values()].some(d => d.rows.some(p => C.isParlay(p))), 'no ticket or rung in the best-bet ledger');
@@ -191,13 +192,13 @@ test('the three ledgers never mix and the Climb is in dollars', () => {
   assert.deepEqual([...fun.days.keys()], ['2026-10-04']);
   assert.ok(near(fun.days.get('2026-10-04').net, -0.25));
   assert.equal(fun.totals.losses, 1);
-  const climb = cal.month(picks, '2026-10', 'climb', 'ALL');
-  assert.deepEqual([...climb.days.keys()], ['2026-10-02', '2026-10-04']);
-  assert.equal(climb.days.get('2026-10-02').net, 42, 'a win returns the payout; net is payout minus stake');
-  assert.equal(climb.days.get('2026-10-04').net, -50, 'a loss returns nothing');
-  assert.equal(climb.totals.net, -8);
-  assert.deepEqual([climb.totals.best.day, climb.totals.best.net], ['2026-10-02', 42]);
-  assert.deepEqual([climb.totals.worst.day, climb.totals.worst.net], ['2026-10-04', -50]);
+  const all = cal.month(picks, '2026-10', 'all', 'ALL');
+  assert.ok(![...all.days.values()].some(d => d.rows.some(p => C.isLadder(p))), 'the Climb is in dollars on its own page, never in units here');
+  const double = { ...picks[4], id: 'dd', parlayStyle: 'daily-double' };
+  assert.equal(cal.month([double], '2026-10', 'double', 'ALL').totals.losses, 1);
+  assert.equal(cal.month([double], '2026-10', 'fun', 'ALL').totals.plays, 0, 'a Daily Double counts on one tab, not two');
+  const chef = { ...picks[0], id: 'chef', dailyChefDay: '2026-10-04' };
+  assert.deepEqual([cal.month([chef, picks[1]], '2026-10', 'chef', 'ALL').totals.plays, cal.month([chef, picks[1]], '2026-10', 'best', 'ALL').totals.plays], [1, 2], 'a Chef’s Pick is also a straight');
   const sept = cal.month(picks, '2026-09', 'best', 'ALL');
   assert.deepEqual([sept.totals.wins, sept.totals.net, sept.totals.assumed], [1, 0, 1], 'Week 1 counts in W-L, not in units; the unpriced import is excluded');
   assert.deepEqual([sept.totals.pushes, sept.totals.voids, sept.totals.plays], [0, 1, 2], 'the void is counted apart from pushes');
@@ -212,20 +213,20 @@ test('the three ledgers never mix and the Climb is in dollars', () => {
 });
 
 test('the rendered calendar has a header, filters, totals, ink-on-fill cells with numbers, today and open rings', async () => {
-  const html = await views().record({ tab: 'official' });
+  const html = await views().record({ tab: 'all' });
   assert.match(html, /<section class="cal" id="calendar"/);
   assert.match(html, /<h2 id="cal-h">October 2026<\/h2>/);
   assert.match(html, /data-set="rcal:month=2026-09" aria-label="Previous month"/);
   assert.match(html, /data-set="rcal:month=2026-11" aria-label="Next month" disabled/, 'no month beyond the current one');
   assert.match(html, /data-set="rcal:league=NFL" aria-pressed="false"/);
   assert.match(html, /data-set="rcal:league=ALL" aria-pressed="true"/);
-  assert.match(html, /data-set="rcal:ledger=all" aria-pressed="true"/);
-  assert.match(html, /data-set="rcal:ledger=fun" aria-pressed="false"/);
-  assert.match(html, /data-set="rcal:ledger=best" aria-pressed="false"/);
-  assert.match(html, /aria-label="Oct 4: 1-2-1, −0\.34u"/, 'All plays now includes the losing fun ticket too');
+  const straights = await views().record({ tab: 'official' });
+  assert.match(straights, /<a href="#record" aria-current="page">Straights<\/a>\s*<a href="#record\/chef" >Chef’s Picks<\/a>\s*<a href="#record\/double" >Daily Doubles<\/a>\s*<a href="#record\/fun" >Parlays<\/a>\s*<a href="#record\/all" >All<\/a>/, 'Results opens on the straights');
+  assert.match(html, /<a href="#record\/all" aria-current="page">All<\/a>/);
+  assert.match(html, /aria-label="Oct 4: 1-2-1, −0\.34u"/, 'All includes the losing fun ticket too');
   assert.match(html, /<small>Per play<\/small><b class="num">−0\.09u<\/b><span>net ÷ priced plays<\/span>/);
-  assert.match(await views({ledger: 'best'}).record({tab: 'official'}), /<b class="n num">−0\.09<\/b>/, 'a small straight loss still shows two decimals');
-  assert.ok(html.indexOf('<section class="cal"') < html.indexOf('class="kpis'), 'the calendar sits at the top of the Record, above the headline strip');
+  assert.match(straights, /<b class="n num">−0\.09<\/b>/, 'a small straight loss still shows two decimals');
+  assert.ok(html.indexOf('id="results-top"') < html.indexOf('<section class="cal"') && html.indexOf('<section class="cal"') < html.indexOf('What’s working'), 'the record, then the calendar, then which bets make money');
   assert.match(moreSource, /\.cal \{[^}]*scroll-margin-top: 64px/, 'landing on #record/calendar clears the sticky header');
   assert.match(html, /class="cal-day none open" data-set="rcal:day=2026-10-11"[^>]*><span class="d">11<\/span><small>open<\/small>/);
   assert.match(html, /class="cal-day none today"><span class="d">7<\/span>/, 'today (Oct 7) carries the outline');
@@ -245,7 +246,7 @@ test('the rendered calendar has a header, filters, totals, ink-on-fill cells wit
   assert.match(future, /<h2 id="cal-h">October 2026<\/h2>/, 'a future month falls back to the current one');
 });
 
-test('tapping a day opens its slips with the card link; tapping again closes it; the Climb shows its dollar rows', async () => {
+test('tapping a day opens its slips with the card link; tapping again closes it', async () => {
   const open = await views({ day: '2026-10-04' }).record({ tab: 'official' });
   assert.match(open, /data-set="rcal:day=2026-10-04" aria-pressed="true"/);
   assert.match(open, /<div class="cal-slips" id="cal-day">/);
@@ -256,20 +257,15 @@ test('tapping a day opens its slips with the card link; tapping again closes it;
   assert.match(open, /kt-stamp miss/);
   const closed = await views().record({ tab: 'official' });
   assert.doesNotMatch(closed, /cal-slips/);
-  const climb = await views({ ledger: 'climb', day: '2026-10-02' }).record({ tab: 'official' });
-  assert.match(climb, /<small>Steps<\/small><b class="num">1–1<\/b>/);
-  assert.match(climb, /Step 2/);
-  assert.match(climb, /\$75 → \$117/);
-  assert.match(climb, /class="cal-day pos" data-set="rcal:day=2026-10-02" aria-pressed="true" aria-label="Oct 2: 1-0, \+\$42"/);
-  const fun = await views({ ledger: 'fun' }).record({ tab: 'official' });
+  const fun = await views().record({ tab: 'fun' });
   assert.match(fun, /class="cal-day neg" data-set="rcal:day=2026-10-04" aria-pressed="false" aria-label="Oct 4: 0-1, −0\.25u"/);
-  assert.match(fun, /Each posted parlay counts as one ticket/);
+  assert.match(fun, /A parlay counts once, never one win per leg/);
 });
 
 test('the header sport filters the calendar and hides the league chips', async () => {
   const { api, factory } = load();
   const base = api.moreContext();
-  Object.assign(base.state, { league: 'CFB', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', ledger: 'best', day: null } }, watchlist: [], ticket: [] });
+  Object.assign(base.state, { league: 'CFB', record: { season: 'current', phase: 'current', q: '', cal: { month: '2026-10', league: 'ALL', day: null } }, watchlist: [], ticket: [] });
   const ctx = api.moreContext({ get: async () => ({ games: [], picks: [], freshness: {}, health: [] }), maybe: async () => null, allPicks: async () => picks, teamDirectory: async () => ({ teams: {}, defense: {} }), lineData: async () => ({ lines: [] }) });
   const html = await factory(ctx).record({ tab: 'official' });
   assert.doesNotMatch(html, /data-set="rcal:league=/);
@@ -287,5 +283,5 @@ test('the season units line highlights the month and the setter toggles a tapped
 test('the main Results tab cannot silently inherit an NFL player-page filter', () => {
   assert.match(source, /\['today', 'record'\]\.includes\(route\.view\) && location\.hash !== appliedHash[^\n]+setLeague\(route\.league \|\| 'ALL'\)/);
   assert.match(source, /if \(route\.view === 'record'\) return `\$\{route\.tab === 'official' \? '#record'/);
-  assert.match(moreSource, /recordHref\('#record\/fun'\)/, 'an intentional header sport choice survives record sub-tabs');
+  assert.ok(moreSource.includes("recordHref(key === 'official' ? '#record' : `#record/${key}`)"), 'an intentional header sport choice survives record sub-tabs');
 });

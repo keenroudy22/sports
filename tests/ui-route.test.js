@@ -62,7 +62,7 @@ test('canonical table rewrites legacy pages and never rewrites public deep links
 test('Results defaults to all sports and preserves only an explicit sport filter', () => {
   assert.deepEqual(M.resolve('#record'), { view: 'record', tab: 'official', anchor: null, league: null });
   assert.deepEqual(M.resolve('#record/calendar?sport=CFB'), { view: 'record', tab: 'official', anchor: 'calendar', league: 'CFB' });
-  assert.deepEqual(M.resolve('#record/fun?sport=NFL'), { view: 'record', tab: 'fun', anchor: null, league: 'NFL' });
+  for (const tab of ['chef', 'double', 'fun', 'all']) assert.deepEqual(M.resolve(`#record/${tab}?sport=NFL`), { view: 'record', tab, anchor: null, league: 'NFL' });
   assert.equal(M.canonical(M.resolve('#results?sport=CFB')), '#record?sport=CFB');
 });
 

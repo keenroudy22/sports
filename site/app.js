@@ -583,7 +583,7 @@
       case 'record':
         /* The Climb has its own page; trials of out-of-season sports were retired (owner, Nov 30). */
         if (a === 'climb') return { view: 'climb', legacy: true };
-        return { view: 'record', tab: ['fun', 'model'].includes(a) ? a : 'official', anchor: a === 'calendar' ? 'calendar' : null,
+        return { view: 'record', tab: ['chef', 'double', 'fun', 'all', 'model'].includes(a) ? a : 'official', anchor: a === 'calendar' ? 'calendar' : null,
           league: params.get('sport') ? params.get('sport').toUpperCase() : null, ...(a === 'trials' ? { legacy: true } : {}) };
       case 'climb': return { view: 'climb' };
       case 'join': return { view: 'join' };
@@ -664,7 +664,7 @@
     q: '', trends: { period: 'full', rate: '80', window: 'season', kind: 'main', heavy: true, stat: 'all', day: 'all', limit: 40 },
     players: { q: '', pos: 'WR', stat: 'recYds', scope: 'season', order: 'soft', sub: 'matchup', game: 'next', chartStat: 'recYds', chartPos: 'all', chartWindow: 'season', league: 'NFL' },
     games: { sort: 'bettable', all: false, q: '', day: null, status: 'all', upDay: null, nav: { window: 'all', close: false, conf: 'all' } }, player: { key: null, stat: null, season: 'current', window: 'all', line: '', direction: 'over' },
-    record: { season: 'current', phase: 'current', q: '', cal: { month: null, league: 'ALL', ledger: 'all', day: null } },
+    record: { season: 'current', phase: 'current', q: '', cal: { month: null, league: 'ALL', day: null } },
     watchlist: (Array.isArray(saved.get('watchlist', [])) ? saved.get('watchlist', []) : []).filter(r => r && typeof r.key === 'string' && /^#(player|game)\//.test(r.href)).slice(0, 100),
     ticket: Array.isArray(saved.get('ticket', [])) ? saved.get('ticket', []).filter(r => r && typeof r.id === 'string').slice(0, 20) : [],
     stake: { amount: 1, mode: 'units', unit: 10, ...(saved.get('stake', null) && typeof saved.get('stake', null) === 'object' ? saved.get('stake', {}) : {}) },
@@ -1148,32 +1148,6 @@
   /* A visible Today section (no fold): a chalk heading, or the tape label that marks research, and an optional kind. */
   const ktSec = (id, title, body, { tape = false, kind = '', link = '' } = {}) => `<section class="kt-sec kt-rest kt-${id}" aria-labelledby="${id}-h"><div class="kt-sec-head"><h2 class="${tape ? 'kt-tape' : 'kt-head'}" id="${id}-h">${esc(title)}</h2>${kind ? `<span class="kt-kind">${esc(kind)}</span>` : ''}</div>${body}${link}</section>`;
   const ktLink = (href, text) => `<a class="kt-more-link" href="${esc(href)}">${esc(text)} ›</a>`;
-
-  /* ROI at posted prices: units over actual stakes, only once ten priced plays are graded. */
-  const roiOf = cap => cap.priced >= 10 && cap.staked > 0 && isNum(cap.units) ? 100 * cap.units / cap.staked : null;
-  /* Owner decisions still open (HANDOFF §7 R7 and §13): closing-line value as a headline number and a public ROI.
-     Until that is approved, CLV stays on Model vs market and the receipts, and ROI is not shown. */
-  const OWNER_FLAGS = { clvHeadline: false, roi: false };
-  const kpiStrip = (picks, board, rows = null, label = null, { showFeatured = true } = {}) => {
-    const archive = rows ? null : C.recordArchive(picks);
-    const scoped = rows || archive.rows;
-    const straight = scoped.filter(p => !C.isParlay(p));
-    const rec = C.recordBreakdown(straight), recNow = C.theRecord(scoped);
-    rec.captured.roi = OWNER_FLAGS.roi ? roiOf(rec.captured) : null;
-    const ids = new Set(scoped.map(p => p.id));
-    const clv = clvSummary((((board || {}).picks || {}).rows || []).filter(r => ids.has(r.id)));
-    const graded = rec.all.wins + rec.all.losses + rec.all.pushes;
-    const playoffs = archive && Object.values(archive.phaseByLeague).length && Object.values(archive.phaseByLeague).every(v => v === 'playoffs');
-    const potd = C.summaryOf(straight.filter(p => p.featured && p.posted && !C.isUnpricedImport(p)), 1);
-    const mixed = archive && new Set(Object.values(archive.phaseByLeague)).size > 1;
-    const head = label || (playoffs ? 'Playoff record' : mixed ? 'Record · current stages' : 'Season record');
-    return { rec, clv, graded, label: head, html: `<div class="kpis">
-      <div class="kpi"><small>${esc(head)}</small><b class="num">${esc(wl(rec.all))}</b><span>every best bet, win or lose</span></div>
-      <div class="kpi"><small>Units</small><b class="num ${rec.captured.units < 0 ? 'red' : rec.captured.units > 0 ? 'green' : ''}">${esc(units(rec.captured.units))}</b><span>at posted prices · ${esc(wl(rec.captured))} with a recorded price${rec.captured.roi != null ? ` · ROI ${rec.captured.roi > 0 ? '+' : ''}${rec.captured.roi.toFixed(1)}%` : ''}</span></div>
-      ${OWNER_FLAGS.clvHeadline ? `<div class="kpi"><small>Beat the closing line</small><b class="num">${clv.measured ? `${clv.beat} of ${clv.measured}` : '–'}</b><span>${clv.measured ? `${clv.tied} tied · ${clv.lost} lost` : 'not measured yet'}</span></div>`
-        : showFeatured ? `<div class="kpi"><small>Pick of the Day</small><b class="num">${esc(wl(potd))}</b><span>one featured play a day</span></div>` : ''}
-      <div class="kpi"><small>Last game day</small><b class="num">${recNow.lastDay ? esc(wl(recNow.lastDay)) : '–'}</b><span>this week ${esc(wl(recNow.week))}</span></div></div>` };
-  };
 
   /* ---------- live scores (factual refresh only; odds and picks stay on stored snapshots) ---------- */
   const LIVE = { NFL: ['football', 'nfl', ''], CFB: ['football', 'college-football', '&groups=80&limit=1000'], NBA: ['basketball', 'nba', ''],
@@ -2229,7 +2203,7 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-13a565895b17';
+  const MORE_ASSET = 'app-more.js?v=sha256-4197fb7b8831';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ed15d9fbf628';
   const GAMES_ASSET = 'app-games.js?v=sha256-c393f600c3a7';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-298ae1d9ce58';
@@ -2243,7 +2217,7 @@
   const modelRecord = (...args) => C.modelRecord(...args);
   const moreContext = (overrides = {}) => ({ C, P, L, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME,
     teamDirectory, maybe, get, indexGames, withLive, defenseRows, projCard, teamMark, headshot, when, whenShort,
-    dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, roiOf, rate, receipt, climbRow, cumulativeUnits, OWNER_FLAGS, kpiStrip, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
+    dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, rate, receipt, climbRow, cumulativeUnits, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
     GAMES, HEADSHOT, MARK, STAT_UNITS, clock, gameRow, defGames, defenseVerdict, disc, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
   const gamesContext = (overrides = {}) => moreContext({ setLeague, favoritePath, liveStamp, liveFor, LIVE, gapScore, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican,
     boardRow, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, propTeams, ticketPlayers, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
