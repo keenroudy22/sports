@@ -41,6 +41,20 @@ class PagesArtifactTests(unittest.TestCase):
         self.assertEqual(request.call_count, 3)
         self.assertEqual(request.call_args.args[0], pages_deploy.DEPLOYMENTS + '/example')
 
+    def test_a_dropped_deployment_is_tried_again_with_a_fresh_token(self):
+        dropped = pages_deploy.DeploymentEnded('a' * 40, 'deployment_failed')
+        deploy = Mock(side_effect=[dropped, 'https://example.com/']); oidc = Mock(side_effect=['one', 'two']); sleep = Mock()
+        self.assertEqual(pages_deploy.deploy_with_retry('22', 'a' * 40, 'token', oidc, deploy=deploy, sleep=sleep), 'https://example.com/')
+        self.assertEqual([call.args[3] for call in deploy.call_args_list], ['one', 'two'])
+        sleep.assert_called_once_with(60)
+
+    def test_refused_content_is_not_tried_again_and_neither_is_a_third_drop(self):
+        for status, tries in (('deployment_content_failed', 1), ('deployment_lost', pages_deploy.ATTEMPTS)):
+            deploy = Mock(side_effect=lambda *_: (_ for _ in ()).throw(pages_deploy.DeploymentEnded('b', status)))
+            with self.assertRaisesRegex(RuntimeError, status):
+                pages_deploy.deploy_with_retry('22', 'a' * 40, 'token', lambda: 'x', deploy=deploy, sleep=Mock())
+            self.assertEqual(deploy.call_count, tries)
+
     def test_timeout_cancels_only_the_created_deployment(self):
         request = Mock(side_effect=[{'id': 'example'}, {}])
         clock = Mock(side_effect=[0, 600])

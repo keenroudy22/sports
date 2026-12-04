@@ -15,6 +15,15 @@ FAILED_STATES = {
     'deployment_failed', 'deployment_perms_error', 'deployment_content_failed',
     'deployment_cancelled', 'deployment_lost',
 }
+# GitHub's own service dropping a good upload: the same artifact usually goes through a minute later.
+RETRY_STATES = {'deployment_failed', 'deployment_lost'}
+ATTEMPTS = 3
+
+
+class DeploymentEnded(RuntimeError):
+    def __init__(self, deployment_id, status):
+        super().__init__(f'Pages deployment {deployment_id} ended with {status}')
+        self.status = status
 
 
 def request_json(url, token, *, payload=None, method=None):
@@ -58,12 +67,25 @@ def deploy(artifact_id, build_sha, github_token, oidc_token, *,
             if status == 'succeed':
                 return created['page_url']
             if status in FAILED_STATES:
-                raise RuntimeError(f'Pages deployment {deployment_id} ended with {status}')
+                raise DeploymentEnded(deployment_id, status)
     except KeyboardInterrupt:
         request(url + '/cancel', github_token, method='POST')
         raise
     request(url + '/cancel', github_token, method='POST')
     raise RuntimeError(f'Pages deployment {deployment_id} timed out')
+
+
+def deploy_with_retry(artifact_id, build_sha, github_token, oidc, *, deploy=deploy, sleep=time.sleep):
+    """deploy(), again after a minute when GitHub dropped it (December 4: two in a row froze the site for an hour).
+    oidc() returns a fresh runner token, since one token is for one deployment."""
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            return deploy(artifact_id, build_sha, github_token, oidc())
+        except DeploymentEnded as error:
+            if error.status not in RETRY_STATES or attempt == ATTEMPTS:
+                raise
+            print(f'{error}; attempt {attempt + 1} of {ATTEMPTS} in a minute', flush=True)
+            sleep(60 * attempt)
 
 
 def stop_on_signal(_signum, _frame):
@@ -76,8 +98,8 @@ if __name__ == '__main__':
     receipt = pages_artifact_ready.wait(os.environ['GITHUB_RUN_ID'], os.environ['PAGES_ARTIFACT_ID'],
                                         os.environ['PAGES_ARTIFACT_NAME'], token)
     print(json.dumps(receipt), flush=True)
-    oidc = request_json(os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'], os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN'])
-    page_url = deploy(receipt['artifactId'], os.environ['GITHUB_SHA'], token, oidc['value'])
+    page_url = deploy_with_retry(receipt['artifactId'], os.environ['GITHUB_SHA'], token, lambda: request_json(
+        os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'], os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN'])['value'])
     if not page_url or not isinstance(page_url, str) or '\n' in page_url or '\r' in page_url:
         raise RuntimeError('Invalid Pages deployment URL')
     with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
