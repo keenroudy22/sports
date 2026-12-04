@@ -86039,5 +86039,248 @@
         "publishedAt": "2026-12-04T12:37:13Z"
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-04T14:11:06Z",
+    "summary": "Released 1: Wayshawn Parker OVER 45.5 rushing yards -118 at FanDuel.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "RB",
+        "athleteId": "5173431",
+        "market": "rushYds",
+        "line": 45.5,
+        "direction": "over",
+        "gameIds": [
+          "CFB-401869533"
+        ],
+        "book": "FanDuel",
+        "odds": -118,
+        "projection": 46.2,
+        "edge": "Price-checked chance 50.1% against the exact two-sided price; 54.1% needed at -118: -4.0 percentage points.",
+        "cutoff": "OVER 45.5 at -118 or better; off the card at 46+, or at -119 or worse at 45.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-11-28T13:54:19Z",
+        "quotedAt": "2026-12-04T13:56:04Z",
+        "quoteType": "capture",
+        "quoteNote": "FanDuel's number and price from the 8:56 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+        "expiresAt": "2026-12-04T15:56:04Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.507,
+          "chance": 0.501,
+          "calibrated": true,
+          "calibration": 0.18,
+          "calibrationN": 5324,
+          "push": 0.0,
+          "breakEven": 0.541,
+          "edgePoints": -4.0,
+          "evPerUnit": -0.074,
+          "snapshotAt": "2026-11-28T13:54:19Z",
+          "probabilitySpec": "aca0b862ed3a3629b8e5b99c13a124f6c30fa277f776ccfa9c1aae71f3ce5eb0",
+          "evaluatedAt": "2026-12-04T13:56:04Z",
+          "fairChance": 0.506,
+          "anchoredChance": 0.501,
+          "gap": -0.5,
+          "calibrationFamily": "CFB/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Texas Tech Red Raiders at Utah Utes",
+        "title": "Wayshawn Parker OVER 45.5 rushing yards",
+        "id": "CFB-2026-W14-parker-over-45-5-rushyds-fd",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401869533",
+          "https://utahutes.com/documents/download/2026/11/30/_13__Texas_Tech.pdf",
+          "https://www.sltrib.com/sports/utah-utes/2026/12/01/wayshawn-parker-injury-update/",
+          "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401856880"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-04T13:51:20.402756+00:00",
+          "why": "His coach expects him full go after a sore shin. He topped 45 yards in 7 of his first 8 games, and DraftKings already has him at 57.5.",
+          "case": [
+            "He topped 45 yards in 7 of his first 8 games and leads the team with 766 at 5.9 a carry.",
+            "Four of Texas Tech's last six opponents had a back run for 91 or more."
+          ],
+          "role": "Utah's lead back and the starter in all 12 games. Before the shin he averaged 14 carries; Daniel Bray took over while he sat and will still get some.",
+          "risk": "He has 7 carries in the last three games coming back from the shin, and Daniel Bray and quarterback Devon Dampier will both take runs.",
+          "sources": [
+            {
+              "kind": "team",
+              "url": "https://utahutes.com/documents/download/2026/11/30/_13__Texas_Tech.pdf",
+              "fact": "Utah's game notes call Parker RB1, with a team-leading 766 rushing yards at 5.9 a carry, and list him as the starter in all 12 games.",
+              "checkedAt": "2026-12-04T13:51:20.402756+00:00"
+            },
+            {
+              "kind": "news",
+              "url": "https://www.sltrib.com/sports/utah-utes/2026/12/01/wayshawn-parker-injury-update/",
+              "fact": "Coach Morgan Scalley said December 1 he anticipates Parker is going to be full go after shutting him down early against West Virginia.",
+              "checkedAt": "2026-12-04T13:51:20.402756+00:00"
+            },
+            {
+              "kind": "boxscore",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401856880",
+              "fact": "Season rushing in order: 71, 53, 30, 174, 171, 98, 47, 82, 36, 2, 1, 1. Texas Tech let lead backs run for 173, 149, 91 and 138 in four of its last six games.",
+              "checkedAt": "2026-12-04T13:51:20.402756+00:00"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "His coach expects him full go after a sore shin. He topped 45 yards in 7 of his first 8 games, and DraftKings already has him at 57.5.",
+        "risk": "He has 7 carries in the last three games coming back from the shin, and Daniel Bray and quarterback Devon Dampier will both take runs.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "His coach expects him full go after a sore shin. He topped 45 yards in 7 of his first 8 games, and DraftKings already has him at 57.5.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-04T13:56:04Z"
+            },
+            {
+              "text": "Book says 45.5. I say 46.2.",
+              "numbers": {
+                "projection": 46.2,
+                "line": 45.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-11-28T13:54:19Z"
+            },
+            {
+              "text": "Utah's game notes call Parker RB1, with a team-leading 766 rushing yards at 5.9 a carry, and list him as the starter in all 12 games.",
+              "numbers": {},
+              "source": "https://utahutes.com/documents/download/2026/11/30/_13__Texas_Tech.pdf",
+              "time": "2026-12-04T13:51:20.402756+00:00"
+            }
+          ],
+          "risks": [
+            {
+              "text": "1 of his last 5 games finished over 45.5 rushing yards.",
+              "numbers": {
+                "values": [
+                  82,
+                  36,
+                  2,
+                  1,
+                  1
+                ],
+                "hits": 1,
+                "games": 5,
+                "line": 45.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-28T02:00Z"
+            },
+            {
+              "text": "He has 7 carries in the last three games coming back from the shin, and Daniel Bray and quarterback Devon Dampier will both take runs.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-04T13:56:04Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "College injury news is thin; no verified status report is stored.",
+              "numbers": {},
+              "source": null,
+              "time": null
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 57.5,
+                  "price": -127,
+                  "time": "2026-12-04T11:27:04Z"
+                },
+                "now": {
+                  "line": 57.5,
+                  "price": -127,
+                  "time": "2026-12-04T11:27:04Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 45.5,
+                  "price": -118,
+                  "time": "2026-12-04T11:27:04Z"
+                },
+                "now": {
+                  "line": 45.5,
+                  "price": -118,
+                  "time": "2026-12-04T11:27:04Z"
+                }
+              }
+            },
+            "best": {
+              "book": "FanDuel",
+              "line": 45.5,
+              "price": -118,
+              "time": "2026-12-04T13:56:04Z"
+            }
+          },
+          "ours": {
+            "projection": 46.2,
+            "line": 45.5,
+            "market": "rushYds",
+            "text": "His coach expects him full go after a sore shin. He topped 45 yards in 7 of his first 8 games, and DraftKings already has him at 57.5.",
+            "snapshotAt": "2026-11-28T13:54:19Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "team",
+              "url": "https://utahutes.com/documents/download/2026/11/30/_13__Texas_Tech.pdf",
+              "time": "2026-12-04T13:51:20.402756+00:00"
+            },
+            {
+              "label": "news",
+              "url": "https://www.sltrib.com/sports/utah-utes/2026/12/01/wayshawn-parker-injury-update/",
+              "time": "2026-12-04T13:51:20.402756+00:00"
+            },
+            {
+              "label": "boxscore",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401856880",
+              "time": "2026-12-04T13:51:20.402756+00:00"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401869533",
+              "time": "2026-12-04T13:56:04Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://utahutes.com/documents/download/2026/11/30/_13__Texas_Tech.pdf",
+              "time": "2026-12-04T13:56:04Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.sltrib.com/sports/utah-utes/2026/12/01/wayshawn-parker-injury-update/",
+              "time": "2026-12-04T13:56:04Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401856880",
+              "time": "2026-12-04T13:56:04Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": true,
+        "publishedAt": "2026-12-04T14:11:06Z"
+      }
+    ]
   }
 ]
