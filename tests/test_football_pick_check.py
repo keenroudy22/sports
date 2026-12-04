@@ -57,6 +57,16 @@ class FootballPickCheck(unittest.TestCase):
         self.assertNotIn('o4.5', words)
         self.assertIn('already played KC this season: [80, 16, 14]', words)
 
+    def test_a_number_finds_its_own_player_and_never_one_the_box_score_left_unnamed(self):
+        path = self.root / 'data/boxscores/nfl-2026.jsonl'
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        for row in rows:
+            row['players'].insert(0, {'id': '55', 'team': '1', 'car': 1})
+        rows[-1]['players'][1].pop('name')                  # his own last box score has no name either
+        path.write_text(''.join(json.dumps(r) + '\n' for r in rows))
+        self.assertEqual(check.check('7', NOW, self.root)['player'], 'Kyren Williams')
+        self.assertIsNone(check.check('4040', NOW, self.root))
+
     def test_an_unknown_name_says_nothing(self):
         self.assertIsNone(check.check('Nobody Atall', NOW, self.root))
 

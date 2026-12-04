@@ -50,7 +50,9 @@ def log(games, who):
     """His games this season, oldest first: the box line, the opponent and his share of the backs' carries."""
     out = []
     for game in games:
-        me = next((p for p in game['players'] if str(p.get('id')) == who or plain(p.get('name')) == plain(who)), None)
+        # A number is an ID. Letters only: a player the box score left unnamed must not answer to every number.
+        me = next((p for p in game['players'] if str(p.get('id')) == who
+                   or (plain(who) and plain(p.get('name')) == plain(who))), None)
         if me is None:
             continue
         sides = [game['home'], game['away']]
@@ -130,7 +132,7 @@ def check(who, now=None, root=ROOT):
         if not games:
             continue
         me = games[-1]
-        name = me['name'] or who
+        name = next((g['name'] for g in reversed(games) if g['name']), who)
         quoted, rungs = prices(league, season, name, now, root)
         last = games[-2:]
         mine, backs = (sum(g[key] if key == 'backCarries' else g['stats'].get('car') or 0 for g in last)
