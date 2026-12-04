@@ -14,7 +14,7 @@ legs use that book's stored main line or, from Dec 1, a stored alternate over on
 that main line's ladder (both books' NBA settlement rules are on file), and keep
 the NBA hard holds. "book": "best" prices every leg at both books and takes the
 one that pays more for the whole ticket (owner, Dec 1: shop the line); a ticket
-stays at one book. The spec never supplies a price. The ticket price is the cross-game parlay arithmetic (decimal odds
+stays at one book. A lotto's spec may carry a "name" ("Trophy Case"), which its post says. The spec never supplies a price. The ticket price is the cross-game parlay arithmetic (decimal odds
 multiplied) and the card says so ("Combined from leg prices"). The ordinary
 release worker rechecks every leg against the latest capture before each send,
 and legs grade automatically from the official box score. Never a wager.
@@ -53,6 +53,7 @@ spreads are DraftKings. Alternates and football spreads need a half point, so th
 """
 import hashlib
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -295,11 +296,16 @@ def game_line_offer(game, market, side, book, ctx, now):
             return None
         return 0.0, prices.get(f'{side}Price'), prices.get(f'{other}Price'), prices.get('observedAt')
     entry = ((ctx.odds.get(game['id']) or {}).get('books') or {}).get(BOOKS[book]) or {}
-    offer = entry.get('spread') or {}
+    offer, seen = entry.get('spread') or {}, entry.get('updatedAt')
+    if type(offer.get('home')) not in (int, float):         # FCS playoff games are only in the prop captures
+        record = ctx.prop_odds.get(game['id']) or {}
+        markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
+        offer = (markets.get('spread') or {}) if markets.get('schemaVersion') == 1 else {}
+        seen = offer.get('observedAt')
     if type(offer.get('home')) not in (int, float):
         return None
     line = float(offer['home']) if side == 'home' else -float(offer['home'])
-    return line, offer.get(f'{side}Price'), offer.get(f'{other}Price'), entry.get('updatedAt')
+    return line, offer.get(f'{side}Price'), offer.get(f'{other}Price'), seen
 
 
 def spread_ladder(game, side, book, ctx, now, alternates=True):
@@ -680,6 +686,11 @@ def build(spec, ctx, now, style='fun'):
             'cutoff': 'Each leg is checked against the latest capture before it posts.',
             'sources': sorted({f"https://www.espn.com/{ESPN[ctx.games[leg['gameId']]['league']]}/game/_/gameId/"
                                f"{leg['gameId'].split('-')[-1]}" for leg in legs})}
+    name = str(spec.get('name') or '').strip()
+    if name:
+        if style != 'lotto' or not re.fullmatch(r"[A-Z][A-Za-z' ]{2,23}", name):
+            return None, 'Only a lotto takes a name: 3 to 24 letters, starting with a capital'
+        pick['ticketName'] = name
     slate = gates.weekend_parlay_window(pick)
     if slate:
         # Owner, Dec 1: Saturday and Sunday get early, midday and late slate parlays, one each.

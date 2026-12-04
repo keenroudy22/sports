@@ -190,6 +190,16 @@ class Lotto(unittest.TestCase):
         import x_post
         self.assertEqual(x_post.parlay_head(pick, 'CFB'), f"🎰 {pick['odds']:+d} CFB full-slate lotto (DraftKings)")
 
+    def test_a_lotto_can_have_a_name_and_nothing_else_can(self):
+        import x_post
+        ctx = football(SATURDAY, 8)
+        pick, held = build(dict(spec(8, line=2.5), name='Trophy Case'), ctx, SATURDAY, 'lotto')
+        self.assertIsNone(held)
+        self.assertEqual(x_post.parlay_head(pick, 'CFB'), f"🎰 {pick['odds']:+d} Trophy Case lotto (DraftKings)")
+        self.assertIn('-leg lotto', pick['title'], 'the records keep the plain title')
+        self.assertIn('takes a name', build(dict(spec(8, line=2.5), name='GUARANTEED 100%'), ctx, SATURDAY, 'lotto')[1])
+        self.assertIn('takes a name', build(dict(spec(4), name='Trophy Case'), ctx, SATURDAY, 'fun')[1])
+
     def test_any_day_works_and_four_legs_is_a_parlay(self):
         import x_post
         monday = football(MONDAY, 8)

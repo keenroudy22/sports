@@ -435,6 +435,8 @@ def parlay_head(pick, league):
         weekend = league in ('NFL', 'CFB') and gates.eastern_date(
             gates.when(pick['legs'][0]['kickoff'])).weekday() in (5, 6)
         words = ' '.join(word for word in (league, 'full-slate' if weekend else '', 'lotto') if word)
+        if pick.get('ticketName'):              # "Trophy Case": four title games and a playoff game, December 5
+            words = f"{pick['ticketName']} lotto"
         return f"🎰 {odds:+d} {words} ({public_book(pick.get('book'))})"
     if pick.get('slateWindow') in ('early', 'midday', 'late'):
         # Owner, Dec 1: early, midday and late slate parlays on Saturday and Sunday.

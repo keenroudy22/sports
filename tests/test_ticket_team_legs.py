@@ -230,6 +230,18 @@ class FootballTeamLegs(unittest.TestCase):
         self.assertEqual((legs[0]['title'], legs[0]['odds'], legs[0]['alternate']), ('Cowboys +7.5', -255, True))
         self.assertIn('main +2.5; alternates +7.5 -255', self.price('FanDuel', market='spread', line=9.5)[1])
 
+    def test_a_game_only_the_prop_capture_prices_still_has_its_spreads(self):
+        seen = stamp(NOW - timedelta(minutes=30))
+        del self.ctx.odds['NFL-1']                          # the FCS playoffs, December 5
+        self.ctx.prop_odds['NFL-1'] = {'retrievedAt': seen, 'books': {'draftkings': {'gameMarkets': {'schemaVersion': 1, 'spread': {
+            'home': -7, 'homePrice': -115, 'awayPrice': -108, 'observedAt': seen, 'alternates': [
+                {'home': -3.5, 'homePrice': -175, 'awayPrice': 135, 'observedAt': seen}]}}}}}
+        legs, held = self.price('DraftKings', market='spread', team='Rams', line=-3.5)
+        self.assertIsNone(held)
+        self.assertEqual((legs[0]['title'], legs[0]['odds']), ('Rams -3.5', -175))
+        self.assertIn('half-point', self.price('DraftKings', market='spread', team='Rams')[1])
+        self.assertIn('no stored FanDuel spread', self.price('FanDuel', market='spread')[1])
+
     def test_a_whole_number_football_spread_could_push(self):
         self.ctx.odds['NFL-1']['books']['fanduel']['spread']['home'] = -3
         self.assertIn('half-point', self.price('FanDuel', market='spread')[1])
