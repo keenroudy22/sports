@@ -1,0 +1,198 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-04T12:19:32Z",
+  "summary": "Released 1: 4-leg fun ticket at FanDuel +390 at FanDuel.",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "CFB-2026-12-04-fun-22edf6ceef44",
+      "title": "4-leg fun ticket at FanDuel",
+      "status": "active",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401869535-5265478-recYds-29.5-over",
+          "title": "Luke Gilbert 30+ receiving yards",
+          "gameId": "CFB-401869535",
+          "athleteId": "5265478",
+          "player": "Luke Gilbert",
+          "market": "recYds",
+          "direction": "over",
+          "line": 29.5,
+          "odds": -205,
+          "book": "FanDuel",
+          "kickoff": "2026-12-04T23:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Gilbert has 55,50,51 receiving yards in his last three games with 5,8,4 targets."
+        },
+        {
+          "id": "stored-CFB-401869546-4838527-rec-3.5-over",
+          "title": "Josh Dallas 4+ receptions",
+          "gameId": "CFB-401869546",
+          "athleteId": "4838527",
+          "player": "Josh Dallas",
+          "market": "rec",
+          "direction": "over",
+          "line": 3.5,
+          "odds": -225,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T00:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Dallas targets grew 4,4,7 and catches 3,4,7 in his last three games."
+        },
+        {
+          "id": "stored-CFB-401869533-4900351-rec-1.5-over",
+          "title": "Noah Bennee 2+ receptions",
+          "gameId": "CFB-401869533",
+          "athleteId": "4900351",
+          "player": "Noah Bennee",
+          "market": "rec",
+          "direction": "over",
+          "line": 1.5,
+          "odds": -205,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T01:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": false,
+          "reason": "Bennee caught 2 passes in each of his last two appearances on 4 and 2 targets."
+        },
+        {
+          "id": "stored-CFB-401874049-5326947-rec-3.5-over",
+          "title": "Bailen George 4+ receptions",
+          "gameId": "CFB-401874049",
+          "athleteId": "5326947",
+          "player": "Bailen George",
+          "market": "rec",
+          "direction": "over",
+          "line": 3.5,
+          "odds": -188,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T02:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "George has 8 and 6 catches on 17 and 8 targets in his last two games."
+        }
+      ],
+      "book": "FanDuel",
+      "odds": 390,
+      "gameIds": [
+        "CFB-401869535",
+        "CFB-401869546",
+        "CFB-401869533",
+        "CFB-401874049"
+      ],
+      "firstKickoff": "2026-12-04T23:00:00Z",
+      "quotedAt": "2026-12-04T11:27:04Z",
+      "admittedAt": "2026-12-04T12:16:31Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-04T14:16:31Z",
+      "confidence": 1,
+      "why": "I'm keeping it to 4 games: Gilbert's 50+ yards twice, Dallas' 7 catches, and low bars for Bennee and George.",
+      "risk": "Dallas and Bennee need their ordinary short targets; a run-heavy script could leave either one short.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 4 legs from different games at FanDuel, priced from the stored leg prices and multiplied to +390. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401869533",
+        "https://www.espn.com/college-football/game/_/gameId/401869535",
+        "https://www.espn.com/college-football/game/_/gameId/401869546",
+        "https://www.espn.com/college-football/game/_/gameId/401874049"
+      ],
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm keeping it to 4 games: Gilbert's 50+ yards twice, Dallas' 7 catches, and low bars for Bennee and George.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-04T12:16:31Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Dallas and Bennee need their ordinary short targets; a run-heavy script could leave either one short.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-04T12:16:31Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401869535",
+              "title": "Luke Gilbert 30+ receiving yards",
+              "line": 29.5,
+              "price": -205,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401869546",
+              "title": "Josh Dallas 4+ receptions",
+              "line": 3.5,
+              "price": -225,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401869533",
+              "title": "Noah Bennee 2+ receptions",
+              "line": 1.5,
+              "price": -205,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401874049",
+              "title": "Bailen George 4+ receptions",
+              "line": 3.5,
+              "price": -188,
+              "book": "FanDuel"
+            }
+          ],
+          "best": {
+            "book": "FanDuel",
+            "price": 390,
+            "time": "2026-12-04T11:27:04Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869533",
+            "time": "2026-12-04T12:16:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869535",
+            "time": "2026-12-04T12:16:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869546",
+            "time": "2026-12-04T12:16:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874049",
+            "time": "2026-12-04T12:16:31Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-04T12:19:32Z"
+    }
+  ]
+}
