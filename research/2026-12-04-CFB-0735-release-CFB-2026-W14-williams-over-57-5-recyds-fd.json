@@ -1,0 +1,203 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-04T12:35:20Z",
+  "summary": "Released 1: Jackson Williams OVER 57.5 receiving yards -114 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "WR",
+      "athleteId": "5228002",
+      "market": "recYds",
+      "line": 57.5,
+      "direction": "over",
+      "gameIds": [
+        "CFB-401874049"
+      ],
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 58.9,
+      "edge": "Price-checked chance 50.3% against the exact two-sided price; 53.3% needed at -114: -3.0 percentage points.",
+      "cutoff": "OVER 57.5 at -114 or better; off the card at 58+, or at -115 or worse at 57.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-29T16:35:38Z",
+      "quotedAt": "2026-12-04T12:15:59Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 7:15 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-04T14:15:59Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.514,
+        "chance": 0.503,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -3.0,
+        "evPerUnit": -0.057,
+        "snapshotAt": "2026-11-29T16:35:38Z",
+        "probabilitySpec": "b7b04d02501d363e085d7ea7aa3deef0cb84afc1d3d678b92d8542b0275a89a6",
+        "evaluatedAt": "2026-12-04T12:15:59Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.503,
+        "gap": 0.3,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "North Dakota State Bison at New Mexico Lobos",
+      "title": "Jackson Williams OVER 57.5 receiving yards",
+      "id": "CFB-2026-W14-williams-over-57-5-recyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874049",
+        "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-04T12:02:10.197080+00:00",
+        "why": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+        "case": [
+          "7 and 9 targets produced 104 and 117 yards in his last 2 games.",
+          "FanDuel 57.5 is 2 yards lower than DraftKings 59.5."
+        ],
+        "role": "Williams has 5,7,9 targets and 2,6,7 catches in his last three games, expanding the passing workload.",
+        "risk": "He managed only 8 yards three games ago; New Mexico could control possession.",
+        "sources": [
+          {
+            "kind": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549",
+            "fact": "Williams has 5,7,9 targets and 2,6,7 catches in his last three games, expanding the passing workload. He managed only 8 yards three games ago; New Mexico could control possession. 7 and 9 targets produced 104 and 117 yards in his last 2 games. FanDuel 57.5 is 2 yards lower than DraftKings 59.5.",
+            "checkedAt": "2026-12-04T12:02:10.197080+00:00"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+      "risk": "He managed only 8 yards three games ago; New Mexico could control possession.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-04T12:15:59Z"
+          },
+          {
+            "text": "Book says 57.5. I say 58.9.",
+            "numbers": {
+              "projection": 58.9,
+              "line": 57.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-29T16:35:38Z"
+          },
+          {
+            "text": "4 of his last 5 games finished over 57.5 receiving yards.",
+            "numbers": {
+              "values": [
+                71,
+                111,
+                8,
+                104,
+                117
+              ],
+              "hits": 4,
+              "games": 5,
+              "line": 57.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-27T20:30Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "He managed only 8 yards three games ago; New Mexico could control possession.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-04T12:15:59Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "College injury news is thin; no verified status report is stored.",
+            "numbers": {},
+            "source": null,
+            "time": null
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 59.5,
+                "price": -101,
+                "time": "2026-12-04T11:27:04Z"
+              },
+              "now": {
+                "line": 59.5,
+                "price": -101,
+                "time": "2026-12-04T11:27:04Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 57.5,
+                "price": -114,
+                "time": "2026-12-04T11:27:04Z"
+              },
+              "now": {
+                "line": 57.5,
+                "price": -114,
+                "time": "2026-12-04T11:27:04Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 57.5,
+            "price": -114,
+            "time": "2026-12-04T12:15:59Z"
+          }
+        },
+        "ours": {
+          "projection": 58.9,
+          "line": 57.5,
+          "market": "recYds",
+          "text": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+          "snapshotAt": "2026-11-29T16:35:38Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549",
+            "time": "2026-12-04T12:02:10.197080+00:00"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874049",
+            "time": "2026-12-04T12:15:59Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549",
+            "time": "2026-12-04T12:15:59Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-04T12:35:20Z"
+    }
+  ]
+}
