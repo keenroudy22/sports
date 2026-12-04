@@ -121,6 +121,7 @@ def check(who, now=None):
 def reasons(athlete, other, lines, absent, now, boxes=None):
     """{stat: the facts a play can say}, for every market he has tonight."""
     import boxscores
+    import nba_spots
     import why_facts
     if not other.get('team'):
         return {}
@@ -128,8 +129,14 @@ def reasons(athlete, other, lines, absent, now, boxes=None):
         boxes = [r for path in (ROOT / 'data/sport-box').glob('nba-*.jsonl') for r in boxscores.read_store(path)]
     games = why_facts.finals(boxes, now)
     out = [a for a in absent if a['team'] == 'his team' and a['rotation'] and a['status'] in GONE]
-    return {l['stat']: why_facts.lines(games, athlete, other['team'], l['stat'], l['line'], other.get('teamAbbr'), out, 5)
-            for l in reversed(lines)}
+    found = {l['stat']: why_facts.lines(games, athlete, other['team'], l['stat'], l['line'], other.get('teamAbbr'), out, 5)
+             for l in reversed(lines)}
+    spot = nba_spots.rebound_spot(games, athlete, other['team'])
+    if spot and 'reb' in found:
+        found['reb'].append(f"REBOUND SPOT: the {spot['side']} has paid this season when the opponent ranks "
+                            f"{why_facts.ordinal(spot['rank'])} of {spot['of']} in rebounds given to {spot['group']}. "
+                            "The other side lost money.")
+    return found
 
 
 def hot_scorer(line):
