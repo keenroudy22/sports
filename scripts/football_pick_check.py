@@ -166,6 +166,7 @@ def opponent(report, root=ROOT):
 def text(report, root=ROOT):
     games = report['games']
     against, key, before = opponent(report, root)
+    import prop_spots
     league = []
     if key:
         path = Path(root) / 'data/boxscores' / f"{report['league'].lower()}-{season_of(gates.when(report['kickoff']))}.jsonl"
@@ -189,6 +190,10 @@ def text(report, root=ROOT):
             main = next((r['line'] for r in report['rungs'] if r['stat'] == stat and r['main']), None)
             out += ['  ' + fact.strip() for fact in why_facts.lines(league, report['athleteId'], key, stat, main, against)
                     if not fact.startswith('Already played')]
+            stingy = prop_spots.college_spot(league, key, stat) if report['league'] == 'CFB' else None
+            if stingy:
+                out.append(f"  GOOD DEFENSE: college {STATS[stat]} overs against teams this stingy have lost more than 20% this "
+                           'season and the under made about 10%. An over here needs a very good reason.')
         out += gap(report, stat)
         for book in BOOKS.values():
             for rung in sorted((r for r in report['rungs'] if r['stat'] == stat and r['book'] == book

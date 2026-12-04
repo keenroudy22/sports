@@ -50,8 +50,8 @@ def compare(books):
     return out
 
 
-def upcoming(now, root=ROOT):
-    """The newest stored capture of each game that kicks off within 16 hours."""
+def upcoming(now, root=ROOT, within=WITHIN):
+    """The newest stored capture of each game that kicks off soon (16 hours unless asked)."""
     latest = {}
     for league in ('nfl', 'cfb'):
         path = Path(root) / 'data/prop-odds' / f'{league}-{players.season_of(now)}.jsonl'
@@ -62,7 +62,7 @@ def upcoming(now, root=ROOT):
                 if not text.strip():
                     continue
                 row = json.loads(text)
-                if timedelta() < gates.when(row['kickoff']) - now <= WITHIN and gates.when(row['retrievedAt']) <= now:
+                if timedelta() < gates.when(row['kickoff']) - now <= within and gates.when(row['retrievedAt']) <= now:
                     latest[row['gameId']] = row
     return latest
 
