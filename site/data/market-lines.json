@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-05T09:25:12Z",
+  "updatedAt": "2026-12-05T13:56:20Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
-    "lines": 200,
+    "lines": 202,
     "current": 0,
-    "references": 0
+    "references": 2
   },
   "lines": [
     {
@@ -11601,6 +11601,132 @@
           "source": "https://www.espn.com/college-football/game/_/gameId/401874049",
           "marketWindow": "Full game",
           "cutoff": "OVER 57.5 at -114 or better; off the card at 58+, or at -115 or worse at 57.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401858318",
+      "player": "Mark Fletcher Jr.",
+      "athleteId": "4870736",
+      "position": "RB",
+      "reportId": "CFB-2026-W14-jr-under-62-5-rushyds-fd",
+      "identityVerified": true,
+      "direction": "UNDER",
+      "line": 62.5,
+      "market": "rushing yards",
+      "book": "FanDuel",
+      "odds": -118,
+      "observedAt": "2026-12-05T11:32:39Z",
+      "expiresAt": "2026-12-05T13:32:39Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401858318",
+      "marketWindow": "Full game",
+      "cutoff": "UNDER 62.5 at -118 or better; off the card at 62 or lower, or at -119 or worse at 62.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2026-12-05T11:32:39Z",
+      "kickoff": "2026-12-05T17:00Z",
+      "status": "reference",
+      "quoteStatus": "reference",
+      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "builderEligible": false,
+      "title": "Mark Fletcher Jr. UNDER 62.5 rushing yards",
+      "id": "line-ecb5052367d2cd06c74b",
+      "observations": [
+        {
+          "line": 62.5,
+          "odds": -118,
+          "observedAt": "2026-12-05T11:32:39Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401858318",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401858318",
+          "player": "Mark Fletcher Jr.",
+          "athleteId": "4870736",
+          "position": "RB",
+          "reportId": "CFB-2026-W14-jr-under-62-5-rushyds-fd",
+          "identityVerified": true,
+          "direction": "UNDER",
+          "line": 62.5,
+          "market": "rushing yards",
+          "book": "FanDuel",
+          "odds": -118,
+          "observedAt": "2026-12-05T11:32:39Z",
+          "expiresAt": "2026-12-05T13:32:39Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401858318",
+          "marketWindow": "Full game",
+          "cutoff": "UNDER 62.5 at -118 or better; off the card at 62 or lower, or at -119 or worse at 62.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401869545",
+      "player": "Arch Manning",
+      "athleteId": "4870906",
+      "position": "QB",
+      "reportId": "CFB-2026-W14-manning-under-196-5-passyds-fd",
+      "identityVerified": true,
+      "direction": "UNDER",
+      "line": 196.5,
+      "market": "passing yards",
+      "book": "FanDuel",
+      "odds": -114,
+      "observedAt": "2026-12-05T11:30:30Z",
+      "expiresAt": "2026-12-05T13:30:30Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401869545",
+      "marketWindow": "Full game",
+      "cutoff": "UNDER 196.5 at -114 or better; off the card at 196 or lower, or at -115 or worse at 196.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2026-12-05T11:30:30Z",
+      "kickoff": "2026-12-05T21:00Z",
+      "status": "reference",
+      "quoteStatus": "reference",
+      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "builderEligible": false,
+      "title": "Arch Manning UNDER 196.5 passing yards",
+      "id": "line-d5eed17af8e4665dc1ad",
+      "observations": [
+        {
+          "line": 196.5,
+          "odds": -114,
+          "observedAt": "2026-12-05T11:30:30Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401869545",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401869545",
+          "player": "Arch Manning",
+          "athleteId": "4870906",
+          "position": "QB",
+          "reportId": "CFB-2026-W14-manning-under-196-5-passyds-fd",
+          "identityVerified": true,
+          "direction": "UNDER",
+          "line": 196.5,
+          "market": "passing yards",
+          "book": "FanDuel",
+          "odds": -114,
+          "observedAt": "2026-12-05T11:30:30Z",
+          "expiresAt": "2026-12-05T13:30:30Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401869545",
+          "marketWindow": "Full game",
+          "cutoff": "UNDER 196.5 at -114 or better; off the card at 196 or lower, or at -115 or worse at 196.5.",
           "quoteType": "source reference"
         }
       ]
