@@ -1,0 +1,171 @@
+{
+ "day": "2026-12-05",
+ "due": "2026-12-05T15:37:00Z",
+ "savedAt": "2026-12-05T14:04:41Z",
+ "sources": {
+  "CFB-2026-W14-manning-under-196-5-passyds-fd": [
+   "https://texaslonghorns.com/documents/download/2026/12/2/SEC_Championship_-_UGA.pdf",
+   "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+  ],
+  "CFB-2026-W14-jr-under-62-5-rushyds-fd": [
+   "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858311",
+   "https://miamihurricanes.com/news/2026/12/04/no-6-miami-set-to-face-no-7-wake-forest-in-acc-championship"
+  ]
+ },
+ "cards": [
+  {
+   "kind": "slip",
+   "data": {
+    "id": "CFB-2026-W14-manning-under-196-5-passyds-fd",
+    "league": "CFB",
+    "athleteId": "4870906",
+    "player": "Arch Manning",
+    "colors": [
+     "#af5c37",
+     "#ffffff"
+    ],
+    "chef": true,
+    "bet": "under 196.5 passing yards",
+    "side": "under",
+    "line": 196.5,
+    "stat": "passing yards",
+    "games": [
+     {
+      "value": 161,
+      "opp": "UTSA"
+     },
+     {
+      "value": 201,
+      "opp": "TENN"
+     },
+     {
+      "value": 260,
+      "opp": "OU"
+     },
+     {
+      "value": 173,
+      "opp": "FLA"
+     },
+     {
+      "value": 212,
+      "opp": "MISS"
+     },
+     {
+      "value": 220,
+      "opp": "MSST"
+     },
+     {
+      "value": 297,
+      "opp": "MIZ"
+     },
+     {
+      "value": 174,
+      "opp": "LSU"
+     },
+     {
+      "value": 287,
+      "opp": "ARK"
+     },
+     {
+      "value": 143,
+      "opp": "TA&M"
+     }
+    ],
+    "odds": -114,
+    "book": "FanDuel",
+    "units": 2,
+    "matchup": "Texas at Georgia",
+    "short": "TEX at UGA",
+    "starts": "4 PM",
+    "reasons": [
+     "Georgia allows 164.4 passing yards a game, seventh fewest in the country.",
+     "Georgia gets 2.75 sacks a game. Texas has allowed 33 sacks this season."
+    ],
+    "when": "SAT, DEC 5",
+    "place": [
+     1,
+     2
+    ],
+    "published": "2026-12-05T16:00:00Z"
+   },
+   "key": "plays-2026-12-05-fa3654e01e-1"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "CFB-2026-W14-jr-under-62-5-rushyds-fd",
+    "league": "CFB",
+    "athleteId": "4870736",
+    "player": "Mark Fletcher Jr.",
+    "colors": [
+     "#f47423",
+     "#035131"
+    ],
+    "chef": false,
+    "bet": "under 62.5 rushing yards",
+    "side": "under",
+    "line": 62.5,
+    "stat": "rushing yards",
+    "games": [
+     {
+      "value": 105,
+      "opp": "FAMU"
+     },
+     {
+      "value": 85,
+      "opp": "WAKE"
+     },
+     {
+      "value": 77,
+      "opp": "CLEM"
+     },
+     {
+      "value": 66,
+      "opp": "FSU"
+     },
+     {
+      "value": 41,
+      "opp": "PITT"
+     },
+     {
+      "value": 43,
+      "opp": "UNC"
+     },
+     {
+      "value": 57,
+      "opp": "ND"
+     },
+     {
+      "value": 23,
+      "opp": "DUKE"
+     },
+     {
+      "value": 63,
+      "opp": "VT"
+     },
+     {
+      "value": 52,
+      "opp": "BC"
+     }
+    ],
+    "odds": -118,
+    "book": "FanDuel",
+    "units": 1,
+    "matchup": "Wake Forest at Miami",
+    "short": "WAKE at MIA",
+    "starts": "12 PM",
+    "reasons": [
+     "Backfield rotation: Lyle and Mallory had 16 carries to Fletcher’s 9 last game.",
+     "Malachi Toney returns after 4 games out; Miami gets its 1,027-yard receiver back."
+    ],
+    "when": "SAT, DEC 5",
+    "place": [
+     2,
+     2
+    ],
+    "published": "2026-12-05T16:00:00Z"
+   },
+   "key": "plays-2026-12-05-fa3654e01e-2"
+  }
+ ]
+}
