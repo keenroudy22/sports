@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 457,
-   "gamesQuoted": 471,
-   "moneylineSnapshots": 2099,
+   "gamesGraded": 459,
+   "gamesQuoted": 477,
+   "moneylineSnapshots": 2116,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 418,
-     "gamesQuoted": 430,
+     "gamesGraded": 420,
+     "gamesQuoted": 436,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2099,
+   "snapshots": 2116,
    "status": "capturing",
-   "totalSnapshots": 2099
+   "totalSnapshots": 2116
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "SEA",
+    "id": "124292",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/sea.png",
+    "name": "Seattle Kraken",
+    "shortName": "Kraken"
+   },
+   "awayScore": 4,
+   "gameId": "NHL-401892858",
+   "gradedAt": "2026-12-05T16:49:55Z",
+   "home": {
+    "abbreviation": "ANA",
+    "id": "25",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/ana.png",
+    "name": "Anaheim Ducks",
+    "shortName": "Ducks"
+   },
+   "homeScore": 7,
+   "kickoff": "2026-12-05T03:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "BUF",
+    "id": "2",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/buf.png",
+    "name": "Buffalo Sabres",
+    "shortName": "Sabres"
+   },
+   "awayScore": 6,
+   "gameId": "NHL-401892857",
+   "gradedAt": "2026-12-05T16:49:55Z",
+   "home": {
+    "abbreviation": "VAN",
+    "id": "22",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/van.png",
+    "name": "Vancouver Canucks",
+    "shortName": "Canucks"
+   },
+   "homeScore": 4,
+   "kickoff": "2026-12-05T02:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "CHI",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "VGK",
-    "id": "37",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/vgk.png",
-    "name": "Vegas Golden Knights",
-    "shortName": "Golden Knights"
-   },
-   "awayScore": 5,
-   "gameId": "NHL-401892764",
-   "gradedAt": "2026-11-22T04:09:51Z",
-   "home": {
-    "abbreviation": "WPG",
-    "id": "28",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wpg.png",
-    "name": "Winnipeg Jets",
-    "shortName": "Jets"
-   },
-   "homeScore": 4,
-   "kickoff": "2026-11-22T00:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final/SO",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "BUF",
-    "id": "2",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/buf.png",
-    "name": "Buffalo Sabres",
-    "shortName": "Sabres"
-   },
-   "awayScore": 3,
-   "gameId": "NHL-401892756",
-   "gradedAt": "2026-11-22T02:02:19Z",
-   "home": {
-    "abbreviation": "FLA",
-    "id": "26",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png",
-    "name": "Florida Panthers",
-    "shortName": "Panthers"
-   },
-   "homeScore": 4,
-   "kickoff": "2026-11-21T23:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-05T16:41:47Z"
+ "updatedAt": "2026-12-05T16:57:16Z"
 }
