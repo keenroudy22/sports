@@ -1564,7 +1564,8 @@ def longshot_one_per_day(candidate, ctx):
         # One daily parlay per weekend slate window.
         today = [key for key in today if weekend_parlay_window(publications[key]) in (None, slate)]
         word = f'{slate}-slate parlay'
-    if len(today) >= LONGSHOTS_PER_DAY:
+    limit = LONGSHOTS_PER_DAY + (1 if slate and stored_ticket.redo_day(candidate) else 0)
+    if len(today) >= limit:
         return Decision(False, 'longshot_one_per_day', f"{today[0]} is already today's {word}")
     return Decision(True, 'longshot_one_per_day', f'first {word} today')
 

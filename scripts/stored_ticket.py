@@ -534,6 +534,22 @@ def exposures(row):
     return out
 
 
+# Owner, Dec 5 2026, after the day's first parlays were out: "Lets rebuild what you do. Do what i asked for"
+# and "This is a one time thing for me." They wanted new team-line parlays early, midday and late on a
+# slate the lotto and parlays had already used. For that Eastern day only, a fun ticket may repeat a game
+# line already on another ticket, and each weekend window takes a second fun ticket. Players, straights
+# and Secret Santa keep their rules.
+REDO_DAYS = frozenset({'2026-12-05'})
+
+
+def redo_day(ticket):
+    """True for a stored fun ticket on one of the owner's one-time redo days."""
+    if gates.weekend_parlay_window(ticket) is None:
+        return False
+    first = min(gates.when(leg['kickoff']) for leg in ticket['legs']).astimezone(gates.EASTERN)
+    return first.date().isoformat() in REDO_DAYS
+
+
 def overlap_refusal(candidate, ctx):
     """One player, one place a day: never the same player on a straight and a ticket, or on two tickets.
 
@@ -553,6 +569,8 @@ def overlap_refusal(candidate, ctx):
         if not (candidate.get('legs') or latest.get('legs')):
             continue                      # two straights are the ordinary card's own rules
         shared = mine & exposures(latest)
+        if shared and latest.get('legs') and all(who == 'line' for _, who in shared) and redo_day(candidate):
+            continue                      # the owner's one-time redo of the day's parlays
         if shared:
             word = 'this game line' if all(who == 'line' for _, who in shared) else 'this player'
             return f"{key} already has {word} today; one {word.split(' ', 1)[1]} goes on a straight or a ticket, not both"

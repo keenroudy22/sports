@@ -157,18 +157,53 @@ class WeekendSlateParlays(unittest.TestCase):
         self.assertIsNone(gates.weekend_parlay_window(dict(self.ticket([17]), parlayStyle='stored-lotto')))
 
     def test_one_parlay_per_window(self):
+        now = datetime(2026, 12, 12, 16, tzinfo=timezone.utc)
+        early = dict(self.ticket([17, 17], day=12), id='early', publishedAt=stamp(now))
+        ctx = SimpleNamespace(now=now, first={'early': early}, latest={})
+        with mock.patch.object(gates, 'published_today', return_value=[('early', early)]), \
+                mock.patch('stored_ticket.overlap_refusal', return_value=None):
+            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([20.5], day=12), id='mid'), ctx).ok)
+            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([24.5], day=12), id='late'), ctx).ok)
+            second_early = gates.longshot_one_per_day(dict(self.ticket([17.5], day=12), id='early2'), ctx)
+            self.assertFalse(second_early.ok)
+            self.assertIn('early-slate parlay', second_early.reason)
+            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([21, 25], day=12), id='into-the-night'), ctx).ok)
+            self.assertFalse(gates.longshot_one_per_day(dict(self.ticket([17, 24.5], day=12), id='all-day'), ctx).ok)
+
+    def test_the_owners_one_time_redo_day_takes_a_second_ticket_per_window(self):
+        """Owner, Dec 5: "This is a one time thing for me. Lets rebuild what you do." """
+        import stored_ticket
         now = datetime(2026, 12, 5, 16, tzinfo=timezone.utc)
         early = dict(self.ticket([17, 17]), id='early', publishedAt=stamp(now))
         ctx = SimpleNamespace(now=now, first={'early': early}, latest={})
         with mock.patch.object(gates, 'published_today', return_value=[('early', early)]), \
                 mock.patch('stored_ticket.overlap_refusal', return_value=None):
-            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([20.5]), id='mid'), ctx).ok)
-            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([24.5]), id='late'), ctx).ok)
-            second_early = gates.longshot_one_per_day(dict(self.ticket([17.5]), id='early2'), ctx)
-            self.assertFalse(second_early.ok)
-            self.assertIn('early-slate parlay', second_early.reason)
-            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([21, 25]), id='into-the-night'), ctx).ok)
-            self.assertFalse(gates.longshot_one_per_day(dict(self.ticket([17, 24.5]), id='all-day'), ctx).ok)
+            self.assertTrue(gates.longshot_one_per_day(dict(self.ticket([17.5]), id='early2'), ctx).ok)
+        third = SimpleNamespace(now=now, first={}, latest={})
+        both = [('early', early), ('early2', dict(early, id='early2'))]
+        with mock.patch.object(gates, 'published_today', return_value=both), \
+                mock.patch('stored_ticket.overlap_refusal', return_value=None):
+            self.assertFalse(gates.longshot_one_per_day(dict(self.ticket([17.5]), id='early3'), third).ok)
+        self.assertTrue(stored_ticket.redo_day(self.ticket([17])))
+        self.assertFalse(stored_ticket.redo_day(self.ticket([17], day=12)), 'one day only')
+        self.assertFalse(stored_ticket.redo_day(dict(self.ticket([17]), parlayStyle='stored-lotto')))
+
+    def test_the_redo_day_lets_a_fun_ticket_repeat_another_tickets_game_line_but_not_a_player(self):
+        import stored_ticket
+        now = datetime(2026, 12, 5, 16, tzinfo=timezone.utc)
+        kick = stamp(datetime(2026, 12, 5, 17, tzinfo=timezone.utc))
+        lotto = {'parlayStyle': 'stored-lotto', 'legs': [{'gameId': 'CFB-1', 'marketType': 'moneyline', 'kickoff': kick},
+                                                         {'gameId': 'CFB-2', 'athleteId': '9', 'kickoff': kick}]}
+        straight = {'gameId': 'CFB-3', 'marketType': 'spread'}
+        ctx = SimpleNamespace(now=now, first={'lotto': lotto, 'straight': straight}, latest={}, risk_external={})
+        line = {'id': 'new', 'parlayStyle': 'stored-fun', 'legs': [{'gameId': 'CFB-1', 'marketType': 'moneyline', 'kickoff': kick}]}
+        self.assertIsNone(stored_ticket.overlap_refusal(line, ctx))
+        player = dict(line, legs=[{'gameId': 'CFB-2', 'athleteId': '9', 'kickoff': kick}])
+        self.assertIn('this player', stored_ticket.overlap_refusal(player, ctx))
+        beside_straight = dict(line, legs=[{'gameId': 'CFB-3', 'marketType': 'spread', 'kickoff': kick}])
+        self.assertIn('this game line', stored_ticket.overlap_refusal(beside_straight, ctx))
+        later = dict(line, legs=[dict(line['legs'][0], kickoff=stamp(datetime(2026, 12, 12, 17, tzinfo=timezone.utc)))])
+        self.assertIn('this game line', stored_ticket.overlap_refusal(later, ctx))
 
     def test_the_caption_names_the_slate(self):
         import x_post

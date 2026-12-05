@@ -263,7 +263,27 @@
       && eligible(row));
   };
 
-  const favoriteLine = (game, league, prices, picks, now) => {
+  /* Owner, Dec 5: the site never argues against a play we posted. A model side that opposes a posted
+     game line, whether a straight or a ticket leg, stays off Favorite lines. */
+  const postedSides = picks => {
+    const sides = new Map();
+    for (const pick of picks || []) {
+      if (pick.posted !== true || pick.community || pick.historicalImport || pick.status === 'withdrawn') continue;
+      for (const leg of pick.legs?.length ? pick.legs : [pick]) {
+        const side = leg.side || leg.direction, gameId = leg.gameId || pick.gameId;
+        if (leg.athleteId || !gameId || !['home', 'away'].includes(side)
+          || !['moneyline', 'spread', 'point spread'].includes(leg.marketType || leg.market)) continue;
+        if (!sides.has(gameId)) sides.set(gameId, new Set());
+        sides.get(gameId).add(side);
+      }
+    }
+    return sides;
+  };
+  const opposesPosted = (row, sides) => Boolean(!row.athleteId && ['home', 'away'].includes(row.side)
+    && ['moneyline', 'point spread'].includes(row.market)
+    && sides?.get(row.gameId)?.has(row.side === 'home' ? 'away' : 'home'));
+
+  const favoriteLine = (game, league, prices, picks, now, sides) => {
     const football = FOOTBALL.includes(league);
     const unavailable = /postpon|cancel/i.test(game.status || '');
     const final = !unavailable && (game.completed || game.status === 'final' || game.state === 'post');
@@ -296,7 +316,8 @@
     const projection = football ? game.v2 : game.projection;
     const noPrice = () => ({ status: 'No fresh line', modelTotal: !projection?.sparse && !game.hold && isNum(projection?.total) ? projection.total : null });
     if ((football && !current.length) || (league === 'CBB' && !freshCbbSpread(game, now))) return noPrice();
-    const options = football ? footballFavorites(current) : basketballFavorites(game, league, now);
+    const options = (football ? footballFavorites(current) : basketballFavorites(game, league, now))
+      .filter(row => !opposesPosted(row, sides));
     /* Our number's side, shown beside the book's line. Not ranked: the model has not beaten the closing line
        (modelRecord), so only posted plays carry a rank (owner, Nov 30: real, accurate data). */
     const best = options.sort((a, b) => b.score - a.score || b.odds - a.odds || a.title.localeCompare(b.title))[0];
@@ -307,7 +328,7 @@
     return { status: 'Pass' };
   };
 
-  const footballReview = (rows, games, league, day, now, book, note = '') => {
+  const footballReview = (rows, games, league, day, now, book, note = '', sides = null) => {
     const eligible = new Map(games.filter(game => C.dayOf(game.kickoff) === day && Date.parse(game.kickoff) > now
       && !game.completed && !['in', 'post'].includes(game.state)
       && !/postpon|cancel|final/i.test(game.status || '')).map(game => [game.id, Date.parse(game.kickoff)]));
@@ -321,6 +342,7 @@
       return [{ ...row, ...quote, grade: quote.reviewGrade, title }];
     });
     const ranked = rows.filter(row => row.league === league && eligible.get(row.gameId) === Date.parse(row.kickoff)
+      && !opposesPosted(row, sides)
       && row.state === 'open' && row.freshness !== 'stale' && isNum(row.grade?.projection) && boardPrice(row, row.kickoff, now))
       .map(row => ({ row, favorite: footballFavorites([row]).length > 0,
         held: row.roleHold || row.priceHold || row.injuryHold || row.grade?.limited }));
@@ -376,6 +398,7 @@
     }, new Map());
     const byPrice = groupByGame([...(nflPrices?.lines || []), ...(cfbPrices?.lines || [])]);
     const archivedPicks = [...(record?.picks || []), ...(record?.nbaPicks || []), ...(record?.cbbPicks || [])];
+    const sides = postedSides(today?.picks);
     const byPick = groupByGame([...new Map([...archivedPicks, ...(today?.picks || [])].map(pick => [pick.id, pick])).values()]);
     const dayOffset = delta => new Date(Date.parse(`${day}T12:00:00Z`) + delta * 86400000).toISOString().slice(0, 10);
     const sportNav = [['ALL', 'All sports'], ...FAVORITE_LEAGUES.map(league => [league, league])]
@@ -387,7 +410,7 @@
     if (review) {
       const reviews = past ? ['<p>Model reviews show current pregame quotes. <a href="#record">See settled results ›</a></p>']
         : await Promise.all(leagues.map(league => {
-          if (FOOTBALL.includes(league)) return footballReview((league === 'NFL' ? nflPrices : cfbPrices)?.lines || [], today?.games || [], league, day, now, book, modelRecord(league, { today }));
+          if (FOOTBALL.includes(league)) return footballReview((league === 'NFL' ? nflPrices : cfbPrices)?.lines || [], today?.games || [], league, day, now, book, modelRecord(league, { today }), sides);
           if (['NBA', 'CBB'].includes(league)) return views.basketballEdges(league, { day, book, limit: Infinity, byTime: true });
           return section(LEAGUE_NAME[league], '<p class="small muted">Model review coverage is unavailable for this league.</p>');
         }));
@@ -414,7 +437,7 @@
       }
       const games = [...stored.values()];
       /* Posted plays first (Chef's Pick, then Best Bets), numbered; every other game by start time, unnumbered. */
-      const ranked = games.map(game => ({ game, line: favoriteLine(game, league, byPrice.get(game.id) || [], byPick.get(game.id) || [], now) }))
+      const ranked = games.map(game => ({ game, line: favoriteLine(game, league, byPrice.get(game.id) || [], byPick.get(game.id) || [], now, sides) }))
         .sort((a, b) => (a.line.rankGroup ?? 3) - (b.line.rankGroup ?? 3)
           || Date.parse(a.game.kickoff) - Date.parse(b.game.kickoff) || a.game.id.localeCompare(b.game.id));
       const rows = ranked.map(({ game, line }, index) => {

@@ -170,6 +170,31 @@ test('All model reviews rank qualifying props first and expose exact prices acro
   assert.doesNotMatch(filtered, /-110 · DraftKings|Research favorite/);
 });
 
+test('Favorite Lines never shows the model side against a game line we posted', async () => {
+  /* Owner, Dec 5: the lotto had Miami's moneyline while the review list showed Wake Forest's. */
+  const { api, factory } = loadBrowserApi();
+  const matchup = game('CFB-70', team('1', 'MIA', 'Miami', 2, 3), team('2', 'WAKE', 'Wake Forest', 4, 5), -3, 58.5, -2.5, 53.5);
+  const other = game('CFB-71', team('3', 'TOL', 'Toledo', 2, 3), team('4', 'BUFF', 'Buffalo', 4, 5), -7, 50, 9, 56);
+  const day = C.dayOf(matchup.kickoff);
+  const observedAt = new Date(Date.now() - 120000).toISOString();
+  const line = (g, side, market, title, extra = {}) => ({ id: title, league: 'CFB', gameId: g.id, kickoff: g.kickoff, side, market,
+    title, state: 'open', book: 'DraftKings', odds: 130, observedAt, grade: { calibrated: true, tier: 'lean', edge: 4, projection: 0.6 }, ...extra });
+  const lotto = { id: 'lotto', posted: true, status: 'active', league: 'CFB', gameId: other.id, odds: 3580, book: 'DraftKings',
+    legs: [{ gameId: matchup.id, marketType: 'moneyline', market: 'moneyline', direction: 'home', team: '1', title: 'Miami moneyline' }] };
+  const lines = [line(matchup, 'away', 'moneyline', 'WAKE moneyline'), line(matchup, 'away', 'point spread', 'WAKE +3'),
+    line(matchup, 'home', 'moneyline', 'MIA moneyline', { odds: -155 }), line(matchup, null, 'total points', 'Under 58.5'),
+    line(other, 'away', 'point spread', 'BUFF +7')];
+  const ctx = contextFor(api, [matchup, other], { etDay: () => day, get: async () => ({ games: [matchup, other], picks: [lotto] }),
+    lineData: async () => ({ lines }) });
+  const review = unesc(await factory(ctx).games(api.model.resolve(`#games/favorites?sport=CFB&date=${day}&view=review`)));
+  assert.doesNotMatch(review, /WAKE moneyline|WAKE \+3/);
+  assert.match(review, /MIA moneyline/);
+  assert.match(review, /Under 58\.5/);
+  assert.match(review, /BUFF \+7/, 'another game keeps both sides');
+  const matchups = unesc(await factory(ctx).games(api.model.resolve(`#games/favorites?sport=CFB&date=${day}&view=matchups`)));
+  assert.doesNotMatch(matchups, /WAKE/);
+});
+
 test('Favorite Lines shows a separate verified prop without replacing the game line', async () => {
   const { api, factory } = loadBrowserApi();
   const matchup = game('CFB-68', team('1', 'HOME', 'Home Team', 2, 3), team('2', 'AWAY', 'Away Team', 4, 5),
