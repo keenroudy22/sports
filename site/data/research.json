@@ -86282,5 +86282,225 @@
         "publishedAt": "2026-12-04T14:11:06Z"
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-05T03:44:56Z",
+    "targetWeek": 14,
+    "summary": "Research update for Dec 4: Settled 1: Alex Taylor OVER 5.5 receptions loss. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "settled",
+        "favorite": false,
+        "modelLean": true,
+        "position": "WR",
+        "athleteId": "5079736",
+        "market": "rec",
+        "line": 5.5,
+        "direction": "over",
+        "gameIds": [
+          "CFB-401869546"
+        ],
+        "book": "FanDuel",
+        "odds": -114,
+        "projection": 4.4,
+        "edge": "Price-checked chance 47.0% against the exact two-sided price; 53.3% needed at -114: -6.2 percentage points.",
+        "cutoff": "OVER 5.5 at -114 or better; off the card at 6+, or at -115 or worse at 5.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-11-28T22:46:24Z",
+        "quotedAt": "2026-12-04T12:16:09Z",
+        "quoteType": "capture",
+        "quoteNote": "FanDuel's number and price from the 7:16 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+        "expiresAt": "2026-12-04T14:16:09Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.335,
+          "chance": 0.47,
+          "calibrated": true,
+          "calibration": 0.18,
+          "calibrationN": 5324,
+          "push": 0.0,
+          "breakEven": 0.533,
+          "edgePoints": -6.2,
+          "evPerUnit": -0.117,
+          "snapshotAt": "2026-11-28T22:46:24Z",
+          "probabilitySpec": "fe908aa98a1bfdf191a74ecb81cdc58d731162d0f4f5adb8eecf047d550c0ec9",
+          "evaluatedAt": "2026-12-04T12:16:09Z",
+          "fairChance": 0.5,
+          "anchoredChance": 0.47,
+          "gap": -3.0,
+          "calibrationFamily": "CFB/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Louisiana Tech Bulldogs at Georgia Southern Eagles",
+        "title": "Alex Taylor OVER 5.5 receptions",
+        "id": "CFB-2026-W14-taylor-over-5-5-rec-fd",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401869546",
+          "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869954"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-04T12:02:10.197080+00:00",
+          "why": "I'm taking Alex Taylor catches: his targets climbed from 6 to 10 last week, and he's caught 6 in each of his last 3.",
+          "case": [
+            "6 catches in each of his last 3 games on 8, 6 and 10 targets.",
+            "FanDuel -114 beats DraftKings -130 at the same 5.5 catches."
+          ],
+          "role": "Taylor has 8,6,10 targets and 6,6,6 catches in his last three games; his receiving role is intact.",
+          "risk": "Showers carry 54% probability at kickoff; a slower game could cut passing volume.",
+          "sources": [
+            {
+              "kind": "boxscore",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869954",
+              "fact": "Taylor has 8,6,10 targets and 6,6,6 catches in his last three games; his receiving role is intact. Showers carry 54% probability at kickoff; a slower game could cut passing volume. 6 catches in each of his last 3 games on 8, 6 and 10 targets. FanDuel -114 beats DraftKings -130 at the same 5.5 catches.",
+              "checkedAt": "2026-12-04T12:02:10.197080+00:00"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I'm taking Alex Taylor catches: his targets climbed from 6 to 10 last week, and he's caught 6 in each of his last 3.",
+        "risk": "Showers carry 54% probability at kickoff; a slower game could cut passing volume.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I'm taking Alex Taylor catches: his targets climbed from 6 to 10 last week, and he's caught 6 in each of his last 3.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-04T12:16:09Z"
+            },
+            {
+              "text": "4 of his last 5 games finished over 5.5 receptions.",
+              "numbers": {
+                "values": [
+                  10,
+                  4,
+                  6,
+                  6,
+                  6
+                ],
+                "hits": 4,
+                "games": 5,
+                "line": 5.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-28T17:00Z"
+            },
+            {
+              "text": "Taylor has 8,6,10 targets and 6,6,6 catches in his last three games; his receiving role is intact. Showers carry 54% probability at kickoff; a slower game could cut passing volume. 6 catches in each of his last 3 games on 8, 6 and 10 targets. FanDuel -114 beats DraftKings -130 at the same 5.5 catches.",
+              "numbers": {},
+              "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869954",
+              "time": "2026-12-04T12:02:10.197080+00:00"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Book says 5.5. I say 4.4.",
+              "numbers": {
+                "projection": 4.4,
+                "line": 5.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-11-28T22:46:24Z"
+            },
+            {
+              "text": "Showers carry 54% probability at kickoff; a slower game could cut passing volume.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-04T12:16:09Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "College injury news is thin; no verified status report is stored.",
+              "numbers": {},
+              "source": null,
+              "time": null
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 5.5,
+                  "price": -130,
+                  "time": "2026-12-04T11:27:04Z"
+                },
+                "now": {
+                  "line": 5.5,
+                  "price": -130,
+                  "time": "2026-12-04T11:27:04Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 5.5,
+                  "price": -114,
+                  "time": "2026-12-04T11:27:04Z"
+                },
+                "now": {
+                  "line": 5.5,
+                  "price": -114,
+                  "time": "2026-12-04T11:27:04Z"
+                }
+              }
+            },
+            "best": {
+              "book": "FanDuel",
+              "line": 5.5,
+              "price": -114,
+              "time": "2026-12-04T12:16:09Z"
+            }
+          },
+          "ours": {
+            "projection": 4.4,
+            "line": 5.5,
+            "market": "rec",
+            "text": "I'm taking Alex Taylor catches: his targets climbed from 6 to 10 last week, and he's caught 6 in each of his last 3.",
+            "snapshotAt": "2026-11-28T22:46:24Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "boxscore",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869954",
+              "time": "2026-12-04T12:02:10.197080+00:00"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401869546",
+              "time": "2026-12-04T12:16:09Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869954",
+              "time": "2026-12-04T12:16:09Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": true,
+        "publishedAt": "2026-12-04T12:37:13Z",
+        "result": "loss",
+        "actual": "Alex Taylor: 5 receptions",
+        "settledAt": "2026-12-05T03:44:56Z",
+        "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401869546",
+        "actualValue": 5,
+        "settlementStats": {
+          "rec": 5,
+          "recYds": 91
+        },
+        "units": -1
+      }
+    ]
   }
 ]
