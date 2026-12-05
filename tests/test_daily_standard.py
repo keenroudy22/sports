@@ -64,9 +64,20 @@ class DailyDouble(unittest.TestCase):
 
     def test_a_long_price_is_not_a_daily_double(self):
         ctx = football(MONDAY, 2)
-        pick, held = build(spec(2, line=2.5), ctx, MONDAY, 'daily-double')   # +120 x +120
+        for i in ('1', '2'):   # two -150 legs multiply to +178
+            ctx.prop_odds[f'CFB-{i}']['books']['draftkings']['markets']['rec'][f'Player {i}']['alternates'][0]['over'] = -150
+        pick, held = build(spec(2), ctx, MONDAY, 'daily-double')
         self.assertIsNone(pick)
         self.assertIn('Daily Double prices -140 to +140', held)
+
+    def test_two_solid_legs_not_a_near_lock_and_a_coin_flip(self):
+        # Owner, Dec 5: "I'd much rather be two solid bets." A -450 leg next to a -108 leg is refused.
+        ctx = football(MONDAY, 2)
+        ctx.prop_odds['CFB-1']['books']['draftkings']['markets']['rec']['Player 1']['alternates'][0]['over'] = -450
+        pick, held = build(spec(2), ctx, MONDAY, 'daily-double')
+        self.assertIsNone(pick)
+        self.assertIn('-350 to -150', held)
+        self.assertIn('A Daily Double has 2 legs', build(spec(3), football(MONDAY, 3), MONDAY, 'daily-double')[1])
 
     def test_one_daily_double_a_day_counts_apart_from_the_parlay(self):
         ctx = football(MONDAY, 2)

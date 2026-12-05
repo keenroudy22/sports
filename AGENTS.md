@@ -31,7 +31,7 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Straights:** up to five a day across NFL, CFB and NBA player props, 1u each, best first. Three good ones beat
   five forced ones. Football out by noon Eastern; NBA by about 12:30, after the 11:30 injury report.
 - **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec).
-- **Daily Double:** two legs from different games, about even money (-140 to +140), 0.25u.
+- **Daily Double:** two solid legs from different games, each about -150 to -350, together -140 to +140, 0.25u. Never a near-lock padding a coin flip (owner, Dec 5).
 - **Parlays (owner, Dec 5):** 3 or 4 legs, +300 to +560, every leg about -115 to -275, one game per leg, 0.25u. Team
   moneylines and spreads lose the least per leg; a player leg needs its own reason. Saturday and Sunday: an early
   (before 2 PM), midday (2 to 6 PM) and late (6 PM on) ticket, legs from that window. The owner bets these, so they

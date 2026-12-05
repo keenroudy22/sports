@@ -88,7 +88,9 @@ STYLES = {
             'word': 'fun ticket', 'slug': 'fun'},
     # Two favorites near even money. Stored NBA prices are main lines only, so the
     # window is a little wider than the old reviewed -115..+115.
-    'daily-double': {'parlayStyle': 'daily-double', 'legs': (2, 3), 'price': (-140, 140), 'legPrice': (-600, 150),
+    # Owner, Dec 5, after Tatum 6+ rebounds at -450 rode with a -108 coin flip: "I'd much rather be two solid bets."
+    # Two legs that each carry weight, about -150 to -350 apiece; no near-lock padding a coin flip.
+    'daily-double': {'parlayStyle': 'daily-double', 'legs': (2, 2), 'price': (-140, 140), 'legPrice': (-350, -150),
                      'word': 'Daily Double', 'slug': 'dd'},
     # Owner, Dec 3: "I LOVE lottos like 1-3k odds randomly. And especially on big slate football days."
     # Before that: Saturday/Sunday football only, 8+ legs, +1500 or longer.
@@ -623,7 +625,8 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         if any((ctx.games.get(leg.get('gameId')) or {}).get('league') not in LEAGUES for leg in legs):
             return 'Climb legs are NFL or CFB'
     elif not shape['legs'][0] <= len(legs) <= shape['legs'][1]:
-        return f"A {shape['word']} has {shape['legs'][0]} to {shape['legs'][1]} legs"
+        low, high = shape['legs']
+        return f"A {shape['word']} has {low} legs" if low == high else f"A {shape['word']} has {low} to {high} legs"
     if len({leg.get('gameId') for leg in legs}) != len(legs):
         return 'Every leg must come from a different game'
     if not climb and shape.get('heavy') is not None:
