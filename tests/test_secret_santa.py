@@ -246,6 +246,29 @@ class SecretSantaPairTests(unittest.TestCase):
         with self.assertRaises(ValueError):                 # a winning run cannot be restarted
             secret_santa.build(self.prefix + [self.pair, restart, again], [self.gilmer_loss, self.fb_game], nba, later, [self.box])
 
+    def test_a_cash_out_carries_the_stake_and_the_run_goes_on(self):
+        lost = dict(self.fb_game, players=[dict(id='3', team='1', rushYds=30)])
+        carry = {'restartAfterStep': self.check, 'openedAt': '2026-11-26T01:00:00Z', 'carryCents': 2000,
+                 'reason': 'The owner cashed out before the miss.'}
+        check, start = '2026-11-26T12:00:00Z', '2026-11-26T20:00:00Z'
+        again = dict(self.pair, checkedAt=check, legs=[
+            dict(leg, eventId=event, startsAt=start, review=dict(leg['review'], checkedAt=check))
+            for leg, event in zip(self.pair['legs'], ('501', '601'))])
+        later = datetime(2026, 11, 26, 13, tzinfo=timezone.utc)
+        view = lambda plays: secret_santa.build(self.prefix + plays, [self.gilmer_loss, lost], {'NBA': [self.nba_game]},
+                                                later, [self.box])
+        ended = view([self.pair])
+        going = view([self.pair, carry, again])
+        self.assertEqual((going['run'], going['balance'], going['current']['step'], going['losses'], going['closed']),
+                         (ended['run'], 2000, 2, 0, False))
+        cashed = going['history'][-1]
+        self.assertEqual((cashed['result'], cashed['after'], cashed['cashoutReason']),
+                         ('cashout', 2000, 'The owner cashed out before the miss.'))
+        self.assertEqual([s['kind'] for s in going['route']['steps'][:2]], ['cashout', 'open'])
+        for bad in (dict(carry, carryCents=2001), dict(carry, reason=' '), dict(carry, carryCents=0)):
+            with self.assertRaises(ValueError):
+                view([self.pair, bad, again])
+
     def test_pair_plan_and_legacy_history(self):
         v=self.view([]); self.assertEqual((v['balance'],v['run'],v['history'][0]['result']), (2000,2,'loss'))
         balance=v['balance']

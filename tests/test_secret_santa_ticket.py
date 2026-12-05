@@ -140,6 +140,19 @@ class SecretSantaTicket(unittest.TestCase):
         self.assertEqual(s.restarted([old, pull, kept], NOW),
                          {'restartAfterStep': kept['checkedAt'], 'openedAt': stamp(NOW - timedelta(seconds=1))})
 
+    def test_a_cash_out_goes_on_from_the_stake_the_lost_step_rode_with(self):
+        spec = self.spec([self.leg('NFL-101', '11', 'rushYds', 59.5), self.leg('NFL-102', '22', 'rec', 2.5)])
+        self.built.write_text(json.dumps({'run': 3, 'balance': 0, 'current': None, 'closed': True, 'history': [
+            {'run': 3, 'step': 7, 'result': 'loss', 'balance': 17727}]}))
+        self.assertIsNone(s.build(spec, self.ctx, NOW, cashout=True)[1])
+        self.assertEqual(s.lost_stake(json.loads(self.built.read_text())), 17727)
+        kept = {'legs': [{}], 'checkedAt': '2026-12-04T18:05:34Z'}
+        self.assertEqual(s.restarted([kept], NOW, 17727, ' Cashed out. '), {
+            'restartAfterStep': kept['checkedAt'], 'openedAt': stamp(NOW - timedelta(seconds=1)),
+            'carryCents': 17727, 'reason': 'Cashed out.'})
+        with self.assertRaises(ValueError):
+            s.restarted([kept], NOW, 17727, '')
+
     def test_a_team_to_win_is_a_leg_and_grades_from_the_final_score(self):
         import secret_santa
         self.ctx.games['NFL-101'].update(marketRetrievedAt=stamp(NOW - timedelta(minutes=30)),

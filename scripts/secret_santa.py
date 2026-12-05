@@ -417,8 +417,22 @@ def build(entries, football, basketball, now, basketball_boxes=(), football_revi
                 break
             if balance or lost != play['restartAfterStep'] or opened_at < ready:
                 raise ValueError('A new paper run must follow the graded loss that ended the last one')
-            balance, run, step, ready, lost = START_CENTS, run + 1, 0, opened_at, None
-            totals = Counter()
+            carry, reason = play.get('carryCents'), play.get('reason')
+            if carry is None:
+                balance, run, step = START_CENTS, run + 1, 0
+                totals = Counter()
+            else:
+                # Owner, Dec 5: "I cashed out" before step 7 lost, then "Santa can start at where we left off yesterday".
+                # The step shows as cashed out, and the run goes on from the balance it rode with.
+                last = history[-1]
+                if (type(carry) is not int or not 0 < carry <= last['balance']
+                        or not isinstance(reason, str) or not reason.strip()):
+                    raise ValueError('A cash-out carries at most the balance the step rode with, and says why')
+                history[-1] = dict(last, result='cashout', after=carry, cashoutReason=reason.strip())
+                totals['loss'] -= 1
+                totals['cashout'] += 1
+                balance = carry
+            ready, lost = opened_at, None
             continue
         checked = boxscores.instant(play['checkedAt'])
         if checked > now:

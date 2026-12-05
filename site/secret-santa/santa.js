@@ -66,10 +66,10 @@ function drawBuild(route, run) {
     const li = document.createElement('li');
     const isStar = i === steps.length - 1 && reached;
     li.className = `${s.kind}${isStar ? ' star' : ''}`;
-    const icon = s.kind === 'win' ? '✓' : s.kind === 'open' ? '♨' : s.kind === 'loss' ? '✗' : isStar ? '★' : '○';
+    const icon = s.kind === 'win' ? '✓' : s.kind === 'open' ? '♨' : s.kind === 'loss' ? '✗' : s.kind === 'cashout' ? '$' : isStar ? '★' : '○';
     const day = s.kind === 'open' ? 'Tonight' : dayLabel(s.day);
     const what = s.kind === 'win' ? `Baked · ${price(s.odds)}` : s.kind === 'open' ? `In the oven · ${price(s.odds)}`
-      : s.kind === 'loss' ? 'Burnt' : s.kind === 'push' ? 'Push' : isStar ? `Star · ${price(s.odds)}` : `Plan · ${price(s.odds)}`;
+      : s.kind === 'loss' ? 'Burnt' : s.kind === 'cashout' ? 'Cashed out' : s.kind === 'push' ? 'Push' : isStar ? `Star · ${price(s.odds)}` : `Plan · ${price(s.odds)}`;
     li.innerHTML = `<span class="i">${icon}</span><span class="day">${day}</span><span class="what">${what}</span><span class="amt">${short(s.kind === 'loss' ? 0 : s.after)}</span>`;
     const piece = isStar ? total - 1 : i;
     const mark = on => box.querySelectorAll(`[data-piece="${piece}"]`).forEach(g => g.classList.toggle('hl', on));
@@ -152,7 +152,8 @@ function render({run = 1, balance, wins, losses, pushes, current, history, close
       result.textContent = `SWAPPED BEFORE THE GAME · ${money(step.after)} carried forward`;
       if (step.legs) label.append(document.createElement('br'), step.legs.map(leg => leg.selection).join(' + '));
     } else if (step.legs) {
-      result.textContent = `${step.result.toUpperCase()} · ${money(step.after)}`;
+      result.textContent = step.result === 'cashout' ? `CASHED OUT · ${money(step.after)} carried forward`
+        : `${step.result.toUpperCase()} · ${money(step.after)}`;
       for (const leg of step.legs) {
         const a = document.createElement('a');
         a.href = leg.resultUrl;

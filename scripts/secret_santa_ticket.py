@@ -17,6 +17,9 @@ Usage (through the standard wrapper, from the production checkout):
     scripts/secret_santa_ticket.py --spec PATH --restart [--publish]
                                                            # owner's go-ahead only: a fresh simulated $20 run whose
                                                            # first step is this one, after a graded loss ended the last
+    scripts/secret_santa_ticket.py --spec PATH --cashout "WHY" [--publish]
+                                                           # owner's go-ahead only: the losing step shows as cashed
+                                                           # out and the run goes on with the balance it rode with
 
 Spec JSON:
     {"book": "DraftKings", "reason": "two or three sentences in Kook'n's voice",
@@ -64,7 +67,7 @@ def team_of(leg, game, ctx):
     return ctx.player_team.get(str(leg['athleteId']))
 
 
-def build(spec, ctx, now, swap=False, restart=False):
+def build(spec, ctx, now, swap=False, restart=False, cashout=False):
     """(entry, None) for a valid next step, else (None, reason). ``swap`` replaces the step that is open now;
     ``restart`` opens a fresh run (owner's go-ahead) after a graded loss ended the last one."""
     book, legs = spec.get('book'), spec.get('legs') or []
@@ -119,10 +122,12 @@ def build(spec, ctx, now, swap=False, restart=False):
             return None, (f"{quote['title'] if team else quote['player']}: {shared.split(';')[0]}; "
                           f"pick a different {'game' if team else 'player'} for Secret Santa")
     state = json.loads(BUILT.read_text(encoding='utf-8')) if BUILT.is_file() else {}
-    if restart:
+    if restart or cashout:
         if swap or state.get('balance') or state.get('current') or not state.get('closed'):
             return None, 'Only a run that ended on a graded loss can start again'
-        state = dict(state, balance=secret_santa.START_CENTS, closed=False, run=(state.get('run') or 0) + 1)
+        rode = lost_stake(state)
+        state = (dict(state, balance=rode, closed=False) if cashout and rode else
+                 dict(state, balance=secret_santa.START_CENTS, closed=False, run=(state.get('run') or 0) + 1))
     if odds < secret_santa.MIN_PAIR_ODDS and not secret_santa.finishes(state.get('balance') or 0, odds):
         return None, (f'Ticket prices {odds:+d}; Secret Santa needs {secret_santa.MIN_PAIR_ODDS:+d} or better '
                       '(only a step that finishes at $10,000 may be shorter)')
@@ -167,23 +172,37 @@ def withdrawal(entries, reason, now):
     return {'withdrawStep': last['checkedAt'], 'withdrawnAt': stamp(now - timedelta(seconds=1)), 'reason': reason.strip()}
 
 
-def restarted(entries, now):
-    """The entry that opens a fresh run one second before its first step, naming the graded loss it follows."""
+def lost_stake(state):
+    """The balance the losing step rode with, from the built page."""
+    rows = [row for row in state.get('history') or [] if row.get('result') == 'loss' and row.get('run') == state.get('run')]
+    return rows[-1].get('balance') if rows else None
+
+
+def restarted(entries, now, carry=None, reason=None):
+    """The entry that opens a fresh run (or carries a cash-out) one second before the next step."""
     last = next((e for e in reversed(secret_santa.standing(entries)) if e.get('legs')), None)
     if not last:
         raise ValueError('No graded step to restart after')
-    return {'restartAfterStep': last['checkedAt'], 'openedAt': stamp(now - timedelta(seconds=1))}
+    out = {'restartAfterStep': last['checkedAt'], 'openedAt': stamp(now - timedelta(seconds=1))}
+    if carry is not None:
+        if not str(reason or '').strip():
+            raise ValueError('Say why the cash-out is carried')
+        out.update(carryCents=carry, reason=reason.strip())
+    return out
 
 
-def publish(entry, now, swap=None, restart=False):
+def publish(entry, now, swap=None, restart=False, cashout=None):
     """Append, prove the site build accepts it, then commit and push. Restores the file on failure."""
     import run
     before = DATA.read_text(encoding='utf-8')
     entries = json.loads(before)
     if swap:
         entries.append(withdrawal(entries, swap, now))
-    if restart:
-        entries.append(restarted(entries, now))
+    if restart or cashout:
+        carry = lost_stake(json.loads(BUILT.read_text(encoding='utf-8'))) if cashout else None
+        if cashout and not carry:
+            raise RuntimeError('No losing step to carry a cash-out from')
+        entries.append(restarted(entries, now, carry, cashout))
     entries.append(entry)
     DATA.write_text(json.dumps(entries, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     try:
@@ -191,7 +210,7 @@ def publish(entry, now, swap=None, restart=False):
                        capture_output=True, text=True)
         view = json.loads(BUILT.read_text(encoding='utf-8'))
         if (not view.get('current') or view['current'].get('odds') != entry['odds']
-                or restart and view['current'].get('step') != 1):
+                or restart and view['current'].get('step') != 1 or cashout and view.get('balance') != carry):
             raise RuntimeError('the rebuilt page does not show the new step')
     except (subprocess.CalledProcessError, RuntimeError, OSError, ValueError) as error:
         DATA.write_text(before, encoding='utf-8')
@@ -212,6 +231,7 @@ def main():
     parser.add_argument('--publish', action='store_true', help='append to the private website ledger; never a wager')
     parser.add_argument('--swap', metavar='WHY', help='replace the open step before it starts; say why')
     parser.add_argument('--restart', action='store_true', help="owner's go-ahead: a fresh $20 run after a loss")
+    parser.add_argument('--cashout', metavar='WHY', help="owner's go-ahead: the lost step was cashed out; go on from its stake")
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 
@@ -221,13 +241,13 @@ def main():
         release_queue.merge_context(ctx, run.CONF)
         import prop_ticket_review
         ctx.games.update(prop_ticket_review.nba_fixtures(ROOT))
-        return now, *build(spec, ctx, now, bool(args.swap), args.restart)
+        return now, *build(spec, ctx, now, bool(args.swap), args.restart, bool(args.cashout))
 
     if args.publish:
         with run.Lock(run.CONF / 'run.lock', wait=run.RUN_LOCK_WAIT):
             run.sync()
             now, entry, held = attempt()
-            current = publish(with_button(entry), now, args.swap, args.restart) if entry else None
+            current = publish(with_button(entry), now, args.swap, args.restart, args.cashout) if entry else None
     else:
         now, entry, held = attempt()
         current = None
