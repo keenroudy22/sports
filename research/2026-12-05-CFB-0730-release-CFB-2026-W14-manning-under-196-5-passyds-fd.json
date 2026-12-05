@@ -1,0 +1,215 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-05T12:30:05Z",
+  "summary": "Released 1: Arch Manning UNDER 196.5 passing yards -114 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "QB",
+      "athleteId": "4870906",
+      "market": "passYds",
+      "line": 196.5,
+      "direction": "under",
+      "gameIds": [
+        "CFB-401869545"
+      ],
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 210.7,
+      "edge": "Price-checked chance 49.2% against the exact two-sided price; 53.3% needed at -114: -4.1 percentage points.",
+      "cutoff": "UNDER 196.5 at -114 or better; off the card at 196 or lower, or at -115 or worse at 196.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-28T23:58:17Z",
+      "quotedAt": "2026-12-05T11:30:30Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 6:30 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-05T13:30:30Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 2,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.455,
+        "chance": 0.492,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -4.1,
+        "evPerUnit": -0.077,
+        "snapshotAt": "2026-11-28T23:58:17Z",
+        "probabilitySpec": "e0a1b980bdc3579c59263360309d82d8be9a7633ce6816ead06a15e569d5ed8d",
+        "evaluatedAt": "2026-12-05T11:30:30Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.492,
+        "gap": -0.8,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Texas Longhorns at Georgia Bulldogs",
+      "title": "Arch Manning UNDER 196.5 passing yards",
+      "id": "CFB-2026-W14-manning-under-196-5-passyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401869545",
+        "https://texaslonghorns.com/documents/download/2026/12/2/SEC_Championship_-_UGA.pdf",
+        "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "why": "Georgia gives up 164 passing yards a game, and only two quarterbacks in twelve have thrown for 197 on them.",
+        "case": [
+          "Georgia held Ole Miss's Trinidad Chambliss to 170 and Missouri's Austin Simmons to 175.",
+          "Manning threw for 143 and 174 in two of his last three games."
+        ],
+        "role": "Texas's starter in all 12 games, about 29 throws a game.",
+        "risk": "If Texas falls behind he could throw 35 times, and he had 287 on Arkansas two weeks ago.",
+        "sources": [
+          {
+            "kind": "team",
+            "url": "https://texaslonghorns.com/documents/download/2026/12/2/SEC_Championship_-_UGA.pdf",
+            "fact": "Texas's SEC Championship notes (Dec 2) list senior QB Arch Manning as the starter: 226 of 348, 2,628 yards, 22 touchdowns, 22-5 as a starter.",
+            "checkedAt": "2026-12-05T11:20:51.888295+00:00"
+          },
+          {
+            "kind": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545",
+            "fact": "Georgia's opponents' top passers in order: 62, 84, 212, 231, 190, 185, 150, 172, 170, 175, 87, 23, about 164 a game as a team. Only 212 and 231 reached 197, two of twelve. Manning's last three: 174, 287, 143.",
+            "checkedAt": "2026-12-05T11:20:51.888295+00:00"
+          }
+        ],
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-05T11:20:51.888295+00:00",
+        "method": "sourced-football-prop-v1"
+      },
+      "dailyChef": true,
+      "why": "Georgia gives up 164 passing yards a game, and only two quarterbacks in twelve have thrown for 197 on them.",
+      "risk": "If Texas falls behind he could throw 35 times, and he had 287 on Arkansas two weeks ago.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Georgia gives up 164 passing yards a game, and only two quarterbacks in twelve have thrown for 197 on them.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-05T11:30:30Z"
+          },
+          {
+            "text": "Texas's SEC Championship notes (Dec 2) list senior QB Arch Manning as the starter: 226 of 348, 2,628 yards, 22 touchdowns, 22-5 as a starter.",
+            "numbers": {},
+            "source": "https://texaslonghorns.com/documents/download/2026/12/2/SEC_Championship_-_UGA.pdf",
+            "time": "2026-12-05T11:20:51.888295+00:00"
+          },
+          {
+            "text": "Georgia's opponents' top passers in order: 62, 84, 212, 231, 190, 185, 150, 172, 170, 175, 87, 23, about 164 a game as a team. Only 212 and 231 reached 197, two of twelve. Manning's last three: 174, 287, 143.",
+            "numbers": {},
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545",
+            "time": "2026-12-05T11:20:51.888295+00:00"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 196.5. I say 210.7.",
+            "numbers": {
+              "projection": 210.7,
+              "line": 196.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-28T23:58:17Z"
+          },
+          {
+            "text": "2 of his last 5 games finished under 196.5 passing yards.",
+            "numbers": {
+              "values": [
+                220,
+                297,
+                174,
+                287,
+                143
+              ],
+              "hits": 2,
+              "games": 5,
+              "line": 196.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-28T00:30Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "College injury news is thin; no verified status report is stored.",
+            "numbers": {},
+            "source": null,
+            "time": null
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 196.5,
+                "price": -114,
+                "time": "2026-12-05T09:22:44Z"
+              },
+              "now": {
+                "line": 196.5,
+                "price": -114,
+                "time": "2026-12-05T09:22:44Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 196.5,
+            "price": -114,
+            "time": "2026-12-05T11:30:30Z"
+          }
+        },
+        "ours": {
+          "projection": 210.7,
+          "line": 196.5,
+          "market": "passYds",
+          "text": "Georgia gives up 164 passing yards a game, and only two quarterbacks in twelve have thrown for 197 on them.",
+          "snapshotAt": "2026-11-28T23:58:17Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "team",
+            "url": "https://texaslonghorns.com/documents/download/2026/12/2/SEC_Championship_-_UGA.pdf",
+            "time": "2026-12-05T11:20:51.888295+00:00"
+          },
+          {
+            "label": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545",
+            "time": "2026-12-05T11:20:51.888295+00:00"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869545",
+            "time": "2026-12-05T11:30:30Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://texaslonghorns.com/documents/download/2026/12/2/SEC_Championship_-_UGA.pdf",
+            "time": "2026-12-05T11:30:30Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545",
+            "time": "2026-12-05T11:30:30Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-05T12:30:05Z"
+    }
+  ]
+}
