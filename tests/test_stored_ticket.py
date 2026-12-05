@@ -118,12 +118,13 @@ class StoredTicket(unittest.TestCase):
         self.assertEqual(ticket['odds'], 331)                 # -250, -210, -230, -220
         self.assertIsNone(t.refusal(ticket, self.ctx))
         two = dict(ticket, legs=ticket['legs'][1:], odds=t.combined([l['odds'] for l in ticket['legs'][1:]]))
-        self.assertIn('prices +300 to +500', t.refusal(two, self.ctx))   # -210, -230, -220 -> +208
-        # Owner's slips: coin-flip legs lost the tickets (ECU -137, SMU -136). One conviction leg is allowed.
+        self.assertIn('prices +300 to +560', t.refusal(two, self.ctx))   # -210, -230, -220 -> +208
+        # Owner, Dec 5: every leg -115 or shorter, as many as the ticket needs (their +337 winner).
         self.ctx.prop_odds['NFL-2']['books']['fanduel']['markets']['recYds']['Ben Bell'].update(over=110, under=-140)
-        self.assertNotIn('conviction', t.refusal(self.ticket(), self.ctx) or '')
         self.ctx.prop_odds['NFL-3']['books']['fanduel']['markets']['rushYds']['Cal Cole'].update(over=115, under=-145)
-        self.assertIn('conviction leg', t.refusal(self.ticket(), self.ctx) or '')
+        self.assertNotIn('or shorter', t.refusal(self.ticket(), self.ctx) or '')
+        self.ctx.prop_odds['NFL-3']['books']['fanduel']['markets']['rushYds']['Cal Cole'].update(over=-110, under=-110)
+        self.assertIn('leg', t.refusal(self.ticket(), self.ctx) or '')
 
     def test_started_leg_and_effective_clock(self):
         ticket = self.ticket()

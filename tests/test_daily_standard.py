@@ -88,7 +88,7 @@ class DailyParlay(unittest.TestCase):
         self.assertIsNone(pick)
         self.assertIn('leg range', held)
         pick, held = build(spec(3), ctx, MONDAY, 'fun')                      # three -300 legs: +137
-        self.assertIn('+300 to +500', held)
+        self.assertIn('+300 to +560', held)
         pick, held = build(spec(5), ctx, MONDAY, 'fun')                      # five -300 legs: +321
         self.assertIsNone(held)
         self.assertEqual((pick['odds'], pick['parlayStyle']), (321, 'stored-fun'))
@@ -97,17 +97,17 @@ class DailyParlay(unittest.TestCase):
         for record in long.prop_odds.values():                       # six -220 legs: about +846
             for player in record['books']['draftkings']['markets']['rec'].values():
                 player['alternates'][0]['over'] = -220
-        self.assertIn('+300 to +500', build(spec(6), long, MONDAY, 'fun')[1] or '')
-        # One conviction leg may be a near coin flip; two may not (owner's ECU -137, SMU -136 losses).
-        flip = football(MONDAY, 5)
+        self.assertIn('+300 to +560', build(spec(6), long, MONDAY, 'fun')[1] or '')
+        # Owner, Dec 5: every leg -115 or shorter, up to +560 (their +561 slip lost on a -137 leg).
+        flip = football(MONDAY, 3)
         records = list(flip.prop_odds.values())
-        records[0]['books']['draftkings']['markets']['rec']['Player 1']['alternates'][0]['over'] = -140
-        pick, held = build(spec(5), flip, MONDAY, 'fun')                       # four -300 and one -140: +442
+        for i, price in enumerate((-140, -130, -150)):
+            records[i]['books']['draftkings']['markets']['rec'][f'Player {i + 1}']['alternates'][0]['over'] = price
+        pick, held = build(spec(3), flip, MONDAY, 'fun')                       # -140, -130, -150: +432
         self.assertIsNone(held)
-        records[1]['books']['draftkings']['markets']['rec']['Player 2']['alternates'][0]['over'] = -150
-        self.assertIn('conviction leg', build(spec(5), flip, MONDAY, 'fun')[1] or '')
-        records[1]['books']['draftkings']['markets']['rec']['Player 2']['alternates'][0]['over'] = -125
-        self.assertIn('leg range', build(spec(5), flip, MONDAY, 'fun')[1] or '')
+        self.assertEqual(pick['odds'], t.combined([-140, -130, -150]))
+        records[1]['books']['draftkings']['markets']['rec']['Player 2']['alternates'][0]['over'] = -110
+        self.assertIn('leg range', build(spec(3), flip, MONDAY, 'fun')[1] or '')
 
     def test_two_college_unders_and_a_favorite_make_the_parlay(self):
         # Dec 4: college rushing and passing unders made about 10% at -114 this season; cheap alternates lost money.
@@ -125,8 +125,8 @@ class DailyParlay(unittest.TestCase):
         pick, held = build(ticket, ctx, MONDAY, 'fun')                         # -114, -114 and -300
         self.assertIsNone(held)
         self.assertEqual(pick['odds'], t.combined([-114, -114, -300]))
-        ticket['legs'][2] = under(3, 'rushYds')                                # a third one is too long a price
-        self.assertIn('+300 to +500', build(ticket, ctx, MONDAY, 'fun')[1] or '')
+        ticket['legs'][2] = under(3, 'rushYds')                                # a third one is one too many
+        self.assertIn('2 college unders', build(ticket, ctx, MONDAY, 'fun')[1] or '')
         ctx.prop_odds['CFB-2']['books']['draftkings']['markets']['passYds']['Player 2']['under'] = 125
         ticket['legs'][2] = spec(5)['legs'][3]
         self.assertIn('leg range', build(ticket, ctx, MONDAY, 'fun')[1] or '')

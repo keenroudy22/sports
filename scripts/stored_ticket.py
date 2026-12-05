@@ -1,8 +1,8 @@
 """Daily tickets from the desk's own stored leg prices (owner standard, Nov 30).
 
 Three styles, each at most once a day and 0.25u:
-  fun           the daily parlay: three to six heavy favorites (-200 or shorter; one conviction leg to -130, and up to
-                two college rushing or passing unders at their main price), +300 to +500
+  fun           the daily parlay: three to six favorites, every leg -115 or shorter (and up to two college
+                rushing or passing unders at their main price), +300 to +560
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
   lotto         the long shot, any day (owner, Dec 3): five or more legs, one per game, +1000 or longer
 
@@ -80,8 +80,11 @@ STYLES = {
     # coin-flip leg (ECU -137, SMU -136) or too many legs (7 of 8). Legs are -200 or shorter, except one
     # conviction leg down to -130 (owner, Dec 1: "if you have full confidence in a spread or money line
     # then we can make that a leg. It makes a 3 leg parlay safer and better odds").
-    'fun': {'parlayStyle': 'stored-fun', 'legs': (3, 6), 'price': (300, 500), 'legPrice': (-600, -130),
-            'heavy': -200, 'convictionLegs': 1, 'spotLegs': 2,
+    # Owner, Dec 5, re-sending the +561, +314 and +337 slips: "Here's what I meant for parlays early mid late."
+    # Three or four team legs, each about -115 to -275, the ticket +300 to +560. Every leg -115 or shorter
+    # replaces the one-conviction-leg rule; the two college unders at their main price stay.
+    'fun': {'parlayStyle': 'stored-fun', 'legs': (3, 6), 'price': (300, 560), 'legPrice': (-600, -115),
+            'heavy': -115, 'convictionLegs': 0, 'spotLegs': 2,
             'word': 'fun ticket', 'slug': 'fun'},
     # Two favorites near even money. Stored NBA prices are main lines only, so the
     # window is a little wider than the old reviewed -115..+115.
@@ -629,6 +632,9 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         light = [leg for leg in longer if leg not in spots] + spots[shape['spotLegs']:]
         if len(light) > shape['convictionLegs']:
             prices = ', '.join(format(int(leg['odds']), '+d') for leg in light)
+            if not shape['convictionLegs']:
+                return (f"Every leg is {shape['heavy']} or shorter, apart from {shape['spotLegs']} college unders "
+                        f"at their main price; {len(light)} are not ({prices})")
             return (f"Only {shape['convictionLegs']} conviction leg may be longer than {shape['heavy']}; "
                     f"{len(light)} are ({prices})")
     if pick.get('book') not in BOOKS or any(leg.get('book') != pick['book'] for leg in legs):
