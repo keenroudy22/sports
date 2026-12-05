@@ -1,0 +1,169 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-05T12:20:34Z",
+  "summary": "Released 1: Early-slate parlay at FanDuel +327 at FanDuel.",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "CFB-2026-12-05-fun-acbebb992e63",
+      "title": "Early-slate parlay at FanDuel",
+      "status": "active",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401858318-5382529-rushYds-60.5-under",
+          "title": "Deuce Lawrence under 60.5 rushing yards",
+          "gameId": "CFB-401858318",
+          "athleteId": "5382529",
+          "player": "Deuce Lawrence",
+          "market": "rushYds",
+          "direction": "under",
+          "line": 60.5,
+          "odds": -114,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T11:00:23Z",
+          "marketWindow": "Full game",
+          "alternate": false,
+          "reason": "Miami's last seven opponents' top rushers: five stayed under 61 yards. Miami held Lawrence to 27 in September."
+        },
+        {
+          "id": "stored-CFB-401869536-5151369-rushYds-106.5-under",
+          "title": "Messiah Burch under 106.5 rushing yards",
+          "gameId": "CFB-401869536",
+          "athleteId": "5151369",
+          "player": "Messiah Burch",
+          "market": "rushYds",
+          "direction": "under",
+          "line": 106.5,
+          "odds": -114,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "alternate": false,
+          "reason": "Ten of Toledo's twelve opponents had no one reach 107, and 87 of Burch's 137 on them in October came on one run."
+        },
+        {
+          "id": "stored-CFB-401934110-moneyline-home",
+          "title": "Youngstown State moneyline",
+          "gameId": "CFB-401934110",
+          "team": "2754",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -470,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:20:45Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Beau Brungard leads the FCS in passer rating, and Tennessee Tech's defense ranks 103rd at stopping big runs."
+        }
+      ],
+      "book": "FanDuel",
+      "odds": 327,
+      "gameIds": [
+        "CFB-401858318",
+        "CFB-401869536",
+        "CFB-401934110"
+      ],
+      "firstKickoff": "2026-12-05T17:00:00Z",
+      "quotedAt": "2026-12-05T09:20:45Z",
+      "admittedAt": "2026-12-05T11:16:22Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-05T13:16:22Z",
+      "confidence": 1,
+      "why": "Two backs against run defenses that rarely give up big days, and the best passer left in the FCS playoffs at home.",
+      "risk": "Lawrence is Wake's lead back now with Ty Clark out, and Burch gets about 24 carries a game.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 3 legs from different games at FanDuel, priced from the stored leg prices and multiplied to +327. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401858318",
+        "https://www.espn.com/college-football/game/_/gameId/401869536",
+        "https://www.espn.com/college-football/game/_/gameId/401934110"
+      ],
+      "slateWindow": "early",
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Two backs against run defenses that rarely give up big days, and the best passer left in the FCS playoffs at home.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-05T11:16:22Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Lawrence is Wake's lead back now with Ty Clark out, and Burch gets about 24 carries a game.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-05T11:16:22Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401858318",
+              "title": "Deuce Lawrence under 60.5 rushing yards",
+              "line": 60.5,
+              "price": -114,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401869536",
+              "title": "Messiah Burch under 106.5 rushing yards",
+              "line": 106.5,
+              "price": -114,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401934110",
+              "title": "Youngstown State moneyline",
+              "line": 0.0,
+              "price": -470,
+              "book": "FanDuel"
+            }
+          ],
+          "best": {
+            "book": "FanDuel",
+            "price": 327,
+            "time": "2026-12-05T09:20:45Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401858318",
+            "time": "2026-12-05T11:16:22Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869536",
+            "time": "2026-12-05T11:16:22Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934110",
+            "time": "2026-12-05T11:16:22Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-05T12:20:34Z"
+    }
+  ]
+}
