@@ -59,6 +59,22 @@ class StoredTicket(unittest.TestCase):
         self.assertEqual(legs[0]['title'], 'Ann Able 3+ receptions')
         self.assertEqual(legs[1]['title'], 'Ben Bell under 40.5 receiving yards')
 
+    def test_a_later_read_of_the_other_book_alone_does_not_hide_these_prices(self):
+        earlier = self.ctx.prop_odds['NFL-1']
+        later = {'retrievedAt': stamp(NOW - timedelta(minutes=5)),
+                 'books': {'draftkings': {'title': 'DraftKings', 'markets': {'rec': {'Ann Able': {'line': 4.5}}}},
+                           'fanduel': {'title': 'FanDuel', 'markets': {}}}}
+        self.ctx.prop_odds['NFL-1'] = later
+        self.ctx.prop_odds_history = {'NFL-1': [earlier, later]}
+        legs, held = self.legs()
+        self.assertIsNone(held)
+        self.assertEqual(legs[0]['odds'], -250)
+        self.assertIs(t.book_record(self.ctx, 'NFL-1', 'FanDuel', NOW), earlier)
+        self.assertIs(t.book_record(self.ctx, 'NFL-1', 'DraftKings', NOW), later)
+        self.assertIs(t.book_record(self.ctx, 'NFL-1', 'FanDuel', NOW - timedelta(hours=1)), later)   # nothing read yet
+        earlier['retrievedAt'] = stamp(NOW - timedelta(hours=7))          # the hidden read keeps its own age
+        self.assertIn('within six hours', self.legs()[1])
+
     def test_ticket_price_is_the_product_of_leg_prices(self):
         self.assertEqual(t.combined([-110, -110]), 264)
         self.assertEqual(t.combined([-250, -105, -110]), 422)
