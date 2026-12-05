@@ -269,6 +269,18 @@ def nba_game_lines(ctx):
     return lines
 
 
+def read_later(first, second):
+    """Whether read time `first` is after `second`; an unreadable `second` loses, an unreadable `first` never wins."""
+    try:
+        mine = gates.when(first)
+    except (TypeError, ValueError):
+        return False
+    try:
+        return mine > gates.when(second)
+    except (TypeError, ValueError):
+        return True
+
+
 def game_line_offer(game, market, side, book, ctx, now):
     """(line, odds, other side's odds, observed at) at the book's stored main line, or None."""
     other = 'away' if side == 'home' else 'home'
@@ -297,11 +309,14 @@ def game_line_offer(game, market, side, book, ctx, now):
         return 0.0, prices.get(f'{side}Price'), prices.get(f'{other}Price'), prices.get('observedAt')
     entry = ((ctx.odds.get(game['id']) or {}).get('books') or {}).get(BOOKS[book]) or {}
     offer, seen = entry.get('spread') or {}, entry.get('updatedAt')
-    if type(offer.get('home')) not in (int, float):         # FCS playoff games are only in the prop captures
-        record = ctx.prop_odds.get(game['id']) or {}
-        markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
-        offer = (markets.get('spread') or {}) if markets.get('schemaVersion') == 1 else {}
-        seen = offer.get('observedAt')
+    # FCS playoff games are only in the prop captures, and those read FBS main spreads too, often hours after the
+    # last game-line capture (Dec 5: a 4 AM read sat unused behind a 4 PM one). Use whichever read is newer.
+    record = ctx.prop_odds.get(game['id']) or {}
+    markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
+    captured = (markets.get('spread') or {}) if markets.get('schemaVersion') == 1 else {}
+    if type(captured.get('home')) in (int, float) and (type(offer.get('home')) not in (int, float)
+                                                      or read_later(captured.get('observedAt'), seen)):
+        offer, seen = captured, captured.get('observedAt')
     if type(offer.get('home')) not in (int, float):
         return None
     line = float(offer['home']) if side == 'home' else -float(offer['home'])

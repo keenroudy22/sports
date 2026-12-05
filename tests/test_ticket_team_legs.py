@@ -242,6 +242,22 @@ class FootballTeamLegs(unittest.TestCase):
         self.assertIn('half-point', self.price('DraftKings', market='spread', team='Rams')[1])
         self.assertIn('no stored FanDuel spread', self.price('FanDuel', market='spread')[1])
 
+    def test_the_newer_of_the_two_reads_prices_a_main_spread(self):
+        # Dec 5: the game-line read was from 4 PM the day before, the prop capture from 4 AM; the lotto was held.
+        self.ctx.odds['NFL-1']['books']['fanduel']['updatedAt'] = stamp(NOW - timedelta(hours=14))
+        self.assertIn('needs renewal', self.price('FanDuel', market='spread')[1])
+        seen = stamp(NOW - timedelta(minutes=30))
+        self.ctx.prop_odds['NFL-1'] = {'retrievedAt': seen, 'books': {'fanduel': {'gameMarkets': {'schemaVersion': 1, 'spread': {
+            'home': -3.5, 'homePrice': -105, 'awayPrice': -115, 'observedAt': seen}}}}}
+        legs, held = self.price('FanDuel', market='spread')
+        self.assertIsNone(held)
+        self.assertEqual((legs[0]['title'], legs[0]['odds'], legs[0]['observedAt']), ('Cowboys +3.5', -115, seen))
+        # An older capture never replaces a newer game-line read.
+        self.ctx.odds['NFL-1']['books']['fanduel']['updatedAt'] = stamp(NOW - timedelta(minutes=5))
+        self.assertEqual(self.price('FanDuel', market='spread')[0][0]['title'], 'Cowboys +2.5')
+        self.assertFalse(t.read_later(None, seen))
+        self.assertTrue(t.read_later(seen, None))
+
     def test_a_whole_number_football_spread_could_push(self):
         self.ctx.odds['NFL-1']['books']['fanduel']['spread']['home'] = -3
         self.assertIn('half-point', self.price('FanDuel', market='spread')[1])
