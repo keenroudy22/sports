@@ -404,11 +404,22 @@ def build(entries, football, basketball, now, basketball_boxes=(), football_revi
     totals = Counter()
     seen = set()
     rest = entries[split+1:]
+    lost = None
     for index, play in enumerate(rest):
         if 'withdrawStep' in play:
             if index and rest[index-1].get('checkedAt') == play['withdrawStep']:
                 continue            # read with its original, below
             raise ValueError('A withdrawal must directly follow the step it names')
+        if 'restartAfterStep' in play:
+            # The owner's direction to run it back (Dec 5): a fresh simulated $20 after a graded loss ends a run.
+            opened_at = boxscores.instant(play['openedAt'])
+            if opened_at > now:
+                break
+            if balance or lost != play['restartAfterStep'] or opened_at < ready:
+                raise ValueError('A new paper run must follow the graded loss that ended the last one')
+            balance, run, step, ready, lost = START_CENTS, run + 1, 0, opened_at, None
+            totals = Counter()
+            continue
         checked = boxscores.instant(play['checkedAt'])
         if checked > now:
             break
@@ -450,6 +461,7 @@ def build(entries, football, basketball, now, basketball_boxes=(), football_revi
         history.append(dict(ticket, result=result, after=after))
         totals[result] += 1
         balance = after
+        lost = play['checkedAt'] if result == 'loss' else None
     state = dict(run=run, balance=balance, current=current, history=history, passToday=None,
                  wins=totals['win'], losses=totals['loss'], pushes=totals['push'], goalCents=GOAL_CENTS,
                  planWins=PLAN_WINS, targetOdds=MIN_PAIR_ODDS, planOdds=PLAN_ODDS, format=PAIR_FORMAT,

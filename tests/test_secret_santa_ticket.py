@@ -126,6 +126,20 @@ class SecretSantaTicket(unittest.TestCase):
         with self.assertRaises(ValueError):
             s.withdrawal([old], '', NOW)
 
+    def test_a_fresh_run_starts_only_after_a_loss_ended_the_last(self):
+        spec = self.spec([self.leg('NFL-101', '11', 'rushYds', 59.5), self.leg('NFL-102', '22', 'rec', 2.5)])
+        self.assertIn('Only a run that ended', s.build(spec, self.ctx, NOW, restart=True)[1])   # run 3 still going
+        self.built.write_text(json.dumps({'run': 3, 'balance': 0, 'current': None, 'closed': True}))
+        self.assertIn('closed', s.build(spec, self.ctx, NOW)[1])
+        entry, held = s.build(spec, self.ctx, NOW, restart=True)
+        self.assertIsNone(held)
+        self.assertEqual(entry['odds'], -250)
+        old = {'legs': [{}], 'checkedAt': '2026-12-04T16:20:00Z'}
+        pull = {'withdrawStep': old['checkedAt'], 'withdrawnAt': '2026-12-04T17:00:00Z', 'reason': 'x'}
+        kept = {'legs': [{}], 'checkedAt': '2026-12-04T18:05:34Z'}
+        self.assertEqual(s.restarted([old, pull, kept], NOW),
+                         {'restartAfterStep': kept['checkedAt'], 'openedAt': stamp(NOW - timedelta(seconds=1))})
+
     def test_a_team_to_win_is_a_leg_and_grades_from_the_final_score(self):
         import secret_santa
         self.ctx.games['NFL-101'].update(marketRetrievedAt=stamp(NOW - timedelta(minutes=30)),

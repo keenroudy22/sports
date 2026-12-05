@@ -221,6 +221,31 @@ class SecretSantaPairTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.view([self.pair, bad, again])
 
+    def test_a_fresh_run_follows_the_graded_loss_that_ended_the_last(self):
+        lost = dict(self.fb_game, players=[dict(id='3', team='1', rushYds=30)])
+        restart = {'restartAfterStep': self.check, 'openedAt': '2026-11-26T01:00:00Z'}
+        check, start = '2026-11-26T12:00:00Z', '2026-11-26T20:00:00Z'
+        again = dict(self.pair, checkedAt=check, legs=[
+            dict(leg, eventId=event, startsAt=start, review=dict(leg['review'], checkedAt=check))
+            for leg, event in zip(self.pair['legs'], ('501', '601'))])
+        football, nba = [self.gilmer_loss, lost], {'NBA': [self.nba_game]}
+        view = lambda plays, now: secret_santa.build(self.prefix + plays, football, nba, now, [self.box])
+        ended = view([self.pair], self.now)
+        self.assertEqual((ended['balance'], ended['closed'], ended['losses']), (0, True, 1))
+        later = datetime(2026, 11, 26, 13, tzinfo=timezone.utc)
+        fresh = view([self.pair, restart, again], later)
+        self.assertEqual((fresh['run'], fresh['balance'], fresh['current']['step'], fresh['current']['run']),
+                         (ended['run'] + 1, 2000, 1, ended['run'] + 1))
+        self.assertEqual((fresh['losses'], fresh['closed'], fresh['route']['steps'][0]['kind']), (0, False, 'open'))
+        self.assertEqual(fresh['history'][-1]['result'], 'loss')         # the run that ended stays in the history
+        waiting = view([self.pair, restart], datetime(2026, 11, 26, 0, 30, tzinfo=timezone.utc))
+        self.assertEqual((waiting['run'], waiting['balance']), (ended['run'], 0))
+        for bad in (dict(restart, restartAfterStep='2026-11-25T11:00:00Z'), dict(restart, openedAt='2026-11-25T21:00:00Z')):
+            with self.assertRaises(ValueError):
+                view([self.pair, bad, again], later)
+        with self.assertRaises(ValueError):                 # a winning run cannot be restarted
+            secret_santa.build(self.prefix + [self.pair, restart, again], [self.gilmer_loss, self.fb_game], nba, later, [self.box])
+
     def test_pair_plan_and_legacy_history(self):
         v=self.view([]); self.assertEqual((v['balance'],v['run'],v['history'][0]['result']), (2000,2,'loss'))
         balance=v['balance']
