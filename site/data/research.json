@@ -87475,5 +87475,174 @@
         "publishedAt": "2026-12-05T12:20:34Z"
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-05T12:25:04Z",
+    "summary": "Released 1: Midday-slate parlay at FanDuel +429 at FanDuel.",
+    "takeaways": [],
+    "parlays": [
+      {
+        "id": "CFB-2026-12-05-fun-38c4d0431df8",
+        "title": "Midday-slate parlay at FanDuel",
+        "status": "active",
+        "favorite": false,
+        "parlayType": "longshot",
+        "parlayStyle": "stored-fun",
+        "selectionMethod": "stored-price-ticket-v1",
+        "riskUnits": 0.25,
+        "legs": [
+          {
+            "id": "stored-CFB-401869545-4685268-rushYds-35.5-under",
+            "title": "Raleek Brown under 35.5 rushing yards",
+            "gameId": "CFB-401869545",
+            "athleteId": "4685268",
+            "player": "Raleek Brown",
+            "market": "rushYds",
+            "direction": "under",
+            "line": 35.5,
+            "odds": -114,
+            "book": "FanDuel",
+            "kickoff": "2026-12-05T21:00Z",
+            "observedAt": "2026-12-05T09:22:44Z",
+            "marketWindow": "Full game",
+            "alternate": false,
+            "reason": "Michael Terry has out-carried him two games in a row, and Georgia gives up 95 rushing yards a game as a whole team."
+          },
+          {
+            "id": "stored-CFB-401869532-moneyline-home",
+            "title": "UTSA moneyline",
+            "gameId": "CFB-401869532",
+            "team": "2636",
+            "marketType": "moneyline",
+            "market": "moneyline",
+            "direction": "home",
+            "line": 0.0,
+            "odds": -200,
+            "book": "FanDuel",
+            "kickoff": "2026-12-06T01:00Z",
+            "observedAt": "2026-12-05T09:21:47Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": false,
+            "reason": "UTSA ran for 241 yards on North Texas in a 35-16 win on November 14, and is 29-1 at home in league games since 2020."
+          },
+          {
+            "id": "stored-CFB-401869534-4912342-rushYds-39.5-under",
+            "title": "Wayne Knight under 39.5 rushing yards",
+            "gameId": "CFB-401869534",
+            "athleteId": "4912342",
+            "player": "Wayne Knight",
+            "market": "rushYds",
+            "direction": "under",
+            "line": 39.5,
+            "odds": -114,
+            "book": "FanDuel",
+            "kickoff": "2026-12-06T01:00Z",
+            "observedAt": "2026-12-05T09:22:44Z",
+            "marketWindow": "Full game",
+            "alternate": false,
+            "reason": "UCLA splits carries three ways now and Indiana gives up 93 rushing yards a game."
+          }
+        ],
+        "book": "FanDuel",
+        "odds": 429,
+        "gameIds": [
+          "CFB-401869545",
+          "CFB-401869532",
+          "CFB-401869534"
+        ],
+        "firstKickoff": "2026-12-05T21:00:00Z",
+        "quotedAt": "2026-12-05T09:21:47Z",
+        "admittedAt": "2026-12-05T11:16:33Z",
+        "quoteType": "capture",
+        "priceEstimated": true,
+        "expiresAt": "2026-12-05T13:16:33Z",
+        "confidence": 1,
+        "why": "Two backs against two of the best run defenses in the country, and UTSA at home against a team it beat 35-16 three weeks ago.",
+        "risk": "North Texas may get its starting quarterback back from a broken collarbone.",
+        "correlation": "One leg per game; the price multiplies the stored leg prices.",
+        "edge": "For fun: 3 legs from different games at FanDuel, priced from the stored leg prices and multiplied to +429. A 0.25u ticket, tracked apart from the straights.",
+        "cutoff": "Each leg is checked against the latest capture before it posts.",
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401869532",
+          "https://www.espn.com/college-football/game/_/gameId/401869534",
+          "https://www.espn.com/college-football/game/_/gameId/401869545"
+        ],
+        "slateWindow": "midday",
+        "jurisdictionVerified": true,
+        "dossier": {
+          "reasons": [
+            {
+              "text": "Two backs against two of the best run defenses in the country, and UTSA at home against a team it beat 35-16 three weeks ago.",
+              "numbers": {},
+              "source": "Published ticket detail",
+              "time": "2026-12-05T11:16:33Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "North Texas may get its starting quarterback back from a broken collarbone.",
+              "numbers": {},
+              "source": "Published ticket risk",
+              "time": "2026-12-05T11:16:33Z"
+            }
+          ],
+          "reports": [],
+          "weather": null,
+          "line": {
+            "legs": [
+              {
+                "gameId": "CFB-401869545",
+                "title": "Raleek Brown under 35.5 rushing yards",
+                "line": 35.5,
+                "price": -114,
+                "book": "FanDuel"
+              },
+              {
+                "gameId": "CFB-401869532",
+                "title": "UTSA moneyline",
+                "line": 0.0,
+                "price": -200,
+                "book": "FanDuel"
+              },
+              {
+                "gameId": "CFB-401869534",
+                "title": "Wayne Knight under 39.5 rushing yards",
+                "line": 39.5,
+                "price": -114,
+                "book": "FanDuel"
+              }
+            ],
+            "best": {
+              "book": "FanDuel",
+              "price": 429,
+              "time": "2026-12-05T09:21:47Z"
+            }
+          },
+          "ours": null,
+          "history": null,
+          "sources": [
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401869532",
+              "time": "2026-12-05T11:16:33Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401869534",
+              "time": "2026-12-05T11:16:33Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401869545",
+              "time": "2026-12-05T11:16:33Z"
+            }
+          ],
+          "partial": true
+        },
+        "publishedAt": "2026-12-05T12:25:04Z"
+      }
+    ]
   }
 ]
