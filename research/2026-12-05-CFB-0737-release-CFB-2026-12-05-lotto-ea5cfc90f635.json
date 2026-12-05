@@ -1,0 +1,392 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-05T12:37:18Z",
+  "summary": "Released 1: 10-leg lotto at DraftKings +3580 at DraftKings.",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "CFB-2026-12-05-lotto-ea5cfc90f635",
+      "title": "10-leg lotto at DraftKings",
+      "status": "active",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-lotto",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401869536-spread-home-14.5",
+          "title": "Buffalo +14.5",
+          "gameId": "CFB-401869536",
+          "team": "2084",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": 14.5,
+          "odds": -243,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Buffalo beat Toledo 23-8 at Toledo in October and has won five in a row since."
+        },
+        {
+          "id": "stored-CFB-401858318-moneyline-home",
+          "title": "Miami (FL) moneyline",
+          "gameId": "CFB-401858318",
+          "team": "2390",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -155,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:18:42Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Miami gives up about 69 rushing yards a game, and Wake Forest is down to its backup running back."
+        },
+        {
+          "id": "stored-CFB-401934109-spread-home--9.5",
+          "title": "Stephen F. Austin -9.5",
+          "gameId": "CFB-401934109",
+          "team": "2617",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -9.5,
+          "odds": -245,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T19:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "SFA is 11-1 and won its last two 48-0 and 66-0; it is a 17.5-point favorite at home."
+        },
+        {
+          "id": "stored-CFB-401934105-spread-home--12.5",
+          "title": "Montana State -12.5",
+          "gameId": "CFB-401934105",
+          "team": "147",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -12.5,
+          "odds": -240,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T20:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Montana State is 11-1 and a 19.5-point favorite at home; -12.5 gives a touchdown of room."
+        },
+        {
+          "id": "stored-CFB-401934107-spread-home--12.5",
+          "title": "South Dakota State -12.5",
+          "gameId": "CFB-401934107",
+          "team": "2571",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -12.5,
+          "odds": -255,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T20:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "South Dakota State won its last five by 33 points a game and is a 21-point favorite."
+        },
+        {
+          "id": "stored-CFB-401869545-5218582-recYds-14.5-over",
+          "title": "Jaden Reddell 15+ receiving yards",
+          "gameId": "CFB-401869545",
+          "athleteId": "5218582",
+          "player": "Jaden Reddell",
+          "market": "recYds",
+          "direction": "over",
+          "line": 14.5,
+          "odds": -174,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T21:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Georgia's tight end Reddell has 15+ in 8 of 9, with 85 and 46 in his last two."
+        },
+        {
+          "id": "stored-CFB-401934106-spread-home--1.5",
+          "title": "Tarleton State -1.5",
+          "gameId": "CFB-401934106",
+          "team": "2627",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -1.5,
+          "odds": -255,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T21:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Tarleton State is 12-0, and Montana lost 42-16 to Montana State three weeks ago."
+        },
+        {
+          "id": "stored-CFB-401869532-4827049-recYds-14.5-over",
+          "title": "Max Reese 15+ receiving yards",
+          "gameId": "CFB-401869532",
+          "athleteId": "4827049",
+          "player": "Max Reese",
+          "market": "recYds",
+          "direction": "over",
+          "line": 14.5,
+          "odds": -293,
+          "book": "DraftKings",
+          "kickoff": "2026-12-06T01:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Max Reese has 15+ receiving yards in 9 of 10, with 50 against UTSA in November."
+        },
+        {
+          "id": "stored-CFB-401869534-4899366-recYds-29.5-over",
+          "title": "Semaj Morgan 30+ receiving yards",
+          "gameId": "CFB-401869534",
+          "athleteId": "4899366",
+          "player": "Semaj Morgan",
+          "market": "recYds",
+          "direction": "over",
+          "line": 29.5,
+          "odds": -308,
+          "book": "DraftKings",
+          "kickoff": "2026-12-06T01:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Semaj Morgan has 30+ in 10 of 12, and UCLA should be throwing from behind as a 14-point dog."
+        },
+        {
+          "id": "stored-CFB-401934103-spread-home--3.5",
+          "title": "South Dakota -3.5",
+          "gameId": "CFB-401934103",
+          "team": "233",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -3.5,
+          "odds": -215,
+          "book": "DraftKings",
+          "kickoff": "2026-12-06T03:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "South Dakota is home at -7.5 and has won four of its last five; -3.5 leaves room."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 3580,
+      "gameIds": [
+        "CFB-401869536",
+        "CFB-401858318",
+        "CFB-401934109",
+        "CFB-401934105",
+        "CFB-401934107",
+        "CFB-401869545",
+        "CFB-401934106",
+        "CFB-401869532",
+        "CFB-401869534",
+        "CFB-401934103"
+      ],
+      "firstKickoff": "2026-12-05T17:00:00Z",
+      "quotedAt": "2026-12-05T09:18:42Z",
+      "admittedAt": "2026-12-05T12:10:31Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-05T14:10:31Z",
+      "confidence": 1,
+      "why": "My favorite line from ten games today: steady pass catchers at low numbers and cushioned spreads for the FCS playoff favorites.",
+      "risk": "Ten games have to go right, and Harvard and Lehigh are good enough to keep a big spread close.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 10 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +3580. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401858318",
+        "https://www.espn.com/college-football/game/_/gameId/401869532",
+        "https://www.espn.com/college-football/game/_/gameId/401869534",
+        "https://www.espn.com/college-football/game/_/gameId/401869536",
+        "https://www.espn.com/college-football/game/_/gameId/401869545",
+        "https://www.espn.com/college-football/game/_/gameId/401934103",
+        "https://www.espn.com/college-football/game/_/gameId/401934105",
+        "https://www.espn.com/college-football/game/_/gameId/401934106",
+        "https://www.espn.com/college-football/game/_/gameId/401934107",
+        "https://www.espn.com/college-football/game/_/gameId/401934109"
+      ],
+      "ticketName": "Full Slate",
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "My favorite line from ten games today: steady pass catchers at low numbers and cushioned spreads for the FCS playoff favorites.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-05T12:10:31Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Ten games have to go right, and Harvard and Lehigh are good enough to keep a big spread close.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-05T12:10:31Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401869536",
+              "title": "Buffalo +14.5",
+              "line": 14.5,
+              "price": -243,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401858318",
+              "title": "Miami (FL) moneyline",
+              "line": 0.0,
+              "price": -155,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401934109",
+              "title": "Stephen F. Austin -9.5",
+              "line": -9.5,
+              "price": -245,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401934105",
+              "title": "Montana State -12.5",
+              "line": -12.5,
+              "price": -240,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401934107",
+              "title": "South Dakota State -12.5",
+              "line": -12.5,
+              "price": -255,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401869545",
+              "title": "Jaden Reddell 15+ receiving yards",
+              "line": 14.5,
+              "price": -174,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401934106",
+              "title": "Tarleton State -1.5",
+              "line": -1.5,
+              "price": -255,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401869532",
+              "title": "Max Reese 15+ receiving yards",
+              "line": 14.5,
+              "price": -293,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401869534",
+              "title": "Semaj Morgan 30+ receiving yards",
+              "line": 29.5,
+              "price": -308,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401934103",
+              "title": "South Dakota -3.5",
+              "line": -3.5,
+              "price": -215,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 3580,
+            "time": "2026-12-05T09:18:42Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401858318",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869532",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869534",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869536",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869545",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934103",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934105",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934106",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934107",
+            "time": "2026-12-05T12:10:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934109",
+            "time": "2026-12-05T12:10:31Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-05T12:37:18Z"
+    }
+  ]
+}
