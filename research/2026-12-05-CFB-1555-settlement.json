@@ -1,0 +1,345 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-05T20:55:08Z",
+  "targetWeek": 14,
+  "summary": "Research update for Dec 5: Settled 2: Early-slate parlay at FanDuel win; Early-slate parlay at DraftKings loss. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "CFB-2026-12-05-fun-acbebb992e63",
+      "title": "Early-slate parlay at FanDuel",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401858318-5382529-rushYds-60.5-under",
+          "title": "Deuce Lawrence under 60.5 rushing yards",
+          "gameId": "CFB-401858318",
+          "athleteId": "5382529",
+          "player": "Deuce Lawrence",
+          "market": "rushYds",
+          "direction": "under",
+          "line": 60.5,
+          "odds": -114,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T11:00:23Z",
+          "marketWindow": "Full game",
+          "alternate": false,
+          "reason": "Miami's last seven opponents' top rushers: five stayed under 61 yards. Miami held Lawrence to 27 in September."
+        },
+        {
+          "id": "stored-CFB-401869536-5151369-rushYds-106.5-under",
+          "title": "Messiah Burch under 106.5 rushing yards",
+          "gameId": "CFB-401869536",
+          "athleteId": "5151369",
+          "player": "Messiah Burch",
+          "market": "rushYds",
+          "direction": "under",
+          "line": 106.5,
+          "odds": -114,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "alternate": false,
+          "reason": "Ten of Toledo's twelve opponents had no one reach 107, and 87 of Burch's 137 on them in October came on one run."
+        },
+        {
+          "id": "stored-CFB-401934110-moneyline-home",
+          "title": "Youngstown State moneyline",
+          "gameId": "CFB-401934110",
+          "team": "2754",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -470,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:20:45Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Beau Brungard leads the FCS in passer rating, and Tennessee Tech's defense ranks 103rd at stopping big runs."
+        }
+      ],
+      "book": "FanDuel",
+      "odds": 327,
+      "gameIds": [
+        "CFB-401858318",
+        "CFB-401869536",
+        "CFB-401934110"
+      ],
+      "firstKickoff": "2026-12-05T17:00:00Z",
+      "quotedAt": "2026-12-05T09:20:45Z",
+      "admittedAt": "2026-12-05T11:16:22Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-05T13:16:22Z",
+      "confidence": 1,
+      "why": "Two backs against run defenses that rarely give up big days, and the best passer left in the FCS playoffs at home.",
+      "risk": "Lawrence is Wake's lead back now with Ty Clark out, and Burch gets about 24 carries a game.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 3 legs from different games at FanDuel, priced from the stored leg prices and multiplied to +327. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401858318",
+        "https://www.espn.com/college-football/game/_/gameId/401869536",
+        "https://www.espn.com/college-football/game/_/gameId/401934110"
+      ],
+      "slateWindow": "early",
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Two backs against run defenses that rarely give up big days, and the best passer left in the FCS playoffs at home.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-05T11:16:22Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Lawrence is Wake's lead back now with Ty Clark out, and Burch gets about 24 carries a game.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-05T11:16:22Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401858318",
+              "title": "Deuce Lawrence under 60.5 rushing yards",
+              "line": 60.5,
+              "price": -114,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401869536",
+              "title": "Messiah Burch under 106.5 rushing yards",
+              "line": 106.5,
+              "price": -114,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401934110",
+              "title": "Youngstown State moneyline",
+              "line": 0.0,
+              "price": -470,
+              "book": "FanDuel"
+            }
+          ],
+          "best": {
+            "book": "FanDuel",
+            "price": 327,
+            "time": "2026-12-05T09:20:45Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401858318",
+            "time": "2026-12-05T11:16:22Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869536",
+            "time": "2026-12-05T11:16:22Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934110",
+            "time": "2026-12-05T11:16:22Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-05T12:20:34Z",
+      "result": "win",
+      "actual": "all 3 legs won",
+      "settledAt": "2026-12-05T20:55:08Z",
+      "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401858318",
+      "settlementReason": "Every leg won.",
+      "units": 0.818
+    },
+    {
+      "id": "CFB-2026-12-05-fun-b2f4211fc72a",
+      "title": "Early-slate parlay at DraftKings",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401869536-spread-home-8.5",
+          "title": "Buffalo +8.5",
+          "gameId": "CFB-401869536",
+          "team": "2084",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": 8.5,
+          "odds": -128,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Buffalo beat Toledo 23-8 at Toledo in October and has won its last five games."
+        },
+        {
+          "id": "stored-CFB-401858318-spread-away-7.5",
+          "title": "Wake Forest +7.5",
+          "gameId": "CFB-401858318",
+          "team": "154",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "away",
+          "line": 7.5,
+          "odds": -238,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T11:54:43Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Wake Forest won its last five by 21 or more, and Miami's last four wins were by 3, 11, 8 and 34."
+        },
+        {
+          "id": "stored-CFB-401934110-spread-home--9.5",
+          "title": "Youngstown State -9.5",
+          "gameId": "CFB-401934110",
+          "team": "2754",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -9.5,
+          "odds": -150,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T17:00Z",
+          "observedAt": "2026-12-05T09:22:44Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Youngstown State won seven of its nine FCS wins by 12 or more, and Tennessee Tech lost by 24 to Western Carolina."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 322,
+      "gameIds": [
+        "CFB-401869536",
+        "CFB-401858318",
+        "CFB-401934110"
+      ],
+      "firstKickoff": "2026-12-05T17:00:00Z",
+      "quotedAt": "2026-12-05T09:22:44Z",
+      "admittedAt": "2026-12-05T13:30:06Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-05T15:30:06Z",
+      "confidence": 1,
+      "why": "Two title-game underdogs with a lot of points, plus Youngstown State's offense at home.",
+      "risk": "Miami has played close games all year, and Toledo has two shutouts in its last five games.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 3 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +322. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401858318",
+        "https://www.espn.com/college-football/game/_/gameId/401869536",
+        "https://www.espn.com/college-football/game/_/gameId/401934110"
+      ],
+      "slateWindow": "early",
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Two title-game underdogs with a lot of points, plus Youngstown State's offense at home.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-05T13:30:06Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Miami has played close games all year, and Toledo has two shutouts in its last five games.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-05T13:30:06Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401869536",
+              "title": "Buffalo +8.5",
+              "line": 8.5,
+              "price": -128,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401858318",
+              "title": "Wake Forest +7.5",
+              "line": 7.5,
+              "price": -238,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401934110",
+              "title": "Youngstown State -9.5",
+              "line": -9.5,
+              "price": -150,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 322,
+            "time": "2026-12-05T09:22:44Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401858318",
+            "time": "2026-12-05T13:30:06Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869536",
+            "time": "2026-12-05T13:30:06Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401934110",
+            "time": "2026-12-05T13:30:06Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-05T13:43:16Z",
+      "result": "loss",
+      "actual": "legs: win, win, loss",
+      "settledAt": "2026-12-05T20:55:08Z",
+      "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401869536",
+      "settlementReason": "One leg lost; the ticket loses.",
+      "units": -0.25
+    }
+  ]
+}
