@@ -14,7 +14,8 @@ Usage (through the standard wrapper, from the production checkout):
     scripts/play_rail.py --spec PATH              # check the reasons and draw the slips to look at
     scripts/play_rail.py --spec PATH --publish    # save, commit and push; the website draws them in about 25 minutes
 
-Spec JSON (two to four plays; the Chef's Pick always goes first):
+Spec JSON (two to five plays; the Chef's Pick always goes first). X shows four pictures on a post, so a fifth slip goes in our
+own reply right under it (owner, Dec 4, about a five-play card that showed four: "But why arent all 5 on here."):
     {"post_at": "10:40",                          # Eastern, optional; 5:45 PM without it
      "slips": [{"play": "NBA-reviewed-...",
                 "reasons": [{"text": "Two or three short reasons a reader has not already seen.", "source": "https://..."}]}]}
@@ -33,7 +34,8 @@ from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = 'data/rail'
-FEWEST, MOST = 2, 4                # Buffer takes four images on an X post
+FEWEST, MOST = 2, 5                # four on the post, the fifth in our reply under it
+REPLY = 'One more 👇'              # the words on that reply
 SHORTEST, LONGEST = 30, 125        # characters that fit on a slip and say something
 BEFORE = timedelta(minutes=25)     # attach the pictures this long before the post is due
 LAST = timedelta(minutes=8)        # then it goes out as plain words

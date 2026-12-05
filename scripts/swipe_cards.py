@@ -83,6 +83,10 @@ def _outcome(card, p, top, bottom):
     return s + kit.big_stamp(card, IN2 - 206, cy - 8, label, fill, ink, mark, angle=-8, size=100)
 
 
+# X shows four pictures on a post; a fifth play's slip is in our reply under it.
+ONWARD = {(4, 5): '  ›  ONE MORE BELOW'}
+
+
 def slip(p):
     """One order slip. p: player, photo, colors, bet, stat, line, side, games[], odds, book, units, when, matchup, short,
     place (i, n), and either starts and reasons[] before the game or result, actual and made once it is graded."""
@@ -97,7 +101,8 @@ def slip(p):
     place, total = p['place']
     kit.brand(card, 48, 30)
     card.add(card.text(W - 48, 78, p['when'], 46, CHALK, anchor='end', tracking=1, role='badge'),
-             card.text(W - 48, 126, f'{place} OF {total}' + ('  ›  SWIPE' if place < total else ''), 40, DIM, anchor='end', tracking=1, role='badge'))
+             card.text(W - 48, 126, f'{place} OF {total}' + ONWARD.get((place, total), '  ›  SWIPE' if place < total else ''), 40, DIM,
+                       anchor='end', tracking=1, role='badge'))
     card.add(_rail())
 
     path = kit.ticket_path(X1, X2, TOP, PERF, BOTTOM, tooth=24, depth=13, notch=20)

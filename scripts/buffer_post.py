@@ -288,12 +288,12 @@ def stamp(moment):
 
 
 def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_send, essential=False,
-                quote_tweet_id=None, reply=None):
+                quote_tweet_id=None, reply=None, reply_image_url=None):
     """Schedule one post for an exact time. Returns Buffer's post id.
 
     ``image_url`` is one card, or a list of up to four that X shows as a row you swipe.
-    ``reply`` is our own second post, published right under the first (the one-tap betslip link). If Buffer refuses the
-    pair, the post itself is still scheduled without it.
+    ``reply`` is our own second post, published right under the first (the one-tap betslip link, or a fifth play's slip in
+    ``reply_image_url``). If Buffer refuses the pair, the post itself is still scheduled without it.
     """
     text = with_age_notice(text)
     if x_post.tweet_length(text) > x_post.LIMIT:
@@ -301,7 +301,8 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
     if x_post.x_style(text):
         raise BufferError('outgoing copy fails the public voice check')
     urls = [image_url] if isinstance(image_url, str) else list(image_url or [])
-    if len(urls) > X_IMAGES:
+    more = [reply_image_url] if isinstance(reply_image_url, str) else list(reply_image_url or [])
+    if len(urls) > X_IMAGES or len(more) > X_IMAGES:
         raise BufferError(f'X posts take at most {X_IMAGES} images')
     payload = {'text': text, 'channelId': channel_id, 'schedulingType': 'automatic', 'mode': 'customScheduled', 'dueAt': stamp(due_at),
                'needsApproval': False, 'tagIds': [], 'assets': [{'image': {'url': url}} for url in urls]}
@@ -315,7 +316,7 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
     elif reply and x_post.tweet_length(reply) <= x_post.LIMIT:
         # Buffer publishes the thread items, so the first one repeats the post with its card.
         payload['metadata'] = {'twitter': {'thread': [{'text': text, 'assets': payload['assets']},
-                                                      {'text': reply, 'assets': []}]}}
+                                                      {'text': reply, 'assets': [{'image': {'url': url}} for url in more]}]}}
     data = graphql(CREATE, {'input': payload}, key=key, send=send, essential=essential)
     result = data.get('createPost') or {}
     if (reply and result.get('message') and not result.get('post') and payload.pop('metadata', None)
@@ -995,7 +996,7 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                     and not owner_slip_image(guid, kind, card_key, items, now=now) and not ticket_art_live(image):
                 log(f'buffer: {guid} waits: the live card is not Kitchen Ticket art')
                 continue
-        swipe = []
+        swipe, below = [], []
         if daily_receipt and image:
             # The recap's swipe version, when the website has finished drawing all of it.
             import recap_rail
@@ -1012,6 +1013,8 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 continue
             if not swipe:
                 text = play_rail.without_swipe(text)
+            # X shows four; a fifth play's slip goes in our own reply right under the post.
+            swipe, below = swipe[:X_IMAGES], swipe[X_IMAGES:]
         # Resolve every fallible field before Buffer accepts the post. Otherwise a
         # local labeling error after createPost could leave an unlogged post that a
         # later run schedules again. Text-only posts do not enter card comparisons.
@@ -1063,6 +1066,9 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             reply = slip_reply(guid, kind, send) if kind == 'nba-trial' and not native_quote_id else None
             options = dict(key=key, send=send, essential=kind in BUFFER_DELIVERY_ESSENTIAL,
                            quote_tweet_id=native_quote_id, **({'reply': reply} if reply else {}))
+            if below:
+                import play_rail
+                options.update(reply=play_rail.REPLY, reply_image_url=below)
             try:
                 post_id = create_post(text, channel_id, due, swipe or image, **options)
             except BufferError as error:
@@ -1071,7 +1077,9 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                         or isinstance(error, (BufferPastDue, BufferCaptionTooLong)):
                     raise
                 log(f'buffer: {guid} swipe images refused ({error}); using its one card')
-                swipe = []
+                swipe, below = [], []
+                if options.pop('reply_image_url', None):
+                    options.pop('reply', None)
                 post_id = create_post(text, channel_id, due, image, **options)
         except BufferError as error:
             if cbb_regular:
@@ -1116,6 +1124,8 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             entry['resultPickIds'] = list(daily_receipt['pickIds'])
         if swipe:
             entry['swipeImages'] = list(swipe)
+        if below:
+            entry['replyImages'] = list(below)
         if social_style.active(now):
             entry.update(queuedText=text, socialStyleVersion=social_style.VERSION,
                          socialVoiceVersion=social_voice.VERSION, socialAgeVersion=AGE_VERSION)

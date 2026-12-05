@@ -171,6 +171,9 @@ class ClientTests(unittest.TestCase):
         first, second = sent['metadata']['twitter']['thread']
         self.assertEqual((first['text'], first['assets']), (sent['text'], sent['assets']))
         self.assertEqual(second, {'text': 'the link', 'assets': []})
+        bp.create_post('hello', 'ch-x', due, key='t', send=fake, reply='One more', reply_image_url='https://keenkooks.com/data/cards/5.png')
+        self.assertEqual(fake.calls[-1]['variables']['input']['metadata']['twitter']['thread'][1],
+                         {'text': 'One more', 'assets': [{'image': {'url': 'https://keenkooks.com/data/cards/5.png'}}]})
 
     def test_the_play_still_goes_out_when_buffer_refuses_the_reply(self):
         due = datetime(2026, 12, 3, 18, 0, tzinfo=timezone.utc)

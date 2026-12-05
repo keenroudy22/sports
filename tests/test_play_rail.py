@@ -53,7 +53,7 @@ class Rail(unittest.TestCase):
             rows.append({'eventId': f'NBA-1{n}', 'league': 'NBA', 'season': 2027, 'seasonType': 2,
                          'kickoff': f'2026-11-{10 + n}T00:00Z', 'retrievedAt': f'2026-11-{10 + n}T06:00:00Z',
                          'teams': {'14': {'abbr': 'MIA'}, '5': {'abbr': 'CLE'}},
-                         'players': [{'id': str(i), 'team': '14', 'stats': {'min': 30, 'ast': 3 + n}} for i in (1, 2, 3)]})
+                         'players': [{'id': str(i), 'team': '14', 'stats': {'min': 30, 'ast': 3 + n}} for i in range(1, 7)]})
         (self.root / 'data/sport-box/nba-2027.jsonl').write_text('\n'.join(map(json.dumps, rows)) + '\n')
         self.plays = [play(1), play(2, 'Ace Bailey', 1, dailyChef=True), play(3, 'Jalen Green', 2)]
 
@@ -94,11 +94,52 @@ class Rail(unittest.TestCase):
     def test_only_todays_posted_plays_with_time_for_the_website_to_draw(self):
         self.assertIn('Not a posted straight', self.build(spec(self.plays[0], play(9)))[1])
         self.assertIn('Each play goes on one slip', self.build(spec(self.plays[0], self.plays[0]))[1])
-        self.assertIn('Pick 2 to 4', self.build(spec(self.plays[0]))[1])
+        self.assertIn('Pick 2 to 5', self.build(spec(self.plays[0]))[1])
         self.assertIn('needs about 40 minutes', self.build(spec(*self.plays, post_at='13:20'))[1])
         self.assertIn('starts too soon', self.build(spec(*self.plays, post_at='18:50'))[1])
         self.assertIn('Eastern time', self.build(spec(*self.plays, post_at='noon'))[1])
         self.assertIn('no chart', self.build(spec(self.plays[0], play(7)), rows=self.rows(self.plays[0], play(7)))[1])
+
+    def test_a_five_play_day_puts_the_fifth_slip_in_our_reply(self):
+        five = self.plays + [play(4, 'Kel Jones', 3), play(5, 'Bo Hart', 4)]
+        rail, held = self.build(spec(*five), rows=self.rows(*five))
+        self.assertIsNone(held)
+        self.assertEqual([c['data']['place'] for c in rail['cards']], [[n, 5] for n in range(1, 6)])
+        with mock.patch.object(recap_rail, 'photo', return_value=None):
+            badges = [recap_rail.draw(card) for card in rail['cards']]
+        self.assertIn('ONE MORE BELOW', badges[3])
+        self.assertIn('SWIPE', badges[2])
+        self.assertNotIn('SWIPE', badges[4] + badges[3])
+        six = five + [play(6, 'Al Moe', 5)]
+        self.assertIn('Pick 2 to 5', self.build(spec(*six), rows=self.rows(*six))[1])
+
+        urls = [f'https://keenkooks.com/data/cards/plays-2026-12-08-abc-{n}.png' for n in range(1, 6)]
+        text = f"Tonight's card 🍳\n\nCam Spencer over 4.5 assists\n\n{tonights_card.SWIPE}\n\n21+ only"
+        due = datetime(2026, 12, 8, 22, 45, tzinfo=timezone.utc)
+
+        def schedule(refuse_thread=False):
+            calls = []
+
+            def send(url, body, headers):
+                made = json.loads(json.dumps(body['variables']['input']))    # Buffer's copy, before any retry changes it
+                calls.append(made)
+                if refuse_thread and 'metadata' in made:
+                    return 200, json.dumps({'data': {'createPost': {'message': 'Threads are not available'}}}).encode()
+                return 200, json.dumps({'data': {'createPost': {'post': {'id': 'bp1', 'dueAt': made['dueAt'], 'text': 'x'}}}}).encode()
+            with mock.patch.object(buffer_post.gates, 'Stores'), mock.patch.object(play_rail, 'attach', return_value=(urls, False)):
+                posts = buffer_post.schedule([('tonight:2026-12-08', 'menu', text, due, None)], 'ch-x', {'posts': []},
+                                             due - timedelta(minutes=20), key='t', send=send, opener=lambda _: True,
+                                             log=lambda *_: None)['posts']
+            return posts, calls
+        posts, calls = schedule()
+        self.assertEqual([a['image']['url'] for a in calls[0]['assets']], urls[:4])
+        first, second = calls[0]['metadata']['twitter']['thread']
+        self.assertEqual(first['assets'], calls[0]['assets'])
+        self.assertEqual(second, {'text': play_rail.REPLY, 'assets': [{'image': {'url': urls[4]}}]})
+        self.assertEqual((posts[0]['swipeImages'], posts[0]['replyImages']), (urls[:4], urls[4:]))
+        posts, calls = schedule(refuse_thread=True)                 # the four still go out
+        self.assertEqual([('metadata' in c, len(c['assets'])) for c in calls], [(True, 4), (False, 4)])
+        self.assertEqual(posts[0]['swipeImages'], urls[:4])
 
     def save(self, **extra):
         rail, held = self.build(spec(*self.plays, **extra))
