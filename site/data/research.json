@@ -88648,5 +88648,176 @@
         "publishedAt": "2026-12-05T13:43:16Z"
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-05T13:45:54Z",
+    "summary": "Released 1: Midday-slate parlay at DraftKings +355 at DraftKings.",
+    "takeaways": [],
+    "parlays": [
+      {
+        "id": "CFB-2026-12-05-fun-9ee9c644f8f9",
+        "title": "Midday-slate parlay at DraftKings",
+        "status": "active",
+        "favorite": false,
+        "parlayType": "longshot",
+        "parlayStyle": "stored-fun",
+        "selectionMethod": "stored-price-ticket-v1",
+        "riskUnits": 0.25,
+        "legs": [
+          {
+            "id": "stored-CFB-401934108-spread-home-2.5",
+            "title": "Lamar +2.5",
+            "gameId": "CFB-401934108",
+            "team": "2320",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "home",
+            "line": 2.5,
+            "odds": -130,
+            "book": "DraftKings",
+            "kickoff": "2026-12-05T19:00Z",
+            "observedAt": "2026-12-05T09:22:44Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "Lamar is 10-2 at home on a pick'em line and beat SFA 45-28; Austin Peay is 9-4."
+          },
+          {
+            "id": "stored-CFB-401934109-spread-away-17.5",
+            "title": "Lehigh +17.5",
+            "gameId": "CFB-401934109",
+            "team": "2329",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "away",
+            "line": 17.5,
+            "odds": -115,
+            "book": "DraftKings",
+            "kickoff": "2026-12-05T19:00Z",
+            "observedAt": "2026-12-05T09:21:00Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": false,
+            "reason": "Lehigh is 11-2 and never lost by more than 10, and SFA's one game against a playoff team was a 45-28 loss at Lamar."
+          },
+          {
+            "id": "stored-CFB-401934106-moneyline-home",
+            "title": "Tarleton State moneyline",
+            "gameId": "CFB-401934106",
+            "team": "2627",
+            "marketType": "moneyline",
+            "market": "moneyline",
+            "direction": "home",
+            "line": 0.0,
+            "odds": -266,
+            "book": "DraftKings",
+            "kickoff": "2026-12-05T21:00Z",
+            "observedAt": "2026-12-05T09:18:42Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": false,
+            "reason": "Tarleton State is 12-0 and at home, and Montana lost 42-16 at Montana State three weeks ago."
+          }
+        ],
+        "book": "DraftKings",
+        "odds": 355,
+        "gameIds": [
+          "CFB-401934108",
+          "CFB-401934109",
+          "CFB-401934106"
+        ],
+        "firstKickoff": "2026-12-05T19:00:00Z",
+        "quotedAt": "2026-12-05T09:18:42Z",
+        "admittedAt": "2026-12-05T13:30:11Z",
+        "quoteType": "capture",
+        "priceEstimated": true,
+        "expiresAt": "2026-12-05T15:30:11Z",
+        "confidence": 1,
+        "why": "The home sides in three FCS playoff games that line up for them, with Lehigh getting more than two touchdowns.",
+        "risk": "Austin Peay scores 55 on a good day, and SFA has won its last two games 48-0 and 66-0.",
+        "correlation": "One leg per game; the price multiplies the stored leg prices.",
+        "edge": "For fun: 3 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +355. A 0.25u ticket, tracked apart from the straights.",
+        "cutoff": "Each leg is checked against the latest capture before it posts.",
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401934106",
+          "https://www.espn.com/college-football/game/_/gameId/401934108",
+          "https://www.espn.com/college-football/game/_/gameId/401934109"
+        ],
+        "slateWindow": "midday",
+        "jurisdictionVerified": true,
+        "dossier": {
+          "reasons": [
+            {
+              "text": "The home sides in three FCS playoff games that line up for them, with Lehigh getting more than two touchdowns.",
+              "numbers": {},
+              "source": "Published ticket detail",
+              "time": "2026-12-05T13:30:11Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Austin Peay scores 55 on a good day, and SFA has won its last two games 48-0 and 66-0.",
+              "numbers": {},
+              "source": "Published ticket risk",
+              "time": "2026-12-05T13:30:11Z"
+            }
+          ],
+          "reports": [],
+          "weather": null,
+          "line": {
+            "legs": [
+              {
+                "gameId": "CFB-401934108",
+                "title": "Lamar +2.5",
+                "line": 2.5,
+                "price": -130,
+                "book": "DraftKings"
+              },
+              {
+                "gameId": "CFB-401934109",
+                "title": "Lehigh +17.5",
+                "line": 17.5,
+                "price": -115,
+                "book": "DraftKings"
+              },
+              {
+                "gameId": "CFB-401934106",
+                "title": "Tarleton State moneyline",
+                "line": 0.0,
+                "price": -266,
+                "book": "DraftKings"
+              }
+            ],
+            "best": {
+              "book": "DraftKings",
+              "price": 355,
+              "time": "2026-12-05T09:18:42Z"
+            }
+          },
+          "ours": null,
+          "history": null,
+          "sources": [
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401934106",
+              "time": "2026-12-05T13:30:11Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401934108",
+              "time": "2026-12-05T13:30:11Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401934109",
+              "time": "2026-12-05T13:30:11Z"
+            }
+          ],
+          "partial": true
+        },
+        "publishedAt": "2026-12-05T13:45:54Z"
+      }
+    ]
   }
 ]
