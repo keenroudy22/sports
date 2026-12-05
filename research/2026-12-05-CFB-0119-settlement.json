@@ -1,0 +1,548 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-05T06:19:21Z",
+  "targetWeek": 14,
+  "summary": "Research update for Dec 5: Settled 3: 4-leg fun ticket at FanDuel win; Daily Double at DraftKings loss; Jackson Williams OVER 57.5 receiving yards loss. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "WR",
+      "athleteId": "5228002",
+      "market": "recYds",
+      "line": 57.5,
+      "direction": "over",
+      "gameIds": [
+        "CFB-401874049"
+      ],
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 58.9,
+      "edge": "Price-checked chance 50.3% against the exact two-sided price; 53.3% needed at -114: -3.0 percentage points.",
+      "cutoff": "OVER 57.5 at -114 or better; off the card at 58+, or at -115 or worse at 57.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-29T16:35:38Z",
+      "quotedAt": "2026-12-04T12:15:59Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 7:15 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-04T14:15:59Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.514,
+        "chance": 0.503,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -3.0,
+        "evPerUnit": -0.057,
+        "snapshotAt": "2026-11-29T16:35:38Z",
+        "probabilitySpec": "b7b04d02501d363e085d7ea7aa3deef0cb84afc1d3d678b92d8542b0275a89a6",
+        "evaluatedAt": "2026-12-04T12:15:59Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.503,
+        "gap": 0.3,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "North Dakota State Bison at New Mexico Lobos",
+      "title": "Jackson Williams OVER 57.5 receiving yards",
+      "id": "CFB-2026-W14-williams-over-57-5-recyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874049",
+        "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-04T12:02:10.197080+00:00",
+        "why": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+        "case": [
+          "7 and 9 targets produced 104 and 117 yards in his last 2 games.",
+          "FanDuel 57.5 is 2 yards lower than DraftKings 59.5."
+        ],
+        "role": "Williams has 5,7,9 targets and 2,6,7 catches in his last three games, expanding the passing workload.",
+        "risk": "He managed only 8 yards three games ago; New Mexico could control possession.",
+        "sources": [
+          {
+            "kind": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549",
+            "fact": "Williams has 5,7,9 targets and 2,6,7 catches in his last three games, expanding the passing workload. He managed only 8 yards three games ago; New Mexico could control possession. 7 and 9 targets produced 104 and 117 yards in his last 2 games. FanDuel 57.5 is 2 yards lower than DraftKings 59.5.",
+            "checkedAt": "2026-12-04T12:02:10.197080+00:00"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+      "risk": "He managed only 8 yards three games ago; New Mexico could control possession.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-04T12:15:59Z"
+          },
+          {
+            "text": "Book says 57.5. I say 58.9.",
+            "numbers": {
+              "projection": 58.9,
+              "line": 57.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-29T16:35:38Z"
+          },
+          {
+            "text": "4 of his last 5 games finished over 57.5 receiving yards.",
+            "numbers": {
+              "values": [
+                71,
+                111,
+                8,
+                104,
+                117
+              ],
+              "hits": 4,
+              "games": 5,
+              "line": 57.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-27T20:30Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "He managed only 8 yards three games ago; New Mexico could control possession.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-04T12:15:59Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "College injury news is thin; no verified status report is stored.",
+            "numbers": {},
+            "source": null,
+            "time": null
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 59.5,
+                "price": -101,
+                "time": "2026-12-04T11:27:04Z"
+              },
+              "now": {
+                "line": 59.5,
+                "price": -101,
+                "time": "2026-12-04T11:27:04Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 57.5,
+                "price": -114,
+                "time": "2026-12-04T11:27:04Z"
+              },
+              "now": {
+                "line": 57.5,
+                "price": -114,
+                "time": "2026-12-04T11:27:04Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 57.5,
+            "price": -114,
+            "time": "2026-12-04T12:15:59Z"
+          }
+        },
+        "ours": {
+          "projection": 58.9,
+          "line": 57.5,
+          "market": "recYds",
+          "text": "I'm taking Jackson Williams yards: targets rose 5 to 7 to 9, with 104 and 117 yards in his last 2. FanDuel gives 57.5.",
+          "snapshotAt": "2026-11-29T16:35:38Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549",
+            "time": "2026-12-04T12:02:10.197080+00:00"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874049",
+            "time": "2026-12-04T12:15:59Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401864549",
+            "time": "2026-12-04T12:15:59Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-04T12:35:20Z",
+      "result": "loss",
+      "actual": "Jackson Williams: 2 receiving yards",
+      "settledAt": "2026-12-05T06:19:21Z",
+      "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401874049",
+      "actualValue": 2,
+      "settlementStats": {
+        "car": 1,
+        "rushYds": 3,
+        "rec": 2,
+        "recYds": 2
+      },
+      "units": -1
+    }
+  ],
+  "parlays": [
+    {
+      "id": "CFB-2026-12-04-fun-22edf6ceef44",
+      "title": "4-leg fun ticket at FanDuel",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401869535-5265478-recYds-29.5-over",
+          "title": "Luke Gilbert 30+ receiving yards",
+          "gameId": "CFB-401869535",
+          "athleteId": "5265478",
+          "player": "Luke Gilbert",
+          "market": "recYds",
+          "direction": "over",
+          "line": 29.5,
+          "odds": -205,
+          "book": "FanDuel",
+          "kickoff": "2026-12-04T23:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Gilbert has 55,50,51 receiving yards in his last three games with 5,8,4 targets."
+        },
+        {
+          "id": "stored-CFB-401869546-4838527-rec-3.5-over",
+          "title": "Josh Dallas 4+ receptions",
+          "gameId": "CFB-401869546",
+          "athleteId": "4838527",
+          "player": "Josh Dallas",
+          "market": "rec",
+          "direction": "over",
+          "line": 3.5,
+          "odds": -225,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T00:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Dallas targets grew 4,4,7 and catches 3,4,7 in his last three games."
+        },
+        {
+          "id": "stored-CFB-401869533-4900351-rec-1.5-over",
+          "title": "Noah Bennee 2+ receptions",
+          "gameId": "CFB-401869533",
+          "athleteId": "4900351",
+          "player": "Noah Bennee",
+          "market": "rec",
+          "direction": "over",
+          "line": 1.5,
+          "odds": -205,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T01:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": false,
+          "reason": "Bennee caught 2 passes in each of his last two appearances on 4 and 2 targets."
+        },
+        {
+          "id": "stored-CFB-401874049-5326947-rec-3.5-over",
+          "title": "Bailen George 4+ receptions",
+          "gameId": "CFB-401874049",
+          "athleteId": "5326947",
+          "player": "Bailen George",
+          "market": "rec",
+          "direction": "over",
+          "line": 3.5,
+          "odds": -188,
+          "book": "FanDuel",
+          "kickoff": "2026-12-05T02:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "George has 8 and 6 catches on 17 and 8 targets in his last two games."
+        }
+      ],
+      "book": "FanDuel",
+      "odds": 390,
+      "gameIds": [
+        "CFB-401869535",
+        "CFB-401869546",
+        "CFB-401869533",
+        "CFB-401874049"
+      ],
+      "firstKickoff": "2026-12-04T23:00:00Z",
+      "quotedAt": "2026-12-04T11:27:04Z",
+      "admittedAt": "2026-12-04T12:16:31Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-04T14:16:31Z",
+      "confidence": 1,
+      "why": "I'm keeping it to 4 games: Gilbert's 50+ yards twice, Dallas' 7 catches, and low bars for Bennee and George.",
+      "risk": "Dallas and Bennee need their ordinary short targets; a run-heavy script could leave either one short.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 4 legs from different games at FanDuel, priced from the stored leg prices and multiplied to +390. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401869533",
+        "https://www.espn.com/college-football/game/_/gameId/401869535",
+        "https://www.espn.com/college-football/game/_/gameId/401869546",
+        "https://www.espn.com/college-football/game/_/gameId/401874049"
+      ],
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm keeping it to 4 games: Gilbert's 50+ yards twice, Dallas' 7 catches, and low bars for Bennee and George.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-04T12:16:31Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Dallas and Bennee need their ordinary short targets; a run-heavy script could leave either one short.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-04T12:16:31Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401869535",
+              "title": "Luke Gilbert 30+ receiving yards",
+              "line": 29.5,
+              "price": -205,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401869546",
+              "title": "Josh Dallas 4+ receptions",
+              "line": 3.5,
+              "price": -225,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401869533",
+              "title": "Noah Bennee 2+ receptions",
+              "line": 1.5,
+              "price": -205,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401874049",
+              "title": "Bailen George 4+ receptions",
+              "line": 3.5,
+              "price": -188,
+              "book": "FanDuel"
+            }
+          ],
+          "best": {
+            "book": "FanDuel",
+            "price": 390,
+            "time": "2026-12-04T11:27:04Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869533",
+            "time": "2026-12-04T12:16:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869535",
+            "time": "2026-12-04T12:16:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869546",
+            "time": "2026-12-04T12:16:31Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874049",
+            "time": "2026-12-04T12:16:31Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-04T12:19:32Z",
+      "result": "win",
+      "actual": "all 4 legs won",
+      "settledAt": "2026-12-05T06:19:21Z",
+      "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401869535",
+      "settlementReason": "Every leg won.",
+      "units": 0.975
+    },
+    {
+      "id": "CFB-2026-12-04-dd-1405add01f37",
+      "title": "Daily Double at DraftKings",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "daily-double",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401869533-4869422-recYds-49.5-over",
+          "title": "Braden Pegan 50+ receiving yards",
+          "gameId": "CFB-401869533",
+          "athleteId": "4869422",
+          "player": "Braden Pegan",
+          "market": "recYds",
+          "direction": "over",
+          "line": 49.5,
+          "odds": -207,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T01:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Pegan has 52,75,134 yards on 8,6,6 targets in his last three games."
+        },
+        {
+          "id": "stored-CFB-401874049-5146726-rushYds-59.5-over",
+          "title": "Kiefer Sibley 60+ rushing yards",
+          "gameId": "CFB-401874049",
+          "athleteId": "5146726",
+          "player": "Kiefer Sibley",
+          "market": "rushYds",
+          "direction": "over",
+          "line": 59.5,
+          "odds": -239,
+          "book": "DraftKings",
+          "kickoff": "2026-12-05T02:00Z",
+          "observedAt": "2026-12-04T11:27:04Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Sibley produced 77,79,115 rushing yards on 13,20,16 carries in his last three games."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 110,
+      "gameIds": [
+        "CFB-401869533",
+        "CFB-401874049"
+      ],
+      "firstKickoff": "2026-12-05T01:00:00Z",
+      "quotedAt": "2026-12-04T11:27:04Z",
+      "admittedAt": "2026-12-04T12:16:36Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-04T14:16:36Z",
+      "confidence": 1,
+      "why": "I'm pairing Sibley's 13, 20 and 16 carries with Pegan's 52, 75 and 134 receiving yards in his last 3.",
+      "risk": "A low possession game in Albuquerque or Utah relying on the run can break the double.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "2 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +110. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401869533",
+        "https://www.espn.com/college-football/game/_/gameId/401874049"
+      ],
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm pairing Sibley's 13, 20 and 16 carries with Pegan's 52, 75 and 134 receiving yards in his last 3.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-04T12:16:36Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "A low possession game in Albuquerque or Utah relying on the run can break the double.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-04T12:16:36Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401869533",
+              "title": "Braden Pegan 50+ receiving yards",
+              "line": 49.5,
+              "price": -207,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "CFB-401874049",
+              "title": "Kiefer Sibley 60+ rushing yards",
+              "line": 59.5,
+              "price": -239,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 110,
+            "time": "2026-12-04T11:27:04Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401869533",
+            "time": "2026-12-04T12:16:36Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874049",
+            "time": "2026-12-04T12:16:36Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-04T12:23:09Z",
+      "result": "loss",
+      "actual": "legs: win, loss",
+      "settledAt": "2026-12-05T06:19:21Z",
+      "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401869533",
+      "settlementReason": "One leg lost; the ticket loses.",
+      "units": -0.25
+    }
+  ]
+}
