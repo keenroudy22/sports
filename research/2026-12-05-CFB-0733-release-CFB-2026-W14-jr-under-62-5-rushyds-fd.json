@@ -1,0 +1,226 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-05T12:33:43Z",
+  "summary": "Released 1: Mark Fletcher Jr. UNDER 62.5 rushing yards -118 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "4870736",
+      "market": "rushYds",
+      "line": 62.5,
+      "direction": "under",
+      "gameIds": [
+        "CFB-401858318"
+      ],
+      "book": "FanDuel",
+      "odds": -118,
+      "projection": 57.4,
+      "edge": "Price-checked chance 50.8% against the exact two-sided price; 54.1% needed at -118: -3.4 percentage points.",
+      "cutoff": "UNDER 62.5 at -118 or better; off the card at 62 or lower, or at -119 or worse at 62.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-11-28T23:58:17Z",
+      "quotedAt": "2026-12-05T11:32:39Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 6:32 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-05T13:32:39Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.542,
+        "chance": 0.508,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.541,
+        "edgePoints": -3.4,
+        "evPerUnit": -0.062,
+        "snapshotAt": "2026-11-28T23:58:17Z",
+        "probabilitySpec": "aca0b862ed3a3629b8e5b99c13a124f6c30fa277f776ccfa9c1aae71f3ce5eb0",
+        "evaluatedAt": "2026-12-05T11:32:39Z",
+        "fairChance": 0.506,
+        "anchoredChance": 0.508,
+        "gap": 0.1,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Wake Forest Demon Deacons at Miami Hurricanes",
+      "title": "Mark Fletcher Jr. UNDER 62.5 rushing yards",
+      "id": "CFB-2026-W14-jr-under-62-5-rushyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401858318",
+        "https://miamihurricanes.com/news/2026/12/04/no-6-miami-set-to-face-no-7-wake-forest-in-acc-championship",
+        "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858311",
+        "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858318"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-05T11:32:27.656938+00:00",
+        "why": "Miami splits its carries three ways, and Wake Forest held its opponents' top rusher under 63 yards in six of its last eight games.",
+        "case": [
+          "Fletcher had 43, 57, 23, 63 and 52 rushing yards in his last five games.",
+          "Javian Mallory and Jordan Lyle took 29 carries to his 25 in the last two games.",
+          "Miami gets leading receiver Malachi Toney back after four games out."
+        ],
+        "role": "Miami's leading rusher, 652 yards and 13 touchdowns, sharing the backfield with Javian Mallory and Jordan Lyle.",
+        "risk": "If Miami gets ahead early he could get 18 carries to run out the clock, and Georgia Tech's Grady Adamson ran for 143 on Wake three weeks ago.",
+        "sources": [
+          {
+            "kind": "team",
+            "url": "https://miamihurricanes.com/news/2026/12/04/no-6-miami-set-to-face-no-7-wake-forest-in-acc-championship",
+            "fact": "Miami's Dec. 4 ACC title preview names Fletcher the leading rusher (652 yards, 13 TDs) alongside Javian Mallory (631), and says WR Malachi Toney returns after missing four games.",
+            "checkedAt": "2026-12-05T11:32:27.656938+00:00"
+          },
+          {
+            "kind": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858311",
+            "fact": "Miami's last five games, Fletcher's rushing: 43 on 13, 57 on 13, 23 on 8, 63 on 16, 52 on 9. Last two games: Mallory and Lyle 29 carries together (14 and 15) to his 25.",
+            "checkedAt": "2026-12-05T11:32:27.656938+00:00"
+          },
+          {
+            "kind": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858318",
+            "fact": "Wake Forest's last eight opponents' top rushers: 45, 11, 56, 9, 26, 54, 143, 72. Six of eight stayed under 63.",
+            "checkedAt": "2026-12-05T11:32:27.656938+00:00"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "Miami splits its carries three ways, and Wake Forest held its opponents' top rusher under 63 yards in six of its last eight games.",
+      "risk": "If Miami gets ahead early he could get 18 carries to run out the clock, and Georgia Tech's Grady Adamson ran for 143 on Wake three weeks ago.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Miami splits its carries three ways, and Wake Forest held its opponents' top rusher under 63 yards in six of its last eight games.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-05T11:32:39Z"
+          },
+          {
+            "text": "Book says 62.5. I say 57.4.",
+            "numbers": {
+              "projection": 57.4,
+              "line": 62.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-11-28T23:58:17Z"
+          },
+          {
+            "text": "4 of his last 5 games finished under 62.5 rushing yards.",
+            "numbers": {
+              "values": [
+                43,
+                57,
+                23,
+                63,
+                52
+              ],
+              "hits": 4,
+              "games": 5,
+              "line": 62.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-28T17:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "If Miami gets ahead early he could get 18 carries to run out the clock, and Georgia Tech's Grady Adamson ran for 143 on Wake three weeks ago.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-05T11:32:39Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "College injury news is thin; no verified status report is stored.",
+            "numbers": {},
+            "source": null,
+            "time": null
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 62.5,
+                "price": -118,
+                "time": "2026-12-05T11:00:23Z"
+              },
+              "now": {
+                "line": 62.5,
+                "price": -118,
+                "time": "2026-12-05T11:00:23Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 62.5,
+            "price": -118,
+            "time": "2026-12-05T11:32:39Z"
+          }
+        },
+        "ours": {
+          "projection": 57.4,
+          "line": 62.5,
+          "market": "rushYds",
+          "text": "Miami splits its carries three ways, and Wake Forest held its opponents' top rusher under 63 yards in six of its last eight games.",
+          "snapshotAt": "2026-11-28T23:58:17Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "team",
+            "url": "https://miamihurricanes.com/news/2026/12/04/no-6-miami-set-to-face-no-7-wake-forest-in-acc-championship",
+            "time": "2026-12-05T11:32:27.656938+00:00"
+          },
+          {
+            "label": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858311",
+            "time": "2026-12-05T11:32:27.656938+00:00"
+          },
+          {
+            "label": "boxscore",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858318",
+            "time": "2026-12-05T11:32:27.656938+00:00"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401858318",
+            "time": "2026-12-05T11:32:39Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://miamihurricanes.com/news/2026/12/04/no-6-miami-set-to-face-no-7-wake-forest-in-acc-championship",
+            "time": "2026-12-05T11:32:39Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858311",
+            "time": "2026-12-05T11:32:39Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401858318",
+            "time": "2026-12-05T11:32:39Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-05T12:33:43Z"
+    }
+  ]
+}
