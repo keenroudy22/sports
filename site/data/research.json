@@ -91486,5 +91486,325 @@
         "publishedAt": "2026-12-06T15:13:27Z"
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-06T17:08:55Z",
+    "summary": "Released 1: Andrei Iosivas UNDER 28.5 receiving yards -109 at DraftKings.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "WR",
+        "athleteId": "4368003",
+        "market": "recYds",
+        "line": 28.5,
+        "direction": "under",
+        "gameIds": [
+          "NFL-401873097"
+        ],
+        "book": "DraftKings",
+        "odds": -109,
+        "projection": 36.2,
+        "edge": "Price-checked chance 49.2% against the exact two-sided price; 52.2% needed at -109: -3.0 percentage points.",
+        "cutoff": "UNDER 28.5 at -109 or better; off the card at 28 or lower, or at -110 or worse at 28.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-06T16:40:02Z",
+        "quotedAt": "2026-12-06T17:03:06Z",
+        "quoteType": "capture",
+        "quoteNote": "DraftKings's number and price from the 12:03 PM ET capture across 1 book; DraftKings is the only book with this market so far.",
+        "expiresAt": "2026-12-06T17:45:00Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.385,
+          "chance": 0.492,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.522,
+          "edgePoints": -3.0,
+          "evPerUnit": -0.057,
+          "snapshotAt": "2026-12-06T16:40:02Z",
+          "probabilitySpec": "693038a1ef7fa9c686e430075784070e2dcff23d8dee58f373b8cffee480b9c8",
+          "evaluatedAt": "2026-12-06T17:03:06Z",
+          "fairChance": 0.494,
+          "anchoredChance": 0.492,
+          "gap": -0.2,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Cincinnati Bengals at Cleveland Browns",
+        "title": "Andrei Iosivas UNDER 28.5 receiving yards",
+        "id": "NFL-2026-W13-iosivas-under-28-5-recyds-dk",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873097",
+          "https://www.espn.com/nfl/player/gamelog/_/id/4368003"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-backstop",
+          "reviewedAt": "2026-12-06T17:03:06Z",
+          "automated": true,
+          "why": "Iosivas has 28 or fewer receiving yards in 2 of the last 3 games, and DraftKings has the under at -109.",
+          "risk": "The worst of those 3 games was 51 receiving yards. A quiet game script or a smaller role puts this short.",
+          "role": "Andrei Iosivas played in each of the last 3 games with receiving yards: 51, 7, 12.",
+          "sources": [
+            {
+              "kind": "stats",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4368003",
+              "fact": "Last 3 games, receiving yards: 51, 7, 12.",
+              "checkedAt": "2026-12-06T17:03:06Z"
+            }
+          ],
+          "price": {
+            "book": "DraftKings",
+            "odds": -109,
+            "otherOdds": null,
+            "fair": 0.5683,
+            "value": 0.0468,
+            "kalshiOver": 0.357,
+            "retrievedAt": "2026-12-06T16:45:52Z"
+          },
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "Iosivas has 28 or fewer receiving yards in 2 of the last 3 games, and DraftKings has the under at -109.",
+        "risk": "The worst of those 3 games was 51 receiving yards. A quiet game script or a smaller role puts this short.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "Iosivas has 28 or fewer receiving yards in 2 of the last 3 games, and DraftKings has the under at -109.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-06T17:03:06Z"
+            },
+            {
+              "text": "2 of his last 3 games finished under 28.5 receiving yards.",
+              "numbers": {
+                "values": [
+                  12,
+                  7,
+                  51
+                ],
+                "hits": 2,
+                "games": 3,
+                "line": 28.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-29T18:00Z"
+            },
+            {
+              "text": "Last 3 games, receiving yards: 51, 7, 12.",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/player/gamelog/_/id/4368003",
+              "time": "2026-12-06T17:03:06Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Book says 28.5. I say 36.2.",
+              "numbers": {
+                "projection": 36.2,
+                "line": 28.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-06T16:40:02Z"
+            },
+            {
+              "text": "The worst of those 3 games was 51 receiving yards. A quiet game script or a smaller role puts this short.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-06T17:03:06Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Malachi Corley (CLE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4613104/malachi-corley",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "text": "Taylen Green (CLE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431325/taylen-green",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "text": "Jimmy Horn Jr. (CLE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4708486/jimmy-horn-jr",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "text": "Noah Igbinoghene (CLE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4242516/noah-igbinoghene",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "text": "Justin Jefferson (CLE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/5150249/justin-jefferson",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "text": "Derek Barnett (CLE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/3115336/derek-barnett",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "text": "Parker Brailsford (CLE) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4816090/parker-brailsford",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "text": "Joe Burrow (CIN) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/3915511/joe-burrow",
+              "time": "2026-12-06T13:45Z"
+            },
+            {
+              "text": "Tee Higgins (CIN) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4239993/tee-higgins",
+              "time": "2026-12-06T13:02Z"
+            },
+            {
+              "text": "Demetrius Knight Jr. (CIN) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4427729/demetrius-knight-jr",
+              "time": "2026-12-05T20:57Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 28.5,
+                  "price": -109,
+                  "time": "2026-12-06T16:45:52Z"
+                },
+                "now": {
+                  "line": 28.5,
+                  "price": -109,
+                  "time": "2026-12-06T16:45:52Z"
+                }
+              },
+              "FanDuel": null
+            },
+            "best": {
+              "book": "DraftKings",
+              "line": 28.5,
+              "price": -109,
+              "time": "2026-12-06T17:03:06Z"
+            }
+          },
+          "ours": {
+            "projection": 36.2,
+            "line": 28.5,
+            "market": "recYds",
+            "text": "Iosivas has 28 or fewer receiving yards in 2 of the last 3 games, and DraftKings has the under at -109.",
+            "snapshotAt": "2026-12-06T16:40:02Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "stats",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4368003",
+              "time": "2026-12-06T17:03:06Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4613104/malachi-corley",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4431325/taylen-green",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4708486/jimmy-horn-jr",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4242516/noah-igbinoghene",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/5150249/justin-jefferson",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/3115336/derek-barnett",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4816090/parker-brailsford",
+              "time": "2026-12-06T16:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/3915511/joe-burrow",
+              "time": "2026-12-06T13:45Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4239993/tee-higgins",
+              "time": "2026-12-06T13:02Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4427729/demetrius-knight-jr",
+              "time": "2026-12-05T20:57Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873097",
+              "time": "2026-12-06T17:03:06Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-12-06T17:08:55Z"
+      }
+    ]
   }
 ]
