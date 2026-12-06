@@ -1624,6 +1624,25 @@ class ParlayGuardTests(unittest.TestCase):
         self.assertIsNone(reason(kelce, out('Trey Smith')))
         self.assertIn('weather check', reason(rams, {'kind': 'weather', 'direction': 'against', 'claim': '30 mph wind'}))
 
+    def test_a_stored_team_leg_is_not_held_on_the_quarterback_news_its_reason_already_names(self):
+        ticket = {'selectionMethod': 'stored-price-ticket-v1', 'quotedAt': '2026-12-06T03:30:00Z'}
+        bengals = {'title': 'Bengals -3.5', 'gameId': 'NFL-g', 'market': 'spread', 'line': -3.5,
+                   'reason': 'Cincinnati is 8-3; Cleveland turns to Shedeur Sanders with Deshaun Watson on IR.'}
+        fact = {'kind': 'injury', 'direction': 'against', 'origin': 'codex researcher', 'verified': True, 'position': 'QB',
+                'entities': ['Todd Monken', 'Shedeur Sanders', 'Deshaun Watson'], 'publishedAt': '2026-12-03T18:00:00Z',
+                'claim': 'Browns coach Todd Monken named Shedeur Sanders the starter after Deshaun Watson sustained a '
+                         'season-ending knee injury.'}
+        self.assertTrue(run.stored_ticket_known_news(ticket, bengals, fact), 'the reason already says it')
+        later = dict(fact, entities=['Shedeur Sanders'], publishedAt='2026-12-06T15:00:00Z',
+                     claim='Shedeur Sanders was ruled out with an ankle injury.')
+        self.assertFalse(run.stored_ticket_known_news(ticket, bengals, later), 'news after the price still holds it')
+        for changed in (dict(fact, entities=['Joe Flacco']), dict(fact, entities=[]), {k: v for k, v in fact.items() if k != 'publishedAt'},
+                        dict(fact, kind='weather')):
+            self.assertFalse(run.stored_ticket_known_news(ticket, bengals, changed))
+        self.assertFalse(run.stored_ticket_known_news(dict(ticket, selectionMethod='sourced-fun-ticket-review-v1'), bengals, fact))
+        self.assertFalse(run.stored_ticket_known_news(ticket, dict(bengals, athleteId='99'), fact))
+        self.assertFalse(run.stored_ticket_known_news(ticket, dict(bengals, reason=''), fact))
+
     def test_neutral_opponent_injuries_cannot_withdraw_a_healthy_colts_prop(self):
         from types import SimpleNamespace
         game = dict(league='NFL', home={'id':'34'}, away={'id':'11'})

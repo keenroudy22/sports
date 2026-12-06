@@ -126,7 +126,7 @@ def slot_for(now, forced=None):
 
 RUN_LOCK_WAIT = 15 * 60      # seconds a scheduled run waits out a price check before giving up its slot
 CAPTION_GUARD_VERSION = '2026-11-06-sourced-reason-1'
-TICKET_NEWS_VERSION = '2026-12-03-priced-absences-1'
+TICKET_NEWS_VERSION = '2026-12-06-known-quarterback-1'
 
 
 class Lock:
@@ -5931,6 +5931,24 @@ def matches_reviewed_status_list(text, reviewed, game, *, injuries=None):
     return seen == placeholders.keys() and bool(re.fullmatch(r'[\s.!]*', text[end:]))
 
 
+def stored_ticket_known_news(ticket, leg, fact):
+    """Whether a team leg's news is what the leg's own reason already says, reported before its price was read.
+
+    Dec 6: the Bengals -3.5 leg ("Cleveland turns to Shedeur Sanders with Deshaun Watson on IR") was held all
+    morning on the report that Shedeur Sanders starts after Watson's injury. News published after the price was
+    read, or about anyone the reason does not name, still holds the ticket."""
+    if ticket.get('selectionMethod') != 'stored-price-ticket-v1' or leg.get('athleteId') or fact.get('kind') == 'weather':
+        return False
+    reason = str(leg.get('reason') or '')
+    names = [name.strip() for name in fact.get('entities') or [] if isinstance(name, str) and name.strip()]
+    if not reason or not names or not any(name in reason for name in names):
+        return False
+    try:
+        return gates.when(fact['publishedAt']) <= gates.when(ticket['quotedAt'])
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def stored_ticket_news(single, fact, game, ctx):
     """Whether news can still pull a ticket whose prices were read minutes before it was chosen.
 
@@ -5974,7 +5992,8 @@ def parlay_last_look(pick, ctx, context_file, use_llm, status, now, closing=(), 
         if len(current) != len(material):
             flag = judge(single, current, use_llm, status)
         if pick.get('selectionMethod') == 'stored-price-ticket-v1':
-            current, flag = [fact for fact in current if stored_ticket_news(single, fact, game, ctx)], None
+            current, flag = [fact for fact in current if stored_ticket_news(single, fact, game, ctx)
+                             and not stored_ticket_known_news(pick, leg, fact)], None
         reason = release_pull_reason(single, current) or flag
         if reason:
             return f"its {leg.get('title')} leg: {reason}"

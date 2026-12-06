@@ -29,7 +29,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 
 ## 3. What we post
 - **Straights:** up to five a day across NFL, CFB and NBA player props, 1u each, best first. Three good ones beat
-  five forced ones. Football out by noon Eastern; NBA by about 12:30, after the 11:30 injury report.
+  five forced ones. Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
+  most of the card public by 10:30 AM Eastern; only an NBA play that depends on the 11:30 injury report waits for noon.
 - **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec).
 - **Daily Double:** two solid legs from different games, each about -150 to -350, together -140 to +140, 0.25u. Never a near-lock padding a coin flip (owner, Dec 5).
 - **Parlays (owner, Dec 5):** 3 or 4 legs, +300 to +560, every leg about -115 to -275, one game per leg, 0.25u. Team
@@ -43,7 +44,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 
 ## 4. The day (Eastern)
 - 6:00: grade yesterday, post the straight recap, check `scripts/closing_line.py --days 14` (did our prices beat the close?).
-- 7:00: rank the whole day and admit football and tickets. 12:00: admit NBA after the 11:30 report.
+- 7:00: rank the whole day and admit every play that is ready, football, NBA and tickets. 12:00: only the NBA plays
+  that waited on the 11:30 report.
 - Every 30 minutes until noon, then 2:30, 5:00 and 7:30 PM: news on posted plays, finish what is missing.
 - 7:30 PM: a short ranked list for tomorrow, with backups from different games.
 - `scripts/daily_checklist.py` shows what today's card still needs; run it first every time.
