@@ -69,7 +69,7 @@ class CookedTicketTests(unittest.TestCase):
                             ticket()['legs'][0]], settlementLegResults=['win'] * 2, settlementLegActuals=[6, 10], parlayStyle='daily-double',
                       odds=113)
         self.assertIn('WON BY 6', words(self.draw(pick)))
-        self.assertEqual(receipts.cooked_head(pick), 'COOKED ✅ +113 Daily Double, 2 for 2 (DraftKings)')
+        self.assertEqual(receipts.cooked_head(pick), 'COOKED 🔥🍳 +113 DAILY DOUBLE CASHED, 2 for 2 (DraftKings)')
 
     def test_anything_but_a_clean_sweep_keeps_the_plain_list(self):
         voided = ticket(settlementLegResults=['win', 'win', 'void', 'win'], settlementLegActuals=[10, 26, None, 26])
@@ -89,9 +89,18 @@ class CookedTicketTests(unittest.TestCase):
             [plan] = receipts.cashed({}, {}, {}, log, now)
             [card] = receipts.result_cards({}, {}, {}, now, log)
         self.assertEqual(plan['card'], card['card'])
-        self.assertEqual(plan['text'].splitlines()[:3], ['COOKED ✅ +300 parlay, 4 for 4 (DraftKings)',
-                                                         'Cam Spencer 8+ points (had 10)', 'Tyrese Maxey 25+ points (had 26)'])
+        self.assertEqual(plan['text'].splitlines()[:3], ['COOKED 🔥🍳 +300 PARLAY CASHED, 4 for 4 (DraftKings)',
+                                                         '✅ Cam Spencer 8+ points (had 10)', '✅ Tyrese Maxey 25+ points (had 26)'])
+        self.assertIn('Who cashed with me? 💰', plan['text'])
         self.assertEqual(receipts.guard(plan), [])
+
+    def test_a_ticket_graded_all_legs_won_gets_the_hype(self):
+        # Owner, Dec 5: the +327 FanDuel sweep went out as a flat "cashed" line. "Hype that parlay up WAY MORE."
+        pick = ticket(selectionMethod=None, settlementBasis=None, settlementLegResults=None, actual='all 4 legs won')
+        self.assertEqual(receipts.leg_results(pick), ['win'] * 4)
+        self.assertTrue(receipts.cooked_head(pick).startswith('COOKED 🔥🍳 +300 PARLAY CASHED, 4 for 4'))
+        self.assertEqual(receipts.leg_results(dict(pick, actual='all 3 legs won')), [])
+        self.assertEqual(receipts.leg_results(dict(pick, result='loss')), [])
 
     def test_a_discord_final_stuck_on_an_undrawn_card_moves_to_the_one_this_build_draws(self):
         now = gates.when('2026-12-03T14:30:00Z')
@@ -103,7 +112,7 @@ class CookedTicketTests(unittest.TestCase):
             discord_post.queue_nba_fun_results(log, now)
             after = log['posts'][0]['discord']['result']
             self.assertEqual(after['cardKey'], f"cooked-{pick['id']}-ticket")
-            self.assertTrue(after['text'].startswith('COOKED ✅ +300 parlay, 4 for 4 (DraftKings)\nCam Spencer'))
+            self.assertTrue(after['text'].startswith('COOKED 🔥🍳 +300 PARLAY CASHED, 4 for 4 (DraftKings)\n✅ Cam Spencer'))
             self.assertTrue(after['text'].endswith('21+ only'))
             self.assertNotIn('error', after)
             # a sent Final never changes

@@ -525,13 +525,14 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
                 revisions.append((league, kind, revision))
             continue
         if kind == 'parlays':
-            results, pending = [], []
+            results, pending, leg_values = [], [], []
             for leg in original.get('legs') or []:
                 shaped, game = leg_pick(leg), games.get(leg.get('gameId'))
                 graded = grade_game_pick(shaped, game) if shaped.get('marketType') else grade_prop(shaped, record_for(game)) if game else None
                 if not graded and game and not shaped.get('marketType') and record_for(game):
                     graded = grade_from_gamelog(shaped, game, game.get('league') or league, gamelog)[0]
                 results.append(graded[0] if graded else None)
+                leg_values.append(graded[2] if graded and type(graded[2]) in (int, float) else None)
                 if graded and graded[0] == 'loss' and not shaped.get('marketType'):
                     review = review_loss(shaped, game, original.get('book') or 'the listed book')
                     if review:
@@ -588,6 +589,9 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
                     revision['settlementStats'] = {k: snapshot[k] for k in
                         ('car', 'rushYds', 'rec', 'recYds', 'tgt', 'pbpTgt', 'cmp', 'att', 'passYds',
                          'otCar', 'otRushYds', 'otRec', 'otRecYds', 'otPassYds', 'otAtt') if k in snapshot}
+        if kind == 'parlays' and result == 'win':
+            # The cashed post names what each leg finished with (owner, Dec 5: hype the parlay).
+            revision['settlementLegActuals'] = leg_values
         if reason:
             revision['settlementReason'] = reason
         if review_sources:

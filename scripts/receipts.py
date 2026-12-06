@@ -135,6 +135,9 @@ def leg_results(pick):
                 and all(isinstance(result, str) and result in MARKS for result in results)):
             return results
     actual = str(pick.get('actual') or '')
+    swept = re.fullmatch(r'all (\d+) legs won', actual.strip().lower())
+    if swept and pick.get('result') == 'win' and int(swept.group(1)) == len(pick.get('legs') or []):
+        return ['win'] * len(pick['legs'])           # the grader's own words for a clean sweep
     if not actual.lower().startswith('legs:'):
         return []
     results = [part.strip().lower() for part in actual.split(':', 1)[1].split(',')]
@@ -1187,7 +1190,11 @@ def cooked_head(pick, games=None):
         return ''
     name = label(pick, games)
     name = 'parlay' if name.endswith('-leg parlay') else 'lotto' if name.endswith('-leg lotto') else name
-    return f"COOKED ✅ {int(pick['odds']):+d} {name}, {len(legs)} for {len(legs)} ({pick.get('book')})"
+    # Owner, Dec 5: "You gotta go hype that parlay up WAY MORE."
+    return f"COOKED 🔥🍳 {int(pick['odds']):+d} {name.upper()} CASHED, {len(legs)} for {len(legs)} ({pick.get('book')})"
+
+
+COOKED_CLOSER = 'Who cashed with me? 💰'
 
 
 def leg_made(pick, index):
@@ -1214,17 +1221,21 @@ def cashed_legs(pick, head):
     results = pick.get('settlementLegResults')
     if not isinstance(results, list) or len(results) != len(legs):
         results = [None] * len(legs)
+    cooked = str(head or '').startswith('COOKED')
     lines, finals = [], []
     for index, (leg, result) in enumerate(zip(legs, results)):
         title = leg.get('title') if isinstance(leg, dict) else leg if isinstance(leg, str) else None
         if not title or not str(title).strip():
             return ''
-        mark = '➖ ' if result in ('void', 'push') else ''
+        mark = '➖ ' if result in ('void', 'push') else '✅ ' if cooked else ''
         lines.append(f"{mark}{str(title).strip()}")
         made = leg_made(pick, index) if result == 'win' else ''
         finals.append(f"{lines[-1]} ({made})" if made else lines[-1])
     tag = x_post.TAGS.get(str(pick.get('league') or pick.get('id', '')).split('-')[0], '')
-    for what in dict.fromkeys(('\n'.join(finals), '\n'.join(lines))):
+    options = ('\n'.join(finals), '\n'.join(lines))
+    if cooked:
+        options = tuple(f'{what}\n\n{COOKED_CLOSER}' for what in options) + options
+    for what in dict.fromkeys(options):
         if lines and recap_fits('\n'.join(x for x in (head, what, tag) if x)):
             return what
     return ''
