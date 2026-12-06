@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T22:58:16Z",
+  "updatedAt": "2026-12-06T00:33:52Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -3917,6 +3917,15 @@
           "name": "Los Angeles Chargers",
           "players": [
             {
+              "id": "4426535",
+              "name": "Theo Wease Jr.",
+              "position": "WR",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-06T00:26Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4426535/theo-wease-jr"
+            },
+            {
               "id": "4685553",
               "name": "Brenen Thompson",
               "position": "WR",
@@ -4131,15 +4140,6 @@
               "injury": "Hamstring",
               "reportedAt": "2026-12-01T00:55Z",
               "source": "https://www.espn.com/nfl/player/_/id/3691739/derwin-james-jr"
-            },
-            {
-              "id": "4429020",
-              "name": "DJ Uiagalelei",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-01T00:09Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4429020/dj-uiagalelei"
             }
           ]
         },
@@ -5297,6 +5297,15 @@
           "name": "New York Giants",
           "players": [
             {
+              "id": "4360516",
+              "name": "Tyrone Tracy Jr.",
+              "position": "RB",
+              "status": "Injured Reserve",
+              "injury": "Hamstring",
+              "reportedAt": "2026-12-05T23:08Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4360516/tyrone-tracy-jr"
+            },
+            {
               "id": "4870914",
               "name": "Francis Mauigoa",
               "position": "OT",
@@ -5376,15 +5385,6 @@
               "injury": null,
               "reportedAt": "2026-12-04T22:14Z",
               "source": "https://www.espn.com/nfl/player/_/id/2969939/jameis-winston"
-            },
-            {
-              "id": "4360516",
-              "name": "Tyrone Tracy Jr.",
-              "position": "RB",
-              "status": "Injured Reserve",
-              "injury": "Hamstring",
-              "reportedAt": "2026-12-04T18:30Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4360516/tyrone-tracy-jr"
             },
             {
               "id": "4595348",
@@ -5990,8 +5990,8 @@
               "id": "4431258",
               "name": "Gennings Dunker",
               "position": "G",
-              "status": "Questionable",
-              "injury": "Knee",
+              "status": "Active",
+              "injury": null,
               "reportedAt": "2026-12-05T20:54Z",
               "source": "https://www.espn.com/nfl/player/_/id/4431258/gennings-dunker"
             },
@@ -6220,9 +6220,9 @@
               "id": "4361741",
               "name": "Brock Purdy",
               "position": "QB",
-              "status": "Questionable",
-              "injury": "Personal",
-              "reportedAt": "2026-12-05T20:21Z",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-06T00:12Z",
               "source": "https://www.espn.com/nfl/player/_/id/4361741/brock-purdy"
             },
             {
@@ -7366,22 +7366,6 @@
       },
       "changes": [
         {
-          "teamId": "23",
-          "name": "Brandin Echols",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-04T23:14:29Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4567979/brandin-echols"
-        },
-        {
-          "teamId": "23",
-          "name": "DK Metcalf",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-04T23:14:29Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4047650/dk-metcalf"
-        },
-        {
           "teamId": "25",
           "name": "C.J. West",
           "from": "Questionable",
@@ -7764,11 +7748,27 @@
           "to": "Injured Reserve",
           "observedAt": "2026-12-05T22:07:29Z",
           "source": "https://www.espn.com/nfl/player/_/id/4361090/ale-kaho"
+        },
+        {
+          "teamId": "23",
+          "name": "Gennings Dunker",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-06T00:33:52Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4431258/gennings-dunker"
+        },
+        {
+          "teamId": "25",
+          "name": "Brock Purdy",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-06T00:33:52Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4361741/brock-purdy"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-05T22:58:16Z",
-      "lastAttemptAt": "2026-12-05T22:58:16Z",
+      "checkedAt": "2026-12-06T00:33:52Z",
+      "lastAttemptAt": "2026-12-06T00:33:52Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-05T22:58:16Z",
-      "lastAttemptAt": "2026-12-05T22:58:16Z",
+      "checkedAt": "2026-12-06T00:33:52Z",
+      "lastAttemptAt": "2026-12-06T00:33:52Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
