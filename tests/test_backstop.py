@@ -137,6 +137,16 @@ class FillAndState(unittest.TestCase):
             self.assertEqual(backstop.due_windows({'a': game('a', 55)}, NOW, conf), [])
 
 
+class RulebookDec5(unittest.TestCase):
+    def test_worker_never_forces_a_play_into_a_short_window(self):
+        self.assertFalse(backstop.AUTO_ADMIT)
+        with tempfile.TemporaryDirectory() as conf, \
+                patch.object(backstop, 'fill', side_effect=AssertionError('forced a football play')), \
+                patch.object(backstop, 'nba_fill', side_effect=AssertionError('forced an NBA play')), \
+                patch.object(backstop, 'due_windows', side_effect=AssertionError('looked for short windows')):
+            self.assertEqual(backstop.run_if_due(NOW, conf=conf, root=conf), [])
+
+
 class NBAWindows(unittest.TestCase):
     def row(self, **extra):
         base = {'eventId': '9', 'athleteId': '7', 'name': 'Test Player', 'book': 'DraftKings', 'stat': 'pts',

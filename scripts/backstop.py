@@ -32,6 +32,10 @@ WORDS = {'rec': 'catches', 'recYds': 'receiving yards', 'rushYds': 'rushing yard
 ONE = {'rec': 'catch', 'recYds': 'receiving yard', 'rushYds': 'rushing yard', 'car': 'carry',
        'passYds': 'passing yard', 'att': 'pass attempt', 'cmp': 'completion'}
 ESPN_PATH = {'NFL': 'nfl', 'CFB': 'college-football'}
+# Owner rulebook, Dec 5 (replaced the Nov 29 window minimums): up to five straights a day, "three good ones beat
+# five forced ones", and a count of recent games is not a reason. On Dec 6 this filler posted a sixth straight
+# (Sam Merrill under 8.5 points) on a "3 of the last 6" reason. Window shortfalls are now left to the desk.
+AUTO_ADMIT = False
 
 
 def windows(games, now):
@@ -326,6 +330,8 @@ def fill(window, ctx, records, context_file, now, conf, *, log=print, admit=True
 
 def run_if_due(now, *, log=print, alert=None, conf=None, root=None):
     """Called by the five-minute worker. Does nothing unless a window is due and short."""
+    if not AUTO_ADMIT:
+        return []
     import build_site
     import run
     conf = Path(conf or run.CONF)
