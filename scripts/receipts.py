@@ -964,6 +964,8 @@ def has_fun_final(pick):
         return pick_card.play_kind(pick) == 'parlay' and bool(legs) and len(leg_results(pick)) == len(legs)
     actual = str(pick.get('actual') or '')
     parts = [part.strip().lower() for part in actual.partition(':')[2].split(',')]
+    if pick_card.play_kind(pick) == 'parlay' and legs and re.fullmatch(r'all \d+ legs won', actual.strip().lower()):
+        return len(leg_results(pick)) == len(legs)   # a clean sweep gets the COOKED card (owner, Dec 5)
     return (pick_card.play_kind(pick) == 'parlay' and bool(legs)
             and actual.lower().startswith('legs:') and len(parts) == len(legs)
             and all(part in MARKS for part in parts))

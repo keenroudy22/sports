@@ -101,6 +101,11 @@ class CookedTicketTests(unittest.TestCase):
         self.assertTrue(receipts.cooked_head(pick).startswith('COOKED 🔥🍳 +300 PARLAY CASHED, 4 for 4'))
         self.assertEqual(receipts.leg_results(dict(pick, actual='all 3 legs won')), [])
         self.assertEqual(receipts.leg_results(dict(pick, result='loss')), [])
+        # ...and the green COOKED card, not a text-only line (owner, Dec 5: "Maybe graphics even").
+        self.assertTrue(receipts.has_fun_final(pick))
+        self.assertTrue(receipts.result_card_key(pick).endswith('-ticket'))
+        self.assertIn('COOKED', words(self.draw(dict(pick, settlementLegActuals=[10, 26, 4, 26]))))
+        self.assertFalse(receipts.has_fun_final(dict(pick, actual='all 3 legs won')))
 
     def test_a_discord_final_stuck_on_an_undrawn_card_moves_to_the_one_this_build_draws(self):
         now = gates.when('2026-12-03T14:30:00Z')
