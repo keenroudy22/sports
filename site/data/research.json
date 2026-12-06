@@ -91806,5 +91806,864 @@
         "publishedAt": "2026-12-06T17:08:55Z"
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-06T21:18:31Z",
+    "targetWeek": 13,
+    "summary": "Research update for Dec 6: Settled 2: Jared Goff OVER 256.5 passing yards win; Sione Vaki OVER 2.5 receiving yards win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "settled",
+        "favorite": false,
+        "modelLean": true,
+        "position": "QB",
+        "athleteId": "3046779",
+        "market": "passYds",
+        "line": 256.5,
+        "direction": "over",
+        "gameIds": [
+          "NFL-401873098"
+        ],
+        "book": "FanDuel",
+        "odds": -113,
+        "projection": 238.0,
+        "edge": "Price-checked chance 49.3% against the exact two-sided price; 53.1% needed at -113: -3.7 percentage points.",
+        "cutoff": "OVER 256.5 at -113 or better; off the card at 257+, or at -114 or worse at 256.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-04T23:14:48Z",
+        "quotedAt": "2026-12-06T14:04:42Z",
+        "quoteType": "capture",
+        "quoteNote": "FanDuel's number and price from the 9:04 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+        "expiresAt": "2026-12-06T16:04:42Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.407,
+          "chance": 0.493,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.531,
+          "edgePoints": -3.7,
+          "evPerUnit": -0.07,
+          "snapshotAt": "2026-12-04T23:14:48Z",
+          "probabilitySpec": "4f3ecd0d808fe8a17989458a817fe7849949e11932250a60066d20b9425277e8",
+          "evaluatedAt": "2026-12-06T14:04:42Z",
+          "fairChance": 0.5,
+          "anchoredChance": 0.493,
+          "gap": -0.7,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Detroit Lions at Atlanta Falcons",
+        "title": "Jared Goff OVER 256.5 passing yards",
+        "id": "NFL-2026-W13-goff-over-256-5-passyds-fd",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873098",
+          "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+          "https://sportsowl.io/players/jared-goff/",
+          "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-06T14:02:58Z",
+          "why": "I\u2019m on Jared Goff over 256.5 pass yards. Atlanta ranks 28th in pass defense and has Billy Bowman Jr. out.",
+          "risk": "Detroit can build a lead on the ground and let Jahmyr Gibbs close it out, cutting Goff\u2019s fourth-quarter attempts.",
+          "role": "Goff remains Detroit\u2019s starter with 31, 28 and 36 attempts in his last 3 games. Bowman is out for Atlanta. FanDuel has the lower 256.5 versus 258.5.",
+          "case": [
+            "Atlanta ranks 28th in net passing defense and allows 234.1 net yards per game.",
+            "Goff has topped 256.5 passing yards in 8 of 11 starts and averages 275.4.",
+            "No 2026 meeting before today. Goff had 243 yards in their September 2023 game."
+          ],
+          "sources": [
+            {
+              "kind": "matchup",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+              "fact": "Atlanta ranks 28th in net passing defense at 234.1 yards per game. The last meeting was in 2023, when Goff passed for 243 yards. The clubs have no earlier 2026 meeting.",
+              "checkedAt": "2026-12-06T14:02:58Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://sportsowl.io/players/jared-goff/",
+              "fact": "Goff has 3,029 passing yards in 11 games, averaging 275.4. He has cleared 256.5 in 8 of 11 starts.",
+              "checkedAt": "2026-12-06T14:02:58Z"
+            },
+            {
+              "kind": "availability",
+              "url": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "fact": "Atlanta ruled defensive back Billy Bowman Jr. out with a hamstring injury; Goff carries no game designation.",
+              "checkedAt": "2026-12-06T14:02:58Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I\u2019m on Jared Goff over 256.5 pass yards. Atlanta ranks 28th in pass defense and has Billy Bowman Jr. out.",
+        "risk": "Detroit can build a lead on the ground and let Jahmyr Gibbs close it out, cutting Goff\u2019s fourth-quarter attempts.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I\u2019m on Jared Goff over 256.5 pass yards. Atlanta ranks 28th in pass defense and has Billy Bowman Jr. out.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-06T14:04:42Z"
+            },
+            {
+              "text": "3 of his last 5 games finished over 256.5 passing yards.",
+              "numbers": {
+                "values": [
+                  176,
+                  170,
+                  303,
+                  279,
+                  313
+                ],
+                "hits": 3,
+                "games": 5,
+                "line": 256.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-26T18:00Z"
+            },
+            {
+              "text": "Atlanta ranks 28th in net passing defense at 234.1 yards per game. The last meeting was in 2023, when Goff passed for 243 yards. The clubs have no earlier 2026 meeting.",
+              "numbers": {},
+              "source": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+              "time": "2026-12-06T14:02:58Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Book says 256.5. I say 238.",
+              "numbers": {
+                "projection": 238.0,
+                "line": 256.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-04T23:14:48Z"
+            },
+            {
+              "text": "Detroit can build a lead on the ground and let Jahmyr Gibbs close it out, cutting Goff\u2019s fourth-quarter attempts.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-06T14:04:42Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Goff has 3,029 passing yards in 11 games, averaging 275.4. He has cleared 256.5 in 8 of 11 starts.",
+              "numbers": {},
+              "source": "https://sportsowl.io/players/jared-goff/",
+              "time": "2026-12-06T14:02:58Z"
+            },
+            {
+              "text": "Atlanta ruled defensive back Billy Bowman Jr. out with a hamstring injury; Goff carries no game designation.",
+              "numbers": {},
+              "source": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "time": "2026-12-06T14:02:58Z"
+            },
+            {
+              "text": "Michael Penix Jr. (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4360423/michael-penix-jr",
+              "time": "2026-12-06T12:23Z"
+            },
+            {
+              "text": "Matthew Bergeron (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4568510/matthew-bergeron",
+              "time": "2026-12-05T01:58Z"
+            },
+            {
+              "text": "DeMarcco Hellams (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4567111/demarcco-hellams",
+              "time": "2026-12-04T23:51Z"
+            },
+            {
+              "text": "Billy Bowman Jr. (ATL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431194/billy-bowman-jr",
+              "time": "2026-12-04T23:48Z"
+            },
+            {
+              "text": "Zachariah Branch (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4870612/zachariah-branch",
+              "time": "2026-12-04T21:01Z"
+            },
+            {
+              "text": "Jahan Dotson (ATL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4361409/jahan-dotson",
+              "time": "2026-12-04T20:44Z"
+            },
+            {
+              "text": "Cameron Thomas (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4361510/cameron-thomas",
+              "time": "2026-12-03T20:34Z"
+            },
+            {
+              "text": "Tate Ratledge (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4429035/tate-ratledge",
+              "time": "2026-12-05T02:14Z"
+            },
+            {
+              "text": "Ennis Rakestraw Jr. (DET) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+              "time": "2026-12-05T02:13Z"
+            },
+            {
+              "text": "Derrick Moore (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4685461/derrick-moore",
+              "time": "2026-12-05T00:53Z"
+            },
+            {
+              "text": "DJ Wonnum (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4038849/dj-wonnum",
+              "time": "2026-12-05T00:43Z"
+            },
+            {
+              "text": "Brian Branch (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4692025/brian-branch",
+              "time": "2026-12-05T00:34Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 258.5,
+                  "price": -111,
+                  "time": "2026-12-06T12:53:41Z"
+                },
+                "now": {
+                  "line": 258.5,
+                  "price": -111,
+                  "time": "2026-12-06T12:53:41Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 256.5,
+                  "price": -113,
+                  "time": "2026-12-06T12:53:41Z"
+                },
+                "now": {
+                  "line": 256.5,
+                  "price": -113,
+                  "time": "2026-12-06T12:53:41Z"
+                }
+              }
+            },
+            "best": {
+              "book": "FanDuel",
+              "line": 256.5,
+              "price": -113,
+              "time": "2026-12-06T14:04:42Z"
+            }
+          },
+          "ours": {
+            "projection": 238.0,
+            "line": 256.5,
+            "market": "passYds",
+            "text": "I\u2019m on Jared Goff over 256.5 pass yards. Atlanta ranks 28th in pass defense and has Billy Bowman Jr. out.",
+            "snapshotAt": "2026-12-04T23:14:48Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "matchup",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+              "time": "2026-12-06T14:02:58Z"
+            },
+            {
+              "label": "role",
+              "url": "https://sportsowl.io/players/jared-goff/",
+              "time": "2026-12-06T14:02:58Z"
+            },
+            {
+              "label": "availability",
+              "url": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "time": "2026-12-06T14:02:58Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4360423/michael-penix-jr",
+              "time": "2026-12-06T12:23Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4568510/matthew-bergeron",
+              "time": "2026-12-05T01:58Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4567111/demarcco-hellams",
+              "time": "2026-12-04T23:51Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4431194/billy-bowman-jr",
+              "time": "2026-12-04T23:48Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4870612/zachariah-branch",
+              "time": "2026-12-04T21:01Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4361409/jahan-dotson",
+              "time": "2026-12-04T20:44Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4361510/cameron-thomas",
+              "time": "2026-12-03T20:34Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4429035/tate-ratledge",
+              "time": "2026-12-05T02:14Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+              "time": "2026-12-05T02:13Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4685461/derrick-moore",
+              "time": "2026-12-05T00:53Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4038849/dj-wonnum",
+              "time": "2026-12-05T00:43Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4692025/brian-branch",
+              "time": "2026-12-05T00:34Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873098",
+              "time": "2026-12-06T14:04:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+              "time": "2026-12-06T14:04:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://sportsowl.io/players/jared-goff/",
+              "time": "2026-12-06T14:04:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "time": "2026-12-06T14:04:42Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-12-06T14:05:02Z",
+        "result": "win",
+        "actual": "Jared Goff: 258 passing yards",
+        "settledAt": "2026-12-06T21:18:31Z",
+        "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873098",
+        "actualValue": 258,
+        "settlementStats": {
+          "car": 6,
+          "rushYds": 10,
+          "cmp": 19,
+          "att": 29,
+          "passYds": 258
+        },
+        "units": 0.885
+      },
+      {
+        "status": "settled",
+        "favorite": false,
+        "modelLean": true,
+        "position": "RB",
+        "athleteId": "4912274",
+        "market": "recYds",
+        "line": 2.5,
+        "direction": "over",
+        "gameIds": [
+          "NFL-401873098"
+        ],
+        "book": "DraftKings",
+        "odds": -110,
+        "projection": 8.6,
+        "edge": "Price-checked chance 51.1% against the exact two-sided price; 52.4% needed at -110: -1.2 percentage points.",
+        "cutoff": "OVER 2.5 at -110 or better; off the card at 3+, or at -111 or worse at 2.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-04T23:14:48Z",
+        "quotedAt": "2026-12-06T15:12:42Z",
+        "quoteType": "capture",
+        "quoteNote": "DraftKings's number and price from the 10:12 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+        "expiresAt": "2026-12-06T17:12:42Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.663,
+          "chance": 0.511,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.524,
+          "edgePoints": -1.2,
+          "evPerUnit": -0.024,
+          "snapshotAt": "2026-12-04T23:14:48Z",
+          "probabilitySpec": "693038a1ef7fa9c686e430075784070e2dcff23d8dee58f373b8cffee480b9c8",
+          "evaluatedAt": "2026-12-06T15:12:42Z",
+          "fairChance": 0.496,
+          "anchoredChance": 0.511,
+          "gap": 1.6,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Detroit Lions at Atlanta Falcons",
+        "title": "Sione Vaki OVER 2.5 receiving yards",
+        "id": "NFL-2026-W13-vaki-over-2-5-recyds-dk",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873098",
+          "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+          "https://www.detroitlions.com/news/notebook-lions-sign-wagner-to-practice-squad-pacheco-returns-to-practice",
+          "https://www.detroitlions.com/team/stats/2026/REG",
+          "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+          "https://site.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4912274/gamelog?season=2026"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-06T15:02:18Z",
+          "why": "I\u2019m on Sione Vaki over 2.5 receiving yards. Pacheco is out after returning to practice, and Vaki has a catch in 9 of 11 games.",
+          "risk": "Gibbs can handle the passing downs and leave Vaki without a catch that gains yards.",
+          "role": "Detroit kept Vaki at No. 2 behind Gibbs after Pacheco returned to practice and was ruled out. Vaki caught 1, 1 and 2 passes in his last three games. DraftKings has 2.5 yards. Detroit and Atlanta have not met earlier this season.",
+          "case": [
+            "Pacheco is out after his return to practice. Detroit keeps Vaki at No. 2.",
+            "Vaki cleared 2.5 receiving yards in 8 of 11 games and has 84 yards on 11 catches.",
+            "Atlanta ranks 28th in net passing defense at 234.1 yards per game."
+          ],
+          "sources": [
+            {
+              "kind": "availability",
+              "url": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "fact": "Detroit ruled Isiah Pacheco out for Week 13.",
+              "checkedAt": "2026-12-06T15:02:18Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.detroitlions.com/news/notebook-lions-sign-wagner-to-practice-squad-pacheco-returns-to-practice",
+              "fact": "Detroit opened Pacheco\u2019s 21-day window Wednesday and said Vaki had filled the No. 2 role behind Gibbs.",
+              "checkedAt": "2026-12-06T15:02:18Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.detroitlions.com/team/stats/2026/REG",
+              "fact": "Vaki has 84 receiving yards on 11 catches for 7.6 yards per catch.",
+              "checkedAt": "2026-12-06T15:02:18Z"
+            },
+            {
+              "kind": "matchup",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+              "fact": "Atlanta is 28th in net passing defense at 234.1 yards per game. The teams last met in 2023.",
+              "checkedAt": "2026-12-06T15:02:18Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://site.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4912274/gamelog?season=2026",
+              "fact": "Vaki recorded a catch in 9 of 11 games and more than 2.5 receiving yards in 8 of 11. His last three catch totals were 1, 1 and 2.",
+              "checkedAt": "2026-12-06T15:02:18Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I\u2019m on Sione Vaki over 2.5 receiving yards. Pacheco is out after returning to practice, and Vaki has a catch in 9 of 11 games.",
+        "risk": "Gibbs can handle the passing downs and leave Vaki without a catch that gains yards.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I\u2019m on Sione Vaki over 2.5 receiving yards. Pacheco is out after returning to practice, and Vaki has a catch in 9 of 11 games.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-06T15:12:42Z"
+            },
+            {
+              "text": "Book says 2.5. I say 8.6.",
+              "numbers": {
+                "projection": 8.6,
+                "line": 2.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-04T23:14:48Z"
+            },
+            {
+              "text": "4 of his last 5 games finished over 2.5 receiving yards.",
+              "numbers": {
+                "values": [
+                  5,
+                  7,
+                  17,
+                  7,
+                  -4
+                ],
+                "hits": 4,
+                "games": 5,
+                "line": 2.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-26T18:00Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Gibbs can handle the passing downs and leave Vaki without a catch that gains yards.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-06T15:12:42Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Detroit ruled Isiah Pacheco out for Week 13.",
+              "numbers": {},
+              "source": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "text": "Detroit opened Pacheco\u2019s 21-day window Wednesday and said Vaki had filled the No. 2 role behind Gibbs.",
+              "numbers": {},
+              "source": "https://www.detroitlions.com/news/notebook-lions-sign-wagner-to-practice-squad-pacheco-returns-to-practice",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "text": "Vaki has 84 receiving yards on 11 catches for 7.6 yards per catch.",
+              "numbers": {},
+              "source": "https://www.detroitlions.com/team/stats/2026/REG",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "text": "Vaki recorded a catch in 9 of 11 games and more than 2.5 receiving yards in 8 of 11. His last three catch totals were 1, 1 and 2.",
+              "numbers": {},
+              "source": "https://site.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4912274/gamelog?season=2026",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "text": "Michael Penix Jr. (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4360423/michael-penix-jr",
+              "time": "2026-12-06T12:23Z"
+            },
+            {
+              "text": "Matthew Bergeron (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4568510/matthew-bergeron",
+              "time": "2026-12-05T01:58Z"
+            },
+            {
+              "text": "DeMarcco Hellams (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4567111/demarcco-hellams",
+              "time": "2026-12-04T23:51Z"
+            },
+            {
+              "text": "Billy Bowman Jr. (ATL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431194/billy-bowman-jr",
+              "time": "2026-12-04T23:48Z"
+            },
+            {
+              "text": "Zachariah Branch (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4870612/zachariah-branch",
+              "time": "2026-12-04T21:01Z"
+            },
+            {
+              "text": "Jahan Dotson (ATL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4361409/jahan-dotson",
+              "time": "2026-12-04T20:44Z"
+            },
+            {
+              "text": "Cameron Thomas (ATL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4361510/cameron-thomas",
+              "time": "2026-12-03T20:34Z"
+            },
+            {
+              "text": "Tate Ratledge (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4429035/tate-ratledge",
+              "time": "2026-12-05T02:14Z"
+            },
+            {
+              "text": "Ennis Rakestraw Jr. (DET) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+              "time": "2026-12-05T02:13Z"
+            },
+            {
+              "text": "Derrick Moore (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4685461/derrick-moore",
+              "time": "2026-12-05T00:53Z"
+            },
+            {
+              "text": "DJ Wonnum (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4038849/dj-wonnum",
+              "time": "2026-12-05T00:43Z"
+            },
+            {
+              "text": "Brian Branch (DET) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4692025/brian-branch",
+              "time": "2026-12-05T00:34Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 2.5,
+                  "price": -110,
+                  "time": "2026-12-06T14:18:20Z"
+                },
+                "now": {
+                  "line": 2.5,
+                  "price": -110,
+                  "time": "2026-12-06T14:18:20Z"
+                }
+              },
+              "FanDuel": null
+            },
+            "best": {
+              "book": "DraftKings",
+              "line": 2.5,
+              "price": -110,
+              "time": "2026-12-06T15:12:42Z"
+            }
+          },
+          "ours": {
+            "projection": 8.6,
+            "line": 2.5,
+            "market": "recYds",
+            "text": "I\u2019m on Sione Vaki over 2.5 receiving yards. Pacheco is out after returning to practice, and Vaki has a catch in 9 of 11 games.",
+            "snapshotAt": "2026-12-04T23:14:48Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "availability",
+              "url": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.detroitlions.com/news/notebook-lions-sign-wagner-to-practice-squad-pacheco-returns-to-practice",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.detroitlions.com/team/stats/2026/REG",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "label": "matchup",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "label": "role",
+              "url": "https://site.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4912274/gamelog?season=2026",
+              "time": "2026-12-06T15:02:18Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4360423/michael-penix-jr",
+              "time": "2026-12-06T12:23Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4568510/matthew-bergeron",
+              "time": "2026-12-05T01:58Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4567111/demarcco-hellams",
+              "time": "2026-12-04T23:51Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4431194/billy-bowman-jr",
+              "time": "2026-12-04T23:48Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4870612/zachariah-branch",
+              "time": "2026-12-04T21:01Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4361409/jahan-dotson",
+              "time": "2026-12-04T20:44Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4361510/cameron-thomas",
+              "time": "2026-12-03T20:34Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4429035/tate-ratledge",
+              "time": "2026-12-05T02:14Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+              "time": "2026-12-05T02:13Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4685461/derrick-moore",
+              "time": "2026-12-05T00:53Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4038849/dj-wonnum",
+              "time": "2026-12-05T00:43Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4692025/brian-branch",
+              "time": "2026-12-05T00:34Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873098",
+              "time": "2026-12-06T15:12:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.nfl.com/news/nfl-week-13-injury-report-2026-season",
+              "time": "2026-12-06T15:12:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.detroitlions.com/news/notebook-lions-sign-wagner-to-practice-squad-pacheco-returns-to-practice",
+              "time": "2026-12-06T15:12:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.detroitlions.com/team/stats/2026/REG",
+              "time": "2026-12-06T15:12:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=2",
+              "time": "2026-12-06T15:12:42Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://site.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4912274/gamelog?season=2026",
+              "time": "2026-12-06T15:12:42Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-12-06T15:13:27Z",
+        "result": "win",
+        "actual": "Sione Vaki: 4 receiving yards",
+        "settledAt": "2026-12-06T21:18:31Z",
+        "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873098",
+        "actualValue": 4,
+        "settlementStats": {
+          "car": 9,
+          "rushYds": 50,
+          "rec": 1,
+          "recYds": 4,
+          "tgt": 1
+        },
+        "units": 0.909
+      }
+    ]
   }
 ]
