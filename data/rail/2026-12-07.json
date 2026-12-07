@@ -1,0 +1,171 @@
+{
+ "day": "2026-12-07",
+ "due": "2026-12-07T22:45:00Z",
+ "savedAt": "2026-12-07T18:01:43Z",
+ "sources": {
+  "NBA-reviewed-401937105-4711294-reb-under-dk": [
+   "https://www.nba.com/game/0022600262/box-score",
+   "https://www.koogaprops.com/players/matas-buzelis"
+  ],
+  "NFL-2026-W13-smith-njigba-over-113-5-recyds-dk": [
+   "https://static.clubs.nfl.com/image/upload/cowboys/x8jpfpfwxliwbjybs50m",
+   "https://sportsowl.io/players/jaxon-smith-njigba/"
+  ]
+ },
+ "cards": [
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401937105-4711294-reb-under-dk",
+    "league": "NBA",
+    "athleteId": "4711294",
+    "player": "Matas Buzelis",
+    "colors": [
+     "#ce1141",
+     "#000000"
+    ],
+    "chef": true,
+    "bet": "under 5.5 rebounds",
+    "side": "under",
+    "line": 5.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 9,
+      "opp": "MIN"
+     },
+     {
+      "value": 3,
+      "opp": "CLE"
+     },
+     {
+      "value": 5,
+      "opp": "BKN"
+     },
+     {
+      "value": 5,
+      "opp": "WSH"
+     },
+     {
+      "value": 5,
+      "opp": "DEN"
+     },
+     {
+      "value": 6,
+      "opp": "CLE"
+     },
+     {
+      "value": 5,
+      "opp": "CHA"
+     },
+     {
+      "value": 7,
+      "opp": "IND"
+     },
+     {
+      "value": 5,
+      "opp": "NY"
+     },
+     {
+      "value": 4,
+      "opp": "CLE"
+     }
+    ],
+    "odds": -121,
+    "book": "DraftKings",
+    "units": 2,
+    "matchup": "Nets at Bulls",
+    "short": "BKN at CHI",
+    "starts": "8 PM",
+    "reasons": [
+     "He grabbed 5 boards in 30 minutes against Brooklyn in November.",
+     "Brooklyn allows 4.8 boards per forward, seventh fewest in the NBA."
+    ],
+    "when": "MON, DEC 7",
+    "place": [
+     1,
+     2
+    ],
+    "published": "2026-12-07T16:00:00Z"
+   },
+   "key": "plays-2026-12-07-6591e98272-1"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NFL-2026-W13-smith-njigba-over-113-5-recyds-dk",
+    "league": "NFL",
+    "athleteId": "4430878",
+    "player": "Jaxon Smith-Njigba",
+    "colors": [
+     "#002a5c",
+     "#69be28"
+    ],
+    "chef": false,
+    "bet": "over 113.5 receiving yards",
+    "side": "over",
+    "line": 113.5,
+    "stat": "receiving yards",
+    "games": [
+     {
+      "value": 155,
+      "opp": "ARI"
+     },
+     {
+      "value": 128,
+      "opp": "WSH"
+     },
+     {
+      "value": 76,
+      "opp": "LAC"
+     },
+     {
+      "value": 102,
+      "opp": "SF"
+     },
+     {
+      "value": 134,
+      "opp": "DEN"
+     },
+     {
+      "value": 150,
+      "opp": "KC"
+     },
+     {
+      "value": 118,
+      "opp": "CHI"
+     },
+     {
+      "value": 51,
+      "opp": "ARI"
+     },
+     {
+      "value": 171,
+      "opp": "LV"
+     },
+     {
+      "value": 138,
+      "opp": "SF"
+     }
+    ],
+    "odds": -112,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Cowboys at Seahawks",
+    "short": "DAL at SEA",
+    "starts": "8:15 PM",
+    "reasons": [
+     "Dallas allows 243.2 net passing yards a game, second most in the NFL.",
+     "He draws 36.8% of Seattle's targets, over a third of the team's looks."
+    ],
+    "when": "MON, DEC 7",
+    "place": [
+     2,
+     2
+    ],
+    "published": "2026-12-07T16:00:00Z"
+   },
+   "key": "plays-2026-12-07-6591e98272-2"
+  }
+ ]
+}
