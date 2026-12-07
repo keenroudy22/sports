@@ -1711,6 +1711,42 @@ def reviewed_teammate_absences(candidate, fact, ctx):
     return matches_reviewed_status_list(text, statuses, game)
 
 
+DAY = re.compile(r'\d{4}-\d{2}-\d{2}')
+
+
+def known_teammate_absences(candidate, fact, ctx):
+    """Teammates already ruled out before the play was priced are in that price and in the play itself.
+
+    Dec 7: Pickens' X post was cancelled and Lamb was held over a Dallas out-list (Ferguson, Mingo, Turpin) that
+    the team published on Dec 5, two days before either play was priced. A player prop still holds on the
+    player's own news, on any quarterback, on a report dated the day of the price or later, and on anything the
+    research marked as against the play."""
+    athlete = str(candidate.get('athleteId') or '')
+    if (not athlete or fact.get('kind') != 'injury' or fact.get('direction') != 'neutral'
+            or not researcher.from_web(fact)):
+        return False
+    names = fact.get('entities')
+    if not isinstance(names, list) or not names or not all(isinstance(n, str) and n.strip() for n in names):
+        return False
+    published, priced = str(fact.get('publishedAt') or '')[:10], str(candidate.get('quotedAt') or '')[:10]
+    if not (DAY.fullmatch(published) and DAY.fullmatch(priced)) or published >= priced:
+        return False
+    claim = str(fact.get('claim') or '').casefold()
+    if re.search(r'\bquarterbacks?\b|\bqb\b', claim):
+        return False
+    names_cf = {n.strip().casefold() for n in names}
+    starters = {str(v) for v in (getattr(ctx, 'starters', {}) or {}).values()}
+    known = getattr(ctx, 'names', {}) or {}
+    protected = {candidate.get('player'), candidate.get('_player'), known.get(athlete)}
+    protected |= {known.get(qb) for qb in starters}
+    for players in (getattr(ctx, 'injuries', {}) or {}).values():
+        for key, row in (players or {}).items():
+            if str(row.get('position') or '').upper() == 'QB' or str(key) == athlete:
+                protected.add(row.get('name'))
+    protected = {str(n).casefold() for n in protected if n}
+    return not (protected & names_cf) and not any(n in claim for n in protected)
+
+
 def relevant_facts(candidate, facts, ctx):
     """The facts that can change what this pick depends on. The line's move is not one: the price is already
     taken at the current number, and backtests show a move away from our number does not hurt our side. Long
@@ -1739,6 +1775,8 @@ def relevant_facts(candidate, facts, ctx):
             if opponent_injury_summary(candidate, fact, ctx):
                 continue
             if reviewed_teammate_absences(candidate, fact, ctx):
+                continue
+            if known_teammate_absences(candidate, fact, ctx):
                 continue
             if kind in ('injury', 'role', 'weather'):   # statistical reporting is context, not a separate news hold
                 out.append(fact)

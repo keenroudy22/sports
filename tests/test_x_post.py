@@ -621,5 +621,6 @@ class ChristmasTastingMenuTextTests(unittest.TestCase):
         self.assertEqual(head, '🎄 CHRISTMAS TASTING MENU · Course 2: Soup')
         self.assertIn('$73.81 → $108.96 (-210, DraftKings)', money)
         self.assertIn('$50 to $500 by Christmas', tail)
+        self.assertIn('One shot, no restarts.', tail)
         import public_copy
         self.assertFalse(public_copy.issues('\n'.join((head, money, tail))))

@@ -466,7 +466,7 @@ def ladder_text(pick):
         from ticket_kit import money
         return (f"🎄 CHRISTMAS TASTING MENU · Course {info['step']}: {info['course']}",
                 f"{money(info['stake'])} → {money(info['payout'])} ({int(pick['odds']):+d}, {public_book(pick.get('book'))})",
-                f"{money(info['start'])} to {money(info['goal'])} by Christmas. The full plate rides.")
+                f"{money(info['start'])} to {money(info['goal'])} by Christmas. The full plate rides. One shot, no restarts.")
     if info.get('fullRollover'):
         from ticket_kit import money
         return (f"{money(info['start'])} to {money(info['goal'])} Climb · Step {info['step']}",
