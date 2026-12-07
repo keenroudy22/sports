@@ -21,6 +21,10 @@ directions; when the owner changes a rule, edit this block in place. Below it, o
 3. Check it with `scripts/pick_check.py "Name"`: role and workload, earlier games against this opponent, what the
    opponent gives up, the last game date. Is his share of the work steady or rising? Does he clear this number in
    most games? Then the news and the injury report.
+   The game has to add up (owner, Dec 7: "You cant be over catches on ceedee and pickens"). No over into a defense
+   that pick_check ranks among the 8 stingiest for that stat (25th to 32nd most allowed), and no set of plays that
+   needs more from one offense than its opponent usually gives up (two receivers' catch overs need more completions
+   than that defense allows). News that was public a day or more before the price is already in it, not a cause.
 4. Write it down: the why (the post, 150 characters, with a real number), two or three facts, the one way it loses.
 5. Once posted, stand behind it. Change course only for real news (out, benched, a role change) and say so.
 

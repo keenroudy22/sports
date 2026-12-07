@@ -60,6 +60,11 @@ reviews**. This page is what Claude knew that is not obvious from the code. Read
 - **Secret Santa** stays private: its own task, never on X, Discord, the site or in Gemini prompts.
 
 ## Open work, in order
+0. **Make pick_check say when a play doesn't add up (owner, Dec 7).** Pickens over 5.5 catches went out (and Lamb
+   over 7.5 was queued) against Seattle, which allows 19.4 completions a game (1 of 11 opponents over 23.5). Add a
+   warning line to `scripts/pick_check.py` for an over when the opponent ranks 25th-32nd in that stat allowed, and
+   refuse in `football_reviewed_props.py`/`nba_reviewed_props.py` unless the spec names a reason; also stop the
+   automatic model lane from queueing an over the same check would refuse. Rule is already in AGENTS.md section 2.
 1. **Ace Bailey (Dec 6, 6+ rebounds):** ESPN showed 5, FanDuel paid. Check the official NBA box score; if it now
    says 6, add a dated correction note and the result flips. Never edit the original row.
 2. **NBA in the Tasting Menu (not built).** NBA tickets live in `data/nba-fun/tickets.jsonl`, not `research/`, so the
