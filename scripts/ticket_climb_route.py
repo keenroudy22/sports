@@ -163,7 +163,7 @@ def from_stores(stores, now):
     missed = next((rung for rung in reversed(state['history']) if rung.get('result') == 'loss'
                    and int(rung.get('run') or 0) == state['run'] - 1), None)
     return {'run': int(state['run']), 'step': int(state['step']), 'stake': state['stake'],
-            'fullRollover': state['fullRollover'], 'goal': ladder.goal_for(state['run']),
+            'fullRollover': state['fullRollover'], 'goal': ladder.goal_for(state['run'], state['banked'] + state['stake']),
             'banked': int(state['banked']), 'saved': int(state['saved']), 'cashed': cashed,
             'open': opened, 'missed': missed, 'weekly': ladder.weekly_status(ctx.first, now)}, load_games(stores.slate)
 

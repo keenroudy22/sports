@@ -5427,7 +5427,7 @@ def lotto_pings(plans, ctx):
             out.append(('Longshot hit: pin it', f"{pick.get('title') or 'The fun parlay'} cashed at {price:+d}. "
                         "The CASHED post is at the top of the profile: tap to open it, then ... and Pin to your profile."))
         info = pick.get('ladder') or {}
-        if pick and pick_card.play_kind(pick) == 'ladder' and (info.get('totalAfter') or info.get('payout') or 0) >= (info.get('goal') or 1000):
+        if pick and pick_card.play_kind(pick) == 'ladder' and (info.get('totalAfter') or info.get('payout') or 0) >= (info.get('finish') or info.get('goal') or 1000):
             final = info.get('totalAfter') or info.get('payout')
             name = 'Climb' if info.get('fullRollover') else '80/20 Climb'
             out.append((f'{name} complete: pin it', f"The Kook'n {name} reached ${final:,} from ${info.get('start', 50)} in "

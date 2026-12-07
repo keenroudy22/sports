@@ -56,8 +56,11 @@ START, GOAL = 50, 1000              # dollars
 # Owner, Dec 7: "Lets start another challenge but this time public. start with 50 to however much you think we
 # can get to by christmas." From run 6 the Climb is the Christmas Tasting Menu: $50 to $500, one course per
 # step (about six wins at -200 to -220). Earlier runs keep the $1,000 goal they were played under.
-CHRISTMAS_RUN, CHRISTMAS_GOAL = 6, 500
-COURSES = ('Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Seconds')   # the finishing win is Dessert
+# Owner, Dec 7: "if we hit 500 we keep going to 1000". The win that reaches $500 is Dessert; the menu then keeps
+# riding toward $1,000 with after-dinner courses, and the win that reaches $1,000 is the Nightcap.
+CHRISTMAS_RUN, CHRISTMAS_GOAL, CHRISTMAS_FINAL = 6, 500, 1000
+COURSES = ('Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Seconds')   # the win reaching $500 is Dessert
+AFTER_DINNER = ('Coffee', 'Petit fours', 'Digestif', 'Cordial')                  # the win reaching $1,000 is the Nightcap
 BANK_RATE = 0.20                    # "Bank 20. Ride 80." (owner, 2026-09-28)
 BOOKS = {'draftkings': 'DraftKings', 'fanduel': 'FanDuel'}
 SLUGS = {'DraftKings': 'dk', 'FanDuel': 'fd'}
@@ -347,17 +350,39 @@ def played(rung):
     return not rung.get('entryNote') and (rung.get('status') or 'active') == 'active'
 
 
-def goal_for(run):
-    """The finish line a run is played under."""
-    return CHRISTMAS_GOAL if int(run or 1) >= CHRISTMAS_RUN else GOAL
+def finish_for(run):
+    """The dollars that end a run."""
+    return CHRISTMAS_FINAL if int(run or 1) >= CHRISTMAS_RUN else GOAL
 
 
-def course(run, step, finishing=False):
-    """The Tasting Menu course a Christmas step serves, or None for earlier runs. A win that reaches the goal is Dessert."""
+def goal_for(run, riding=0):
+    """The next finish line shown for a run: $500 for the Christmas menu until it is reached, then $1,000."""
+    if int(run or 1) < CHRISTMAS_RUN:
+        return GOAL
+    return CHRISTMAS_GOAL if (riding or 0) < CHRISTMAS_GOAL else CHRISTMAS_FINAL
+
+
+def course(run, step, before=0, after=0, past=0):
+    """The Tasting Menu course a Christmas step serves, or None for earlier runs. ``before`` rides into the step,
+    ``after`` is what a win returns and ``past`` counts the after-dinner courses already served. The win that
+    reaches $500 is Dessert and the win that reaches $1,000 is the Nightcap."""
     step = int(step or 1)
     if int(run or 1) < CHRISTMAS_RUN or step < 1:
         return None
-    return 'Dessert' if finishing else COURSES[min(step, len(COURSES)) - 1]
+    if after >= CHRISTMAS_FINAL:
+        return 'Nightcap'
+    if before < CHRISTMAS_GOAL <= after:
+        return 'Dessert'
+    if before >= CHRISTMAS_GOAL:
+        return AFTER_DINNER[min(int(past or 0), len(AFTER_DINNER) - 1)]
+    return COURSES[min(step, len(COURSES)) - 1]
+
+
+def after_dinner_served(where):
+    """After-dinner courses this Christmas run has already won (each win that started at $500 or more)."""
+    return sum(1 for row in where.get('history') or []
+               if row.get('run') == where.get('run') and row.get('result') == 'win'
+               and (row.get('stake') or 0) >= CHRISTMAS_GOAL)
 
 
 def state(first, latest, now=None):
@@ -394,7 +419,7 @@ def state(first, latest, now=None):
             saved += max(0, after - before)
             banked, stake, step = after, next_stake, step + 1
             item.update({'banked': before, 'bankedAfter': after, 'nextStake': next_stake})
-            if banked + stake >= goal_for(run):
+            if banked + stake >= finish_for(run):
                 climbs.append({'run': run, 'steps': int(info.get('step') or step - 1), 'final': banked + stake,
                                'banked': banked, 'id': rung['id']})
                 run, step, stake, banked = run + 1, 1, START, 0
@@ -417,7 +442,7 @@ def state(first, latest, now=None):
     bank_percent = 0 if full else int(BANK_RATE * 100)
     return {'run': run, 'step': step, 'stake': stake, 'open': open_rung, 'history': history, 'climbs': climbs,
             'banked': banked, 'saved': saved, 'bankPercent': bank_percent, 'fullRollover': full,
-            'ridePercent': 100 - bank_percent, 'start': START, 'goal': goal_for(run),
+            'ridePercent': 100 - bank_percent, 'start': START, 'goal': goal_for(run, banked + stake),
             'accounting': accounting}
 
 
@@ -838,12 +863,13 @@ def ticket_pick(ticket, league, where, now, games):
             'banked': banked, 'bankThisWin': bank_cut, 'bankedAfter': banked + bank_cut,
             'nextStake': next_stake, 'totalAfter': banked + returned,
             'bankPercent': bank_percent, 'ridePercent': 100 - bank_percent,
-            'start': START, 'goal': goal_for(where['run'])}
+            'start': START, 'goal': goal_for(where['run'], banked + stake)}
     if full:
         info['fullRollover'] = True
-    served = course(where['run'], where['step'], banked + returned >= info['goal'])
+    served = course(where['run'], where['step'], banked + stake, banked + returned, after_dinner_served(where))
     if served:
         info['course'] = served
+        info['finish'] = finish_for(where['run'])
     if adjustment:
         info['stakeAdjustment'] = adjustment
     base = (f"{league}-{first.get('season', day.year)}-W{first.get('week', 0)}-ladder-{day:%m%d}-"

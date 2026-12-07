@@ -245,7 +245,7 @@ def climb_result_svg(pick, games, player_team=None, **kwargs):
     if result == 'win':
         data['banked'] = int(info.get('bankedAfter') if info.get('bankedAfter') is not None else data['banked'] + data['bank_this'])
         data['complete'] = (info.get('totalAfter') if info.get('totalAfter') is not None
-                            else data['banked'] + data['next_stake']) >= data['goal']
+                            else data['banked'] + data['next_stake']) >= int(info.get('finish') or data['goal'])
     card = ticket_cards.climb_card(data)
     problems = ticket_kit.qa(card, str(pick.get('id') or 'climb-result'))
     if problems:

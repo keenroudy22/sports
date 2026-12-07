@@ -622,5 +622,12 @@ class ChristmasTastingMenuTextTests(unittest.TestCase):
         self.assertIn('$73.81 → $108.96 (-210, DraftKings)', money)
         self.assertIn('$50 to $500 by Christmas', tail)
         self.assertIn('One shot, no restarts.', tail)
+        pick['ladder']['finish'] = 1000
+        with mock.patch.object(xp.social_units, 'hide_climb_amounts', return_value=False):
+            _, _, tail = xp.ladder_text(pick)
+        self.assertIn('$50 to $500 by Christmas, then on to $1,000.', tail)
+        import social_style
+        self.assertEqual(social_style.privacy_issues(tail, challenge=social_style.challenge_amounts(
+            dict(pick, parlayType='ladder', ladder=dict(pick['ladder'], fullRollover=True)))), [])
         import public_copy
         self.assertFalse(public_copy.issues('\n'.join((head, money, tail))))

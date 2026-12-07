@@ -46,7 +46,7 @@ def challenge_amounts(pick):
     if hide_climb_amounts(pick):
         return ()
     from ticket_kit import money
-    values = (info.get(key) for key in ('start', 'goal', 'stake', 'payout', 'nextStake', 'totalAfter'))
+    values = (info.get(key) for key in ('start', 'goal', 'finish', 'stake', 'payout', 'nextStake', 'totalAfter'))
     return tuple(sorted({'$0', *(money(value) for value in values if type(value) in (int, float))}))
 
 
