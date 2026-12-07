@@ -93,6 +93,13 @@ class NBASpec(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build(dict(self.spec, line=20.5))
 
+    def test_a_source_fact_in_desk_shorthand_is_refused_before_admission(self):
+        spec = copy.deepcopy(self.spec)
+        spec['review']['sources'][0]['fact'] = 'Brooklyn allows 16.2 rebounds a game to forwards in the desk box-score comparison.'
+        with self.assertRaises(ValueError) as caught:
+            self.build(spec)
+        self.assertIn('the desk', str(caught.exception))
+
     def test_a_reason_written_for_another_line_is_refused(self):
         spec = copy.deepcopy(self.spec)
         spec['review']['why'] = "I'm taking Dosunmu over 20.5 with Edwards out and 35-plus minutes."

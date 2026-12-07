@@ -56,6 +56,7 @@ import model_v2
 import odds_api
 import play_case
 import pricing
+import public_copy
 import record_scope
 import sharp_odds
 import research_views
@@ -3026,7 +3027,8 @@ def pick_source_facts(review, valid_url):
         if not isinstance(source, dict):
             continue
         url, fact = source.get('url'), source.get('fact')
-        if isinstance(fact, str) and fact.strip() and valid_url(url):
+        # A note in desk shorthand stays in the stored review; the public page shows only plain game facts.
+        if isinstance(fact, str) and fact.strip() and valid_url(url) and not public_copy.issues(fact):
             facts.append({'url': url, 'fact': fact.strip()})
     return facts
 

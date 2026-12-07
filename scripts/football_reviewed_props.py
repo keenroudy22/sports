@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import gates
+import public_copy
 
 METHOD = 'sourced-football-prop-v1'
 EFFECTIVE = datetime(2026, 11, 29, 19, 0, tzinfo=timezone.utc)
@@ -218,6 +219,9 @@ def build(spec, ctx, now, records, context_file):
     if not position:
         return None, 'Player position is unknown; add position to the spec'
     review = dict(spec.get('review') or {}, method=METHOD)
+    wording = public_copy.review_issue(review)
+    if wording:
+        return None, wording
     candidate = {'status': 'active', 'favorite': False, 'modelLean': True, 'position': position,
                  'athleteId': athlete, 'market': spec['market'], 'line': float(spec['line']),
                  'direction': spec['direction'], 'gameIds': [game['id']], '_league': game['league'],

@@ -20,6 +20,20 @@ class PublicCopyTests(unittest.TestCase):
                      'not automatically a good price', '2026-10-08T12:00:00Z'):
             self.assertFalse(public_copy.issues(text), text)
 
+    def test_review_words_are_checked_before_they_reach_the_site(self):
+        clean = {'why': 'Brooklyn allows 16.2 rebounds a game to forwards.', 'role': 'Starter',
+                 'sources': [{'fact': 'Last three: 4, 5 and 3 rebounds.'}]}
+        self.assertIsNone(public_copy.review_issue(clean))
+        shorthand = dict(clean, sources=[{'fact': 'Allows 16.2 a game in the desk box-score comparison.'}])
+        self.assertIn('source fact', public_copy.review_issue(shorthand))
+
+    def test_site_leaves_out_a_stored_fact_the_public_page_cannot_show(self):
+        import build_site
+        review = {'sources': [{'url': 'https://www.nba.com/game/1', 'fact': 'Allows 16.2 a game in the desk box-score comparison.'},
+                              {'url': 'https://www.nba.com/game/1', 'fact': 'Last three: 4, 5 and 3 rebounds.'}]}
+        facts = build_site.pick_source_facts(review, lambda url: True)
+        self.assertEqual([f['fact'] for f in facts], ['Last three: 4, 5 and 3 rebounds.'])
+
     def test_private_timing_fields_fail_even_when_empty(self):
         for value in ({'deskRuns': []}, {'nested': {'StartCalendarInterval': {}}},
                       {'runs': [{'h': 8, 'm': 30}]}):

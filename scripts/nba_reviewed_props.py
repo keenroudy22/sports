@@ -457,6 +457,10 @@ def offer_from(spec, now, root=nba_capture.STORE):
     at the other book is refused with the better offer named (owner, Dec 1: shop the line).
     """
     import line_shop
+    import public_copy
+    wording = public_copy.review_issue(spec.get('review'))
+    if wording:
+        raise ValueError(wording)
     rows = nba_player_props.build(now, root, limit=None)['rows']
     event = str(spec['eventId']).removeprefix('NBA-')
     side = spec['direction']
