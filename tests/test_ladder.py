@@ -564,3 +564,19 @@ class ChristmasTastingMenuDollarsTests(unittest.TestCase):
         self.assertEqual(social_style.privacy_issues('$50 to $500 by Christmas. $50 → $73.81', challenge=allowed), [])
         self.assertTrue(social_style.privacy_issues('$50 → $80', challenge=allowed))
         self.assertTrue(social_style.privacy_issues('$50 → $73.81', challenge=social_style.challenge_amounts(older)))
+
+
+class ChristmasTastingMenuOneShotTests(unittest.TestCase):
+    """Owner, Dec 7: "A miss doesnt start over. Its just done." """
+
+    def ctx(self, *rows):
+        first, latest = book_of(*rows)
+        return SimpleNamespace(first=first, latest=latest)
+
+    def test_a_christmas_miss_ends_the_menu_but_older_misses_do_not(self):
+        busts = [rung(f'r{run}', f'2026-11-0{run}T12:00:00Z', 1, 50, 70, 'loss', run=run) for run in range(1, 6)]
+        self.assertIsNone(ladder.menu_refusal(self.ctx(*busts)))
+        missed = rung('x1', '2026-12-08T12:00:00Z', 1, 50, 73.81, 'loss', run=6, ladder_info={'fullRollover': True})
+        held = ladder.menu_refusal(self.ctx(*busts, missed))
+        self.assertIn('one shot', held)
+        self.assertEqual(ladder.reviewed_day_refusal(self.ctx(*busts, missed)), held)

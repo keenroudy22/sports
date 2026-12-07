@@ -42,8 +42,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Christmas Tasting Menu (owner, Dec 7: "another challenge but this time public"):** the Climb from $50 to $500 by
   December 25, public on X, Discord and the site. One step at a time, the full return rides, each step one or two
   alternate NFL or CFB lines from different games at -200 to -220 together, every leg with its own reason and
-  never a player already used today. Each win is a course (amuse-bouche to dessert). A loss starts over at $50 the
-  same day it is posted. Skip any day without a strong step; never force one.
+  never a player already used today. Each win is a course (amuse-bouche to dessert). One shot (owner, Dec 7: "A miss
+  doesnt start over. Its just done"): a loss ends the menu, posted the same day. Skip any day without a strong step.
 - **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays.
 
 ## 4. The day (Eastern)

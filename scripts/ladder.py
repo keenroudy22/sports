@@ -147,6 +147,9 @@ def weekly_status(first, now, exclude=None):
 
 
 def weekly_refusal(ctx, now):
+    finished = menu_refusal(ctx)
+    if finished:
+        return finished
     if eastern_date(now) < SELECTIVE_FROM:
         return None
     week = weekly_status(ctx.first, now)
@@ -160,7 +163,21 @@ def reviewed_daily(ticket, now):
                                                                             'stored-price-ticket-v1')
 
 
+def menu_refusal(ctx):
+    """Owner, Dec 7: "A miss doesnt start over. Its just done." The Christmas Tasting Menu is one shot: after a
+    Christmas run loses (or reaches its goal) no new Climb step is admitted until the owner starts another."""
+    where = state(ctx.first, getattr(ctx, 'latest', None) or {})
+    if any(int(row.get('run') or 0) >= CHRISTMAS_RUN and row.get('result') == 'loss' for row in where['history']):
+        return 'The Christmas Tasting Menu ended with a miss; it is one shot and does not restart'
+    if any(int(row.get('run') or 0) >= CHRISTMAS_RUN for row in where['climbs']):
+        return 'The Christmas Tasting Menu is finished; a new challenge needs the owner'
+    return None
+
+
 def reviewed_day_refusal(ctx, exclude=None):
+    finished = menu_refusal(ctx)
+    if finished:
+        return finished
     if any(pick.get('parlayType') == 'ladder' for _, pick in gates.published_today(ctx, exclude)):
         return 'Today’s Eastern Climb slot already has a published or privately reserved rung'
     return None
