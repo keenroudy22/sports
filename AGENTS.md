@@ -40,10 +40,13 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Lotto:** +1000 to +3000, five or more legs, 0.25u. Every Saturday and Sunday, and a weeknight when five legs are good.
 - **Secret Santa:** private, its own task and prompt. Pick its games first each day so the parlays stay off them.
 - **Christmas Tasting Menu (owner, Dec 7: "another challenge but this time public"):** the Climb from $50 to $500 by
-  December 25, public on X, Discord and the site. One step at a time, the full return rides, each step one or two
-  alternate NFL or CFB lines from different games at -200 to -220 together, every leg with its own reason and
-  never a player already used today. Each win is a course (amuse-bouche to dessert). One shot (owner, Dec 7: "A miss
+  December 25, then on to $1,000 ("if we hit 500 we keep going to 1000"), public on X, Discord and the site, in
+  dollars. One step at a time, the full return rides, each step one or two alternate lines from different games at
+  -200 to -220 together, any sport the tools support ("I dont care what sport or what play"; NFL and CFB today, NBA
+  not built yet), every leg with its own reason and never a player already used today. Each win is a course
+  (amuse-bouche to dessert at $500, after-dinner courses, the Nightcap at $1,000). One shot (owner, Dec 7: "A miss
   doesnt start over. Its just done"): a loss ends the menu, posted the same day. Skip any day without a strong step.
+  Tell the owner the moment a course is picked.
 - **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays.
 
 ## 4. The day (Eastern)
@@ -78,10 +81,13 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - Posting: site, then Discord, then X through Buffer, by the installed workflow. A play is posted only with its X
   link, Discord message ID and site row. One phone alert per posted play. The first publication is final.
 
-## Who does what
-- **Codex:** runs the desk every day from this page.
-- **Claude:** builds new features, fixes bugs and reviews the week's numbers on Tuesday.
-- **The owner:** money, how the record counts, legal questions and any change to this page.
+## Who does what (owner, Dec 7: Codex and Gemini take over from Claude; read `docs/TAKEOVER.md`)
+- **Codex, operator:** runs the desk every day from this page. A desk run never changes code; bugs go in the handoff.
+- **Codex, builder:** a Codex chat in `~/Projects/sports-dev` fixes those bugs and builds what the owner asks, by the
+  release recipe in `docs/TAKEOVER.md`. One builder at a time. Claude does this only when the owner opens Claude.
+- **Gemini:** researcher for the desk and reviewer of every code change before it ships (`GEMINI.md`). Read-only.
+- **The owner:** money, how the record counts, legal questions and any change to this page. How the owner talks to
+  each of us: `docs/OWNER-GUIDE.md`.
 
 ---
 
