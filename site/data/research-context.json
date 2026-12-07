@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T10:13:30Z",
+  "updatedAt": "2026-12-07T14:49:28Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -2364,7 +2364,7 @@
               "id": "4373825",
               "name": "Penei Sewell",
               "position": "OT",
-              "status": "Questionable",
+              "status": "Doubtful",
               "injury": "Knee - MCL",
               "reportedAt": "2026-12-06T22:02Z",
               "source": "https://www.espn.com/nfl/player/_/id/4373825/penei-sewell"
@@ -7137,6 +7137,15 @@
           "name": "Washington Commanders",
           "players": [
             {
+              "id": "4426348",
+              "name": "Jayden Daniels",
+              "position": "QB",
+              "status": "Questionable",
+              "injury": "Ankle",
+              "reportedAt": "2026-12-07T13:48Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4426348/jayden-daniels"
+            },
+            {
               "id": "3068267",
               "name": "Austin Ekeler",
               "position": "RB",
@@ -7153,15 +7162,6 @@
               "injury": null,
               "reportedAt": "2026-12-06T22:01Z",
               "source": "https://www.espn.com/nfl/player/_/id/4360635/chig-okonkwo"
-            },
-            {
-              "id": "4426348",
-              "name": "Jayden Daniels",
-              "position": "QB",
-              "status": "Questionable",
-              "injury": "Ankle",
-              "reportedAt": "2026-12-06T21:57Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4426348/jayden-daniels"
             },
             {
               "id": "4567156",
@@ -7365,14 +7365,6 @@
         }
       },
       "changes": [
-        {
-          "teamId": "2",
-          "name": "Christian Benford",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-06T21:59:58Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4379778/christian-benford"
-        },
         {
           "teamId": "2",
           "name": "T.J. Sanders",
@@ -7764,11 +7756,19 @@
           "to": "Questionable",
           "observedAt": "2026-12-07T04:50:25Z",
           "source": "https://www.espn.com/nfl/player/_/id/4038815/rico-dowdle"
+        },
+        {
+          "teamId": "8",
+          "name": "Penei Sewell",
+          "from": "Questionable",
+          "to": "Doubtful",
+          "observedAt": "2026-12-07T14:49:28Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4373825/penei-sewell"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-07T10:13:30Z",
-      "lastAttemptAt": "2026-12-07T10:13:30Z",
+      "checkedAt": "2026-12-07T14:49:28Z",
+      "lastAttemptAt": "2026-12-07T14:49:28Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-07T10:13:30Z",
-      "lastAttemptAt": "2026-12-07T10:13:30Z",
+      "checkedAt": "2026-12-07T14:49:28Z",
+      "lastAttemptAt": "2026-12-07T14:49:28Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
