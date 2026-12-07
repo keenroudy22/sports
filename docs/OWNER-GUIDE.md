@@ -5,10 +5,13 @@ You don't need special words. Talk to them like you talk to Claude. A few habits
 ## Which one to open
 | You want | Open | Where |
 |---|---|---|
-| Today's plays, a parlay, the Tasting Menu, "why did X happen?" | **Codex** | Codex app, project `~/Projects/sports` |
-| A bug fixed or something new built | **Codex** (builder chat) | Codex app, project `~/Projects/sports-dev` |
-| A second opinion on a play, injury news, "is this a good leg?" | **Gemini** | Antigravity, project `sports-dev` |
-| A code change checked before it ships | **Gemini** | Antigravity: "review Codex's change" |
+| Today's plays, a parlay, the Tasting Menu, "why did X happen?" | **Codex** | Codex app, project **Kook'n** |
+| A bug fixed or something new built | **Codex** (a new chat) | Codex app, project **Kook'n**: "work in ~/Projects/sports-dev" |
+| A second opinion on a play, injury news, "is this a good leg?" | **Gemini** | Antigravity, project **sports-dev** |
+| A code change checked before it ships | **Gemini** | Antigravity, project **sports-dev**: "review Codex's change" |
+
+The Codex **Kook'n** project is the folder `~/Documents/ChatGPT/Kook'n`; its AGENTS.md now opens by sending Codex to
+the rulebook and this guide. Use one chat per job (today's card, a bug, the menu) so each stays short.
 
 ## Starting a chat (paste this first line every time)
 - **Codex:** "Read the rulebook at the top of AGENTS.md and docs/TAKEOVER.md first. Then: ..."

@@ -429,3 +429,22 @@ test('the NFL 1Q slate ranks selected season averages and keeps recorded zeroes'
   assert.match(html, /Top Player[\s\S]*Zero Player[\s\S]*class="n">0(?:\.0)?<\/td><td class="n">3/);
   assert.doesNotMatch(html, /Duplicate Player|Carries Only/);
 });
+
+test('from run 6 the Climb page is the Christmas Tasting Menu, one shot (owner, Dec 7)', async () => {
+  const { api, factory } = loadBrowserApi();
+  Object.assign(api.moreContext().state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '' }, watchlist: [], ticket: [] });
+  const rung = (id, run, step, result, stake, kickoff) => ({ id, kind: 'parlays', parlayType: 'ladder', league: 'NFL', legs: ['Leg A over 40.5'],
+    displayTitle: `Climb step ${step}`, odds: -150, book: 'FanDuel', kickoff, publishedAt: kickoff, result, posted: true, status: 'active',
+    ladder: { step, run, stake, payout: stake * 1.6, fullRollover: true } });
+  const past = [1, 2, 3, 4, 5].map(run => rung(`r${run}`, run, 1, 'loss', 50, `2026-11-0${run}T17:00:00Z`));
+  const context = picks => api.moreContext({ get: async path => path === 'app/record.json' ? { climbRoute: { run: 6, step: 1, rows: [] }, climbBreak: null } : { games: [], picks: [] },
+    maybe: async () => null, allPicks: async () => picks });
+  const waiting = await factory(context(past)).climb({});
+  assert.match(waiting, /<h1>\$50 to \$500 by Christmas, then on to \$1,000<\/h1>/);
+  assert.match(waiting, /Course 1 \(Amuse-bouche\) is next<\/b>: \$50 rides/);
+  assert.match(waiting, /🍰 \$500[\s\S]*🌙 \$1K/);
+  assert.match(waiting, /One shot: a miss ends the menu, with no restart/);
+  assert.doesNotMatch(waiting, /on break|next one starts fresh/);
+  const live = await factory(context([...past, rung('c1', 6, 1, null, 50, '2026-12-10T17:00:00Z')])).climb({});
+  assert.match(live, /Tasting Menu · course 1 is live<\/b>: \$50 riding/);
+});

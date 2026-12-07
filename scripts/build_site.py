@@ -2910,7 +2910,8 @@ def original_x_post(attempts, now):
 
 # Owner, Nov 30: the Climb is on break until Secret Santa ends. Dated, so it lifts by itself; the Climb page shows the
 # note only while no step is open. The ladder ledger and its record are untouched.
-CLIMB_BREAK = {'until': '2026-12-26', 'note': 'The Climb is on break. Back after Christmas.'}
+# Owner, Dec 7 ended the break early for the public Christmas Tasting Menu, so the note stops on Dec 7.
+CLIMB_BREAK = {'until': '2026-12-07', 'note': 'The Climb is on break. Back after Christmas.'}
 
 
 def climb_break(now):
