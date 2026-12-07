@@ -19,6 +19,10 @@ def active(pick):
 
 def hide_climb_amounts(pick):
     """Keep personal wagering amounts off prospective social Climb artwork and copy."""
+    # Owner, Dec 7, asked before the launch: the public Christmas Tasting Menu shows its dollars ($50 to $500),
+    # this challenge only. Its steps carry a course name; every other Climb and every straight stays in units.
+    if (pick.get('ladder') or {}).get('course'):
+        return False
     from result_display import DAILY_RECAP_ONLY_FROM, EASTERN
     value = (pick.get('correctedAt') or pick.get('publishedAt') or pick.get('firstKickoff')
              or pick.get('kickoff') or pick.get('quotedAt'))

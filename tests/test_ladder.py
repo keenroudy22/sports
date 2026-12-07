@@ -526,8 +526,9 @@ class ChristmasTastingMenuTests(unittest.TestCase):
     def test_earlier_runs_keep_their_goal_and_christmas_runs_aim_at_500(self):
         self.assertEqual([ladder.goal_for(run) for run in (1, 5, 6, 7)], [1000, 1000, 500, 500])
         self.assertIsNone(ladder.course(5, 1))
-        self.assertEqual([ladder.course(6, step) for step in (1, 2, 7, 9)],
-                         ['Amuse-bouche', 'Soup', 'Dessert', 'Dessert'])
+        self.assertEqual([ladder.course(6, step) for step in (1, 2, 6, 7, 9)],
+                         ['Amuse-bouche', 'Soup', 'Cheese', 'Seconds', 'Seconds'])
+        self.assertEqual(ladder.course(6, 6, finishing=True), 'Dessert')
 
     def test_a_christmas_run_finishes_at_500_without_changing_earlier_runs(self):
         dec = datetime(2026, 12, 8, 12, tzinfo=timezone.utc)
@@ -545,3 +546,21 @@ class ChristmasTastingMenuTests(unittest.TestCase):
         self.assertEqual(where['climbs'][0]['run'], 6)
         self.assertGreaterEqual(where['climbs'][0]['final'], 500)
         self.assertEqual((where['run'], where['goal']), (7, 500))
+
+
+class ChristmasTastingMenuDollarsTests(unittest.TestCase):
+    """Owner, Dec 7: this challenge shows dollars; other Climbs and straights keep the Oct 25 units rule."""
+
+    def test_only_tasting_menu_steps_show_their_exact_dollars(self):
+        import social_style
+        import social_units
+        course = {'parlayType': 'ladder', 'publishedAt': '2026-12-08T15:00:00Z',
+                  'ladder': {'fullRollover': True, 'course': 'Amuse-bouche', 'start': 50, 'goal': 500,
+                             'stake': 50, 'payout': 73.81, 'nextStake': 73.81, 'totalAfter': 73.81}}
+        older = dict(course, ladder={k: v for k, v in course['ladder'].items() if k != 'course'})
+        self.assertFalse(social_units.hide_climb_amounts(course))
+        self.assertTrue(social_units.hide_climb_amounts(older))
+        allowed = social_style.challenge_amounts(course)
+        self.assertEqual(social_style.privacy_issues('$50 to $500 by Christmas. $50 → $73.81', challenge=allowed), [])
+        self.assertTrue(social_style.privacy_issues('$50 → $80', challenge=allowed))
+        self.assertTrue(social_style.privacy_issues('$50 → $73.81', challenge=social_style.challenge_amounts(older)))

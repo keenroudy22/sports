@@ -57,7 +57,7 @@ START, GOAL = 50, 1000              # dollars
 # can get to by christmas." From run 6 the Climb is the Christmas Tasting Menu: $50 to $500, one course per
 # step (about six wins at -200 to -220). Earlier runs keep the $1,000 goal they were played under.
 CHRISTMAS_RUN, CHRISTMAS_GOAL = 6, 500
-COURSES = ('Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Dessert')
+COURSES = ('Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Seconds')   # the finishing win is Dessert
 BANK_RATE = 0.20                    # "Bank 20. Ride 80." (owner, 2026-09-28)
 BOOKS = {'draftkings': 'DraftKings', 'fanduel': 'FanDuel'}
 SLUGS = {'DraftKings': 'dk', 'FanDuel': 'fd'}
@@ -335,12 +335,12 @@ def goal_for(run):
     return CHRISTMAS_GOAL if int(run or 1) >= CHRISTMAS_RUN else GOAL
 
 
-def course(run, step):
-    """The Tasting Menu course a Christmas step serves, or None for earlier runs."""
+def course(run, step, finishing=False):
+    """The Tasting Menu course a Christmas step serves, or None for earlier runs. A win that reaches the goal is Dessert."""
     step = int(step or 1)
     if int(run or 1) < CHRISTMAS_RUN or step < 1:
         return None
-    return COURSES[min(step, len(COURSES)) - 1]
+    return 'Dessert' if finishing else COURSES[min(step, len(COURSES)) - 1]
 
 
 def state(first, latest, now=None):
@@ -824,7 +824,7 @@ def ticket_pick(ticket, league, where, now, games):
             'start': START, 'goal': goal_for(where['run'])}
     if full:
         info['fullRollover'] = True
-    served = course(where['run'], where['step'])
+    served = course(where['run'], where['step'], banked + returned >= info['goal'])
     if served:
         info['course'] = served
     if adjustment:
