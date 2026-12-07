@@ -93274,5 +93274,396 @@
         "units": -0.25
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-07T12:15:56Z",
+    "summary": "Released 1: Jaxon Smith-Njigba OVER 113.5 receiving yards -112 at DraftKings.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "WR",
+        "athleteId": "4430878",
+        "market": "recYds",
+        "line": 113.5,
+        "direction": "over",
+        "gameIds": [
+          "NFL-401873108"
+        ],
+        "book": "DraftKings",
+        "odds": -112,
+        "projection": 100.0,
+        "edge": "Price-checked chance 49.3% against the exact two-sided price; 52.8% needed at -112: -3.5 percentage points.",
+        "cutoff": "OVER 113.5 at -112 or better; off the card at 114+, or at -113 or worse at 113.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-05T22:07:34Z",
+        "quotedAt": "2026-12-07T12:13:01Z",
+        "quoteType": "capture",
+        "quoteNote": "DraftKings's number and price from the 7:13 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+        "expiresAt": "2026-12-07T14:13:01Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.401,
+          "chance": 0.493,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.528,
+          "edgePoints": -3.5,
+          "evPerUnit": -0.067,
+          "snapshotAt": "2026-12-05T22:07:34Z",
+          "probabilitySpec": "693038a1ef7fa9c686e430075784070e2dcff23d8dee58f373b8cffee480b9c8",
+          "evaluatedAt": "2026-12-07T12:13:01Z",
+          "fairChance": 0.5,
+          "anchoredChance": 0.493,
+          "gap": -0.7,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Dallas Cowboys at Seattle Seahawks",
+        "title": "Jaxon Smith-Njigba OVER 113.5 receiving yards",
+        "id": "NFL-2026-W13-smith-njigba-over-113-5-recyds-dk",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873108",
+          "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=14",
+          "https://www.sharpfootballanalysis.com/fantasy/cowboys-seahawks-week-13-fantasy-football-preview-nfl-worksheet-rich-hribar-2026/",
+          "https://www.seahawks.com/news/what-to-watch-in-seahawks-week-13-game-vs-cowboys",
+          "https://www.seahawks.com/team/players-roster/jaxon-smith-njigba/logs/"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-07T12:07:24Z",
+          "why": "I'm on Jaxon Smith-Njigba over 113.5 receiving yards. Darnold is back, and Dallas gives up 243.2 net passing yards a game.",
+          "risk": "Joey Porter Jr. wants to shadow him. Dallas could take away Seattle's deep throws with help over the top.",
+          "role": "Darnold is in his second game back after missing two. Smith-Njigba drew 41% of targets over the last three games versus 36% before that. Both books are at 113.5, with DraftKings -112 and FanDuel -113.",
+          "case": [
+            "Dallas allows 243.2 net passing yards a game, 31st in the NFL.",
+            "Smith-Njigba's 36.8% target share leads the NFL.",
+            "He caught 7 for 138 yards in Darnold's first game back."
+          ],
+          "sources": [
+            {
+              "kind": "matchup",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=14",
+              "fact": "Dallas allows 243.2 net passing yards per game, 31st in the NFL. Their last regular-season meeting was in 2023.",
+              "checkedAt": "2026-12-07T12:07:24Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.sharpfootballanalysis.com/fantasy/cowboys-seahawks-week-13-fantasy-football-preview-nfl-worksheet-rich-hribar-2026/",
+              "fact": "Smith-Njigba leads the NFL with a 36.8% season target share.",
+              "checkedAt": "2026-12-07T12:07:24Z"
+            },
+            {
+              "kind": "workload",
+              "url": "https://www.seahawks.com/news/what-to-watch-in-seahawks-week-13-game-vs-cowboys",
+              "fact": "Darnold returned against San Francisco after a two-game injury absence; Joey Porter Jr. said he wants to shadow Smith-Njigba.",
+              "checkedAt": "2026-12-07T12:07:24Z"
+            },
+            {
+              "kind": "recent",
+              "url": "https://www.seahawks.com/team/players-roster/jaxon-smith-njigba/logs/",
+              "fact": "Smith-Njigba had 7 catches for 138 yards on Nov. 29 and has topped 113.5 in 8 of 11 regular-season games.",
+              "checkedAt": "2026-12-07T12:07:24Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I'm on Jaxon Smith-Njigba over 113.5 receiving yards. Darnold is back, and Dallas gives up 243.2 net passing yards a game.",
+        "risk": "Joey Porter Jr. wants to shadow him. Dallas could take away Seattle's deep throws with help over the top.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I'm on Jaxon Smith-Njigba over 113.5 receiving yards. Darnold is back, and Dallas gives up 243.2 net passing yards a game.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-07T12:13:01Z"
+            },
+            {
+              "text": "4 of his last 5 games finished over 113.5 receiving yards.",
+              "numbers": {
+                "values": [
+                  150,
+                  118,
+                  51,
+                  171,
+                  138
+                ],
+                "hits": 4,
+                "games": 5,
+                "line": 113.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-29T21:25Z"
+            },
+            {
+              "text": "Dallas allows 243.2 net passing yards per game, 31st in the NFL. Their last regular-season meeting was in 2023.",
+              "numbers": {},
+              "source": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=14",
+              "time": "2026-12-07T12:07:24Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Book says 113.5. I say 100.",
+              "numbers": {
+                "projection": 100.0,
+                "line": 113.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-05T22:07:34Z"
+            },
+            {
+              "text": "Joey Porter Jr. wants to shadow him. Dallas could take away Seattle's deep throws with help over the top.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-07T12:13:01Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Smith-Njigba leads the NFL with a 36.8% season target share.",
+              "numbers": {},
+              "source": "https://www.sharpfootballanalysis.com/fantasy/cowboys-seahawks-week-13-fantasy-football-preview-nfl-worksheet-rich-hribar-2026/",
+              "time": "2026-12-07T12:07:24Z"
+            },
+            {
+              "text": "Anthony Bradford (SEA) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4429211/anthony-bradford",
+              "time": "2026-12-06T02:11Z"
+            },
+            {
+              "text": "Jarran Reed (SEA) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/3115312/jarran-reed",
+              "time": "2026-12-06T02:08Z"
+            },
+            {
+              "text": "Abraham Lucas (SEA) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4245171/abraham-lucas",
+              "time": "2026-12-06T02:05Z"
+            },
+            {
+              "text": "Jadarian Price (SEA) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4685512/jadarian-price",
+              "time": "2026-12-05T20:06Z"
+            },
+            {
+              "text": "Tyler Booker (DAL) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4685263/tyler-booker",
+              "time": "2026-12-06T02:24Z"
+            },
+            {
+              "text": "LT Overton (DAL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4870960/lt-overton",
+              "time": "2026-12-06T02:20Z"
+            },
+            {
+              "text": "Jonathan Mingo (DAL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4426485/jonathan-mingo",
+              "time": "2026-12-06T01:38Z"
+            },
+            {
+              "text": "Jake Ferguson (DAL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson",
+              "time": "2026-12-05T21:52Z"
+            },
+            {
+              "text": "KaVontae Turpin (DAL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin",
+              "time": "2026-12-04T23:55Z"
+            },
+            {
+              "text": "T.J. Bass (DAL) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4685120/tj-bass",
+              "time": "2026-12-03T02:33Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 113.5,
+                  "price": -112,
+                  "time": "2026-12-07T11:46:10Z"
+                },
+                "now": {
+                  "line": 113.5,
+                  "price": -112,
+                  "time": "2026-12-07T11:46:10Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 113.5,
+                  "price": -113,
+                  "time": "2026-12-07T11:46:10Z"
+                },
+                "now": {
+                  "line": 113.5,
+                  "price": -113,
+                  "time": "2026-12-07T11:46:10Z"
+                }
+              }
+            },
+            "best": {
+              "book": "DraftKings",
+              "line": 113.5,
+              "price": -112,
+              "time": "2026-12-07T12:13:01Z"
+            }
+          },
+          "ours": {
+            "projection": 100.0,
+            "line": 113.5,
+            "market": "recYds",
+            "text": "I'm on Jaxon Smith-Njigba over 113.5 receiving yards. Darnold is back, and Dallas gives up 243.2 net passing yards a game.",
+            "snapshotAt": "2026-12-05T22:07:34Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "matchup",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=14",
+              "time": "2026-12-07T12:07:24Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.sharpfootballanalysis.com/fantasy/cowboys-seahawks-week-13-fantasy-football-preview-nfl-worksheet-rich-hribar-2026/",
+              "time": "2026-12-07T12:07:24Z"
+            },
+            {
+              "label": "workload",
+              "url": "https://www.seahawks.com/news/what-to-watch-in-seahawks-week-13-game-vs-cowboys",
+              "time": "2026-12-07T12:07:24Z"
+            },
+            {
+              "label": "recent",
+              "url": "https://www.seahawks.com/team/players-roster/jaxon-smith-njigba/logs/",
+              "time": "2026-12-07T12:07:24Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4429211/anthony-bradford",
+              "time": "2026-12-06T02:11Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/3115312/jarran-reed",
+              "time": "2026-12-06T02:08Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4245171/abraham-lucas",
+              "time": "2026-12-06T02:05Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4685512/jadarian-price",
+              "time": "2026-12-05T20:06Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4685263/tyler-booker",
+              "time": "2026-12-06T02:24Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4870960/lt-overton",
+              "time": "2026-12-06T02:20Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4426485/jonathan-mingo",
+              "time": "2026-12-06T01:38Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson",
+              "time": "2026-12-05T21:52Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin",
+              "time": "2026-12-04T23:55Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4685120/tj-bass",
+              "time": "2026-12-03T02:33Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873108",
+              "time": "2026-12-07T12:13:01Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2013%20Capsules.pdf#page=14",
+              "time": "2026-12-07T12:13:01Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.sharpfootballanalysis.com/fantasy/cowboys-seahawks-week-13-fantasy-football-preview-nfl-worksheet-rich-hribar-2026/",
+              "time": "2026-12-07T12:13:01Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.seahawks.com/news/what-to-watch-in-seahawks-week-13-game-vs-cowboys",
+              "time": "2026-12-07T12:13:01Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.seahawks.com/team/players-roster/jaxon-smith-njigba/logs/",
+              "time": "2026-12-07T12:13:01Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-12-07T12:15:56Z"
+      }
+    ]
   }
 ]
