@@ -518,3 +518,30 @@ class GateTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ChristmasTastingMenuTests(unittest.TestCase):
+    """Owner, Dec 7: a public challenge from $50 to what we can reach by Christmas. Run 6 aims at $500."""
+
+    def test_earlier_runs_keep_their_goal_and_christmas_runs_aim_at_500(self):
+        self.assertEqual([ladder.goal_for(run) for run in (1, 5, 6, 7)], [1000, 1000, 500, 500])
+        self.assertIsNone(ladder.course(5, 1))
+        self.assertEqual([ladder.course(6, step) for step in (1, 2, 7, 9)],
+                         ['Amuse-bouche', 'Soup', 'Dessert', 'Dessert'])
+
+    def test_a_christmas_run_finishes_at_500_without_changing_earlier_runs(self):
+        dec = datetime(2026, 12, 8, 12, tzinfo=timezone.utc)
+        busts = [rung(f'r{run}', f'2026-11-0{run}T12:00:00Z', 1, 50, 70, 'loss', run=run) for run in range(1, 6)]
+        steps, stake = [], 50.0
+        for step in range(1, 7):
+            payout = round(stake * 1.5, 2)
+            steps.append(rung(f'x{step}', f'2026-12-{10 + step:02d}T12:00:00Z', step, stake, payout, 'win', run=6,
+                              ladder_info={'fullRollover': True, 'goal': 500, 'nextStake': payout, 'banked': 0,
+                                           'bankedAfter': 0}))
+            stake = payout
+        with patch.object(ladder, 'FULL_ROLLOVER_FROM', datetime(2026, 11, 1, tzinfo=timezone.utc)):
+            where = ladder.state(*book_of(*busts, *steps), dec)
+        self.assertEqual(len(where['climbs']), 1)
+        self.assertEqual(where['climbs'][0]['run'], 6)
+        self.assertGreaterEqual(where['climbs'][0]['final'], 500)
+        self.assertEqual((where['run'], where['goal']), (7, 500))

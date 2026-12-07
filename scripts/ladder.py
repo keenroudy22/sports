@@ -53,6 +53,11 @@ from sports_refresh import eastern_date
 
 ROOT = Path(__file__).resolve().parents[1]
 START, GOAL = 50, 1000              # dollars
+# Owner, Dec 7: "Lets start another challenge but this time public. start with 50 to however much you think we
+# can get to by christmas." From run 6 the Climb is the Christmas Tasting Menu: $50 to $500, one course per
+# step (about six wins at -200 to -220). Earlier runs keep the $1,000 goal they were played under.
+CHRISTMAS_RUN, CHRISTMAS_GOAL = 6, 500
+COURSES = ('Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Dessert')
 BANK_RATE = 0.20                    # "Bank 20. Ride 80." (owner, 2026-09-28)
 BOOKS = {'draftkings': 'DraftKings', 'fanduel': 'FanDuel'}
 SLUGS = {'DraftKings': 'dk', 'FanDuel': 'fd'}
@@ -325,6 +330,19 @@ def played(rung):
     return not rung.get('entryNote') and (rung.get('status') or 'active') == 'active'
 
 
+def goal_for(run):
+    """The finish line a run is played under."""
+    return CHRISTMAS_GOAL if int(run or 1) >= CHRISTMAS_RUN else GOAL
+
+
+def course(run, step):
+    """The Tasting Menu course a Christmas step serves, or None for earlier runs."""
+    step = int(step or 1)
+    if int(run or 1) < CHRISTMAS_RUN or step < 1:
+        return None
+    return COURSES[min(step, len(COURSES)) - 1]
+
+
 def state(first, latest, now=None):
     """Where the ladder stands, from the rungs themselves:
     {'run', 'step', 'stake', 'banked', 'saved', 'open', 'history', 'climbs', 'start', 'goal'}.
@@ -359,7 +377,7 @@ def state(first, latest, now=None):
             saved += max(0, after - before)
             banked, stake, step = after, next_stake, step + 1
             item.update({'banked': before, 'bankedAfter': after, 'nextStake': next_stake})
-            if banked + stake >= GOAL:
+            if banked + stake >= goal_for(run):
                 climbs.append({'run': run, 'steps': int(info.get('step') or step - 1), 'final': banked + stake,
                                'banked': banked, 'id': rung['id']})
                 run, step, stake, banked = run + 1, 1, START, 0
@@ -382,7 +400,7 @@ def state(first, latest, now=None):
     bank_percent = 0 if full else int(BANK_RATE * 100)
     return {'run': run, 'step': step, 'stake': stake, 'open': open_rung, 'history': history, 'climbs': climbs,
             'banked': banked, 'saved': saved, 'bankPercent': bank_percent, 'fullRollover': full,
-            'ridePercent': 100 - bank_percent, 'start': START, 'goal': GOAL,
+            'ridePercent': 100 - bank_percent, 'start': START, 'goal': goal_for(run),
             'accounting': accounting}
 
 
@@ -803,9 +821,12 @@ def ticket_pick(ticket, league, where, now, games):
             'banked': banked, 'bankThisWin': bank_cut, 'bankedAfter': banked + bank_cut,
             'nextStake': next_stake, 'totalAfter': banked + returned,
             'bankPercent': bank_percent, 'ridePercent': 100 - bank_percent,
-            'start': START, 'goal': GOAL}
+            'start': START, 'goal': goal_for(where['run'])}
     if full:
         info['fullRollover'] = True
+    served = course(where['run'], where['step'])
+    if served:
+        info['course'] = served
     if adjustment:
         info['stakeAdjustment'] = adjustment
     base = (f"{league}-{first.get('season', day.year)}-W{first.get('week', 0)}-ladder-{day:%m%d}-"
@@ -815,7 +836,8 @@ def ticket_pick(ticket, league, where, now, games):
         sources.add(SOURCE)
     sources.update(games[g]['source'] for g in ticket['gameIds'] if g in games and games[g].get('source'))
     return {'id': base,
-            'title': (f"Climb step {info['step']} at {ticket['book']}" if full else
+            'title': (f"Christmas Tasting Menu, course {info['step']}: {info['course']}" if info.get('course') else
+                      f"Climb step {info['step']} at {ticket['book']}" if full else
                       f"Ladder step {info['step']}: {len(ticket['legs'])} legs at {ticket['book']}"),
             'status': 'active', 'favorite': False, 'parlayType': 'ladder', 'riskUnits': STAKE,
             'ladder': info, 'legs': ticket['legs'], '_league': league,

@@ -39,8 +39,12 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   get the same care as the straights. One set of tickets per window: never add a second set on top of posted ones.
 - **Lotto:** +1000 to +3000, five or more legs, 0.25u. Every Saturday and Sunday, and a weeknight when five legs are good.
 - **Secret Santa:** private, its own task and prompt. Pick its games first each day so the parlays stay off them.
-- **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays,
-  the Climb (on break until Dec 26).
+- **Christmas Tasting Menu (owner, Dec 7: "another challenge but this time public"):** the Climb from $50 to $500 by
+  December 25, public on X, Discord and the site. One step at a time, the full return rides, each step one or two
+  alternate NFL or CFB lines from different games at -200 to -220 together, every leg with its own reason and
+  never a player already used today. Each win is a course (amuse-bouche to dessert). A loss starts over at $50 the
+  same day it is posted. Skip any day without a strong step; never force one.
+- **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays.
 
 ## 4. The day (Eastern)
 - 6:00: grade yesterday, post the straight recap, check `scripts/closing_line.py --days 14` (did our prices beat the close?).
@@ -69,6 +73,7 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - Tickets: `scripts/stored_ticket.py --style fun|daily-double|lotto --spec PATH`, then `--queue`. Legs are priced from
   the stored capture; the ticket price is the legs multiplied. NBA alternate spreads: `scripts/nba_alt_shop.py --events ID --spreads`.
 - Santa: `scripts/secret_santa_ticket.py --spec PATH [--publish]`.
+- Tasting Menu step: `scripts/stored_ticket.py --climb --spec PATH`, then `--queue`.
 - Never write one-off admission scripts or append quotes to the capture stores by hand.
 - Posting: site, then Discord, then X through Buffer, by the installed workflow. A play is posted only with its X
   link, Discord message ID and site row. One phone alert per posted play. The first publication is final.

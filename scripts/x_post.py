@@ -462,6 +462,11 @@ def ladder_text(pick):
     if social_units.hide_climb_amounts(pick):
         return (f"Climb #{info.get('run', 1)} · Step {info.get('step', 1)}",
                 f"{int(pick['odds']):+d} {public_book(pick.get('book'))}", '')
+    if info.get('fullRollover') and info.get('course'):
+        from ticket_kit import money
+        return (f"🎄 CHRISTMAS TASTING MENU · Course {info['step']}: {info['course']}",
+                f"{money(info['stake'])} → {money(info['payout'])} ({int(pick['odds']):+d}, {public_book(pick.get('book'))})",
+                f"{money(info['start'])} to {money(info['goal'])} by Christmas. The full plate rides.")
     if info.get('fullRollover'):
         from ticket_kit import money
         return (f"{money(info['start'])} to {money(info['goal'])} Climb · Step {info['step']}",

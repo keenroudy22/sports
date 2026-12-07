@@ -21,7 +21,7 @@ and a series the X editor can run. Rules for every theme:
 | December | **Naughty or Nice** | Weekly list of players running hot (nice) or cold (naughty) against tonight's lines, from verified stat leads only. | To build |
 | Dec 19 – Jan 8 | **Soup Bowls** (bowl season) | Each bowl game is a bowl of soup. A hit fills the bowl. The season's bowls line up on one shelf as a running record. | To build |
 | Dec 25 | **Christmas Dinner** | The NBA Christmas slate served as a five-course menu: appetizer prop, soup, the Chef's Pick main, a side, and a dessert parlay. | To build |
-| Dec 26 – Jan | **New Year's Climb** (when the owner says go) | $50 to $1,000 in 14 days as a tasting menu, one course per step. | Owner's go |
+| Dec 7 – Dec 25 | **Christmas Tasting Menu** (owner's go, Dec 7) | The public Climb, $50 to $500 by Christmas, one course per win from amuse-bouche to dessert. | Built Dec 7 |
 | January | **Pressure Cooker** (NFL and college playoffs) | Win-or-go-home plays. The gauge climbs with each win. | To build |
 | Super Bowl Sunday | **Super Bowl Spread** | Every prop is a dish on one party table (wings, nachos, sliders). The table fills as legs hit. | To build |
 | Feb 14 | **Pairings** | Two players who "pair well," served as a two-leg wine-and-cheese pairing. | To build |

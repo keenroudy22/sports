@@ -608,3 +608,18 @@ class ReasonTests(unittest.TestCase):
                                "\n\n❤️ if you're tailing\n@Playbook #NFL")
         self.assertLessEqual(x_post.tweet_length(text), 280)
         self.assertEqual(x_post.guard(text, ticket), [], text)
+
+
+class ChristmasTastingMenuTextTests(unittest.TestCase):
+    def test_a_christmas_course_names_the_course_and_the_finish_line(self):
+        import x_post as xp
+        pick = {'odds': -210, 'book': 'DraftKings', 'ladder': {
+            'run': 6, 'step': 2, 'course': 'Soup', 'stake': 73.81, 'payout': 108.96, 'start': 50, 'goal': 500,
+            'fullRollover': True}}
+        with mock.patch.object(xp.social_units, 'hide_climb_amounts', return_value=False):
+            head, money, tail = xp.ladder_text(pick)
+        self.assertEqual(head, '🎄 CHRISTMAS TASTING MENU · Course 2: Soup')
+        self.assertIn('$73.81 → $108.96 (-210, DraftKings)', money)
+        self.assertIn('$50 to $500 by Christmas', tail)
+        import public_copy
+        self.assertFalse(public_copy.issues('\n'.join((head, money, tail))))

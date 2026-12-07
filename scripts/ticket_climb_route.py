@@ -163,14 +163,14 @@ def from_stores(stores, now):
     missed = next((rung for rung in reversed(state['history']) if rung.get('result') == 'loss'
                    and int(rung.get('run') or 0) == state['run'] - 1), None)
     return {'run': int(state['run']), 'step': int(state['step']), 'stake': state['stake'],
-            'fullRollover': state['fullRollover'],
+            'fullRollover': state['fullRollover'], 'goal': ladder.goal_for(state['run']),
             'banked': int(state['banked']), 'saved': int(state['saved']), 'cashed': cashed,
             'open': opened, 'missed': missed, 'weekly': ladder.weekly_status(ctx.first, now)}, load_games(stores.slate)
 
 
-def plan_from(step, stake, banked):
+def plan_from(step, stake, banked, goal=GOAL):
     """The approved map's exact whole-dollar payout/split from the current real state."""
-    return ticket_climb_map.plan(PLAN_ODDS, start=stake, goal=GOAL,
+    return ticket_climb_map.plan(PLAN_ODDS, start=stake, goal=goal,
                                  banked=banked, step_start=step)
 
 
@@ -181,12 +181,13 @@ def route_rows(state, now, games):
     if opened:
         rows.append(('open', opened, {'league': opened['league'],
                                       'first': opened['first'], 'last': opened['last']}))
-        plan = [] if opened['banked'] + opened['ride'] >= GOAL else plan_from(
-            opened['step'] + 1, opened['ride'], opened['banked'])
+        goal = state.get('goal', GOAL)
+        plan = [] if opened['banked'] + opened['ride'] >= goal else plan_from(
+            opened['step'] + 1, opened['ride'], opened['banked'], goal)
         available = windows(games, now, len(plan), opened['last'] + SETTLE)
         kinds = ['plan'] * len(plan)
     else:
-        plan = plan_from(state['step'], state['stake'], state['banked'])
+        plan = plan_from(state['step'], state['stake'], state['banked'], state.get('goal', GOAL))
         available = windows(games, now, len(plan))
         kinds = ['next'] + ['plan'] * (len(plan) - 1)
     rows.extend((kind, row, available[i] if i < len(available) else None)
@@ -215,7 +216,7 @@ def public_route(state):
                      'id': row.get('id'), 'legs': row.get('legs') or []})
     return {'run': state['run'], 'step': state['step'], 'saved': state['saved'],
             'banked': state['banked'], 'stake': state['stake'], 'fullRollover': bool(state.get('fullRollover')),
-            'goal': GOAL, 'rows': rows, 'image': 'data/cards/climb-route.png'}
+            'goal': state.get('goal', GOAL), 'rows': rows, 'image': 'data/cards/climb-route.png'}
 
 
 DISC_CX, DISC_R = X1 + 22, 22
@@ -330,12 +331,15 @@ def climb_route(state, now, games, fixture=False):
         inner += card.text(X1, fy - 124, 'NEXT STEP: NOT SELECTED', 44, INK, tracking=1)
     inner += (f'<path d="M{flag_x} {fy + 6} V{fy - 50}" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>'
               f'<path d="M{flag_x + 3} {fy - 50} h44 l-12 15 l12 15 h-44 z" fill="{INK}"/>')
-    inner += card.text(flag_x + 66, fy, 'GOAL $1,000', 48, INK)
+    goal_label = f"GOAL {kit.money(state.get('goal', GOAL))}"
+    if int(state.get('run') or 1) >= ladder.CHRISTMAS_RUN:
+        goal_label += ' BY CHRISTMAS'
+    inner += card.text(flag_x + 66, fy, goal_label, 48, INK)
     stake_label = 'RIDING' if state.get('open') else 'AVAILABLE'
     summary = f'{kit.money(state["stake"])} {stake_label}'
     if not full:
         summary = f'{kit.money(state["banked"])} BANKED · {summary}'
-    room = X2 - (flag_x + 66 + width('GOAL $1,000', 48) + 20)
+    room = X2 - (flag_x + 66 + width(goal_label, 48) + 20)
     inner += card.text(X2, fy, summary, fit(summary, 40, room, 'd', 600),
                        INK_SOFT, 'd', 600, anchor='end')
     perf = fy + 30
