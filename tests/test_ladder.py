@@ -589,3 +589,19 @@ class ChristmasTastingMenuOneShotTests(unittest.TestCase):
         held = ladder.menu_refusal(self.ctx(*busts, missed))
         self.assertIn('one shot', held)
         self.assertEqual(ladder.reviewed_day_refusal(self.ctx(*busts, missed)), held)
+
+
+class TastingMenuPhonePingTests(unittest.TestCase):
+    """Owner, Dec 7: "let me know when codex picks it"."""
+
+    def test_a_course_names_itself_and_its_legs_and_other_picks_stay_quiet(self):
+        import run
+        pick = {'parlayType': 'ladder', 'odds': -210, 'book': 'DraftKings',
+                'ladder': {'step': 1, 'course': 'Amuse-bouche', 'stake': 50, 'payout': 73.81},
+                'legs': [{'title': 'Bills -2.5', 'odds': -150}, {'title': 'Lions +6.5', 'odds': -140}]}
+        title, body = run.tasting_menu_ping(pick)
+        self.assertEqual(title, '🎄 Tasting Menu course 1: Amuse-bouche')
+        self.assertIn('$50 → $73.81 (-210, DraftKings)', body)
+        self.assertIn('• Bills -2.5 (-150)', body)
+        self.assertIsNone(run.tasting_menu_ping(dict(pick, ladder={'step': 1})))
+        self.assertIsNone(run.tasting_menu_ping({'parlayType': 'longshot'}))

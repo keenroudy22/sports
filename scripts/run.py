@@ -4592,6 +4592,9 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                                        **slip_links.saved(one_tap),
                                        **({'discordText': text} if nba_fun else {}))
             log(f'discord: {key} released before X')
+            course_ping = tasting_menu_ping(pick)
+            if course_ping:
+                alert(*course_ping, click='https://keenkooks.com/#climb')
 
         # Public delivery is real even when Buffer cannot accept a post. Save
         # that receipt before the public report, without inventing an X schedule.
@@ -5363,6 +5366,19 @@ def mirror(args):
 def receipts_handle():
     import receipts
     return receipts.HANDLE
+
+
+def tasting_menu_ping(pick):
+    """Owner, Dec 7: "let me know when codex picks it". The phone hears every Christmas Tasting Menu course the
+    moment it is public: the course, the dollars, the price and each leg."""
+    info = pick.get('ladder') or {}
+    if pick.get('parlayType') != 'ladder' or not info.get('course'):
+        return None
+    from ticket_kit import money
+    legs = '\n'.join(f"• {leg.get('title')}" + (f" ({int(leg['odds']):+d})" if isinstance(leg.get('odds'), (int, float)) else '')
+                     for leg in pick.get('legs') or [])
+    return (f"🎄 Tasting Menu course {info.get('step', 1)}: {info['course']}",
+            f"{money(info.get('stake'))} → {money(info.get('payout'))} ({int(pick.get('odds')):+d}, {pick.get('book')})\n{legs}")
 
 
 def ladder_schedule_pings(plans, ctx, games):
