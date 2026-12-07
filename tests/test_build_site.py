@@ -409,10 +409,11 @@ class PickTests(unittest.TestCase):
                           'not before the game has started')
 
     def test_climb_break_is_dated_and_lifts_by_itself(self):
-        note = {'until': '2026-12-26', 'note': 'The Climb is on break. Back after Christmas.'}
+        # Owner, Dec 7: the Christmas Tasting Menu ended the break early.
+        note = {'until': '2026-12-07', 'note': 'The Climb is on break. Back after Christmas.'}
         self.assertEqual(build_site.climb_break(build_site.instant('2026-11-30T19:00:00Z')), note)
-        self.assertEqual(build_site.climb_break(build_site.instant('2026-12-26T04:59:00Z')), note, 'still Christmas Day in Eastern time')
-        self.assertIsNone(build_site.climb_break(build_site.instant('2026-12-26T05:00:00Z')))
+        self.assertEqual(build_site.climb_break(build_site.instant('2026-12-07T04:59:00Z')), note, 'still Dec 6 in Eastern time')
+        self.assertIsNone(build_site.climb_break(build_site.instant('2026-12-07T05:00:00Z')))
 
     def test_hoops_model_check_counts_the_side_and_total_against_the_close(self):
         import tempfile
