@@ -1,0 +1,380 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-07T12:37:57Z",
+  "summary": "Released 1: George Pickens OVER 5.5 receptions +124 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "WR",
+      "athleteId": "4426354",
+      "market": "rec",
+      "line": 5.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873108"
+      ],
+      "book": "FanDuel",
+      "odds": 124,
+      "projection": 6.6,
+      "edge": "Price-checked chance 51.0% against the exact two-sided price; 44.6% needed at +124: +6.3 percentage points.",
+      "cutoff": "OVER 5.5 at +124 or better; off the card at 6+, or at +123 or worse at 5.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-05T22:07:34Z",
+      "quotedAt": "2026-12-07T12:37:30Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 7:37 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-07T14:37:30Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.638,
+        "chance": 0.51,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.446,
+        "edgePoints": 6.3,
+        "evPerUnit": 0.142,
+        "snapshotAt": "2026-12-05T22:07:34Z",
+        "probabilitySpec": "8293befa2752fa2cd3cebc1b92b901ce9c59968c0769d3e58f825f1538aaba16",
+        "evaluatedAt": "2026-12-07T12:37:30Z",
+        "fairChance": 0.417,
+        "anchoredChance": 0.51,
+        "gap": 9.3,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Dallas Cowboys at Seattle Seahawks",
+      "title": "George Pickens OVER 5.5 receptions",
+      "id": "NFL-2026-W13-pickens-over-5-5-rec-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873108",
+        "https://www.dallascowboys.com/news/updates-december-2026",
+        "https://sgplab.com/players/nfl/george-pickens-00-0037247",
+        "https://www.nfl.com/players/george-pickens/stats/logs/"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-07T12:31:43Z",
+        "why": "I’m on George Pickens over 5.5 catches. He drew 9 or more targets in 3 straight, and Dallas is down 3 pass catchers.",
+        "risk": "Seattle can force quick throws underneath to Lamb and the backs, leaving Pickens short of six catches.",
+        "role": "Pickens drew 18, 10 and 9 targets since returning. His share rose to 34% from 21%. His last game was Nov. 26. First Seattle meeting this season. FanDuel +124 at 5.5 beats DraftKings +122.",
+        "case": [
+          "Dallas ruled out 3 pass catchers: Ferguson, Mingo and Turpin.",
+          "Pickens drew 18, 10 and 9 targets in his 3 games since returning.",
+          "Pickens caught 6 or more balls in 6 of 11 games."
+        ],
+        "sources": [
+          {
+            "kind": "availability",
+            "url": "https://www.dallascowboys.com/news/updates-december-2026",
+            "fact": "Dallas ruled out 3 pass catchers in Jake Ferguson, Jonathan Mingo and KaVontae Turpin. Seattle leads the NFL at 155.5 net passing yards allowed per game.",
+            "checkedAt": "2026-12-07T12:31:43Z"
+          },
+          {
+            "kind": "role",
+            "url": "https://sgplab.com/players/nfl/george-pickens-00-0037247",
+            "fact": "Pickens drew 18, 10 and 9 targets in his 3 games since returning, with target shares of 37%, 30% and 32% for those games. His last game was Nov. 26.",
+            "checkedAt": "2026-12-07T12:31:43Z"
+          },
+          {
+            "kind": "recent",
+            "url": "https://www.nfl.com/players/george-pickens/stats/logs/",
+            "fact": "Pickens caught 6 or more balls in 6 of 11 games. He has not faced Seattle this season.",
+            "checkedAt": "2026-12-07T12:31:43Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I’m on George Pickens over 5.5 catches. He drew 9 or more targets in 3 straight, and Dallas is down 3 pass catchers.",
+      "risk": "Seattle can force quick throws underneath to Lamb and the backs, leaving Pickens short of six catches.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m on George Pickens over 5.5 catches. He drew 9 or more targets in 3 straight, and Dallas is down 3 pass catchers.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-07T12:37:30Z"
+          },
+          {
+            "text": "Book says 5.5. I say 6.6.",
+            "numbers": {
+              "projection": 6.6,
+              "line": 5.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-05T22:07:34Z"
+          },
+          {
+            "text": "Dallas ruled out 3 pass catchers in Jake Ferguson, Jonathan Mingo and KaVontae Turpin. Seattle leads the NFL at 155.5 net passing yards allowed per game.",
+            "numbers": {},
+            "source": "https://www.dallascowboys.com/news/updates-december-2026",
+            "time": "2026-12-07T12:31:43Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "2 of his last 5 games finished over 5.5 receptions.",
+            "numbers": {
+              "values": [
+                4,
+                2,
+                11,
+                7,
+                5
+              ],
+              "hits": 2,
+              "games": 5,
+              "line": 5.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-26T21:30Z"
+          },
+          {
+            "text": "Seattle can force quick throws underneath to Lamb and the backs, leaving Pickens short of six catches.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-07T12:37:30Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Dallas ruled out 3 pass catchers in Jake Ferguson, Jonathan Mingo and KaVontae Turpin. Seattle leads the NFL at 155.5 net passing yards allowed per game.",
+            "numbers": {},
+            "source": "https://www.dallascowboys.com/news/updates-december-2026",
+            "time": "2026-12-07T12:31:43Z"
+          },
+          {
+            "text": "Pickens drew 18, 10 and 9 targets in his 3 games since returning, with target shares of 37%, 30% and 32% for those games. His last game was Nov. 26.",
+            "numbers": {},
+            "source": "https://sgplab.com/players/nfl/george-pickens-00-0037247",
+            "time": "2026-12-07T12:31:43Z"
+          },
+          {
+            "text": "Anthony Bradford (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429211/anthony-bradford",
+            "time": "2026-12-06T02:11Z"
+          },
+          {
+            "text": "Jarran Reed (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3115312/jarran-reed",
+            "time": "2026-12-06T02:08Z"
+          },
+          {
+            "text": "Abraham Lucas (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4245171/abraham-lucas",
+            "time": "2026-12-06T02:05Z"
+          },
+          {
+            "text": "Jadarian Price (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4685512/jadarian-price",
+            "time": "2026-12-05T20:06Z"
+          },
+          {
+            "text": "Tyler Booker (DAL) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4685263/tyler-booker",
+            "time": "2026-12-06T02:24Z"
+          },
+          {
+            "text": "LT Overton (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4870960/lt-overton",
+            "time": "2026-12-06T02:20Z"
+          },
+          {
+            "text": "Jonathan Mingo (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4426485/jonathan-mingo",
+            "time": "2026-12-06T01:38Z"
+          },
+          {
+            "text": "Jake Ferguson (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson",
+            "time": "2026-12-05T21:52Z"
+          },
+          {
+            "text": "KaVontae Turpin (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin",
+            "time": "2026-12-04T23:55Z"
+          },
+          {
+            "text": "T.J. Bass (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4685120/tj-bass",
+            "time": "2026-12-03T02:33Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 5.5,
+                "price": 122,
+                "time": "2026-12-07T11:46:10Z"
+              },
+              "now": {
+                "line": 5.5,
+                "price": 122,
+                "time": "2026-12-07T11:46:10Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 5.5,
+                "price": 124,
+                "time": "2026-12-07T11:46:10Z"
+              },
+              "now": {
+                "line": 5.5,
+                "price": 124,
+                "time": "2026-12-07T11:46:10Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 5.5,
+            "price": 124,
+            "time": "2026-12-07T12:37:30Z"
+          }
+        },
+        "ours": {
+          "projection": 6.6,
+          "line": 5.5,
+          "market": "rec",
+          "text": "I’m on George Pickens over 5.5 catches. He drew 9 or more targets in 3 straight, and Dallas is down 3 pass catchers.",
+          "snapshotAt": "2026-12-05T22:07:34Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "availability",
+            "url": "https://www.dallascowboys.com/news/updates-december-2026",
+            "time": "2026-12-07T12:31:43Z"
+          },
+          {
+            "label": "role",
+            "url": "https://sgplab.com/players/nfl/george-pickens-00-0037247",
+            "time": "2026-12-07T12:31:43Z"
+          },
+          {
+            "label": "recent",
+            "url": "https://www.nfl.com/players/george-pickens/stats/logs/",
+            "time": "2026-12-07T12:31:43Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429211/anthony-bradford",
+            "time": "2026-12-06T02:11Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3115312/jarran-reed",
+            "time": "2026-12-06T02:08Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4245171/abraham-lucas",
+            "time": "2026-12-06T02:05Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4685512/jadarian-price",
+            "time": "2026-12-05T20:06Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4685263/tyler-booker",
+            "time": "2026-12-06T02:24Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4870960/lt-overton",
+            "time": "2026-12-06T02:20Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4426485/jonathan-mingo",
+            "time": "2026-12-06T01:38Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson",
+            "time": "2026-12-05T21:52Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin",
+            "time": "2026-12-04T23:55Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4685120/tj-bass",
+            "time": "2026-12-03T02:33Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873108",
+            "time": "2026-12-07T12:37:30Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.dallascowboys.com/news/updates-december-2026",
+            "time": "2026-12-07T12:37:30Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://sgplab.com/players/nfl/george-pickens-00-0037247",
+            "time": "2026-12-07T12:37:30Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.nfl.com/players/george-pickens/stats/logs/",
+            "time": "2026-12-07T12:37:30Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-07T12:37:57Z"
+    }
+  ]
+}
