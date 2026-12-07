@@ -1,0 +1,355 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-07T21:28:07Z",
+  "summary": "Released 1: CeeDee Lamb OVER 7.5 receptions +111 at DraftKings.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "WR",
+      "athleteId": "4241389",
+      "market": "rec",
+      "line": 7.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873108"
+      ],
+      "book": "DraftKings",
+      "odds": 111,
+      "projection": 7.9,
+      "edge": "Price-checked chance 50.3% against the exact two-sided price; 47.4% needed at +111: +2.9 percentage points.",
+      "cutoff": "OVER 7.5 at +111 or better; off the card at 8+, or at +110 or worse at 7.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-07T21:07:56Z",
+      "quotedAt": "2026-12-07T21:09:15Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 4:09 PM ET capture across 5 books, the best expected value on the board for this side.",
+      "expiresAt": "2026-12-07T22:30:00Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.544,
+        "chance": 0.503,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.474,
+        "edgePoints": 2.9,
+        "evPerUnit": 0.061,
+        "snapshotAt": "2026-12-07T21:07:56Z",
+        "probabilitySpec": "8293befa2752fa2cd3cebc1b92b901ce9c59968c0769d3e58f825f1538aaba16",
+        "evaluatedAt": "2026-12-07T21:22:58Z",
+        "fairChance": 0.447,
+        "anchoredChance": 0.503,
+        "gap": 5.6,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Dallas Cowboys at Seattle Seahawks",
+      "title": "CeeDee Lamb OVER 7.5 receptions",
+      "id": "NFL-2026-W13-lamb-over-7-5-rec-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873108",
+        "https://api.sharpapi.io/api/v1/odds",
+        "https://www.seahawks.com/news/seahawks-place-qb-drew-lock-on-injured-reserve",
+        "https://www.seahawks.com/news/week-13-injury-report-seahawks-vs-cowboys",
+        "https://www.dallascowboys.com/news/updates-december-2026",
+        "https://www.dallascowboys.com/news/here-we-goooo-breaking-down-the-cowboys-offense-s-biggest-challenge-yet"
+      ],
+      "reasoning": {
+        "history": "Last 10 games: 4 of 10 over 7.5.",
+        "context": [
+          "Role: 1st of 4 DAL WRs by projected targets, 12.1 a game.",
+          "Defense: SEA allows 9.09 receptions a game to WRs, 2nd-stingiest of 32 this season."
+        ],
+        "cautions": [
+          "Only 4 of the last 10 games cleared this side of the line; recent results oppose it.",
+          "The defense leans against this side (that's the whole position group, not just him).",
+          "Seattle entered the game allowing 155.5 passing yards per game, ranking first in the league."
+        ],
+        "historyNote": "Past hit rate is context, not the predicted chance; opponents and roles can change."
+      },
+      "why": "Prop lean: our projection is 7.9 against 7.5. The over reads 50.3% after adjustment from the raw 54.4%; 47.4% is needed at +111. Last 10 games: 4 of 10 over 7.5. Role: 1st of 4 DAL WRs by projected targets, 12.1 a game. Defense: SEA allows 9.09 receptions a game to WRs, 2nd-stingiest of 32 this season.",
+      "risk": "Only 4 of the last 10 games cleared this side of the line; recent results oppose it. The defense leans against this side (that's the whole position group, not just him). Seattle entered the game allowing 155.5 passing yards per game, ranking first in the league. An estimated chance, not a guarantee; a player line turns on a handful of touches. 12 games this season. A player who does not take the field is voided; an in-game injury is graded unless a verified book protection applies.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Dallas' team site identified quick slants as a way to attack Seattle's defense and reported that CeeDee Lamb has nine receptions for 80 yards and a touchdown on slant routes this season.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "text": "Book says 7.5. I say 7.9.",
+            "numbers": {
+              "projection": 7.9,
+              "line": 7.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-07T21:07:56Z"
+          },
+          {
+            "text": "CeeDee Lamb caught seven passes against Philadelphia, extending his streak to five games with at least seven catches.",
+            "numbers": {},
+            "source": "https://www.dallascowboys.com/news/updates-december-2026",
+            "time": "2026-12-07T21:22:58Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "2 of his last 5 games finished over 7.5 receptions.",
+            "numbers": {
+              "values": [
+                7,
+                10,
+                7,
+                11,
+                7
+              ],
+              "hits": 2,
+              "games": 5,
+              "line": 7.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-26T21:30Z"
+          },
+          {
+            "text": "Seattle entered the game allowing 155.5 passing yards per game, ranking first in the league.",
+            "numbers": {},
+            "source": "https://www.dallascowboys.com/news/updates-december-2026",
+            "time": "2026-12-07T21:22:58Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Dallas' team site identified quick slants as a way to attack Seattle's defense and reported that CeeDee Lamb has nine receptions for 80 yards and a touchdown on slant routes this season.",
+            "numbers": {},
+            "source": "https://www.dallascowboys.com/news/here-we-goooo-breaking-down-the-cowboys-offense-s-biggest-challenge-yet",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "text": "Dallas' team site identified quick slants as a way to attack Seattle's defense and reported that CeeDee Lamb has nine receptions for 80 yards and a touchdown on slant routes this season.",
+            "numbers": {},
+            "source": "https://www.dallascowboys.com/news/here-we-goooo-breaking-down-the-cowboys-offense-s-biggest-challenge-yet",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "text": "Anthony Bradford (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429211/anthony-bradford",
+            "time": "2026-12-06T02:11Z"
+          },
+          {
+            "text": "Jarran Reed (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3115312/jarran-reed",
+            "time": "2026-12-06T02:08Z"
+          },
+          {
+            "text": "Abraham Lucas (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4245171/abraham-lucas",
+            "time": "2026-12-06T02:05Z"
+          },
+          {
+            "text": "Jadarian Price (SEA) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4685512/jadarian-price",
+            "time": "2026-12-05T20:06Z"
+          },
+          {
+            "text": "Malachi Lawrence (DAL) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4710067/malachi-lawrence",
+            "time": "2026-12-07T20:26Z"
+          },
+          {
+            "text": "Tyler Booker (DAL) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4685263/tyler-booker",
+            "time": "2026-12-06T02:24Z"
+          },
+          {
+            "text": "Jonathan Mingo (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4426485/jonathan-mingo",
+            "time": "2026-12-06T01:38Z"
+          },
+          {
+            "text": "Jake Ferguson (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson",
+            "time": "2026-12-05T21:52Z"
+          },
+          {
+            "text": "KaVontae Turpin (DAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin",
+            "time": "2026-12-04T23:55Z"
+          }
+        ],
+        "weather": {
+          "tempF": 50,
+          "windMph": 12,
+          "windDirection": "S",
+          "precipProb": 36,
+          "periodStart": "2026-12-07T17:00:00-08:00",
+          "issuedAt": "2026-12-07T18:26:45+00:00",
+          "source": "https://api.weather.gov/gridpoints/SEW/125,68/forecast/hourly"
+        },
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 7.5,
+                "price": 105,
+                "time": "2026-12-06T19:03:08Z"
+              },
+              "now": {
+                "line": 7.5,
+                "price": 111,
+                "time": "2026-12-07T21:09:15Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 7.5,
+                "price": 110,
+                "time": "2026-12-06T19:03:08Z"
+              },
+              "now": {
+                "line": 7.5,
+                "price": 110,
+                "time": "2026-12-07T21:09:15Z"
+              }
+            }
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 7.5,
+            "price": 111,
+            "time": "2026-12-07T21:09:15Z"
+          }
+        },
+        "ours": {
+          "projection": 7.9,
+          "line": 7.5,
+          "market": "rec",
+          "text": "Dallas' team site identified quick slants as a way to attack Seattle's defense and reported that CeeDee Lamb has nine receptions for 80 yards and a touchdown on slant routes this season.",
+          "snapshotAt": "2026-12-07T21:07:56Z"
+        },
+        "history": "Last 10 games: 4 of 10 over 7.5.",
+        "sources": [
+          {
+            "label": "stats",
+            "url": "https://www.dallascowboys.com/news/updates-december-2026",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "label": "role",
+            "url": "https://www.dallascowboys.com/news/here-we-goooo-breaking-down-the-cowboys-offense-s-biggest-challenge-yet",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429211/anthony-bradford",
+            "time": "2026-12-06T02:11Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3115312/jarran-reed",
+            "time": "2026-12-06T02:08Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4245171/abraham-lucas",
+            "time": "2026-12-06T02:05Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4685512/jadarian-price",
+            "time": "2026-12-05T20:06Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4710067/malachi-lawrence",
+            "time": "2026-12-07T20:26Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4685263/tyler-booker",
+            "time": "2026-12-06T02:24Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4426485/jonathan-mingo",
+            "time": "2026-12-06T01:38Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson",
+            "time": "2026-12-05T21:52Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin",
+            "time": "2026-12-04T23:55Z"
+          },
+          {
+            "label": "National Weather Service",
+            "url": "https://api.weather.gov/gridpoints/SEW/125,68/forecast/hourly",
+            "time": "2026-12-07T18:26:45+00:00"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873108",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://api.sharpapi.io/api/v1/odds",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.seahawks.com/news/seahawks-place-qb-drew-lock-on-injured-reserve",
+            "time": "2026-12-07T21:22:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.seahawks.com/news/week-13-injury-report-seahawks-vs-cowboys",
+            "time": "2026-12-07T21:22:58Z"
+          }
+        ],
+        "partial": false
+      },
+      "publishedAt": "2026-12-07T21:28:07Z"
+    }
+  ]
+}
