@@ -902,8 +902,16 @@ QUIET = ((1, 0), (9, 0))                   # Eastern: after 1:00 AM, the morning
 HANDLE = 'keenkooks'
 
 
-def ladder_result_card_key(key):
-    return f'ladder-result-{key}'
+def ladder_result_card_key(key, corrected_at=None):
+    name = f'ladder-result-{key}'
+    if corrected_at:
+        import hashlib
+        name += '-correction-' + hashlib.sha256(corrected_at.encode()).hexdigest()[:10]
+    return name
+
+
+def mirrored_final(key):
+    return str(key).startswith(('cashed:', 'burnt:', 'ladder-loss:NBA-', 'ladder-push:NBA-', 'ladder-void:NBA-'))
 
 
 def near_miss(pick):
@@ -939,6 +947,8 @@ def result_card_key(pick):
 
 def nba_fun_final_id(pick):
     prefix = 'cashed' if pick.get('result') == 'win' else 'burnt'
+    if pick.get('parlayType') == 'ladder' and pick.get('result') != 'win':
+        prefix = f"ladder-{pick['result']}"
     key = f'{prefix}:{pick["id"]}'
     if pick.get('correctedAt'):
         import hashlib
@@ -1043,7 +1053,7 @@ def ladder_result_cards(first, latest, now, days=CARD_HISTORY_DAYS):
                 continue
         except (TypeError, ValueError):
             continue
-        out.append({'card': ladder_result_card_key(key), 'pick': pick})
+        out.append({'card': ladder_result_card_key(key, pick.get('correctedAt')), 'pick': pick})
     return out
 
 
@@ -1113,7 +1123,7 @@ def cashed(first, latest, games, log_book, now, fresh_window=None):
             continue
         ladder = pick_card.play_kind(pick) == 'ladder'
         fun_final = has_fun_final(pick)
-        nba_fun = pick.get('family') == 'NBA-alts' and fun_final
+        nba_fun = pick.get('family') == 'NBA-alts' and (fun_final or ladder)
         neutral = neutral_straight(pick)
         if not pick.get('settledAt') or (result not in ('win', 'loss') and not ladder and not neutral
                 and not (result in ('push', 'void') and supports_neutral_fun_final(pick) and fun_final)):
@@ -1139,7 +1149,7 @@ def cashed(first, latest, games, log_book, now, fresh_window=None):
         due = now
         if ladder:
             head, what = ladder_result(pick)
-            card = ladder_result_card_key(key)
+            card = ladder_result_card_key(key, pick.get('correctedAt'))
             if result != 'win':
                 post_key = f'ladder-{result}:{key}'
             # A late game verified before the owner's 1:00 AM cutoff is still
@@ -1279,8 +1289,25 @@ def ladder_result(pick):
     if result == 'loss':
         marks = leg_results(pick)
         legs = pick.get('legs') or []
+        saved_marks = pick.get('settlementLegResults')
+        if pick.get('league') == 'NBA' and isinstance(saved_marks, list) and len(saved_marks) == len(legs):
+            marks = saved_marks  # A decisive loss can settle while another game is still open.
         miss = next((leg for index, leg in enumerate(legs) if index < len(marks) and marks[index] == 'loss'), None)
-        if miss:
+        if miss and pick.get('league') == 'NBA':
+            index = marks.index('loss')
+            actuals = pick.get('settlementLegActuals') or []
+            actual = actuals[index] if index < len(actuals) else None
+            detail = ''
+            if type(actual) in (int, float):
+                if miss.get('athleteId'):
+                    import prop_ticket_review
+                    stat = prop_ticket_review.STATS['NBA'].get(miss.get('market'), '')
+                    detail = f'finished with {actual:g} {stat}'.rstrip()
+                elif miss.get('marketType') in ('spread', 'moneyline'):
+                    detail = f'won by {actual:g}' if actual > 0 else f'lost by {abs(actual):g}' if actual < 0 else 'tied'
+            title = miss.get('title') or 'One leg missed'
+            miss_line = f'{title} ({detail}).' if detail else f'{title}.'
+        elif miss:
             import result_display
             stat = result_display.stat_line(dict(miss, result='loss'))
             player = (miss.get('player') or result_display.player_name(miss)) if miss.get('athleteId') else ''
@@ -1291,6 +1318,8 @@ def ladder_result(pick):
             miss_line += '.'
         else:
             miss_line = 'One leg missed.'
+        if info.get('course'):
+            return f"The Christmas Tasting Menu ended at course {info['step']}: {info['course']}.", miss_line
         head = f"{heading}The climb stopped at step {info.get('step', 1)}. {miss_line} Back to {money(info.get('start', 50))}."
         body = f"{money(info['banked'])} stays in the bank." if info.get('banked', 0) else ''
         return head, body

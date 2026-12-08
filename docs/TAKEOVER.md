@@ -52,7 +52,7 @@ reviews**. This page is what Claude knew that is not obvious from the code. Read
 - **Christmas Tasting Menu** (public, dollars shown): Climb run 6, $50 to $500 by Dec 25, then on to $1,000 (owner,
   Dec 7). One shot: a miss ends it, posted the same day. Courses: Amuse-bouche, Soup, Salad, Fish, Main, Cheese,
   Seconds; the win reaching $500 is Dessert; then Coffee, Petit fours, Digestif, Cordial; reaching $1,000 is the
-  Nightcap. Any sport the tools support (NFL or CFB today), one or two alternate legs from different games at -200
+  Nightcap. Any sport the tools support (NFL, CFB or NBA), one or two alternate legs from different games at -200
   to -220 together. Course 1 has not been served yet. Tell the owner the moment one is picked.
   The launch post on X wrongly said a miss restarts; course posts now say "One shot, no restarts."
 - **Teammate injury news** (fixed Dec 7): a neutral web report naming only teammates, dated before the play was
@@ -67,15 +67,9 @@ reviews**. This page is what Claude knew that is not obvious from the code. Read
    automatic model lane from queueing an over the same check would refuse. Rule is already in AGENTS.md section 2.
 1. **Ace Bailey (Dec 6, 6+ rebounds):** ESPN showed 5, FanDuel paid. Check the official NBA box score; if it now
    says 6, add a dated correction note and the result flips. Never edit the original row.
-2. **NBA in the Tasting Menu (not built).** NBA tickets live in `data/nba-fun/tickets.jsonl`, not `research/`, so the
-   Climb cannot see them. Plan: allow `parlayType == 'ladder'` in `nba_fun_record.original_row` (add `ladder` to
-   ORIGINAL_FIELDS); keep Climb dollars from `info.payout`; add `ladder.with_nba(first, latest)` merging NBA
-   Climb rows; point every reader of Climb state at it (`stored_ticket.build_climb`, `ladder.weekly_status`,
-   `menu_refusal`, `reviewed_day_refusal`, `gates.ladder_one_rung`, `ladder_selective`,
-   `ticket_climb_route.from_stores`, `feed.py`, `receipts.ladder_result_cards`/`cashed`, `run.owner_agenda`);
-   lift the football-only checks in `stored_ticket.py` (two places), `gates.py` and `ladder.py`. The big risk: a step left
-   open in either store must block the next one. Do not ship without a test that a won NBA course grades and
-   opens course 2 with the right dollars.
+2. **NBA in the Tasting Menu.** Use `scripts/stored_ticket.py --climb --spec PATH` with one or two stored
+   NBA alternates from different games. The NBA ledger grades the course. Both ledgers and pending reservations
+   count toward the same open step and the next course's balance. Review NBA alternates on football off-days.
 3. Release-time race with late inactives (Iosivas case): a pass decided after the release check still posted.
 4. An append-only "factual update" command for posted plays (news after posting), and a phone alert when a sent
    ticket is passed.

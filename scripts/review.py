@@ -493,14 +493,15 @@ def main(argv=None):
     import x_post
     stores = gates.Stores()
     ctx = stores.as_of(now)
-    where = ladder.state(ctx.first, ctx.latest)
+    climb_record = ladder.with_nba(ctx)
+    where = ladder.state(*climb_record, now)
     ladder_now = f"climb {where['run']}, step {where['step']}, ${where['stake']} riding" + (f", open {where['open']['id']}" if where['open'] else '')
     log_book = x_post.load_log()
     text = packet(first, last, run_lines(first, last), post_rows(log_book, first, last),
                   record(ctx.first, ctx.latest, first, last), hosted_runs(first), timing(first), ladder_now,
                   LOGS / 'ALERT.txt', post_metrics(log_book, first, last), post_theme_metrics(log_book, first, last))
     text += learning_packet()
-    direction_text, direction_ping = direction_packet(now, first, last, (ctx.first, ctx.latest), stores.records)
+    direction_text, direction_ping = direction_packet(now, first, last, climb_record, stores.records)
     text += '\n' + direction_text
     import desk_health
     # Put current verified operational facts into the same bounded local brief;

@@ -279,6 +279,65 @@ class StoredNBATicket(unittest.TestCase):
         self.assertEqual((repriced['result'], repriced['settledOdds']), ('win', 264))
         self.assertIn('removed from the ticket', repriced['actual'])
 
+    def test_nba_course_blocks_football_until_graded_then_rides_the_return(self):
+        import ladder
+        import nba_fun_record
+        import staking
+
+        self.alt_ladder(rungs=((8.5, -210),))
+        leg = dict(self.legs[0], direction='over', line=8.5)
+        spec = {'book': 'DraftKings', 'legs': [leg], 'why': leg['reason'],
+                'risk': 'Foul trouble could cut his minutes in the second half.'}
+        ctx = gates.Context(now=NOW, games=self.games)
+        ctx.nba_rows, ctx.nba_alternates = self.rows, self.ctx.nba_alternates
+        for run in range(1, 6):
+            key = f'football-{run}'
+            ctx.first[key] = dict(id=key, publishedAt=stamp(NOW - timedelta(days=8-run)),
+                                  parlayType='ladder', ladder={'run': run, 'step': 1, 'stake': 50})
+            ctx.latest[key] = {'result': 'loss'}
+        with mock.patch.object(t, 'santa_refusal', return_value=None):
+            pick, held = t.build_climb(spec, ctx, NOW)
+        self.assertIsNone(held)
+        self.assertEqual(pick['ladder']['course'], 'Amuse-bouche')
+        with mock.patch.object(t, 'overlap_refusal', return_value='a later overlap'):
+            self.assertIn('later overlap', gates.ladder_supported(pick, ctx).reason)
+            self.assertTrue(gates.ladder_supported(pick, ctx, send_recheck=True).ok)
+        pick['publishedAt'] = stamp(NOW)
+        posts = [dict(id=pick['id'], kind='buffer:play', discord=dict(state='sent', sentAt=stamp(NOW),
+                      messageId='123456789012345678', attachmentState='attached', attachmentReceipt='receipt'))]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertTrue(nba_fun_record.publish(root, pick, posts, NOW))
+            ctx.risk_external, _ = staking.external(root, NOW)
+            self.assertFalse(gates.ladder_one_rung({'id': 'next-football'}, ctx).ok)
+            self.assertIn('open', t.build_climb({'legs': []}, ctx, NOW)[1])
+            tomorrow = NOW + timedelta(days=1)
+            event = '401910001'
+            final = dict(season=2027, seasonType=2, league='NBA', eventId=event, kickoff=pick['firstKickoff'],
+                         retrievedAt=stamp(tomorrow), players=[dict(id='1', team='11', stats={'pts': 12}, dnp=False)],
+                         source=f'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event}')
+            finals = {event: final}
+            self.assertEqual(nba_fun_record.settle_stored(root, posts, finals, tomorrow), 1)
+            ctx.now = tomorrow
+            ctx.risk_external, _ = staking.external(root, tomorrow)
+            where = ladder.state(*ladder.with_nba(ctx), tomorrow)
+            self.assertTrue(gates.ladder_one_rung({'id': 'next-football'}, ctx).ok)
+            self.assertEqual((where['open'], where['run'], where['step'], where['stake']), (None, 6, 2, 73.81))
+            self.assertEqual(ladder.course(where['run'], where['step']), 'Soup')
+            self.assertEqual(nba_fun_record.settle_stored(root, posts, finals, tomorrow), 0)
+
+    def test_losing_nba_course_reports_the_missed_line_and_official_final(self):
+        import discord_post
+        pick = dict(league='NBA', result='loss', parlayType='ladder', selectionMethod=t.METHOD, correctedAt=stamp(NOW),
+                    ladder=dict(fullRollover=True, start=50, stake=50, goal=500, course='Amuse-bouche', step=1),
+                    settlementLegResults=[None, 'loss'])
+        for leg, actual, detail in [
+                (dict(athleteId='1', market='pts', title='Jay Lane 9+ points'), 7, 'finished with 7 points'),
+                (dict(marketType='spread', title='Atlanta +6.5'), -9, 'lost by 9')]:
+            text = discord_post.nba_fun_final_text(dict(pick, legs=[{}, leg], settlementLegActuals=[None, actual]))
+            self.assertTrue(text.startswith('Correction\n'))
+            self.assertIn(f"{leg['title']} ({detail}).", text)
+
     def test_nba_grading_pass_settles_tickets(self):
         source = (Path(__file__).resolve().parents[1] / 'scripts' / 'nba_trial_runtime.py').read_text(encoding='utf-8')
         self.assertIn('nba_fun_record.settle_stored(', source)

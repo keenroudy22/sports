@@ -419,10 +419,11 @@ def build(now=None, out=OUT, cards_folder=CARDS, with_cards=True, log=print):
     ready += [{'guid': r['card'], 'straightCard': r['straightCard']}
               for r in daily_straight_card.history(ctx.first, ctx.latest, ctx.games, post_log, now)]
     import ladder
-    climb = ladder.state(ctx.first, ctx.latest)
+    first, latest = ladder.with_nba(ctx)
+    climb = ladder.state(first, latest, now)
     ready += [{'guid': r['card'], 'ladderResult': dict(r['pick'],
-               _allClimbsBanked=ladder.saved_through(ctx.first, ctx.latest, r['pick']['id']))}
-              for r in receipts.ladder_result_cards(ctx.first, ctx.latest, now)]
+               _allClimbsBanked=ladder.saved_through(first, latest, r['pick']['id']))}
+              for r in receipts.ladder_result_cards(first, latest, now)]
     ready += [{'guid': r['card'], 'resultPick': r['pick'], 'game': r['game']}
               for r in receipts.result_cards(public_first, ctx.latest, ctx.games, now, post_log)]
     # These originals are already published. Restore their exact archived bytes.
@@ -443,7 +444,13 @@ def build(now=None, out=OUT, cards_folder=CARDS, with_cards=True, log=print):
     potd = featured.of_day(eastern_date(now).isoformat())
     # The Pick of the Day gets a card of its own, under its own name, so a post can never carry a stale copy.
     plays += [dict(item, guid=f"{item['guid']}-potd", featured=True) for item in plays if item['guid'] == potd]
-    cards = render_cards(plays + ready, cards_folder, log, ctx.games, ctx.player_team,
+    card_games = ctx.games
+    if with_cards and any(item.get('ladderResult', {}).get('league') == 'NBA' for item in ready):
+        import hoops_store
+        import prop_ticket_review
+        finals = {game['id']: game for game in hoops_store.load('NBA', root=ROOT / 'data/hoops')}
+        card_games = {**card_games, **finals, **prop_ticket_review.nba_fixtures(ROOT)}
+    cards = render_cards(plays + ready, cards_folder, log, card_games, ctx.player_team,
                          posted_keys=posted_card_keys(post_log),
                          recent_posted_keys=posted_card_keys(post_log, now - timedelta(days=8)),
                          render_time=now) if with_cards else {}

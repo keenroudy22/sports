@@ -118,7 +118,7 @@ def render(out):
     save('fun-ticket.png', pick_card.ticket_svg(
         ticket, games.get(ticket.get('gameId')), art=pick_card.ticket_art(ticket, games)))
     ctx = gates.Stores().as_of(now)
-    climb_state = ladder.state(ctx.first, ctx.latest)
+    climb_state = ladder.state(*ladder.with_nba(ctx))
     save('climb-open.png', pick_card.ladder_svg(dict(climb, result=None,
                                                      _allClimbsBanked=climb_state['saved'])))
     climb_wins = [row for row in record.get('picks') or []

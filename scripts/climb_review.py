@@ -144,7 +144,7 @@ def refusal(ticket, ctx):
 
 def candidate(ctx, games, now, spec):
     import ladder
-    where = ladder.state(ctx.first, ctx.latest, now)
+    where = ladder.state(*ladder.with_nba(ctx), now)
     if where['open']:
         return None, 'An existing Climb is still open'
     held = (ladder.reviewed_day_refusal(ctx) if ladder.reviewed_daily(spec, now)

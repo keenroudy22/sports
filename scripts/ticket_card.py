@@ -211,7 +211,7 @@ def climb_data(pick, games, player_team=None, **kwargs):
     stake, payout = money(info['stake']), money(info['payout'])
     bank_this = int(info.get('bankThisWin', round(payout * .2)))
     return {'social_units': social_units.active(pick), 'full_rollover': full,
-            'hide_amounts': social_units.hide_climb_amounts(pick),
+            'hide_amounts': social_units.hide_climb_amounts(pick), 'course': info.get('course'),
             'run': int(info['run']), 'step': int(info['step']), 'stake': stake, 'payout': payout,
             'banked': int(info.get('banked') or 0), 'bank_this': bank_this,
             'next_stake': money(info.get('nextStake', payout - bank_this)),
@@ -234,7 +234,9 @@ def climb_result_svg(pick, games, player_team=None, **kwargs):
     if result not in ('win', 'loss', 'push', 'void'):
         raise ValueError('Climb result card needs a recorded result')
     actual = str(pick.get('actual') or '')
-    if actual.lower().startswith('legs:'):
+    if isinstance(pick.get('settlementLegResults'), list):
+        marks = pick['settlementLegResults']
+    elif actual.lower().startswith('legs:'):
         marks = [part.strip().lower() for part in actual.split(':', 1)[1].split(',')]
     else:
         marks = ['win'] * len(data['legs']) if result == 'win' else []

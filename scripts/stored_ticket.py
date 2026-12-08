@@ -622,8 +622,11 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         shape = ladder.shape_refusal(pick, now)
         if shape:
             return shape
-        if any((ctx.games.get(leg.get('gameId')) or {}).get('league') not in LEAGUES for leg in legs):
-            return 'Climb legs are NFL or CFB'
+        import public_copy
+        if any(public_copy.issues(leg.get('reason')) for leg in legs):
+            return 'Rewrite the course leg reason in plain game words before release'
+        if any((ctx.games.get(leg.get('gameId')) or {}).get('league') not in ESPN for leg in legs):
+            return 'Climb legs are NFL, CFB or NBA'
     elif not shape['legs'][0] <= len(legs) <= shape['legs'][1]:
         low, high = shape['legs']
         return f"A {shape['word']} has {low} legs" if low == high else f"A {shape['word']} has {low} to {high} legs"
@@ -777,7 +780,7 @@ def build(spec, ctx, now, style='fun'):
 def build_climb(spec, ctx, now):
     """The next Climb step from stored leg prices, or (None, reason)."""
     import ladder
-    where = ladder.state(ctx.first, ctx.latest, now)
+    where = ladder.state(*ladder.with_nba(ctx), now)
     if where['open']:
         return None, 'The current Climb step is still open; the next one waits for its result'
     held = ladder.reviewed_day_refusal(ctx)
@@ -793,8 +796,8 @@ def build_climb(spec, ctx, now):
         return None, held
     legs.sort(key=lambda leg: (leg['kickoff'], leg['title']))
     leagues = {ctx.games[leg['gameId']]['league'] for leg in legs}
-    if not leagues <= set(LEAGUES) or len(leagues) != 1:
-        return None, 'Climb legs come from one football league'
+    if not leagues <= ESPN.keys() or len(leagues) != 1:
+        return None, 'Climb legs come from one supported league'
     league = leagues.pop()
     odds = combined([leg['odds'] for leg in legs])
     first_kickoff = min(gates.when(leg['kickoff']) for leg in legs)
@@ -812,6 +815,12 @@ def build_climb(spec, ctx, now):
     except ValueError as error:
         return None, str(error)
     pick = ladder.ticket_pick(ticket, league, where, now, ctx.games)
+    if league == 'NBA':
+        if pick['ladder'].get('course') in ('Dessert', 'Nightcap'):
+            pick['ladder']['regularCourse'] = ladder.course(where['run'], where['step'], where['stake'],
+                                                            past=ladder.after_dinner_served(where))
+        pick.update(league='NBA', kind='parlays', family='NBA-alts', parlayStyle='climb',
+                    propTicketFingerprint=None, firstKickoff=ticket['firstKickoff'])
     info = pick['ladder']
     pick.update(selectionMethod=METHOD, admittedAt=gates.stamp(now),
                 expiresAt=gates.stamp(min(now + HOLD, first_kickoff - RELEASE_MARGIN)),

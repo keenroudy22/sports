@@ -628,7 +628,8 @@ def official_record(now):
     try:
         import gates
         ctx = gates.Stores().as_of(now)
-        return ctx.first, ctx.latest
+        import ladder
+        return ladder.with_nba(ctx)
     except Exception:
         return {}, {}
 

@@ -4023,7 +4023,8 @@ def result_recovery_needed(now, root=ROOT, conf=CONF):
     for row in nba_fun_rows:
         if receipts.quiet_parlay_result(row) or result_display.individual_final_suppressed(row):
             continue
-        if not row.get('settledAt') or not now - receipts.RESULT_RECOVERY_FRESH < gates.when(row['settledAt']) <= now:
+        fresh = receipts.LADDER_CASHED_FRESH if row.get('parlayType') == 'ladder' else receipts.RESULT_RECOVERY_FRESH
+        if not row.get('settledAt') or not now - fresh < gates.when(row['settledAt']) <= now:
             continue
         final_id = receipts.nba_fun_final_id(row)
         if not buffer_post.quote_tweet_id(log_book, final_id):
@@ -4237,13 +4238,16 @@ def private_release_refusal(row, ctx, now):
             if held:
                 return held
     if pick.get('parlayType') == 'ladder':
-        rules = (gates.ladder_selective, gates.ladder_supported)
+        rules = (gates.ladder_selective,)
         if (pick.get('ladder') or {}).get('fullRollover'):
             rules = (gates.ladder_one_rung, *rules)
         for rule in rules:
             policy = rule(pick, ctx)
             if not policy.ok:
                 return policy.reason
+        support = gates.ladder_supported(pick, ctx, send_recheck=True)
+        if not support.ok:
+            return support.reason
     if pick.get('selectionPolicy') == gates.TIER_POLICY:
         expected = gates.staking.expected(pick) if pick.get('lane') in ('best_bet', 'chef_pick') else None
         if expected is None or pick.get('riskUnits') != expected:
@@ -5406,12 +5410,13 @@ def owner_agenda(now, ctx, games):
     if local.hour != 6:
         return False
     day = eastern_date(now)
-    slate = [g for g in games.values() if g.get('league') in ('NFL', 'CFB')
-             and eastern_date(gates.when(g.get('kickoff'))) == day]
+    fixtures = {**getattr(ctx, 'risk_games', {}), **games}
+    slate = [g for g in fixtures.values() if g.get('league') in ('NFL', 'CFB', 'NBA') and g.get('kickoff')
+             and eastern_date(gates.when(g['kickoff'])) == day]
     if not slate:
         return False
     import ladder
-    where = ladder.state(ctx.first, ctx.latest, now)
+    where = ladder.state(*ladder.with_nba(ctx), now)
     if where['open']:
         info = where['open'].get('ladder') or {}
         climb = f"Climb {info.get('run', where['run'])} Step {info.get('step', where['step'])} is open; the next waits for its result."
@@ -5420,7 +5425,7 @@ def owner_agenda(now, ctx, games):
                  f"{pick_card.dollars(where['stake'])} riding; {pick_card.dollars(where['banked'])} banked in this climb.")
     regular = ', '.join(moment.strftime('%-I:%M %p') for moment in gates.scheduled(day))
     extra = ', '.join(datetime(2000, 1, 1, hour, minute).strftime('%-I:%M %p') for hour, minute in LADDER_SCAN_TIMES)
-    message = (f"{len(slate)} football games today.\nRegular desk checks: {regular} ET.\n"
+    message = (f"{len(slate)} NFL, CFB and NBA games today.\nRegular desk checks: {regular} ET.\n"
                f"Extra Climb scans: {extra} ET.\n{climb}\n"
                "A qualifying rung triggers another phone alert with its exact legs, cutoff, Discord time and X time. No forced rung.")
     return alert(f"Kook'n schedule · {day:%a %b} {day.day}", message, priority='default', now=now,
@@ -5432,18 +5437,20 @@ def lotto_pings(plans, ctx):
     cashed parlay just scheduled. The ping lands five minutes later, when the cashed post is at the top of the profile."""
     import pick_card
     import receipts
+    import ladder
+    first, latest = ladder.with_nba(ctx)
     out = []
     for key, kind, *_ in plans:
         if kind != 'cashed':
             continue
-        pick_id = key.split(':', 1)[1]
-        pick = dict(ctx.first.get(pick_id) or {}, **ctx.latest.get(pick_id, {}))
+        pick_id = key.split(':')[1]
+        pick = dict(first.get(pick_id) or {}, **latest.get(pick_id, {}))
         if key.startswith('cashed:') and pick_card.play_kind(pick) == 'parlay' and isinstance(pick.get('odds'), (int, float)):
             price = receipts.repriced_odds(pick) or int(pick['odds'])
             out.append(('Longshot hit: pin it', f"{pick.get('title') or 'The fun parlay'} cashed at {price:+d}. "
                         "The CASHED post is at the top of the profile: tap to open it, then ... and Pin to your profile."))
         info = pick.get('ladder') or {}
-        if pick and pick_card.play_kind(pick) == 'ladder' and (info.get('totalAfter') or info.get('payout') or 0) >= (info.get('finish') or info.get('goal') or 1000):
+        if key.startswith('cashed:') and pick_card.play_kind(pick) == 'ladder' and (info.get('totalAfter') or info.get('payout') or 0) >= (info.get('finish') or info.get('goal') or 1000):
             final = info.get('totalAfter') or info.get('payout')
             name = 'Climb' if info.get('fullRollover') else '80/20 Climb'
             out.append((f'{name} complete: pin it', f"The Kook'n {name} reached ${final:,} from ${info.get('start', 50)} in "

@@ -240,6 +240,10 @@ def queue_results(log_book, first, latest, games, now):
 def nba_fun_final_text(pick):
     """The words for a settled NBA ticket's Final; a clean sweep leads with COOKED and names every leg."""
     import receipts
+    if pick.get('parlayType') == 'ladder':
+        head, detail = receipts.ladder_result(pick)
+        correction = 'Correction' if pick.get('correctedAt') else ''
+        return '\n'.join(part for part in (correction, head, detail) if part) + '\n\n21+ only'
     heading = 'CORRECTION' if pick.get('correctedAt') else 'FINAL'
     head = '' if pick.get('correctedAt') else receipts.cooked_head(pick)
     if head:
@@ -254,6 +258,7 @@ def queue_nba_fun_results(log_book, now, root=None):
     import buffer_post
     import receipts
     import result_display
+    import social_style
     graded = {pick['id']: pick for pick in receipts.unit_fun_rows(now, log_book=log_book, root=root)
               if pick.get('family') == 'NBA-alts' and pick.get('result') in receipts.MARKS
               and not receipts.quiet_parlay_result(pick) and not result_display.individual_final_suppressed(pick)}
@@ -266,6 +271,8 @@ def queue_nba_fun_results(log_book, now, root=None):
         if not now - RESULT_UPDATE_FRESH < gates.when(pick['settledAt']) <= now:
             continue
         final_id = receipts.nba_fun_final_id(pick)
+        card_key = (receipts.ladder_result_card_key(pick['id'], pick.get('correctedAt')) if pick.get('parlayType') == 'ladder'
+                    else receipts.result_card_key(pick))
         if buffer_post.quote_tweet_id(log_book, final_id):
             continue
         if entry.get('bufferPostId') and not any(entry.get(k) for k in ('cancelledAt', 'deletedAt', 'error')):
@@ -274,7 +281,6 @@ def queue_nba_fun_results(log_book, now, root=None):
         prior = mirror.get('result') or {}
         if prior.get('finalId') == final_id:
             # A Final still waiting on its card takes the card and words this build draws; a sent one never changes.
-            card_key = receipts.result_card_key(pick)
             if prior.get('state') == 'pending' and prior.get('cardKey') not in (None, card_key):
                 prior.update(cardKey=card_key, text=nba_fun_final_text(pick))
                 for stale in ('error', 'lastAttemptAt', 'attempts'):
@@ -285,7 +291,9 @@ def queue_nba_fun_results(log_book, now, root=None):
         if prior:
             mirror.setdefault('previousResults', []).append(prior)
         mirror['result'] = {'state': 'pending', 'text': nba_fun_final_text(pick), 'settledAt': pick['settledAt'],
-                            'finalId': final_id, 'cardKey': receipts.result_card_key(pick)}
+                            'finalId': final_id, 'cardKey': card_key}
+        if challenge := social_style.challenge_amounts(pick):
+            mirror['result']['climbAmounts'] = list(challenge)
         entry['discord'] = mirror
         queued += 1
     return queued
@@ -380,7 +388,7 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                           'receipt-day-' + entry['id'].split(':')[-1] + suffix
                           for suffix in ('', '-all-sports', '-complete', '-all-sports-complete')})
         allowed = (combined or full_daily or nba_pick or cbb_pick or (kind == 'buffer:play' and destination != 'wins')
-                   or (kind == 'buffer:cashed' and str(entry.get('id') or '').startswith(('cashed:', 'burnt:'))
+                   or (kind == 'buffer:cashed' and receipts.mirrored_final(entry.get('id'))
                        and destination != 'wins')
                    or (kind == 'buffer:community' and destination in ('plays', 'wins')
                        and mirror.get('communityType') in ('ticket', 'result'))
@@ -555,14 +563,15 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
                 result.setdefault('legacyText', text)
                 result['text'] = safe
             image = None
+            challenge = result.get('climbAmounts') or ()
             if result.get('cardKey'):
                 import buffer_post
                 image = buffer_post.card_url(result['cardKey'])
                 # An unavailable hosted image must hold this Final for retry.
                 data = fetch(image)
-                receipt = send_message(target, safe, image, send=send, fetch=lambda _: data, return_receipt=True)
+                receipt = send_message(target, safe, image, send=send, fetch=lambda _: data, return_receipt=True,
+                                       **({'challenge': challenge} if challenge else {}))
             else:
-                challenge = result.get('climbAmounts') or ()
                 receipt = send_message(target, safe, send=send, return_receipt=True,
                                        **({'challenge': challenge} if challenge else {}))
         except DiscordError as error:

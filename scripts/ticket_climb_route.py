@@ -128,8 +128,9 @@ def public_legs(pick):
 def from_stores(stores, now):
     """Read ladder.state over gates.Stores().as_of(now), never today.json."""
     ctx = stores.as_of(now)
-    state = ladder.state(ctx.first, ctx.latest, now)
-    by_id = {key: dict(pick, **ctx.latest.get(key, {})) for key, pick in ctx.first.items()}
+    originals, latest = ladder.with_nba(ctx)
+    state = ladder.state(originals, latest, now)
+    by_id = {key: dict(pick, **latest.get(key, {})) for key, pick in originals.items()}
     cashed = []
     for rung in state['history']:
         if int(rung.get('run') or 0) != state['run'] or rung.get('result') != 'win':
@@ -165,7 +166,7 @@ def from_stores(stores, now):
     return {'run': int(state['run']), 'step': int(state['step']), 'stake': state['stake'],
             'fullRollover': state['fullRollover'], 'goal': ladder.goal_for(state['run'], state['banked'] + state['stake']),
             'banked': int(state['banked']), 'saved': int(state['saved']), 'cashed': cashed,
-            'open': opened, 'missed': missed, 'weekly': ladder.weekly_status(ctx.first, now)}, load_games(stores.slate)
+            'open': opened, 'missed': missed, 'weekly': ladder.weekly_status(originals, now)}, load_games(stores.slate)
 
 
 def plan_from(step, stake, banked, goal=GOAL):

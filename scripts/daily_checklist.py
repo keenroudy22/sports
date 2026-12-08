@@ -77,11 +77,12 @@ def chef_named(day, rows):
     return designated or any(row.get('dailyChef') is True for row in rows)
 
 
-def climb_status(ctx, today, football_today, now):
+def climb_status(ctx, today, eligible_today, now):
     import ladder
-    where = ladder.state(ctx.first, ctx.latest, now)
+    first, latest = ladder.with_nba(ctx)
+    where = ladder.state(first, latest, now)
     steps = []
-    for row in ctx.first.values():
+    for row in first.values():
         if row.get('parlayType') != 'ladder':
             continue
         try:
@@ -94,8 +95,8 @@ def climb_status(ctx, today, football_today, now):
         state, needed = f"step {where.get('step')} is open; the next waits for its result", False
     elif last == today:
         state, needed = 'today\'s step is in', False
-    elif not football_today:
-        state, needed = 'no NFL or CFB games today; the next football day takes the step', False
+    elif not eligible_today:
+        state, needed = 'no NFL, CFB or NBA games today', False
     else:
         # Owner, Nov 30: the Climb runs when a great step shows up, not on a schedule.
         when = f'last step {gap} days ago' if gap is not None else 'no step yet in this run'
@@ -161,7 +162,7 @@ def checklist(now=None):
     weekend = today.weekday() in (5, 6)
     first_start = min((k for starts in on.values() for k in starts), default=None)
     chef = chef_named(today, todays)
-    climb = climb_status(ctx, today, football, now)
+    climb = climb_status(ctx, today, football or bool(on.get('NBA')), now)
     try:
         recap = receipts.prior_day_results_hold(ctx.first, ctx.latest, results_games, x_post.load_log(), now)
     except Exception as error:  # read-only report; never stop the run over it

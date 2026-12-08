@@ -125,6 +125,17 @@ def full_rollover(ticket):
     return (ticket.get('ladder') or ticket).get('fullRollover') is True
 
 
+def with_nba(ctx):
+    """Include delivered NBA courses alongside football reports and private reservations.
+
+    The NBA ledger is already loaded as of the context clock by staking.external.
+    A delivery or settlement takes precedence over an older reservation for the same ID.
+    """
+    nba = {key: row for key, row in getattr(ctx, 'risk_external', {}).items()
+           if row.get('league') == 'NBA' and row.get('parlayType') == 'ladder'}
+    return {**getattr(ctx, 'first', {}), **nba}, {**(getattr(ctx, 'latest', None) or {}), **nba}
+
+
 def weekly_status(first, now, exclude=None):
     """Count admissions/publications once, across restarts, in the Eastern Monday-Sunday week.
 
@@ -155,7 +166,7 @@ def weekly_refusal(ctx, now):
         return finished
     if eastern_date(now) < SELECTIVE_FROM:
         return None
-    week = weekly_status(ctx.first, now)
+    week = weekly_status(with_nba(ctx)[0], now)
     if week['posted'] >= MAX_WEEKLY_STEPS:
         return f"weekly Climb limit reached: {week['posted']}/{MAX_WEEKLY_STEPS} steps since {week['weekStart']}; restarts do not reset it"
     return None
@@ -169,7 +180,7 @@ def reviewed_daily(ticket, now):
 def menu_refusal(ctx):
     """Owner, Dec 7: "A miss doesnt start over. Its just done." The Christmas Tasting Menu is one shot: after a
     Christmas run loses (or reaches its goal) no new Climb step is admitted until the owner starts another."""
-    where = state(ctx.first, getattr(ctx, 'latest', None) or {})
+    where = state(*with_nba(ctx), getattr(ctx, 'now', None))
     if any(int(row.get('run') or 0) >= CHRISTMAS_RUN and row.get('result') == 'loss' for row in where['history']):
         return 'The Christmas Tasting Menu ended with a miss; it is one shot and does not restart'
     if any(int(row.get('run') or 0) >= CHRISTMAS_RUN for row in where['climbs']):
@@ -181,7 +192,10 @@ def reviewed_day_refusal(ctx, exclude=None):
     finished = menu_refusal(ctx)
     if finished:
         return finished
-    if any(pick.get('parlayType') == 'ladder' for _, pick in gates.published_today(ctx, exclude)):
+    first, _ = with_nba(ctx)
+    if any(key != exclude and pick.get('parlayType') == 'ladder' and pick.get('publishedAt')
+           and gates.when(pick['publishedAt']) <= ctx.now and gates.same_day(pick['publishedAt'], ctx.now)
+           for key, pick in first.items()):
         return 'Today’s Eastern Climb slot already has a published or privately reserved rung'
     return None
 
@@ -191,7 +205,7 @@ def ticket_rank(chance, edge, chosen, price):
     return (round(chance, 4), -len(chosen), round(edge, 4), price)
 
 
-def support_refusal(ticket, ctx):
+def support_refusal(ticket, ctx, *, send_recheck=False):
     """Recheck saved conservative support at admission/release; operator tickets cannot bypass it."""
     if ticket.get('selectionMethod') == 'sourced-climb-review-v1':
         import climb_review
@@ -200,7 +214,7 @@ def support_refusal(ticket, ctx):
         # Owner rulebook, Nov 29: a desk-ranked step priced from stored leg prices.
         import stored_ticket
         return stored_ticket.refusal(ticket, ctx, getattr(ctx, 'now', None),
-                                     send_recheck=bool(ticket.get('publishedAt')))
+                                     send_recheck=send_recheck or bool(ticket.get('publishedAt')))
     def number(value):
         return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
     legs = ticket.get('legs')
@@ -913,7 +927,7 @@ def manual_candidate(ctx, games, now, spec):
     if isinstance(spec, dict) and spec.get('selectionMethod') == 'sourced-climb-review-v1':
         import climb_review
         return climb_review.candidate(ctx, games, now, spec)
-    where = state(ctx.first, ctx.latest, now)
+    where = state(*with_nba(ctx), now)
     if where['open']:
         return None, f"{where['open']['id']} is still open; the next rung waits for its result"
     if where['fullRollover']:
@@ -1013,7 +1027,7 @@ def candidate(ctx, games, now, exclude=()):
     Compare eligible NFL and college tickets; a rung stays inside one league, as a report does."""
     if not v3_enabled():
         return None, 'Climb v3 is switched off'
-    where = state(ctx.first, ctx.latest, now)
+    where = state(*with_nba(ctx), now)
     if where['open']:
         return None, f"{where['open']['id']} is still open; the next rung waits for its result"
     if where['fullRollover']:
@@ -1065,7 +1079,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     now = gates.when(args.now) if args.now else datetime.now(timezone.utc)
     ctx = gates.Stores().as_of(now)
-    where = state(ctx.first, ctx.latest)
+    where = state(*with_nba(ctx), now)
     print(f"run {where['run']}, step {where['step']}, ${where['stake']} riding, ${where['banked']} banked; "
           f"{len(where['history'])} rungs played, "
           f"{len(where['climbs'])} climbs finished" + (f"; open: {where['open']['id']}" if where['open'] else ''))

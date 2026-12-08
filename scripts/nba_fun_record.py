@@ -79,7 +79,10 @@ def public_rows(root, posts, now):
         if not sent:
             continue
         kickoff = gates.when(ticket['kickoff']).astimezone(gates.EASTERN)
-        card_key = receipts.result_card_key(ticket) if ticket.get('result') else ticket['id']
+        card_key = ticket['id']
+        if ticket.get('result'):
+            card_key = (receipts.ladder_result_card_key(ticket['id'], ticket.get('correctedAt')) if ticket.get('parlayType') == 'ladder'
+                        else receipts.result_card_key(ticket))
         result.append(dict(ticket, delivery=sent, posted=True,
                            gameId=ticket['gameIds'][0],
                            season=kickoff.year + (kickoff.month >= 10), seasonType=2,
@@ -143,9 +146,16 @@ def grade_team(leg, final):
 def original_row(pick):
     """Validate and project the exact public fields before an external send."""
     stored = pick.get('selectionMethod') == STORED
+    climb = stored and pick.get('parlayType') == 'ladder'
+    if climb:
+        import ladder
+        info = pick.get('ladder') or {}
+        if (not info.get('fullRollover') or ladder.shape_refusal(pick, gates.when(pick['publishedAt']))
+                or not info.get('stake') or info.get('payout') != ladder.payout(info['stake'], pick['odds'], True)):
+            raise ValueError('Stored NBA course requires its original Climb terms')
     if (pick.get('league') != 'NBA' or pick.get('family') != 'NBA-alts'
             or pick.get('selectionMethod') not in (release.METHOD, STORED) or pick.get('riskUnits') != .25
-            or pick.get('kind') != 'parlays' or pick.get('parlayType') != 'longshot'
+            or pick.get('kind') != 'parlays' or (not climb and pick.get('parlayType') != 'longshot')
             or not review.price(pick.get('odds')) or pick.get('book') not in ('DraftKings', 'FanDuel')
             or (stored and any(leg.get('book') != pick['book'] for leg in pick.get('legs') or []))
             or (not stored and review.fingerprint(pick) != pick.get('propTicketFingerprint'))):
@@ -159,7 +169,16 @@ def original_row(pick):
                    for leg in legs)):
         raise ValueError('NBA alternate ticket requires its original full-game fixtures and markets')
     row = {k: pick[k] for k in ORIGINAL_FIELDS}
+    if climb:
+        row['ladder'] = pick['ladder']
     row.update(type='publish', legs=[public_leg(leg) for leg in legs])
+    if climb:
+        import public_copy
+        for saved, leg in zip(row['legs'], legs):
+            reason = leg.get('reason')
+            if not isinstance(reason, str) or not reason.strip() or public_copy.issues(reason):
+                raise ValueError('Each NBA course leg requires a publishable matchup reason')
+            saved['reason'] = reason
     return row
 
 
@@ -284,7 +303,21 @@ def stored_revision(ticket, finals, now, grade=None, football=None):
             parts.append(f"{leg['player']}: {a:g} {words[leg['market']]} ({r})")
     detail = '; '.join(parts)
     rules = 'rules' if any(football_leg(leg, ticket) for leg in ticket['legs']) else 'NBA rules on file'
-    return {'result': result, 'actual': detail, 'settledAt': gates.stamp(now),
+    adjustment = {}
+    if ticket.get('parlayType') == 'ladder':
+        import ladder
+        import staking
+        info = ticket['ladder']
+        returned = info['payout']
+        if repriced:
+            returned = ladder.payout(info['stake'], american(value), True)
+            course = info.get('course')
+            if course in ('Dessert', 'Nightcap') and returned < (500 if course == 'Dessert' else 1000):
+                course = info['regularCourse']
+            adjustment['ladder'] = dict(info, payout=returned, nextStake=returned, totalAfter=returned, course=course)
+        units = round((returned - info['stake'] if result == 'win' else
+                       -info['stake'] if result == 'loss' else 0) / staking.OWNER_UNIT, 3)
+    return {**adjustment, 'result': result, 'actual': detail, 'settledAt': gates.stamp(now),
             'resultSource': sources[0] if sources else None, 'units': units,
             'settledOdds': american(value) if repriced else None,
             'settlementLegResults': results, 'settlementLegActuals': actuals,

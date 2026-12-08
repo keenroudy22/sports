@@ -14,7 +14,7 @@ def individual_final_suppressed(pick, kickoff=None):
     """Straight results are bundled; fun-ticket wins and corrections may post."""
     clock = (kickoff or pick.get('firstKickoff') or pick.get('kickoff')
              or (pick.get('game') or {}).get('kickoff'))
-    if pick.get('correctedAt') or not clock:
+    if pick.get('correctedAt') or (pick.get('ladder') or {}).get('course') or not clock:
         return False
     try:
         instant = datetime.fromisoformat(str(clock).replace('Z', '+00:00'))

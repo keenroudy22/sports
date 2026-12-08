@@ -834,6 +834,13 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 continue
         checked.append(plan_row)
     plans = checked
+    # Re-read settled NBA course dollars here for both an ordinary run and five-minute recovery.
+    # The context may have been loaded before the grader removed a void leg.
+    if any(kind == 'cashed' and (quote_source_id(guid) or '').startswith('NBA-') and '-ladder-' in guid
+           for guid, kind, *_ in plans):
+        courses = {row['id']: row for row in receipts.unit_fun_rows(now, log_book=log_book)
+                   if row.get('parlayType') == 'ladder'}
+        items = {**(items or {}), **courses}
     pending = pending_scheduled(log_book, now)
     # Tickets and result follow-ups get queue capacity before optional updates,
     # even before pressure reaches the reserve threshold. Due times stay intact.
@@ -1142,7 +1149,7 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
         if full_daily:
             entry['fullDailyRecap'] = True
             entry['discord']['readyAt'] = gates.stamp(due)
-        if kind in ('play', 'community', 'research') or (kind == 'cashed' and guid.startswith(('cashed:', 'burnt:'))):
+        if kind in ('play', 'community', 'research') or (kind == 'cashed' and receipts.mirrored_final(guid)):
             entry['discord'] = {'state': 'pending', 'text': without_playbook(text)}
             # Replacing a private X draft is not a second Discord release. Carry
             # its confirmed public receipt forward, leaving the original intact.

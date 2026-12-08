@@ -192,7 +192,7 @@ def prepare(ctx, now, day=None):
             supportedPropLegs=len(props),roleEligiblePropWatch=len(raw_props),
             coverageHold=None if quotes else 'No complete current two-sided alternate spread ladder captured'))
     full = now >= ladder.FULL_ROLLOVER_FROM and ladder.state(
-        getattr(ctx, 'first', {}), getattr(ctx, 'latest', {}), now)['fullRollover']
+        *ladder.with_nba(ctx), now)['fullRollover']
     supported_options=two_leg_options(supported_legs,now,supported=True) if not full else []
     big_slate=len(out)>=8
     return dict(asOf=gates.stamp(now),targetDate=day.isoformat(),planningOnly=True,games=out,

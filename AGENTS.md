@@ -46,8 +46,7 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Christmas Tasting Menu (owner, Dec 7: "another challenge but this time public"):** the Climb from $50 to $500 by
   December 25, then on to $1,000 ("if we hit 500 we keep going to 1000"), public on X, Discord and the site, in
   dollars. One step at a time, the full return rides, each step one or two alternate lines from different games at
-  -200 to -220 together, any sport the tools support ("I dont care what sport or what play"; NFL and CFB today, NBA
-  not built yet), every leg with its own reason and never a player already used today. Each win is a course
+  -200 to -220 together, any sport the tools support ("I dont care what sport or what play"; NFL, CFB and stored NBA alternates), every leg with its own reason and never a player already used today. Each win is a course
   (amuse-bouche to dessert at $500, after-dinner courses, the Nightcap at $1,000). One shot (owner, Dec 7: "A miss
   doesnt start over. Its just done"): a loss ends the menu, posted the same day. Skip any day without a strong step.
   Tell the owner the moment a course is picked.

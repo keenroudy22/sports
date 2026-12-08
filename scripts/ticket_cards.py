@@ -882,6 +882,8 @@ def climb_card(p):
         next_line = f"{money(p['bank_this'])} BANKED · {money(p['next_stake'])} RIDES"
     if full and (not result or result == 'win' and not p.get('complete')):
         next_line = f"{money(p['next_stake'])} ROLLS TO STEP {p['step'] + 1}"
+    if p.get('course') and (result == 'loss' or p.get('complete')):
+        next_line = 'MENU ENDED' if result == 'loss' else 'MENU COMPLETE'
     inner += kit.leader(card, y, 'If it cashes' if not result else 'Result', next_line)
     perf = y + 44
     inner += climb_route(card, p, perf)

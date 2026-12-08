@@ -1652,12 +1652,14 @@ def ladder_one_rung(candidate, ctx):
     """The ladder climbs one rung at a time: no new rung while one is ungraded, including a rung pulled before its
     post. Once a rung settles, the next scheduled scan may advance or restart it the same day. A pulled rung counts
     and is never replaced."""
-    for key, pick in ctx.first.items():
+    import ladder
+    first, latest = ladder.with_nba(ctx)
+    for key, pick in first.items():
         if key == candidate.get('id') or pick.get('parlayType') != 'ladder' or when(pick['publishedAt']) > ctx.now:
             continue
-        recent = dict(pick, **ctx.latest.get(key, {}))
+        recent = dict(pick, **latest.get(key, {}))
         if not recent.get('result'):
-            if pulled_before_post(key, ctx) or (not recent.get('entryNote') and (recent.get('status') or 'active') == 'active'):
+            if ladder.played(recent):
                 return Decision(False, 'ladder_one_rung', f'{key} is still open; the next rung waits for its result')
             continue
     return Decision(True, 'ladder_one_rung', 'no rung is open')
@@ -1668,12 +1670,13 @@ def ladder_selective(candidate, ctx):
     import ladder
     if eastern_date(ctx.now) < ladder.SELECTIVE_FROM:
         return Decision(True, 'ladder_selective', 'before selective-policy cutover')
+    first, latest = ladder.with_nba(ctx)
     info = candidate.get('ladder') or {}
     full = ladder.full_rollover(candidate)
     if full or ctx.now >= ladder.FULL_ROLLOVER_FROM:
         if not candidate.get('publishedAt') or full:
-            before = {key: pick for key, pick in ctx.first.items() if key != candidate.get('id')}
-            where = ladder.state(before, ctx.latest, ctx.now)
+            before = {key: pick for key, pick in first.items() if key != candidate.get('id')}
+            where = ladder.state(before, latest, ctx.now)
             if full != where['fullRollover']:
                 return Decision(False, 'ladder_selective', 'Climb format must match the settled run')
             if full:
@@ -1704,22 +1707,23 @@ def ladder_selective(candidate, ctx):
     leagues = {((getattr(ctx, 'games', {}) or {}).get(gid) or {}).get('league') for gid in game_ids}
     reviewed_mix = (leagues == {'NFL', 'CFB'} and ctx.now >= ladder.MIXED_REVIEW_FROM
                     and candidate.get('selectionMethod') == 'sourced-climb-review-v1')
-    if not leagues <= {'NFL', 'CFB'} or (len(leagues) != 1 and not reviewed_mix):
-        return Decision(False, 'ladder_selective', 'Climb uses one eligible football league; NBA ticket readiness is not established')
+    stored_nba = leagues == {'NBA'} and candidate.get('selectionMethod') == 'stored-price-ticket-v1'
+    if not (stored_nba or reviewed_mix or leagues in ({'NFL'}, {'CFB'})):
+        return Decision(False, 'ladder_selective', 'Climb needs eligible games; NBA courses require stored NBA alternates')
     if ladder.reviewed_daily(candidate, ctx.now):
         held = ladder.reviewed_day_refusal(ctx, exclude=candidate.get('id'))
         return Decision(not held, 'ladder_selective', held or f'{len(legs)} legs in today’s reviewed Climb slot')
-    week = ladder.weekly_status(ctx.first, ctx.now, exclude=candidate.get('id'))
+    week = ladder.weekly_status(first, ctx.now, exclude=candidate.get('id'))
     if week['posted'] >= ladder.MAX_WEEKLY_STEPS:
         return Decision(False, 'ladder_selective', f"weekly Climb limit reached: {week['posted']}/{ladder.MAX_WEEKLY_STEPS}; restarts do not reset it", week)
     return Decision(True, 'ladder_selective', f"{len(legs)} legs; step {week['posted']+1}/{ladder.MAX_WEEKLY_STEPS} this Eastern week", week)
 
 
-def ladder_supported(candidate, ctx):
+def ladder_supported(candidate, ctx, *, send_recheck=False):
     import ladder
     if eastern_date(ctx.now) < ladder.SELECTIVE_FROM:
         return Decision(True, 'ladder_supported', 'before selective-policy cutover')
-    reason = ladder.support_refusal(candidate, ctx)
+    reason = ladder.support_refusal(candidate, ctx, send_recheck=send_recheck)
     success = ('sourced desk review and exact ticket verification retained; no validated EV claim'
                if candidate.get('selectionMethod') == 'sourced-climb-review-v1' else
                'all legs retain conservative price and proven-segment support')
