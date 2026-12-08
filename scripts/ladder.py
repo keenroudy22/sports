@@ -891,7 +891,12 @@ def ticket_pick(ticket, league, where, now, games):
     sources = set(ticket.get('sources') or [])
     if ticket.get('quoteType', 'capture') == 'capture':
         sources.add(SOURCE)
-    sources.update(games[g]['source'] for g in ticket['gameIds'] if g in games and games[g].get('source'))
+    for g in ticket['gameIds']:
+        # NBA slate games carry {'name', 'url'}; football games carry the URL string.
+        src = (games.get(g) or {}).get('source')
+        src = src.get('url') if isinstance(src, dict) else src
+        if isinstance(src, str) and src:
+            sources.add(src)
     return {'id': base,
             'title': (f"Christmas Tasting Menu, course {info['step']}: {info['course']}" if info.get('course') else
                       f"Climb step {info['step']} at {ticket['book']}" if full else

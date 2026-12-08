@@ -458,6 +458,24 @@ class BuildTests(unittest.TestCase):
         world.now, world.games = now, games
         self.assertTrue(gates.expiry_ok(pick, world).ok, gates.expiry_ok(pick, world).reason)
 
+    def test_nba_game_source_dict_does_not_break_a_course(self):
+        """Dec 8: NBA slate games store source as {'name', 'url'}; the Tasting Menu crashed on it."""
+        now = datetime(2026, 10, 17, 15, 15, tzinfo=timezone.utc)
+        games = {'g1': game('g1', 'Arizona State', 'Texas Tech', '2026-10-17T19:30Z', league='CFB'),
+                 'g2': game('g2', 'Oklahoma State', 'Houston', '2026-10-17T23:30Z', league='CFB')}
+        games['g1']['source'] = {'name': 'ESPN', 'url': 'https://www.espn.com/nba/game/_/gameId/1'}
+        games['g2']['source'] = 'https://www.espn.com/nba/game/_/gameId/2'
+        ticket = {'book': 'DraftKings', 'legs': [
+                      {'title': 'Texas Tech moneyline', 'gameId': 'g1', 'odds': -700, 'chance': .90,
+                       'implied': .875, 'kickoff': games['g1']['kickoff']},
+                      {'title': 'Houston moneyline', 'gameId': 'g2', 'odds': -192, 'chance': .69,
+                       'implied': .658, 'kickoff': games['g2']['kickoff']}],
+                  'odds': -135, 'gameIds': ['g1', 'g2'], 'quotedAt': '2026-10-17T15:10:00Z',
+                  'firstKickoff': games['g1']['kickoff'], 'priceEstimated': True, 'sources': []}
+        pick = ladder.ticket_pick(ticket, 'CFB', ladder.state({}, {}), now, games)
+        self.assertIn('https://www.espn.com/nba/game/_/gameId/1', json.dumps(pick))
+        self.assertIn('https://www.espn.com/nba/game/_/gameId/2', json.dumps(pick))
+
     def test_manual_rung_can_mix_early_and_night_games_at_one_book(self):
         games = {'g1': dict(GAMES['g1'], league='NFL'),
                  'g2': game('g2', 'Ravens', 'Falcons', '2026-09-28T00:20Z')}
