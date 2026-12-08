@@ -84,5 +84,10 @@ reviews**. This page is what Claude knew that is not obvious from the code. Read
    longer in both reviewed-prop tools, and `run.CARD_PROP_PRICES` stops at -101. Owner's goal: win as often as
    possible in public. Re-check at the Tuesday review after about 50 more straights; lift only with the owner's yes.
    Late news on a posted play: `run.sh py scripts/owner_alert.py "title" "message"` sends the owner one phone alert.
+8. **Buffer requests (owner, Dec 8: stay under the limit).** The owner pays for Buffer Essentials: 3,000 API requests
+   per 30 days, a limit on how often our code talks to Buffer, not on posts. Last 30 days: 1,885 requests, but only
+   353 were publishes; status checks (869) and limit checks (387) were two thirds. Cut status polling to one
+   confirmation per post and read limits once per run, with a test; story posts are stopped (Dec 8, 83 views on
+   average). Target: under 1,500 a month. Reply alerts now say when to reply by (`reply_alert.deadline`).
 6. Soup Bowls brief due Dec 12 (`docs/SEASONS.md`). One new post idea a week.
 The full product queue is `docs/product-status.json` (with `docs/PRODUCT-IMPLEMENTATION.md`).

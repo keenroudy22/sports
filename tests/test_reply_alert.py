@@ -78,5 +78,17 @@ class ReplyDrafts(unittest.TestCase):
         self.assertEqual(self.go()[0], 0)
 
 
+class ReplyDeadlineTests(unittest.TestCase):
+    def test_deadline_reads_the_post_time_from_its_id(self):
+        import reply_alert as ra
+        post = 'https://x.com/CodyBrownBets/status/2129961930034991436'
+        at = ra.posted_at(post)
+        self.assertEqual(at.date().isoformat(), '2026-12-07')
+        line = ra.deadline(post, at + timedelta(minutes=30))
+        self.assertTrue(line.startswith('Reply by '), line)
+        self.assertIn('90 minutes left', line)
+        self.assertIn('past its best window', ra.deadline(post, at + timedelta(hours=3)))
+
+
 if __name__ == '__main__':
     unittest.main()

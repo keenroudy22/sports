@@ -60,6 +60,32 @@ def refusal(who, post, text, rows, now):
     return None
 
 
+# Owner, Dec 8: "when you ping my phone let me know in case I miss it how long I have to actually send the reply."
+# A reply gets seen while the big account's post is still climbing, roughly its first hour or two.
+REPLY_WINDOW = timedelta(hours=2)
+
+
+def posted_at(post):
+    """When an X post went up, read from its id (X ids carry their own millisecond timestamp)."""
+    try:
+        return datetime.fromtimestamp(((int(STATUS.match(post).group(2)) >> 22) + 1288834974657) / 1000, timezone.utc)
+    except (AttributeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def deadline(post, now):
+    """One line for the alert: when to reply by, in Eastern time."""
+    from zoneinfo import ZoneInfo
+    at = posted_at(post)
+    if at is None:
+        return 'Reply soon: replies get seen in the first hour or two of their post.'
+    by = (at + REPLY_WINDOW).astimezone(ZoneInfo('America/New_York'))
+    clock = by.strftime('%-I:%M %p ET')
+    if by <= now:
+        return f'Their post is past its best window ({clock}); reply only if it is still getting replies.'
+    return f'Reply by {clock} ({int((by - now).total_seconds() // 60)} minutes left).'
+
+
 def link(post, text):
     return f'https://x.com/intent/post?in_reply_to={STATUS.match(post).group(2)}&text={quote(text)}'
 
@@ -91,7 +117,7 @@ def main(argv=None, now=None, send=None, path=None):
     before, os.environ['KEENROUDY_NTFY_TOPIC'] = os.environ.get('KEENROUDY_NTFY_TOPIC'), topic
     try:
         sent = run.alert(f'X reply ready: {who}',
-                         f'{who} posted: {args.about}\n\nYour reply:\n{args.text}\n\nTap to open it in X, then press Post.',
+                         f'{deadline(args.post, now)}\n\n{who} posted: {args.about}\n\nYour reply:\n{args.text}\n\nTap to open it in X, then press Post.',
                          now=now, send=send, click=link(args.post, args.text))
     finally:
         if before is None:
