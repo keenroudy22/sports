@@ -886,7 +886,7 @@ def dossier_support_issue(case):
     return None
 
 
-CARD_PROP_PRICES = (-160, 200)     # positive-EV props remain eligible through +200
+CARD_PROP_PRICES = (-160, -101)    # owner, Dec 8: plus-money straights paused (1-10 since Nov 29)
                                    # toward 50% (the calibration) overstates a plus-money over the market prices at 42%
 PROVISIONAL_K = 0.2                # a league's player chances before learning has calibrated them (the NFL's is 0.13)
 

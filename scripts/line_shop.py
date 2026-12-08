@@ -17,6 +17,19 @@ from collections import defaultdict
 # clearly better number, never noise between two near-identical offers.
 TOLERANCE = 0.01
 
+# Owner, Dec 8: "these +money lines seem wrong a lot." Plus-money straights went 1-10 from Nov 29
+# to Dec 7 (25-43, -14.5u all season) while -101 and shorter went 23-12. Paused until the weekly
+# review shows a fix; parlay and Daily Double legs have their own price windows.
+PLUS_MONEY_PAUSE = ('Plus-money straights are paused (owner, Dec 8: 1-10 since Nov 29). '
+                    '{odds} is out; post this play only at -101 or shorter, or pick another play')
+
+
+def plus_money_refusal(odds):
+    """The refusal text when a straight's price is even money or longer, else None."""
+    if isinstance(odds, (int, float)) and (odds >= 100 or odds == -100):
+        return PLUS_MONEY_PAUSE.format(odds=f'{int(odds):+d}')
+    return None
+
 
 def implied(odds):
     return 100 / (odds + 100) if odds > 0 else -odds / (-odds + 100)

@@ -51,7 +51,11 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   (amuse-bouche to dessert at $500, after-dinner courses, the Nightcap at $1,000). One shot (owner, Dec 7: "A miss
   doesnt start over. Its just done"): a loss ends the menu, posted the same day. Skip any day without a strong step.
   Tell the owner the moment a course is picked.
-- **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays.
+- **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays,
+  and plus-money straights (owner, Dec 8: "Im more about winning the bet more often its for public... The goal is
+  to beat vegas in public as much as possible." Plus money went 1-10 Nov 29 to Dec 7 and 25-43 all season; -101
+  and shorter went 23-12). A straight posts at -101 or shorter; the tools refuse the rest. Ask of every play: why
+  is the book wrong at this price? "He has been hot" is not an answer.
 
 ## 4. The day (Eastern)
 - 6:00: grade yesterday, post the straight recap, check `scripts/closing_line.py --days 14` (did our prices beat the close?).

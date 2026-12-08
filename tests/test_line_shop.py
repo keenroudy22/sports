@@ -249,5 +249,24 @@ class FanDuelSettlement(unittest.TestCase):
         self.assertIsNone(nba_prop_release.grade(modeled, final, now))
 
 
+class PlusMoneyPauseTests(unittest.TestCase):
+    """Owner, Dec 8: plus-money straights went 1-10 from Nov 29; only -101 or shorter posts."""
+
+    def test_even_money_or_longer_is_refused(self):
+        for odds in (100, -100, 102, 124, 250):
+            self.assertIn('paused', line_shop.plus_money_refusal(odds))
+
+    def test_minus_money_passes(self):
+        for odds in (-101, -112, -150, -300, None):
+            self.assertIsNone(line_shop.plus_money_refusal(odds))
+
+    def test_every_straight_path_uses_the_pause(self):
+        import run
+        self.assertLess(run.CARD_PROP_PRICES[1], -100)
+        root = Path(__file__).resolve().parent.parent / 'scripts'
+        for name in ('football_reviewed_props.py', 'nba_reviewed_props.py'):
+            self.assertIn('plus_money_refusal', (root / name).read_text())
+
+
 if __name__ == '__main__':
     unittest.main()

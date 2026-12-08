@@ -2441,8 +2441,8 @@ class CardRankTests(unittest.TestCase):
         wanted = [total('nfl-total', 4.0), total('cfb-total', 2.0, 'CFB'), prop('rec', 'rec', 0.70, 0.52, -110),
                   prop('yards', 'recYds', 0.80, 0.52, -110), prop('plus', 'rec', 0.90, 0.42, 151)]
         order = [c['id'] for c in run.rank_card(wanted, ctx)]
-        self.assertEqual(order, ['plus', 'yards', 'rec', 'nfl-total', 'cfb-total'],
-                         'positive-EV plus-money props stay eligible through +200 and the strongest reads lead')
+        self.assertEqual(order, ['yards', 'rec', 'nfl-total', 'cfb-total'],
+                         'owner, Dec 8: plus-money props are paused; the strongest minus-money reads lead')
 
 
 class MirrorClockTests(unittest.TestCase):

@@ -486,6 +486,9 @@ def offer_from(spec, now, root=nba_capture.STORE):
     turned = moved_against(row, side, root)
     if turned:
         raise ValueError(turned)
+    paused = line_shop.plus_money_refusal(row.get(side))
+    if paused:
+        raise ValueError(paused)
     named = set(re.findall(r'\b\d+\.5\b', (spec.get('review') or {}).get('why') or ''))
     if named and f"{row['line']:g}" not in named and any(f"{r['line']:g}" in named for r in offers):
         raise ValueError(f'The best number is {line_shop.describe(row, side)} but the reason names another line; '

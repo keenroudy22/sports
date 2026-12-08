@@ -236,6 +236,10 @@ def build(spec, ctx, now, records, context_file):
     shopped = shop_refusal(candidate, ctx, name)
     if shopped:
         return None, shopped
+    import line_shop
+    paused = line_shop.plus_money_refusal(candidate.get('odds'))
+    if paused:
+        return None, paused
     # run.price ends the quote at the next desk run; a reviewed play keeps its
     # number for two hours or until 15 minutes before kickoff.
     kickoff = gates.when(game['kickoff'])

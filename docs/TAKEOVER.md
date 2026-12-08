@@ -80,5 +80,9 @@ reviews**. This page is what Claude knew that is not obvious from the code. Read
 4. An append-only "factual update" command for posted plays (news after posting), and a phone alert when a sent
    ticket is passed.
 5. Godwin "Jr." name match; `render_due` restores only the 20 newest NBA cards.
+7. **Plus-money straights paused (owner, Dec 8, shipped by Claude).** `line_shop.plus_money_refusal` refuses +100 or
+   longer in both reviewed-prop tools, and `run.CARD_PROP_PRICES` stops at -101. Owner's goal: win as often as
+   possible in public. Re-check at the Tuesday review after about 50 more straights; lift only with the owner's yes.
+   Late news on a posted play: `run.sh py scripts/owner_alert.py "title" "message"` sends the owner one phone alert.
 6. Soup Bowls brief due Dec 12 (`docs/SEASONS.md`). One new post idea a week.
 The full product queue is `docs/product-status.json` (with `docs/PRODUCT-IMPLEMENTATION.md`).
