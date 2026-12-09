@@ -218,8 +218,13 @@ def climb_data(pick, games, player_team=None, **kwargs):
             'goal': int(info.get('goal') or 1000), 'odds': int(pick['odds']), 'book': pick['book'], 'legs': legs}
 
 
+def climb_card_for(data):
+    """A Christmas Tasting Menu course gets the printed holiday menu; every other rung keeps the Climb ticket."""
+    return ticket_cards.tasting_menu_card(data) if data.get('course') else ticket_cards.climb_card(data)
+
+
 def climb_svg(pick, games, player_team=None, **kwargs):
-    card = ticket_cards.climb_card(climb_data(pick, games, player_team, **kwargs))
+    card = climb_card_for(climb_data(pick, games, player_team, **kwargs))
     problems = ticket_kit.qa(card, str(pick.get('id') or 'climb'))
     if problems:
         raise ValueError('; '.join(problems))
@@ -248,7 +253,7 @@ def climb_result_svg(pick, games, player_team=None, **kwargs):
         data['banked'] = int(info.get('bankedAfter') if info.get('bankedAfter') is not None else data['banked'] + data['bank_this'])
         data['complete'] = (info.get('totalAfter') if info.get('totalAfter') is not None
                             else data['banked'] + data['next_stake']) >= int(info.get('finish') or data['goal'])
-    card = ticket_cards.climb_card(data)
+    card = climb_card_for(data)
     problems = ticket_kit.qa(card, str(pick.get('id') or 'climb-result'))
     if problems:
         raise ValueError('; '.join(problems))

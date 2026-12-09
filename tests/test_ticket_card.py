@@ -482,5 +482,68 @@ class TicketCardTests(unittest.TestCase):
             self.assertEqual(card.call_args.args[0]['banked'], 40)
 
 
+class TastingMenuCardTests(unittest.TestCase):
+    """Owner, Dec 9: event graphics, not just words. A course prints as a holiday menu."""
+
+    def course(self, **info):
+        ladder = {'run': 6, 'step': 1, 'stake': 50, 'payout': 73.81, 'banked': 0, 'bankThisWin': 0,
+                  'nextStake': 73.81, 'totalAfter': 73.81, 'goal': 500, 'finish': 1000, 'fullRollover': True,
+                  'course': 'Amuse-bouche'}
+        ladder.update(info)
+        return {'id': 'NBA-2026-ladder-1210-c6s1-fd', 'parlayType': 'ladder', 'publishedAt': '2026-12-10T15:00:00Z',
+                'odds': -205, 'book': 'FanDuel', 'ladder': ladder, 'gameIds': [],
+                'legs': [{'title': 'Celtics +12.5', 'odds': -400}, {'title': 'Over 205.5', 'odds': -180}]}
+
+    def data(self, **kw):
+        return {'course': 'Amuse-bouche', 'step': 1, 'stake': 50, 'payout': 73.81, 'banked': 0,
+                'full_rollover': True, **kw}
+
+    def test_menu_checks_off_served_courses_and_prices_only_the_fixed_targets(self):
+        rows = ticket_cards.menu_courses(self.data(course='Salad', step=3, stake=161.2))
+        self.assertEqual([r[0] for r in rows], ['Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Dessert', 'Nightcap'])
+        self.assertEqual([r[1] for r in rows], ['served', 'served', 'tonight', 'future', 'future', 'future', 'future'])
+        self.assertEqual([r[2] for r in rows], ['', '', '', '', '', '$500', '$1,000'])
+
+    def test_a_miss_sends_the_course_back_and_ends_the_menu(self):
+        rows = ticket_cards.menu_courses(self.data(course='Soup', step=2, stake=73.81, result='loss'))
+        self.assertEqual([r[1] for r in rows][:3], ['served', 'sent-back', 'off'])
+
+    def test_dessert_and_after_dinner_courses(self):
+        rows = ticket_cards.menu_courses(self.data(course='Dessert', step=6, stake=350.4, result='win'))
+        self.assertEqual(rows[-2][:2], ('Dessert', 'served'))
+        self.assertEqual(len(rows), 7)
+        rows = ticket_cards.menu_courses(self.data(course='Petit fours', step=8, stake=764.3))
+        self.assertEqual([r[0] for r in rows], ['Dinner through Dessert', 'Coffee', 'Petit fours', 'Nightcap'])
+        self.assertEqual([r[1] for r in rows], ['served', 'served', 'tonight', 'future'])
+
+    def test_course_rungs_print_the_menu_and_other_rungs_keep_the_climb_ticket(self):
+        svg = ticket_card.climb_svg(self.course(), {})
+        self.assertIn('CHRISTMAS TASTING MENU', svg)
+        self.assertIn('AMUSE-BOUCHE', svg)
+        self.assertIn('$50 TONIGHT', svg)
+        one_leg = self.course()
+        one_leg['legs'] = one_leg['legs'][:1]
+        self.assertIn('ONE SHOT. A MISS ENDS THE MENU.', ticket_card.climb_svg(one_leg, {}))
+        self.assertNotIn('80/20', svg)
+        plain = self.course()
+        plain['ladder'].pop('course')
+        self.assertNotIn('TASTING MENU', ticket_card.climb_svg(plain, {}))
+
+    def test_every_course_state_passes_the_card_checks(self):
+        for info, result, actual in (({}, None, None), ({}, 'win', 'legs: win, win'),
+                                     ({'step': 3, 'stake': 161.2, 'payout': 238.1, 'course': 'Salad'}, 'loss', 'legs: win, loss'),
+                                     ({'step': 6, 'stake': 350.4, 'payout': 517.6, 'course': 'Dessert'}, 'win', 'legs: win, win'),
+                                     ({'step': 7, 'stake': 517.6, 'payout': 764.3, 'course': 'Coffee'}, None, None),
+                                     ({}, 'push', 'legs: push, win')):
+            pick = self.course(**info)
+            if result:
+                pick.update(result=result, actual=actual)
+                svg = ticket_card.climb_result_svg(pick, {})
+            else:
+                svg = ticket_card.climb_svg(pick, {})
+            ET.fromstring(svg)   # climb_svg/climb_result_svg already raise on any QA problem
+        self.assertIn('SENT BACK', ticket_card.climb_result_svg(dict(self.course(), result='loss', actual='legs: loss, win'), {}))
+
+
 if __name__ == '__main__':
     unittest.main()

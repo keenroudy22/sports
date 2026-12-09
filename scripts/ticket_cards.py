@@ -819,6 +819,146 @@ def ticket_card(p):
 
 
 # ---------------------------------------------------------------------------- 80/20 Climb
+# ------------------------------------------------------------------ Christmas Tasting Menu (owner, Dec 9: "get some
+# better graphics for these events/climbs... just words will never get attraction"). The Climb ticket becomes a
+# printed holiday menu: the course tonight in big letters on a cranberry panel, then the whole menu with every
+# served course checked off. Future courses show no guessed dollars; only Dessert ($500) and the Nightcap ($1,000)
+# carry their fixed targets.
+MENU_PANEL = ('#9A1D2E', '#3E0A13')
+MENU_GLOW = '#FFD9DE'
+HOLLY, BERRY, SERVED_INK = '#1E7A46', '#D7262F', '#0F7A45'
+DINNER = ('Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Seconds')
+AFTER_DINNER = ('Coffee', 'Petit fours', 'Digestif', 'Cordial')
+ROMAN = ('I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X')
+
+
+def menu_courses(p):
+    """[(label, state, value)] for the printed menu. state: served, tonight, sent-back, push, future, off."""
+    course, step, result = p['course'], int(p['step']), p.get('result')
+    before = float(p['stake']) + (0 if p.get('full_rollover') else float(p.get('banked') or 0))
+    tonight = {'win': 'served', 'loss': 'sent-back', 'push': 'push', 'void': 'push'}.get(result, 'tonight')
+    after = 'off' if result == 'loss' else 'future'
+    rows = []
+    if before < 500:
+        if course in DINNER:
+            names = list(DINNER[:max(5, DINNER.index(course) + 1)])
+        else:                                  # Dessert (or a Nightcap reached in one jump) closes dinner
+            names = list(DINNER[:max(0, step - 1)])
+        for index, name in enumerate(names, 1):
+            rows.append((name, 'served' if index < step else tonight if name == course else after, ''))
+        rows.append(('Dessert', tonight if course == 'Dessert' else 'served' if course == 'Nightcap' else after, '$500'))
+    else:
+        rows.append(('Dinner through Dessert', 'served', '$500'))
+        served = AFTER_DINNER.index(course) if course in AFTER_DINNER else 0
+        for name in AFTER_DINNER[:served]:
+            rows.append((name, 'served', ''))
+        if course in AFTER_DINNER:
+            rows.append((course, tonight, ''))
+    rows.append(('Nightcap', tonight if course == 'Nightcap' else after, '$1,000'))
+    return rows
+
+
+def holly(cx, cy, flip=False):
+    """Two holly leaves and three berries, drawn (no emoji font needed)."""
+    sx = -1 if flip else 1
+    leaf = 'M0 0 C10 -16 26 -18 40 -10 C34 -4 36 4 30 8 C24 6 18 12 12 10 C10 4 4 4 0 0 Z'
+    return (f'<g transform="translate({cx} {cy}) scale({sx} 1)">'
+            f'<path d="{leaf}" fill="{HOLLY}"/><path d="{leaf}" transform="rotate(150) scale(1 -1)" fill="{HOLLY}"/>'
+            f'<circle cx="-2" cy="-4" r="7" fill="{BERRY}"/><circle cx="8" cy="-10" r="6" fill="{BERRY}"/>'
+            f'<circle cx="6" cy="3" r="6" fill="{BERRY}"/></g>')
+
+
+def menu_mark(x, cy, state):
+    """Row bullet: green check served, cranberry ring tonight, red cross sent back, muted ring later."""
+    if state == 'served':
+        return (f'<circle cx="{x}" cy="{cy}" r="20" fill="{GREEN}"/>'
+                f'<path transform="translate({x - 12} {cy - 11}) scale(0.46)" d="{CHECK}" fill="none" stroke="{GREEN_INK}" '
+                f'stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>')
+    if state == 'sent-back':
+        return (f'<circle cx="{x}" cy="{cy}" r="20" fill="{RED}"/>'
+                f'<path transform="translate({x - 10} {cy - 10}) scale(0.42)" d="{CROSS}" fill="none" stroke="{INK}" '
+                f'stroke-width="12" stroke-linecap="round"/>')
+    if state in ('tonight', 'push'):
+        return (f'<circle cx="{x}" cy="{cy}" r="20" fill="{MENU_PANEL[0]}"/>'
+                f'<circle cx="{x}" cy="{cy}" r="8" fill="{CHALK}"/>')
+    return f'<circle cx="{x}" cy="{cy}" r="15" fill="none" stroke="{kit.MUTED}" stroke-width="5"/>'
+
+
+def menu_rows(card, p, top, pitch):
+    out = ''
+    size = 44 if pitch >= 52 else 40
+    words = {'served': ('SERVED', SERVED_INK), 'tonight': ('TONIGHT', MENU_PANEL[0]),
+             'sent-back': ('SENT BACK', RED), 'push': ('AGAIN', MENU_PANEL[0])}
+    for index, (name, state, value) in enumerate(menu_courses(p)):
+        base = top + pitch * index
+        out += menu_mark(X1 + 22, base - 15, state)
+        label = f'{ROMAN[min(index, len(ROMAN) - 1)]}.  {name.upper()}'
+        ink = INK if state in ('served', 'tonight', 'sent-back', 'push') else INK_SOFT
+        out += card.text(X1 + 62, base, label, size, ink, tracking=1)
+        right, fill = words.get(state, (value, INK_SOFT))
+        if state == 'tonight':
+            right = f"{kit.money(p['stake'])} TONIGHT"
+        if state in ('tonight', 'push'):
+            out += kit.pill(card, X2, base - 15, right, MENU_PANEL[0], CHALK, size=40)
+            rw = width(right, 40, tracking=1) + 48
+        else:
+            out += card.text(X2, base, right, size, fill, anchor='end') if right else ''
+            rw = width(right, size) if right else 0
+        out += kit.dots(X1 + 62 + width(label, size, tracking=1) + 16, X2 - rw - 16, base - 6)
+    return out
+
+
+def tasting_menu_card(p):
+    """One Christmas Tasting Menu course, open or settled."""
+    result = p.get('result')
+    card = kit.Card()
+    panel_bottom = 500
+    inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(760, 300))
+    chip, _ = kit.series_chip(card, COL_X, 196, 'CHRISTMAS TASTING MENU')
+    inner += chip + holly(X2 - 40, 226) + holly(X2 - 100, 236, flip=True)
+    course, step = p['course'], int(p['step'])
+    stake, payout = p['stake'], p['payout']
+    price_line = f"{kit.price(p['odds'])} {p['book'].upper()}"
+    if not result:
+        inner += card.text(COL_X, 304, f'COURSE {step}', 52, MENU_GLOW, tracking=3)
+        inner += card.text(COL_X, 410, course.upper(), fit(course.upper(), 120, X2 - COL_X, floor=72), CHALK)
+        money_line = f"{kit.money(stake)} → {kit.money(payout)}  {kit.DOT}  {price_line}"
+    else:
+        inner += card.text(COL_X, 304, f'COURSE {step}  {kit.DOT}  {course.upper()}', 52, MENU_GLOW, tracking=2)
+        complete = result == 'win' and course in ('Dessert', 'Nightcap')
+        verdict = {'win': f'{course.upper()} IS SERVED' if complete else 'SERVED',
+                   'loss': 'SENT BACK', 'push': 'BACK TO THE KITCHEN', 'void': 'BACK TO THE KITCHEN'}[result]
+        inner += card.text(COL_X, 410, verdict, fit(verdict, 120, X2 - COL_X, floor=64), CHALK)
+        if result == 'win':
+            money_line = f"{kit.money(stake)} → {kit.money(payout)}  {kit.DOT}  {price_line}"
+        elif result == 'loss':
+            money_line = f"{kit.money(stake)} RODE  {kit.DOT}  THE MENU ENDS HERE"
+        else:
+            money_line = f"{kit.money(stake)} RIDES THIS COURSE AGAIN"
+    inner += card.text(COL_X, panel_bottom - 34, money_line, fit(money_line, 50, X2 - COL_X, floor=40), CHALK, tracking=1)
+    top = panel_bottom + 18
+    legs = p['legs'][:3]
+    pitch = 64 if len(legs) == 3 else 84
+    rows, _ = leg_rows(card, legs, top, pitch, compact=len(legs) == 3, settled=p.get('leg_results'))
+    inner += rows
+    perf = top + pitch * len(legs) + 22
+    courses = menu_courses(p)
+    head = perf + 66
+    tw = width('THE MENU', 48, tracking=6)
+    inner += (holly(540 - tw / 2 - 52, head - 16, flip=True) + holly(540 + tw / 2 + 52, head - 16)
+              + card.text(540, head, 'THE MENU', 48, INK, anchor='middle', tracking=6))
+    bottom = 1196
+    first = head + 66
+    spare = bottom - 54 - first - (64 if not result else 0)          # room for the closing line on an open course
+    row_pitch = max(44, min(60, spare // max(1, len(courses) - 1)))
+    inner += menu_rows(card, p, first, row_pitch)
+    closing = first + row_pitch * (len(courses) - 1) + 64
+    if not result and closing <= bottom - 44:
+        inner += card.text(540, closing, 'ONE SHOT. A MISS ENDS THE MENU.', 40, INK_SOFT, anchor='middle', tracking=2)
+    frame(card, MENU_PANEL, MENU_GLOW, perf, bottom, inner, season='christmas')
+    return card
+
+
 def climb_card(p):
     import social_units
     full = p.get('full_rollover')
