@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-09T12:50:35Z",
+  "updatedAt": "2026-12-09T17:19:06Z",
   "coverage": "ESPN listed roles for upcoming NFL teams with injuries; not confirmed game starters.",
   "teams": {
     "1": {
       "name": "Atlanta Falcons",
       "abbr": "ATL",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/atl",
       "positions": [
         {
@@ -16,18 +16,9 @@
           "group": "QB",
           "players": [
             {
-              "id": "4360423",
-              "name": "Michael Penix Jr.",
-              "order": 1,
-              "availability": {
-                "status": "Out",
-                "unavailable": true
-              }
-            },
-            {
               "id": "14012",
               "name": "Andy Dalton",
-              "order": 2,
+              "order": 1,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -36,10 +27,19 @@
             {
               "id": "5344782",
               "name": "Jack Strand",
-              "order": 3,
+              "order": 2,
               "availability": {
                 "status": "Active",
                 "unavailable": false
+              }
+            },
+            {
+              "id": "4360423",
+              "name": "Michael Penix Jr.",
+              "order": 3,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
               }
             }
           ]
@@ -290,6 +290,10 @@
             {
               "id": "3128303",
               "order": 2
+            },
+            {
+              "id": "4428872",
+              "order": 3
             }
           ]
         },
@@ -301,7 +305,7 @@
               "order": 1
             },
             {
-              "id": "4428872",
+              "id": "4427479",
               "order": 2
             },
             {
@@ -590,15 +594,15 @@
           "key": "qb",
           "players": [
             {
-              "id": "4360423",
+              "id": "14012",
               "order": 1
             },
             {
-              "id": "14012",
+              "id": "5344782",
               "order": 2
             },
             {
-              "id": "5344782",
+              "id": "4360423",
               "order": 3
             }
           ]
@@ -655,8 +659,8 @@
       "name": "Baltimore Ravens",
       "abbr": "BAL",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/bal",
       "positions": [
         {
@@ -1346,8 +1350,8 @@
       "name": "Buffalo Bills",
       "abbr": "BUF",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/buf",
       "positions": [
         {
@@ -1961,8 +1965,8 @@
       "name": "Carolina Panthers",
       "abbr": "CAR",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/car",
       "positions": [
         {
@@ -2622,8 +2626,8 @@
       "name": "Chicago Bears",
       "abbr": "CHI",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/chi",
       "positions": [
         {
@@ -3297,8 +3301,8 @@
       "name": "Cincinnati Bengals",
       "abbr": "CIN",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/cin",
       "positions": [
         {
@@ -3917,8 +3921,8 @@
       "name": "Cleveland Browns",
       "abbr": "CLE",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/cle",
       "positions": [
         {
@@ -4621,8 +4625,8 @@
       "name": "Denver Broncos",
       "abbr": "DEN",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/den",
       "positions": [
         {
@@ -5278,8 +5282,8 @@
       "name": "Detroit Lions",
       "abbr": "DET",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/det",
       "positions": [
         {
@@ -5803,12 +5807,16 @@
               "order": 1
             },
             {
-              "id": "5209589",
+              "id": "4035270",
               "order": 2
             },
             {
-              "id": "4373825",
+              "id": "5209589",
               "order": 3
+            },
+            {
+              "id": "4373825",
+              "order": 4
             }
           ]
         },
@@ -5929,8 +5937,8 @@
       "name": "Green Bay Packers",
       "abbr": "GB",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/gb",
       "positions": [
         {
@@ -6607,8 +6615,8 @@
       "name": "Houston Texans",
       "abbr": "HOU",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/hou",
       "positions": [
         {
@@ -6660,18 +6668,9 @@
               }
             },
             {
-              "id": "4035538",
-              "name": "David Montgomery",
-              "order": 2,
-              "availability": {
-                "status": "Active",
-                "unavailable": false
-              }
-            },
-            {
               "id": "4362478",
               "name": "Emari Demercado",
-              "order": 3,
+              "order": 2,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -6680,6 +6679,15 @@
             {
               "id": "4373273",
               "name": "British Brooks",
+              "order": 3,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
+            },
+            {
+              "id": "4035538",
+              "name": "David Montgomery",
               "order": 4,
               "availability": {
                 "status": "Injured Reserve",
@@ -6915,12 +6923,16 @@
               "order": 1
             },
             {
-              "id": "4241250",
+              "id": "4051069",
               "order": 2
             },
             {
-              "id": "4687188",
+              "id": "4241250",
               "order": 3
+            },
+            {
+              "id": "4687188",
+              "order": 4
             }
           ]
         },
@@ -7295,15 +7307,15 @@
               "order": 1
             },
             {
-              "id": "4035538",
+              "id": "4362478",
               "order": 2
             },
             {
-              "id": "4362478",
+              "id": "4373273",
               "order": 3
             },
             {
-              "id": "4373273",
+              "id": "4035538",
               "order": 4
             }
           ]
@@ -7314,8 +7326,8 @@
       "name": "Indianapolis Colts",
       "abbr": "IND",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/ind",
       "positions": [
         {
@@ -7976,8 +7988,8 @@
       "name": "Jacksonville Jaguars",
       "abbr": "JAX",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/jax",
       "positions": [
         {
@@ -8640,8 +8652,8 @@
       "name": "Kansas City Chiefs",
       "abbr": "KC",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/kc",
       "positions": [
         {
@@ -9370,8 +9382,8 @@
       "name": "Las Vegas Raiders",
       "abbr": "LV",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/lv",
       "positions": [
         {
@@ -9997,8 +10009,8 @@
       "name": "Los Angeles Chargers",
       "abbr": "LAC",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/lac",
       "positions": [
         {
@@ -10716,8 +10728,8 @@
       "name": "Los Angeles Rams",
       "abbr": "LAR",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/lar",
       "positions": [
         {
@@ -11441,8 +11453,8 @@
       "name": "Miami Dolphins",
       "abbr": "MIA",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/mia",
       "positions": [
         {
@@ -11795,7 +11807,7 @@
           "key": "lcb",
           "players": [
             {
-              "id": "4036660",
+              "id": "4432730",
               "order": 1
             },
             {
@@ -11812,8 +11824,12 @@
               "order": 1
             },
             {
-              "id": "3932335",
+              "id": "4880273",
               "order": 2
+            },
+            {
+              "id": "4872841",
+              "order": 3
             }
           ]
         },
@@ -11825,12 +11841,8 @@
               "order": 1
             },
             {
-              "id": "4880273",
+              "id": "3932335",
               "order": 2
-            },
-            {
-              "id": "4872841",
-              "order": 3
             }
           ]
         },
@@ -11851,12 +11863,16 @@
           "key": "nb",
           "players": [
             {
-              "id": "4432730",
+              "id": "4036660",
               "order": 1
             },
             {
-              "id": "4869579",
+              "id": "4880273",
               "order": 2
+            },
+            {
+              "id": "4869579",
+              "order": 3
             }
           ]
         },
@@ -12140,8 +12156,8 @@
       "name": "Minnesota Vikings",
       "abbr": "MIN",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/min",
       "positions": [
         {
@@ -12814,8 +12830,8 @@
       "name": "New England Patriots",
       "abbr": "NE",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/ne",
       "positions": [
         {
@@ -13492,8 +13508,8 @@
       "name": "New Orleans Saints",
       "abbr": "NO",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/no",
       "positions": [
         {
@@ -14145,8 +14161,8 @@
       "name": "New York Giants",
       "abbr": "NYG",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/nyg",
       "positions": [
         {
@@ -14860,8 +14876,8 @@
       "name": "New York Jets",
       "abbr": "NYJ",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/nyj",
       "positions": [
         {
@@ -15518,8 +15534,8 @@
       "name": "Philadelphia Eagles",
       "abbr": "PHI",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/phi",
       "positions": [
         {
@@ -16172,8 +16188,8 @@
       "name": "Pittsburgh Steelers",
       "abbr": "PIT",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/pit",
       "positions": [
         {
@@ -16614,11 +16630,11 @@
           "key": "pr",
           "players": [
             {
-              "id": "5081338",
+              "id": "4694237",
               "order": 1
             },
             {
-              "id": "4694237",
+              "id": "5081338",
               "order": 2
             },
             {
@@ -16635,11 +16651,11 @@
           "key": "kr",
           "players": [
             {
-              "id": "5081338",
+              "id": "4694237",
               "order": 1
             },
             {
-              "id": "4694237",
+              "id": "5081338",
               "order": 2
             },
             {
@@ -16871,8 +16887,8 @@
       "name": "San Francisco 49ers",
       "abbr": "SF",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/sf",
       "positions": [
         {
@@ -17595,8 +17611,8 @@
       "name": "Seattle Seahawks",
       "abbr": "SEA",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/sea",
       "positions": [
         {
@@ -18279,8 +18295,8 @@
       "name": "Tampa Bay Buccaneers",
       "abbr": "TB",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/tb",
       "positions": [
         {
@@ -18332,9 +18348,18 @@
               }
             },
             {
+              "id": "4568024",
+              "name": "Josh Williams",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
               "id": "4430871",
               "name": "Sean Tucker",
-              "order": 2,
+              "order": 3,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -18343,7 +18368,7 @@
             {
               "id": "4371733",
               "name": "Kenny Gainwell",
-              "order": 3,
+              "order": 4,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -18867,12 +18892,16 @@
               "order": 1
             },
             {
-              "id": "4430871",
+              "id": "4568024",
               "order": 2
             },
             {
-              "id": "4371733",
+              "id": "4430871",
               "order": 3
+            },
+            {
+              "id": "4371733",
+              "order": 4
             }
           ]
         }
@@ -18882,8 +18911,8 @@
       "name": "Tennessee Titans",
       "abbr": "TEN",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/ten",
       "positions": [
         {
@@ -19534,8 +19563,8 @@
       "name": "Washington Commanders",
       "abbr": "WSH",
       "status": "ok",
-      "checkedAt": "2026-12-09T12:50:35Z",
-      "lastAttemptAt": "2026-12-09T12:50:35Z",
+      "checkedAt": "2026-12-09T17:19:06Z",
+      "lastAttemptAt": "2026-12-09T17:19:06Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/wsh",
       "positions": [
         {
