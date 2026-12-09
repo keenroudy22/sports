@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""One event post (a launch, teaser or milestone for the Tasting Menu or a holiday event) with its card.
+
+Owner, Dec 9: "get some better graphics for these events/climbs we do... just words will never get attraction."
+An event post never goes out as words alone: it carries the Tasting Menu board or a PNG made for the event.
+
+  run.sh py scripts/event_post.py --key tasting-menu-teaser:2026-12-10 --text-file PATH --menu-board "COURSE 1 TONIGHT"
+  run.sh py scripts/event_post.py --key soup-bowls-launch:2026-12-18 --text-file PATH --image work/events/soup.png
+  ... add --go to publish. Without --go it only checks the words and writes the card for a look.
+
+Publishing: Discord #wins-and-bad-beats first (the upload is the durable image), then X through Buffer with that
+image, then one buffer:hype row in the post log. A key posts once. Dollar amounts are allowed only on the Tasting
+Menu board, and only the amounts the menu itself shows ($50 start, the money riding, $500 and $1,000)."""
+import argparse
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'work' / 'events'
+
+
+def menu_state(ctx=None):
+    """Where the Tasting Menu stands, from the Climb ledger: next course, its step and the money riding into it."""
+    import gates
+    import ladder
+    ctx = ctx or gates.Stores().as_of(datetime.now(timezone.utc))
+    if ended := ladder.menu_refusal(ctx):
+        raise SystemExit(ended)
+    where = ladder.state(*ladder.with_nba(ctx))
+    if where['run'] < ladder.CHRISTMAS_RUN:
+        raise SystemExit('The Tasting Menu is not the current Climb run')
+    riding = where['banked'] + where['stake']
+    nxt = ladder.course(where['run'], where['step'], riding, riding, ladder.after_dinner_served(where))
+    return {'course': nxt, 'step': where['step'], 'stake': where['stake'], 'banked': 0}
+
+
+def allowed_amounts(state):
+    import ticket_kit
+    return tuple(sorted({'$50', '$500', '$1,000', '$1000', ticket_kit.money(float(state['stake']))}))
+
+
+def check_text(text, amounts=()):
+    import public_copy
+    import social_style
+    import x_post
+    problems = []
+    if x_post.tweet_length(text) > 280:
+        problems.append(f'too long for X ({x_post.tweet_length(text)} of 280)')
+    problems += x_post.x_style(text)
+    if public_copy.issues(text):
+        problems.append('public copy rule (betting-advice wording)')
+    problems += social_style.privacy_issues(text, challenge=amounts)
+    if 'santa' in text.lower():
+        problems.append('Secret Santa never goes public')
+    return problems
+
+
+def render_board(state, kicker, out):
+    import pick_card
+    import ticket_cards
+    card = ticket_cards.menu_board_card(dict(state, kicker=kicker))
+    import ticket_kit
+    problems = ticket_kit.qa(card, 'menu-board')
+    if problems:
+        raise SystemExit('; '.join(problems))
+    pick_card.render(card.svg(), out)
+    return out
+
+
+def publish(key, text, image_path, amounts, now=None):
+    import buffer_post
+    import discord_post
+    import run
+    import x_post
+    with run.Lock(run.CONF / 'run.lock', wait=2400):
+        now = now or datetime.now(timezone.utc)
+        log = x_post.load_log()
+        if any(entry.get('id') == key for entry in log['posts']):
+            raise SystemExit(f'{key} already posted')
+        webhook = discord_post.wins_webhook()
+        if not webhook:
+            raise SystemExit('DISCORD_WINS_WEBHOOK_URL is not set; nothing was posted')
+        image = (Path(image_path).read_bytes(), 'image/png', f'kookn-{key.split(":")[0]}.png')
+        receipt = discord_post.send_message(webhook, text, image_url='https://keenkooks.com/event.png',
+                                            fetch=lambda _url: image, return_receipt=True,
+                                            **({'challenge': amounts} if amounts else {}))
+        image_url = (receipt or {}).get('image')
+        if not image_url:
+            raise SystemExit('Discord sent the post without a durable image; X was not scheduled')
+        due = buffer_post.free_slot(now + timedelta(minutes=3), buffer_post.taken(log, now))
+        post_id = buffer_post.create_post(text, buffer_post.x_channel()['id'], due, image_url=image_url)
+        stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
+        entry = {'id': key, 'kind': 'buffer:hype', 'postedAt': stamp, 'dueAt': due.strftime('%Y-%m-%dT%H:%M:%SZ'),
+                 'bufferPostId': post_id, 'textHash': x_post.text_hash(text), 'queuedText': text, 'card': True,
+                 'cardTheme': 'event', 'image': image_url,
+                 'discord': {'state': 'sent', 'sentAt': stamp, 'channel': 'wins',
+                             'messageId': (receipt or {}).get('id'), 'image': image_url}}
+        if amounts:
+            entry['climbAmounts'] = list(amounts)
+        log['posts'].append(entry)
+        x_post.save_log(log)
+        print(run.commit_log(now, paths=('data/x-posted.json',)))
+        return entry
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    parser.add_argument('--key', required=True, help='unique id, e.g. tasting-menu-teaser:2026-12-10')
+    parser.add_argument('--text-file', required=True)
+    art = parser.add_mutually_exclusive_group(required=True)
+    art.add_argument('--menu-board', metavar='KICKER', help='draw the Tasting Menu board with this top line')
+    art.add_argument('--image', help='a finished 1080x1350 PNG for another event')
+    parser.add_argument('--go', action='store_true', help='publish (otherwise check and draw only)')
+    args = parser.parse_args(argv)
+    if ':' not in args.key:
+        parser.error('--key needs a name and a date, like tasting-menu-teaser:2026-12-10')
+    text = Path(args.text_file).read_text(encoding='utf-8').strip()
+    amounts = ()
+    if args.menu_board:
+        state = menu_state()
+        amounts = allowed_amounts(state)
+        OUT.mkdir(parents=True, exist_ok=True)
+        image = render_board(state, args.menu_board, OUT / f"{args.key.replace(':', '-')}.png")
+    else:
+        image = Path(args.image)
+        if not image.is_file() or image.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
+            parser.error(f'{image} is not a PNG')
+    problems = check_text(text, amounts)
+    print(text)
+    print(f'\ncard: {image}')
+    if problems:
+        print('NOT READY:\n- ' + '\n- '.join(problems))
+        return 1
+    if not args.go:
+        print('ready (add --go to publish)')
+        return 0
+    entry = publish(args.key, text, image, amounts)
+    print(f"scheduled on X for {entry['dueAt']} (Buffer {entry['bufferPostId']}); Discord {entry['discord']['messageId']}")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

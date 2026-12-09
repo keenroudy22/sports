@@ -897,7 +897,7 @@ def menu_rows(card, p, top, pitch):
         out += card.text(X1 + 62, base, label, size, ink, tracking=1)
         right, fill = words.get(state, (value, INK_SOFT))
         if state == 'tonight':
-            right = f"{kit.money(p['stake'])} TONIGHT"
+            right = f"{kit.money(p['stake'])} {p.get('next_word', 'TONIGHT')}"
         if state in ('tonight', 'push'):
             out += kit.pill(card, X2, base - 15, right, MENU_PANEL[0], CHALK, size=40)
             rw = width(right, 40, tracking=1) + 48
@@ -955,6 +955,40 @@ def tasting_menu_card(p):
     closing = first + row_pitch * (len(courses) - 1) + 64
     if not result and closing <= bottom - 44:
         inner += card.text(540, closing, 'ONE SHOT. A MISS ENDS THE MENU.', 40, INK_SOFT, anchor='middle', tracking=2)
+    frame(card, MENU_PANEL, MENU_GLOW, perf, bottom, inner, season='christmas')
+    return card
+
+
+def menu_board_card(p):
+    """The Tasting Menu between courses (teasers, launches, milestones): where the menu stands, no legs.
+    p: course, step, stake (riding into the next course), kicker (one line, e.g. 'COURSE 1 COMES OUT THURSDAY'),
+    served (courses already won). Only the money already riding and the fixed targets are printed."""
+    card = kit.Card()
+    panel_bottom = 500
+    inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(760, 300))
+    chip, _ = kit.series_chip(card, COL_X, 196, 'CHRISTMAS TASTING MENU')
+    inner += chip + holly(X2 - 40, 226) + holly(X2 - 100, 236, flip=True)
+    kicker = str(p.get('kicker') or f"COURSE {p['step']} IS NEXT").upper()
+    inner += card.text(COL_X, 304, kicker, fit(kicker, 52, X2 - COL_X, floor=40), MENU_GLOW, tracking=2)
+    stake = float(p['stake'])
+    target = 1000 if stake >= 500 else 500
+    hero = f"{kit.money(stake)} → {kit.money(target)}"
+    inner += card.text(COL_X, 410, hero, fit(hero, 120, X2 - COL_X, floor=72), CHALK)
+    sub = 'BY CHRISTMAS  ·  THEN ON TO $1,000' if target == 500 else 'THE NIGHTCAP IS $1,000'
+    inner += card.text(COL_X, panel_bottom - 34, sub, fit(sub, 50, X2 - COL_X, floor=40), CHALK, tracking=1)
+    perf = panel_bottom + 30
+    head = perf + 74
+    tw = width('THE MENU', 48, tracking=6)
+    inner += (holly(540 - tw / 2 - 52, head - 16, flip=True) + holly(540 + tw / 2 + 52, head - 16)
+              + card.text(540, head, 'THE MENU', 48, INK, anchor='middle', tracking=6))
+    menu = dict(p, result=None, full_rollover=True, next_word='NEXT')
+    courses = menu_courses(menu)
+    first = head + 74
+    bottom = 1196
+    row_pitch = max(44, min(66, (bottom - 54 - first - 64) // max(1, len(courses) - 1)))
+    inner += menu_rows(card, menu, first, row_pitch)
+    closing = first + row_pitch * (len(courses) - 1) + 70
+    inner += card.text(540, closing, 'ONE SHOT. EVERY COURSE GRADED IN PUBLIC.', 40, INK_SOFT, anchor='middle', tracking=2)
     frame(card, MENU_PANEL, MENU_GLOW, perf, bottom, inner, season='christmas')
     return card
 
