@@ -4598,7 +4598,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
             log(f'discord: {key} released before X')
             course_ping = tasting_menu_ping(pick)
             if course_ping:
-                alert(*course_ping, click='https://keenkooks.com/#climb')
+                alert(*course_ping, click='https://keenkooks.com/#climb', topic_env=POSTED_PLAY_TOPIC)
 
         # Public delivery is real even when Buffer cannot accept a post. Save
         # that receipt before the public report, without inventing an X schedule.
@@ -5646,13 +5646,19 @@ NTFY = 'https://ntfy.sh/'
 ALERT_QUIET = timedelta(hours=6)       # the same alert is not repeated inside this
 
 
-def alert(title, message, priority='high', now=None, send=None, click=None, delay=None):
+POSTED_PLAY_TOPIC = 'KEENROUDY_POSTED_PLAY_NTFY_TOPIC'
+
+
+def alert(title, message, priority='high', now=None, send=None, click=None, delay=None,
+          topic_env='KEENROUDY_NTFY_TOPIC'):
     """A push to the owner's phone through ntfy (free; a private topic in KEENROUDY_NTFY_TOPIC, which the ntfy app
     subscribes to). Only what went wrong and when: never a key, never a value from the env file. The same alert is
-    sent once per six hours. Silent when no topic is set; a failed push never fails anything."""
+    sent once per six hours. Silent when no topic is set; a failed push never fails anything.
+    The general topic is blank on purpose (owner); news the owner must hear (a Tasting Menu course, late news on a
+    posted play) passes topic_env=POSTED_PLAY_TOPIC, the topic the phone subscribes to."""
     import hashlib
     import urllib.request
-    topic = os.environ.get('KEENROUDY_NTFY_TOPIC', '').strip()
+    topic = os.environ.get(topic_env, '').strip()
     if not topic:
         return False
     now = now or datetime.now(timezone.utc)
