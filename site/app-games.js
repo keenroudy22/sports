@@ -160,12 +160,17 @@
     const cards = card('away') + card('home');
     return cards ? section('This season', `<div class="grid two">${cards}</div>`) : '';
   };
-  const bballNumbers = (game, generatedAt) => {
-    const p = game.projection, home = bballTeam(game, 'home').abbr, away = bballTeam(game, 'away').abbr, m = bballMarket(game) || {};
-    const tip = Date.parse(game.kickoff), started = Date.now() >= tip || (game.status && game.status !== 'scheduled');
+  const bballPregameProjection = (game, generatedAt) => {
+    const p = game.projection, tip = Date.parse(game.kickoff), at = Date.parse(game.projectedAt || generatedAt);
+    if (!isNum(p?.home) || !isNum(p?.away) || game.hold || ['postponed', 'canceled', 'cancelled'].includes(game.status)) return null;
+    if ((!game.status || game.status === 'scheduled') && Date.now() < tip) return p;
+    return at < tip && at <= Date.now() ? p : null;
+  };
+  const bballNumbers = (game, p, generatedAt) => {
+    if (!p) return '';
+    const home = bballTeam(game, 'home').abbr, away = bballTeam(game, 'away').abbr, m = bballMarket(game) || {};
+    const started = Date.now() >= Date.parse(game.kickoff) || (game.status && game.status !== 'scheduled');
     const at = game.projectedAt || generatedAt;
-    if (!p || !isNum(p.home) || !isNum(p.away) || game.hold || ['postponed', 'canceled', 'cancelled'].includes(game.status)) return '';
-    if (started && !(Date.parse(at) < tip && Date.parse(at) <= Date.now())) return '';
     const chance = chanceOf(p.winProb);
     if (started) {
       const margin = C.modelSpread(home, away, marginOf(p));
@@ -864,10 +869,11 @@
       if (today) { indexGames(today); setPlayExtras(today); }
       const picks = (today?.picks || []).filter(p => p.posted !== false), props = league === 'NBA' && detail ? await C.nbaMatchupProps(get, detail, route.id) : null;
       const pregame = (!game.status || game.status === 'scheduled') && Date.parse(game.kickoff) > Date.now();
-      return `${back}${head(league === 'NBA' ? 'NBA' : 'College basketball', `${bballTeam(game, 'away').name} at ${bballTeam(game, 'home').name}`, '')}${bballCard(game, { big: true, link: false })}
-        ${pregame ? '' : `${checkScore ? liveStamp({ ...snap, asked: true }) : ''}<p class="small"><a href="#games/live?sport=${league}">Live scores ›</a></p>${bballNumbers(game, detail?.generatedAt)}`}
+      const projection = bballPregameProjection(game, detail?.generatedAt);
+      return `${back}${head(league === 'NBA' ? 'NBA' : 'College basketball', `${bballTeam(game, 'away').name} at ${bballTeam(game, 'home').name}`, '')}${bballCard(game, { big: true, link: false, projection })}
+        ${pregame ? '' : `${checkScore ? liveStamp({ ...snap, asked: true }) : ''}<p class="small"><a href="#games/live?sport=${league}">Live scores ›</a></p>${bballNumbers(game, projection, detail?.generatedAt)}`}
         ${gamePlays(game, picks) || (pregame ? '<p class="gp-none">No play from me in this game yet. If I find one, it shows up here and in Discord.</p>' : '')}
-        ${basketballProps(league, game, detail || {}, props, picks)}${bballOut(game)}${bballTeams(game)}${pregame ? bballNumbers(game, detail?.generatedAt) : ''}`;
+        ${basketballProps(league, game, detail || {}, props, picks)}${bballOut(game)}${bballTeams(game)}${pregame ? bballNumbers(game, projection, detail?.generatedAt) : ''}`;
     }
     return head('', 'Game page not available', 'This matchup is outside the stored basketball schedule.', back);
   };

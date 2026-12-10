@@ -2042,6 +2042,14 @@
     return [Math.abs(by) >= 1 ? `Opened ${minus(favSpread(g.home.abbr, g.away.abbr, m.spreadOpen))}, so the line has moved ${points(by)} toward ${['NFL', 'NBA'].includes(g.league) ? 'the ' : ''}${by > 0 ? g.away.name || g.away.abbr : g.home.name || g.home.abbr}.` : '',
       Math.abs(total) >= 1.5 ? `The total is ${total > 0 ? 'up' : 'down'} ${points(total)} from ${C.fixed(m.totalOpen, 1)}.` : ''].filter(Boolean).join(' ');
   };
+  const matchupScore = (g, projection) => {
+    if (!isNum(projection?.away) || !isNum(projection?.home)) return '<p class="small muted">Pregame projected score unavailable.</p>';
+    const team = side => {
+      const t = g[side];
+      return `<div><dt>${teamMark(t, 'sm', g.league)}${esc(t.abbr || t.name)}</dt><dd>${Math.round(projection[side])}</dd></div>`;
+    };
+    return `<section class="pc-forecast"><h2>Pregame projected score</h2><dl>${team('away')}${team('home')}</dl></section>`;
+  };
   const projCard = (g, opts = {}) => {
     const m = g.market || {}, final = Boolean(g.completed), live = !final && g.state === 'in' && !g.statusWord;
     const hasScore = (final || live) && g.away.score != null && g.home.score != null;
@@ -2065,6 +2073,7 @@
     const move = opts.big && lines ? lineMove(g, m) : '', linked = opts.link !== false;
     const when = g.statusWord ? `${g.statusWord} · was ${whenShort(g.kickoff)}` : final ? `${/OT/.test(g.status || '') ? g.status : 'Final'} · ${whenShort(g.kickoff).split(',')[0]}` : live ? (g.status || 'Live') : whenShort(g.kickoff);
     return `<div class="proj${opts.big ? ' big' : ''}${live ? ' live' : ''}">${linked ? `<a class="proj-link" href="#game/${esc(g.id)}">` : '<div class="proj-link">'}
+      ${opts.big && 'projection' in opts ? matchupScore(g, opts.projection) : ''}
       <div class="pc-meta"><span>${live ? '<span class="live-dot"></span>' : ''}${esc(when)} · ${esc(FOOTBALL.includes(g.league) || g.league === 'NBA' ? (g.league === 'CFB' ? 'College' : g.league) : 'College')}${g.neutral ? ' · neutral site' : ''}</span></div>
       <div class="mk${lines ? '' : hasScore ? ' has-score' : ' no-lines'}">${lines ? '<span></span><span class="mk-h">Spread</span><span class="mk-h">Total</span><span class="mk-h">Win</span>' : ''}${row('away')}${row('home')}</div>
       ${lines || hasScore ? '' : `<p class="small muted">${esc(opts.noLine || 'No book line yet.')}</p>`}${bar}${move ? `<p class="pc-move">${esc(move)}</p>` : ''}${linked ? '</a>' : '</div>'}${opts.extra || ''}</div>`;
@@ -2205,8 +2214,8 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-6b46cc71f25b';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ed15d9fbf628';
-  const GAMES_ASSET = 'app-games.js?v=sha256-2fa360ee6dc5';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-c752d0bde9c3';
+  const GAMES_ASSET = 'app-games.js?v=sha256-f18c80c10c83';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-40b3979fb699';
   const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
   const RESEARCH_CSS = 'research.css?v=sha256-1c657e39252f';
   let researchCssLoading = null;

@@ -153,7 +153,7 @@
     const qbText = ['away', 'home'].flatMap(side => injured(side).filter(p => p.position === 'QB' && /out|doubtful|questionable|inactive/i.test(p.status || '')).map(p => `${p.name || p.player || g[side].abbr} is ${String(p.status).toLowerCase()}`)).join('. ');
     const why = detail.whyDiffer || fromSlate.whyDiffer || null;
     const priced = pregame && m.retrievedAt ? `<p class="small muted">${esc(bookLabel(m.book) || 'Book')} · checked ${esc(ago(m.retrievedAt))}</p>` : '';
-    const header = projCard(pregame ? g : { ...g, market: null }, { big: true, link: false, extra: priced }) + (qbText ? `<p class="caution">QB news: ${esc(qbText)}.</p>` : '');
+    const header = projCard(pregame ? g : { ...g, market: null }, { big: true, link: false, projection: g.statusWord ? null : model, extra: priced }) + (qbText ? `<p class="caution">QB news: ${esc(qbText)}.</p>` : '');
     const actions = `<div class="btn-row" style="margin:18px 0 4px">${watchButton({ type: 'game', key: 'game:' + g.id, title, league: g.league, href: '#game/' + g.id, kickoff: g.kickoff })}
       <a class="btn small" href="#team/${esc(g.league)}/${esc(g.away.id)}">${esc(g.away.name || g.away.abbr)} page</a><a class="btn small" href="#team/${esc(g.league)}/${esc(g.home.id)}">${esc(g.home.name || g.home.abbr)} page</a>
       <a class="btn small" href="${esc(espnGame(g))}" target="_blank" rel="noopener">ESPN ↗</a></div>`;

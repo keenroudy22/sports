@@ -783,3 +783,15 @@ test('started games remain clickable on the board and the basketball scoreboard'
     assert.ok(!(await views.games({tab: 'upcoming'})).includes('href="#game/' + g.id + '"'));
   }
 });
+
+test('football matchup header shows the board’s rounded team scores before kickoff, live and final', async () => {
+  for (const league of ['NFL', 'CFB']) {
+    for (const state of ['pre', 'in', 'post']) {
+      const {html} = await footballPage({}, {league, state, completed: state === 'post',
+        v2: {away: 20.2, home: 20.8}, away: {abbr: 'MIN', score: 3}, home: {abbr: 'NE', score: 7}});
+      const header = html.split('class="proj big')[1].split('class="pc-meta"')[0];
+      assert.match(header, /Pregame projected score[\s\S]*MIN[\s\S]*>20<[\s\S]*NE[\s\S]*>21</);
+      assert.doesNotMatch(header, /<details/);
+    }
+  }
+});

@@ -170,3 +170,21 @@ test('a published pregame projection stays visible for a started matchup in eith
     assert.match(await page.game({id: game.id}), /Away 76, Home 82/);
   }
 });
+
+test('basketball matchup header keeps both rounded pregame scores through tip and final', async () => {
+  for (const league of ['NBA', 'CBB']) {
+    for (const status of ['scheduled', 'in_progress', 'final']) {
+      const tip = Date.now() + (status === 'scheduled' ? 1 : -1) * 3600000;
+      const game = {id: league + '-2', kickoff: new Date(tip).toISOString(), status,
+        teams: {away: {id:'1', abbreviation:'NY'}, home: {id:'2', abbreviation:'CHA'}},
+        scores: {away:21, home:19}, projection: {away:106.5, home:100.2}};
+      const detail = {game, generatedAt: new Date(tip - 7200000).toISOString()};
+      const page = views(async () => detail);
+      const header = (await page.game({id:game.id})).split('class="proj big')[1].split('class="pc-meta"')[0];
+      assert.match(header, /Pregame projected score[\s\S]*NY[\s\S]*>107<[\s\S]*CHA[\s\S]*>100</);
+      assert.doesNotMatch(header, /<details/);
+      game.hold = 'Unavailable';
+      assert.doesNotMatch((await page.game({id:game.id})).split('class="pc-meta"')[0], />107</);
+    }
+  }
+});
