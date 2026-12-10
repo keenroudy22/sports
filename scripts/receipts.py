@@ -1278,7 +1278,7 @@ def ladder_result(pick):
     heading = f"{money(info['start'])} to {money(info['goal'])} Climb\n" if full else ''
     if result == 'win' and info.get('course') == 'Dessert' and total < (info.get('finish') or 1000):
         return (f"🍰 DESSERT IS SERVED: {money(info.get('start', 50))} → {money(total)} in {info.get('step', 1)} courses",
-                f"We don't stop at dessert. The full plate rides on to {money(info.get('finish') or 1000)}.")
+                f"We don't stop at dessert. The whole return rides on to {money(info.get('finish') or 1000)}.")
     if result == 'win' and total >= (info.get('finish') or info.get('goal') or 1000):
         return (f"{heading}🪜 {name} complete: {money(info.get('start', 50))} → {money(total)} in {info.get('step', 1)} steps",
                 '' if full else f"{money(banked_after)} banked along the way.")

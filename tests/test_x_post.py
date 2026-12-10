@@ -631,3 +631,6 @@ class ChristmasTastingMenuTextTests(unittest.TestCase):
             dict(pick, parlayType='ladder', ladder=dict(pick['ladder'], fullRollover=True)))), [])
         import public_copy
         self.assertFalse(public_copy.issues('\n'.join((head, money, tail))))
+        # Dec 10: "The full plate rides." tripped the kitchen-label guard and blocked Course 1.
+        import voice
+        self.assertEqual(voice.lint('\n'.join((head, money, tail))), [])
