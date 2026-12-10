@@ -107,6 +107,17 @@ class NBAEvidenceTests(unittest.TestCase):
   self.assertNotIn('spreadQuote',data['games'][1]);self.assertEqual(data['playerProps']['rows'],[])
   scoreboard['checkedAt']=boxscores.stamp(NOW-timedelta(hours=25))
   self.assertEqual(len(nba_today.build(NOW,root=self.root,boxes=[],delivered=[],scoreboard=scoreboard)['games']),1)
+ def test_newer_live_scoreboard_stops_pregame_projection_even_at_an_early_tip(self):
+  g = dict(game(), id='NBA-1', status='scheduled', seasonType='regular-season',
+           teams={'away': {'id': '1'}, 'home': {'id': '2'}})
+  (self.root/'slate.json').write_text(json.dumps({'retrievedAt':boxscores.stamp(NOW-timedelta(minutes=2)), 'games':[g]}))
+  scoreboard = {'status':'ok', 'checkedAt':boxscores.stamp(NOW), 'games':[
+      dict(g, status='in_progress', statusDetail='Q1', scores={'away':4,'home':2})]}
+  data = nba_today.build(NOW, root=self.root, boxes=[], delivered=[], scoreboard=scoreboard)
+  row, = data['games']
+  self.assertEqual((row['status'], row['statusDetail'], row['scores']['away']), ('in_progress', 'Q1', 4))
+  self.assertNotIn('projection', row)
+
  def test_saved_team_final_overlays_stale_live_score_without_player_box(self):
   tip=boxscores.stamp(NOW-timedelta(hours=3))
   g={**game(),'id':'NBA-1','kickoff':tip,'seasonType':'regular-season','status':'in_progress',

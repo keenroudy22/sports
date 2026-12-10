@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
 const C=require('../site/core.js'),L=require('../site/live.js'),P=require('../site/personal.js');
-function load(Clock=Date){const s={module:{exports:{}},exports:{},KRCore:C,KRLive:L,KRPersonal:P,document:{querySelector:()=>null},localStorage:{getItem:()=>null,setItem:()=>{}},console,URL,URLSearchParams,Intl,Date:Clock,Math,Map,Set,Promise,AbortController,TextEncoder,TextDecoder,setTimeout,clearTimeout,setInterval,clearInterval};s.window=s;s.self=s;s.globalThis=s;vm.runInNewContext(fs.readFileSync('site/app.js','utf8'),s);vm.runInNewContext(fs.readFileSync('site/app-games.js','utf8'),s);return s;}
+function load(Clock=Date){const s={module:{exports:{}},exports:{},KRCore:C,KRLive:L,KRPersonal:P,document:{querySelector:()=>null},localStorage:{getItem:()=>null,setItem:()=>{}},console,URL,URLSearchParams,Intl,Date:Clock,Math,Map,Set,Promise,AbortController,TextEncoder,TextDecoder,setTimeout,clearTimeout,setInterval,clearInterval};s.window=s;s.self=s;s.globalThis=s;vm.runInNewContext(fs.readFileSync('site/app.js','utf8'),s);vm.runInNewContext(fs.readFileSync('site/app-games.js','utf8'),s);const ctx=s.module.exports.gamesContext;s.module.exports.gamesContext=overrides=>ctx({liveFor:()=>null,...overrides});return s;}
 test('NBA shares the main Today card, while NHL, MLB and the other scores-only sports never reach an NBA renderer', async () => {
  const source=fs.readFileSync('site/app.js','utf8');
  const today=source.split('VIEWS.today = async')[1].split('\n  };')[0];
@@ -66,14 +66,14 @@ test('a late NBA score feed never shows a past-tip price, a projection or a made
  const teams={home:{id:'2',name:'Home',abbreviation:'HOM'},away:{id:'1',name:'Away',abbreviation:'AWY'}};
  const g={id:'NBA-9',status:'scheduled',kickoff,teams,scores:{home:0,away:0},projection:{home:114,away:110,total:224},
   spreadQuote:{homeLine:-3.5,home:-110,away:-110,book:'DraftKings',retrievedAt:stamp},totalQuote:{line:220.5,over:-110,under:-110,book:'DraftKings',retrievedAt:stamp},moneylineQuote:{home:-150,away:130,book:'DraftKings',retrievedAt:stamp}};
- const data={games:[g],scheduleFresh:true},views=s.KRGames(api.gamesContext({get:async path=>path==='app/games/NBA-9.json'?{game:g,players:[]}:data,maybe:async()=>null}));
+ const data={games:[g],scheduleFresh:true},views=s.KRGames(api.gamesContext({liveFor:()=>null,get:async path=>path==='app/games/NBA-9.json'?{game:g,players:[]}:data,maybe:async()=>null}));
  const page=()=>views.game({id:g.id}),row=()=>views.nbaGameRows(data).join('')||views.nbaGameRows({games:[{...g,kickoff:stamp}]}).join('');
  for(const html of [await page()]){
   assert.match(html,/Tip time has passed\. The score shows here once it updates\./);
   assert.doesNotMatch(html,/mk-score|live-dot|3\.5|220\.5|−150|\+130|114|110\b|My projected score|No play from me/);
  }
  assert.match(await page(),/href="#games\/live\?sport=NBA">Live scores/);
- assert.match(row(),/^<a class="today-game-row" href="#games\/live\?sport=NBA">[\s\S]*<small>Starting<\/small><\/span>/,'no score, no line, and it opens the live board');
+ assert.match(row(),/^<a class="today-game-row" href="#game\/NBA-9">[\s\S]*<small>Starting<\/small><\/span>/,'no score, no line, and it opens the matchup');
  assert.equal(g.status,'scheduled');assert.equal(g.projection.total,224,'the stored game is not changed');
  g.status='in_progress';g.statusDetail='Q1 8:20';g.scores={home:22,away:20};
  assert.match(row(),/<small><span class="live-dot"><\/span>Live<\/small><b class="num">20–22<\/b>/);

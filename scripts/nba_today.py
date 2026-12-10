@@ -216,6 +216,14 @@ def build(now=None, root=nba_capture.STORE, boxes=None, model_factory=None, *, d
     scoreboard_fresh = scoreboard.get('status') == 'ok' and fresh(scoreboard.get('checkedAt'), now, 24)
     if scoreboard_fresh:
         for game in scoreboard.get('games', []):
+            current = captured_games.get(game['id'])
+            if (current and current.get('status') != 'final' and game.get('status') in
+                    ('in_progress', 'final', 'suspended', 'delayed', 'postponed', 'cancelled', 'canceled')
+                    and (not slate.get('retrievedAt') or boxscores.instant(scoreboard['checkedAt']) >= boxscores.instant(slate['retrievedAt']))
+                    and boxscores.instant(game['kickoff']) == boxscores.instant(current['kickoff'])
+                    and all(str(game['teams'][side]['id']) == str(current['teams'][side]['id']) for side in ('away', 'home'))):
+                captured_games[game['id']] = dict(current, status=game['status'], statusDetail=game.get('statusDetail'),
+                                                   scores=game.get('scores') or {})
             if game.get('status') == 'scheduled' and game.get('timeConfirmed') is True and boxscores.instant(game['kickoff']) > now:
                 captured_games.setdefault(game['id'], game)
     reconcile_final_scores(captured_games, team_finals, now)
@@ -231,8 +239,9 @@ def build(now=None, root=nba_capture.STORE, boxes=None, model_factory=None, *, d
             if key not in first or str(row.get('retrievedAt'))<str(first[key].get('retrievedAt')):first[key]=row
     games=[]; models={}
     for game in sorted(captured_games.values(),key=lambda g:g['kickoff']):
-        row={k:game[k] for k in ('id','providerId','season','seasonType','kickoff','status','teams','scores') if k in game}
-        if game.get('status')=='scheduled' and game.get('seasonType') in ('regular-season','post-season'):
+        row={k:game[k] for k in ('id','providerId','season','seasonType','kickoff','status','statusDetail','teams','scores') if k in game}
+        if (game.get('status') == 'scheduled' and boxscores.instant(game['kickoff']) > now
+                and game.get('seasonType') in ('regular-season', 'post-season')):
             try:
                 if game['season'] not in models:
                     models[game['season']] = (model_factory or paper.model_for)('NBA',game['season'],now.timestamp())

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const C=require('../site/core.js'),L=require('../site/live.js'),P=require('../site/personal.js');
-function views(get){const s={module:{exports:{}},exports:{},KRCore:C,KRLive:L,KRPersonal:P,document:{querySelector:()=>null},localStorage:{getItem:()=>null,setItem:()=>{}},console,URL,URLSearchParams,Intl,Date,Math,Map,Set,Promise,AbortController,TextEncoder,TextDecoder,setTimeout,clearTimeout,setInterval,clearInterval};s.window=s;s.self=s;s.globalThis=s;vm.runInNewContext(fs.readFileSync('site/app.js','utf8'),s);vm.runInNewContext(fs.readFileSync('site/app-games.js','utf8'),s);return s.KRGames(s.module.exports.gamesContext({get,maybe:path=>get(path).catch(()=>null)}));}
+function views(get){const s={module:{exports:{}},exports:{},KRCore:C,KRLive:L,KRPersonal:P,document:{querySelector:()=>null},localStorage:{getItem:()=>null,setItem:()=>{}},console,URL,URLSearchParams,Intl,Date,Math,Map,Set,Promise,AbortController,TextEncoder,TextDecoder,setTimeout,clearTimeout,setInterval,clearInterval};s.window=s;s.self=s;s.globalThis=s;vm.runInNewContext(fs.readFileSync('site/app.js','utf8'),s);vm.runInNewContext(fs.readFileSync('site/app-games.js','utf8'),s);return s.KRGames(s.module.exports.gamesContext({get,liveFor:()=>null,maybe:path=>get(path).catch(()=>null)}));}
 test('a college game page keeps last season, an old total and an unplayed record out of tonight\'s numbers',async()=>{
  const g={id:'CBB-1',date:'2099-11-02',kickoff:'2099-11-02T23:00Z',teams:{home:{id:'1',name:'Home'},away:{id:'2',name:'Away'}},projection:{home:72,away:68,total:140,winProb:.62,neutral:true,sparse:true},
   stats:{home:{current:{season:2027,games:0,wins:0,losses:0,ppg:0,allowed:0},prior:{season:2026,games:30,wins:20,losses:10,ppg:80,allowed:70}},away:{current:{season:2027,games:3,wins:2,losses:1,ppg:77.3,allowed:0}}},firstTotal:{line:145.5,book:'DraftKings',capturedAt:'2026-11-01T15:00Z'}};
@@ -151,4 +151,22 @@ test('a basketball game page keeps the final score and players after tip, and ne
   assert.match(waiting, /Away at Home[\s\S]*Tip time has passed\. The score shows here once it updates\./);
   assert.doesNotMatch(waiting, /mk-score|Final/);
   assert.match(await v.game({id:'CBB-99'}), /Matchup unavailable/);
+});
+
+test('a published pregame projection stays visible for a started matchup in either basketball league', async () => {
+  const tip = Date.now() - 3600000;
+  for (const league of ['NBA', 'CBB']) {
+    const game = {id: league + '-2', kickoff: new Date(tip).toISOString(), status: 'in_progress',
+      teams: {home: {id: '1', name: 'Home'}, away: {id: '2', name: 'Away'}}, scores: {home: 40, away: 39},
+      projection: {home: 82, away: 76, total: 158, margin: 6, winProb: .64}};
+    const detail = {game, generatedAt: new Date(tip - 1000).toISOString(), players: []};
+    const page = views(async () => detail);
+    const html = await page.game({id: game.id});
+    assert.match(html, /Pregame projection[\s\S]*Away 76, Home 82[\s\S]*Home -6\.0[\s\S]*158\.0/);
+    assert.match(html, /Home 64%/);
+    detail.generatedAt = new Date(tip + 1000).toISOString();
+    assert.doesNotMatch(await page.game({id: game.id}), /Away 76, Home 82/);
+    game.projectedAt = new Date(tip - 1000).toISOString();
+    assert.match(await page.game({id: game.id}), /Away 76, Home 82/);
+  }
 });

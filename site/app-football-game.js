@@ -140,9 +140,10 @@
     const liveNow = withLive([{ ...fromSlate, ...detail }]);
     const g = liveNow.games[0];
     const model = { ...detail.v2, ...fromSlate.v2 };
-    const m = g.market || {};
     const final = Boolean(g.completed);
     const pregame = !final && g.state !== 'in' && Date.parse(g.kickoff) > now;
+    const market = pregame || Date.parse(g.market?.retrievedAt) < Date.parse(g.kickoff) ? g.market : null;
+    const m = market || {};
     const title = `${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}`;
     setPlayExtras(today);
     /* today.json is a short window; the game's own file keeps its published plays. The newer Today row wins. */
@@ -152,7 +153,7 @@
     const qbText = ['away', 'home'].flatMap(side => injured(side).filter(p => p.position === 'QB' && /out|doubtful|questionable|inactive/i.test(p.status || '')).map(p => `${p.name || p.player || g[side].abbr} is ${String(p.status).toLowerCase()}`)).join('. ');
     const why = detail.whyDiffer || fromSlate.whyDiffer || null;
     const priced = pregame && m.retrievedAt ? `<p class="small muted">${esc(bookLabel(m.book) || 'Book')} · checked ${esc(ago(m.retrievedAt))}</p>` : '';
-    const header = projCard(g, { big: true, link: false, extra: priced }) + (qbText ? `<p class="caution">QB news: ${esc(qbText)}.</p>` : '');
+    const header = projCard(pregame ? g : { ...g, market: null }, { big: true, link: false, extra: priced }) + (qbText ? `<p class="caution">QB news: ${esc(qbText)}.</p>` : '');
     const actions = `<div class="btn-row" style="margin:18px 0 4px">${watchButton({ type: 'game', key: 'game:' + g.id, title, league: g.league, href: '#game/' + g.id, kickoff: g.kickoff })}
       <a class="btn small" href="#team/${esc(g.league)}/${esc(g.away.id)}">${esc(g.away.name || g.away.abbr)} page</a><a class="btn small" href="#team/${esc(g.league)}/${esc(g.home.id)}">${esc(g.home.name || g.home.abbr)} page</a>
       <a class="btn small" href="${esc(espnGame(g))}" target="_blank" rel="noopener">ESPN ↗</a></div>`;
@@ -187,7 +188,7 @@
     const gap = (detail.marketRead || fromSlate.marketRead || {}).ourGap || {};
     const caution = g.fcs ? 'FBS vs FCS: my number is not reliable here.' : model.sparse ? 'Thin history: one of these teams has fewer than three games this season, so this forecast leans on last season and the league average.' : '';
     const gapWords = r => r && r.gapsThisLargeVsClose ? `${Number(r.gapsThisLargeVsClose[0]).toLocaleString('en-US')}–${Number(r.gapsThisLargeVsClose[1]).toLocaleString('en-US')}` : null;
-    const modelBlock = `<div class="card"><div class="vs" style="grid-template-columns:auto 1fr 1fr;font-size:15px"><span class="h"></span><span class="h">Kook’n line</span><span class="h">${g.market ? `Book line${bookLabel(m.book) ? ` (${esc(bookLabel(m.book))})` : ''}` : 'No book line recorded'}</span>
+    const modelBlock = `<div class="card"><div class="vs" style="grid-template-columns:auto 1fr 1fr;font-size:15px"><span class="h"></span><span class="h">Kook’n line</span><span class="h">${market ? `${pregame ? 'Book line' : 'Pregame book line'}${bookLabel(m.book) ? ` (${esc(bookLabel(m.book))})` : ''}` : 'No book line recorded'}</span>
       <span class="k">Score</span><span class="num">${esc(g.away.abbr)} ${esc(C.fixed(model.away))} – ${esc(g.home.abbr)} ${esc(C.fixed(model.home))}</span><span class="muted">–</span>
       <span class="k">Favorite</span><span class="num">${esc(fav2)}</span><span class="num">${esc(mFav)}</span>
       <span class="k">Spread</span><span class="num">${esc(C.modelSpread(g.home.abbr, g.away.abbr, model.margin))}</span><span class="num">${esc(favSpread(g.home.abbr, g.away.abbr, m.spread))}${isNum(m.spreadOdds) ? ` <span class="muted small">(${esc(g.home.abbr)} ${esc(oddsText(m.spreadOdds))})</span>` : ''}${m.spreadOpen != null && m.spreadOpen !== m.spread ? ` <span class="muted small">(opened ${esc(favSpread(g.home.abbr, g.away.abbr, m.spreadOpen))})</span>` : ''}</span>
@@ -329,12 +330,15 @@
     const tdHtml = tdw.length ? section('Touchdown opportunities', `<div class="grid two">${touchdownSide('away')}${touchdownSide('home')}</div>`, '',
       `Scoring opportunity research. Role data as of ${esc(ago(tdAt))}.`) : '';
     /* Everything from my own formula, in one closed fold. It has not beaten the closing line, so no play comes from it. */
-    const numbers = `<section class="section"><details class="more-box kt-numbers" data-box="numbers:${esc(g.id)}" id="model-vs"><summary>My projected score</summary>
+    const inGame = !pregame && !final && !g.statusWord && isNum(model.home) && isNum(model.away);
+    const numbers = inGame ? whySection(g, why, final) : `<section class="section"><details class="more-box kt-numbers" data-box="numbers:${esc(g.id)}" id="model-vs"><summary>My projected score</summary>
       <p class="small muted" style="margin:4px 0 12px">I keep this in public and grade it, but I don’t pick plays off it. The book’s closing line has been as good or better.</p>
       ${finalModel || modelBlock}${modelRecord(g.league, { today }, { byTime: 'game', voice: 'my' })}${whySection(g, why, final)}</details></section>`;
+    const liveProjection = inGame ? section('Pregame projection',
+      modelBlock, '', `Full-game forecast${model.publishedAt ? ` saved ${esc(ctx.whenShort(model.publishedAt))}` : ' from before kickoff'}.`) : '';
     const noPlay = pregame ? '<p class="gp-none">No play from me in this game yet. If I find one, it shows up here and in Discord.</p>' : '';
 
-    return `${back}${head(g.league === 'CFB' ? 'College football' : 'NFL', title, '')}${header}${liveStamp(liveNow.refreshed)}${gamePlays(g, picks) || noPlay}${finalHtml}
+    return `${back}${head(g.league === 'CFB' ? 'College football' : 'NFL', title, '')}${header}${liveStamp(liveNow.refreshed)}${liveProjection}${gamePlays(g, picks) || noPlay}${finalHtml}
       ${propsHtml}${depthHtml}${injuryHtml}${matchupHtml}
       ${section('Recent form', `<div class="grid two">${form('away')}${form('home')}</div>`)}
       ${tdHtml}${firstQuarterStats(detail.firstQuarterPlayers, teams)}${contractBonuses(g, detail.contractBonuses)}${numbers}${actions}`;

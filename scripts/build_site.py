@@ -32,6 +32,7 @@ Usage: python scripts/build_site.py
 """
 import json
 import math
+import os
 import re
 import shutil
 import statistics
@@ -1170,6 +1171,42 @@ def opponent_position_games(records, season):
     return history
 
 
+def keep_pregame_projections(overview, scoreboard, path, now):
+    """Carry only the last published numbers for the same teams and tip through the game."""
+    previous = read(path, {}) if path else {}
+    snapshots = {}
+    schedule = {g['id']: g for g in (scoreboard or {}).get('games', [])}
+    listed = {g['id']: g for g in overview['games']}
+    extra = []
+    for gid, game in (schedule | listed).items():
+        tip = instant(game.get('kickoff'))
+        teams = [(game.get('teams', {}).get(side) or {}).get('id') for side in ('away', 'home')]
+        if not tip or not all(teams) or tip < now - timedelta(days=2):
+            continue
+        key = [stamp(tip), *map(str, teams)]
+        status = game.get('status', 'scheduled')
+        if status in ('postponed', 'cancelled', 'canceled'):
+            continue
+        if now < tip and status == 'scheduled':
+            if game.get('projection') and not game.get('hold'):
+                game['projectedAt'] = overview['generatedAt']
+                snapshots[gid] = dict(match=key, at=game['projectedAt'], projection=game['projection'])
+            continue
+        saved = previous.get(gid, {})
+        at = instant(saved.get('at'))
+        if saved.get('match') != key or not at or not at < tip or at > now:
+            continue
+        snapshots[gid] = saved
+        if gid not in listed:
+            game = {k: game[k] for k in ('id', 'kickoff', 'teams', 'status', 'statusDetail', 'scores') if k in game}
+            extra.append(game)
+        game.update(projectedAt=saved['at'], projection=saved['projection'])
+    if extra:
+        overview['startedGames'] = extra
+    if path:
+        write(path, snapshots)
+
+
 def write_basketball_matchups(league, overview, scoreboard, index, picks, position_games=None, histories=None):
     by_team = matchup_player_rows(index)
     open_picks = defaultdict(list)
@@ -1180,7 +1217,7 @@ def write_basketball_matchups(league, overview, scoreboard, index, picks, positi
                                                  'market', 'line', 'book', 'direction', 'odds')
             })
     games = {game['id']: (game, False) for game in (scoreboard or {}).get('games', []) if game.get('id')}
-    games.update({game['id']: (game, True) for game in overview['games']})
+    games.update({game['id']: (game, True) for game in (*overview['games'], *overview.get('startedGames', []))})
     priced = set(overview.get('matchupPropEvents', []))
     for game_id, (game, research) in games.items():
         if not re.fullmatch(fr'{league}-[0-9]+', game_id):
@@ -2807,11 +2844,13 @@ def build(now=None):
     cbb['picks'] = cbb_picks.payload(delivered=cbb_public)
     cbb_sheets, cbb['sheets'] = cbb_today.exports(cbb)
     cbb['modelCheck'] = hoops_model_check('CBB')
+    sports_scoreboard = read(DATA / 'sports.json', {}).get('leagues') or {}
+    archive = os.environ.get('KOOKN_PROJECTION_CACHE')
+    keep_pregame_projections(cbb, sports_scoreboard.get('CBB'), Path(archive) / 'cbb.json' if archive else None, now)
     write(OUT / 'cbb.json', cbb)
     for filename, svg in cbb_sheets.items():
         (OUT / filename).write_text(svg, encoding='utf-8')
     import nba_today
-    sports_scoreboard = read(DATA / 'sports.json', {}).get('leagues') or {}
     nba_scoreboard = sports_scoreboard.get('NBA')
     nba = nba_today.build(now, boxes=nba_boxes, delivered=nba_public, scoreboard=nba_scoreboard,
                           team_finals=nba_finals, prop_limit=None)
@@ -2827,6 +2866,7 @@ def build(now=None):
     line_index['matchups'] = {g['id']: label for g in (*cards, *nba_overview['games'])
                               if g.get('id') in draft_games and (label := matchup_label(g))}
     write(OUT / 'lines.json', line_index)
+    keep_pregame_projections(nba_overview, nba_scoreboard, Path(archive) / 'nba.json' if archive else None, now)
     write(OUT / 'nba.json', nba_overview)
     write(OUT / 'nba-props.json', nba_props)
     for event, payload in nba_matchup_props.items():

@@ -90,7 +90,15 @@ jobs:
         run: python scripts/scoreboard.py
       - name: Compile sourced line catalog
         run: python scripts/market_lines.py
+      # Only a successful Pages run saves its pregame numbers for the next build.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pregame-projections
+          key: kookn-pregame-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: kookn-pregame-v1-
       - name: Build the page payloads
+        env:
+          KOOKN_PROJECTION_CACHE: ${{ runner.temp }}/pregame-projections
         run: python scripts/build_site.py
       - name: Enforce phone-first payload budgets
         run: python scripts/payload_budget.py

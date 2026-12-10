@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,6 +12,28 @@ import build_site
 from fakegames import game
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class InGameProjectionTests(unittest.TestCase):
+    def test_published_numbers_survive_rebuilds_and_only_match_the_original_fixture(self):
+        start = datetime.now(timezone.utc).replace(hour=18, minute=0, second=0, microsecond=0)
+        pre = start.replace(hour=17)
+        game = {'id': 'CBB-1', 'kickoff': build_site.stamp(start),
+                'teams': {'away': {'id': '1'}, 'home': {'id': '2'}}}
+        projection = {'home': 78.1, 'away': 70.3, 'total': 148.4, 'winProb': .64}
+        with tempfile.TemporaryDirectory() as folder:
+            cache = Path(folder) / 'projections.json'
+            forecast = {'games': [dict(game, projection=projection)], 'generatedAt': build_site.stamp(pre)}
+            build_site.keep_pregame_projections(forecast, {}, cache, pre)
+            for status in ('in_progress', 'final'):
+                overview = {'games': []}
+                build_site.keep_pregame_projections(overview, {'games': [dict(game, status=status)]}, cache, start)
+                saved, = overview['startedGames']
+                self.assertEqual((saved['projection'], saved['projectedAt']), (projection, build_site.stamp(pre)))
+            changed = dict(game, teams={'away': {'id': '3'}, 'home': {'id': '2'}})
+            overview = {'games': []}
+            build_site.keep_pregame_projections(overview, {'games': [changed]}, cache, start)
+            self.assertNotIn('startedGames', overview)
 
 
 class ContractBonusTests(unittest.TestCase):

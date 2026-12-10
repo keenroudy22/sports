@@ -754,3 +754,32 @@ test('matchup first-quarter stats rank players, count verified zeroes and never 
   assert.doesNotMatch(panel, /88/);
   assert.equal(require('../site/app.js').model.resolve('#game/NFL-1#first-quarter').anchor, 'first-quarter', 'a saved link still lands on it');
 });
+
+test('the in-game football projection is visible above player props and identifies the pregame market', async () => {
+  const {html} = await footballPage({}, {kickoff: new Date(Date.now() - 3600000).toISOString(), state: 'in',
+    status: 'Q2', home: {score: 7}, away: {score: 3},
+    market: {...slate()[1].market, retrievedAt: new Date(Date.now() - 7200000).toISOString()}});
+  assert.match(html, /Pregame projection[\s\S]*PITT 30[\s\S]*Pregame book line|Pregame projection[\s\S]*Pregame book line[\s\S]*PITT 30/);
+  assert.ok(html.indexOf('Pregame projection') < html.indexOf('Recent form'));
+});
+
+test('started games remain clickable on the board and the basketball scoreboard', async () => {
+  const {api, factory} = loadBrowserApi();
+  const tip = new Date(Date.now() - 3600000).toISOString();
+  const day = L.dayOf(tip);
+  for (const league of ['NBA', 'CBB']) {
+    const g = {id: league + '-51', providerId: '51', kickoff: tip, status: 'in_progress',
+      teams: {away: {id: '4', name: 'Away'}, home: {id: '8', name: 'Home'}},
+      projection: {home: 101, away: 95}, projectedAt: new Date(Date.now() - 7200000).toISOString()};
+    const data = league === 'CBB' ? {games: [], startedGames: [g]} : {games: [g]};
+    const ctx = contextFor(api, [], {get: async () => data, etDay: () => day, allPicks: async () => [],
+      maybe: async path => path === 'sports.json' ? {leagues: {[league]: {games: [g]}}} : null});
+    ctx.state.league = league;
+    const views = factory(ctx);
+    const board = await views.games({tab: 'upcoming'});
+    assert.ok(board.includes('href="#game/' + g.id + '"') && board.includes('Pregame projection'));
+    assert.ok((await views.games({tab: 'live'})).includes('href="#game/' + g.id + '"'));
+    g.status = 'final';
+    assert.ok(!(await views.games({tab: 'upcoming'})).includes('href="#game/' + g.id + '"'));
+  }
+});

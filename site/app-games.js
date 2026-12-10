@@ -160,9 +160,20 @@
     const cards = card('away') + card('home');
     return cards ? section('This season', `<div class="grid two">${cards}</div>`) : '';
   };
-  const bballNumbers = game => {
+  const bballNumbers = (game, generatedAt) => {
     const p = game.projection, home = bballTeam(game, 'home').abbr, away = bballTeam(game, 'away').abbr, m = bballMarket(game) || {};
-    if (!p || !isNum(p.home) || !isNum(p.away) || game.status && game.status !== 'scheduled' || Date.parse(game.kickoff) <= Date.now()) return '';
+    const tip = Date.parse(game.kickoff), started = Date.now() >= tip || (game.status && game.status !== 'scheduled');
+    const at = game.projectedAt || generatedAt;
+    if (!p || !isNum(p.home) || !isNum(p.away) || game.hold || ['postponed', 'canceled', 'cancelled'].includes(game.status)) return '';
+    if (started && !(Date.parse(at) < tip && Date.parse(at) <= Date.now())) return '';
+    const chance = chanceOf(p.winProb);
+    if (started) {
+      const margin = C.modelSpread(home, away, marginOf(p));
+      return section('Pregame projection', `<div class="card"><p><b>${esc(away)} ${esc(C.fixed(p.away, 0))}, ${esc(home)} ${esc(C.fixed(p.home, 0))}</b></p>
+        <p>Spread · ${esc(margin)}${isNum(p.total) ? ` · Total ${esc(C.fixed(p.total, 1))}` : ''}</p>
+        ${chance != null ? `<p>Win chance · ${esc(chance >= .5 ? home : away)} ${shown(Math.max(chance, 1 - chance))}%</p>` : ''}
+        <p class="small muted">Full-game forecast saved ${esc(whenShort(at))}.</p></div>`);
+    }
     const row = (label, mine, book) => `<tr><td>${label}</td><td class="n">${esc(mine)}</td><td class="n">${esc(book || '–')}</td></tr>`;
     return `<section class="section"><details class="more-box" data-box="numbers:${esc(game.id)}" id="model-vs"><summary>My projected score</summary>
       <p class="small muted" style="margin:4px 0 12px">I keep this in public and grade it, but I don’t pick plays off it. It does not know who is out tonight.</p>
@@ -640,6 +651,9 @@
   const sideName = (b, side) => b[side].abbr || b[side].short;
   const boardCard = (b, posted) => {
     const r = boardReads(b), p = b.proj, H = sideName(b, 'home'), A = sideName(b, 'away');
+    if (b.started) return `<article class="gb-card"><a class="gb-top" href="#game/${esc(b.id)}"><span>${esc(b.gameStatus)} · ${esc(b.league)}</span></a>
+      <h3>${esc(b.away.name || A)} at ${esc(b.home.name || H)}</h3><p>Pregame projection · <b>${esc(A)} ${esc(C.fixed(p.away, 0))}, ${esc(H)} ${esc(C.fixed(p.home, 0))}</b></p>
+      <p class="gb-foot"><a href="#game/${esc(b.id)}">View matchup ›</a></p></article>`;
     const on = posted.get(b.id) || [];
     const time = whenShort(b.kickoff).split(', ').pop();
     const pts = n => isNum(n) ? Math.round(n) : '–';
@@ -684,10 +698,21 @@
       load('NBA', 'app/nba.json'), load('CBB', 'app/cbb.json'), Promise.resolve().then(allPicks).catch(() => [])]);
     const now = Date.now();
     const football = withLive((today?.games || []).filter(g => FOOTBALL.includes(g.league) && want(g.league)));
-    const sources = [...football.games.filter(g => !g.completed),
-      ...(nba?.games || []).filter(g => g.status === 'scheduled').map(g => ({ nbaSource: g })),
-      ...(cbb?.games || []).filter(g => g.projection).map(g => ({ cbbSource: g }))];
-    let games = sources.map(boardGame).filter(b => b && (b.live || Date.parse(b.kickoff) > now))
+    const sources = [...football.games.filter(g => !g.completed && !g.statusWord),
+      ...[...(nba?.games || []), ...(nba?.startedGames || [])].map(g => ({ nbaSource: g })),
+      ...[...(cbb?.games || []), ...(cbb?.startedGames || [])].map(g => ({ cbbSource: g }))];
+    let games = sources.flatMap(source => {
+      const b = boardGame(source);
+      if (!b) return [];
+      const hoops = source.nbaSource || source.cbbSource, tip = Date.parse(b.kickoff);
+      if (['final', 'canceled', 'cancelled', 'postponed'].includes(hoops?.status)) return [];
+      const live = hoops ? ['in_progress', 'delayed', 'suspended'].includes(hoops.status) : b.live;
+      if (!live && tip > now) return [b];
+      if (!live && now - tip > 6 * 3600000) return [];
+      const at = hoops?.projectedAt || (source.nbaSource ? nba : cbb)?.generatedAt;
+      if (hoops && !(Date.parse(at) < tip && Date.parse(at) <= now)) return [];
+      return [{ ...b, started: true, gameStatus: live ? (hoops?.statusDetail || LIVE_WORD[hoops?.status] || source.status || 'Live') : 'Score pending' }];
+    })
       .sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)) || String(a.id).localeCompare(String(b.id)));
     const q = state.games.q.trim().toLowerCase();
     if (q) games = games.filter(b => [b.home.abbr, b.home.name, b.home.short, b.away.abbr, b.away.name, b.away.short].some(v => String(v || '').toLowerCase().includes(q)));
@@ -699,12 +724,12 @@
     if (!games.length) return `${top}${toolbar}${empty(q ? 'No game matches' : 'No upcoming games', q ? 'Try a team name or abbreviation.' : 'The next slate shows up here once it is scheduled.', 'games')}`;
     const list = q || day === 'all' ? games : onDay(day);
     const posted = postedByGame(picks);
-    const spot = list.filter(b => posted.has(b.id) || boardReads(b).upset).slice(0, 10);
+    const spot = list.filter(b => !b.started && (posted.has(b.id) || boardReads(b).upset)).slice(0, 10);
     const spotlight = spot.length ? `<div class="gb-spot" aria-label="Spotlight">${spot.map(b => { const r = boardReads(b), on = posted.has(b.id);
       return `<a class="${on ? 'on' : 'up'}" href="#game/${esc(b.id)}"><b>${on ? '🍳' : '🚨'} ${esc(sideName(b, 'away'))} at ${esc(sideName(b, 'home'))}</b><span>${on ? 'On the card' : `Upset alert: ${esc(sideName(b, r.pick))}`} · ${esc(whenShort(b.kickoff).split(', ').pop())}</span></a>`; }).join('')}</div>` : '';
     const sections = BOARD_ORDER.map(league => {
       /* Games no book has priced (small-school opponents) go last; there is nothing to bet or lean on. */
-      const rows = list.filter(b => b.league === league).sort((a, b) => Number(!(a.spread || a.total || a.ml)) - Number(!(b.spread || b.total || b.ml)));
+      const rows = list.filter(b => b.league === league).sort((a, b) => Number(Boolean(b.started)) - Number(Boolean(a.started)) || Number(!(a.spread || a.total || a.ml)) - Number(!(b.spread || b.total || b.ml)));
       if (!rows.length) return '';
       const limit = q ? rows.length : league === 'CBB' || league === 'CFB' ? 12 : 16;
       const first = rows.slice(0, limit), rest = rows.slice(limit);
@@ -812,7 +837,7 @@
         const t = side => ({ name: teams[side]?.name || teams[side]?.shortName, abbr: teams[side]?.abbreviation || teams[side]?.abbr, color: teams[side]?.color, logo: teams[side]?.logo, id: teams[side]?.id });
         const word = final ? (g.statusDetail && g.statusDetail !== 'Final' ? g.statusDetail : 'Final') : live ? (g.statusDetail || 'Live') : g.status && g.status !== 'scheduled' ? (LIVE_WORD[g.status] || g.statusDetail || g.status) : whenShort(g.kickoff);
         return `<div class="game-row" style="grid-template-columns:minmax(0,1fr) auto"><div class="teams"><div class="team">${teamMark(t('away'), 'sm', league)}<span class="name">${esc(t('away').name || '')}</span><span class="score num">${esc(scoreOf('away') ?? '')}</span></div><div class="team">${teamMark(t('home'), 'sm', league)}<span class="name">${esc(t('home').name || '')}</span><span class="score num">${esc(scoreOf('home') ?? '')}</span></div></div>
-          <p class="game-meta" style="align-self:center;text-align:right">${live ? '<span class="live-dot"></span>' : ''}${esc(word)}${FOOTBALL.includes(league) ? `<br><a href="#game/${esc(g.id)}">Game page</a>` : g.source && /^https:\/\//.test(g.source.url || '') ? `<br><a href="${esc(g.source.url)}" target="_blank" rel="noopener">ESPN ↗</a>` : ''}</p></div>
+          <p class="game-meta" style="align-self:center;text-align:right">${live ? '<span class="live-dot"></span>' : ''}${esc(word)}${(FOOTBALL.includes(league) || (['NBA', 'CBB'].includes(league) && stored.some(row => row.id === g.id))) ? `<br><a href="#game/${esc(g.id)}">Game page</a>` : g.source && /^https:\/\//.test(g.source.url || '') ? `<br><a href="${esc(g.source.url)}" target="_blank" rel="noopener">ESPN ↗</a>` : ''}</p></div>
           ${g.status === 'scheduled' && g.pregameOdds && snap && L.freshness(snap) === 'fresh' && Date.parse(g.kickoff) > Date.now() ? `<details class="more-box" data-box="pregame:${esc(g.id)}" style="margin:-4px 0 8px"><summary>Pregame lines · ${esc(g.pregameOdds.book)}</summary><div class="pill-row">${g.pregameOdds.rows.map(r => `<span class="pill">${esc(['away', 'home'].includes(r.side) ? ((g.teams || {})[r.side] || {}).abbreviation || r.side : r.side === 'over' ? 'Over' : 'Under')} ${esc(r.market)} ${r.line != null ? esc(r.market === 'Spread' ? C.signed(r.line) : r.line) + ' ' : ''}<b>${esc(oddsText(r.price))}</b></span>`).join('')}</div><p class="small muted" style="margin-top:6px">ESPN-supplied pregame quotes · checked ${esc(ago(new Date(snap.at).toISOString()))}. Book update time unavailable. Confirm in your sportsbook; these are not in-play odds or picks.</p></details>` : ''}${recent(g, league)}`;
       }).join('')}</div>`);
     }).join('');
@@ -826,15 +851,23 @@
     const league = /^(NBA|CBB)-/.exec(route.id)?.[1];
     if (league) {
       const [detail, today] = await Promise.all([get(`app/games/${route.id}.json`).catch(() => null), maybe('app/today.json')]);
-      const game = detail?.game || (await maybe('sports.json'))?.leagues?.[league]?.games?.find(g => g.id === route.id);
+      let game = detail?.game || (await maybe('sports.json'))?.leagues?.[league]?.games?.find(g => g.id === route.id);
       if (!game) return head(league, 'Matchup unavailable', 'This game is outside the stored schedule.', back);
+      // A scoreboard update changes the score and clock, never the saved numbers.
+      const gameDay = C.dayOf(game.kickoff);
+      const checkScore = game.status !== 'final' && [etDay(), etDay(-1)].includes(gameDay);
+      const snap = checkScore ? liveFor(league, gameDay) : null;
+      const score = snap?.games?.find(row => row.id === game.id && Date.parse(row.kickoff) === Date.parse(game.kickoff)
+        && ['away', 'home'].every(side => String(row.teams[side].id) === String(game.teams[side].id)));
+      if (score && score.status !== 'scheduled') game = { ...game, status: score.status, statusDetail: score.statusDetail,
+        scores: { home: score.teams.home.score, away: score.teams.away.score } };
       if (today) { indexGames(today); setPlayExtras(today); }
       const picks = (today?.picks || []).filter(p => p.posted !== false), props = league === 'NBA' && detail ? await C.nbaMatchupProps(get, detail, route.id) : null;
       const pregame = (!game.status || game.status === 'scheduled') && Date.parse(game.kickoff) > Date.now();
       return `${back}${head(league === 'NBA' ? 'NBA' : 'College basketball', `${bballTeam(game, 'away').name} at ${bballTeam(game, 'home').name}`, '')}${bballCard(game, { big: true, link: false })}
-        ${pregame ? '' : `<p class="small"><a href="#games/live?sport=${league}">Live scores ›</a></p>`}
+        ${pregame ? '' : `${checkScore ? liveStamp({ ...snap, asked: true }) : ''}<p class="small"><a href="#games/live?sport=${league}">Live scores ›</a></p>${bballNumbers(game, detail?.generatedAt)}`}
         ${gamePlays(game, picks) || (pregame ? '<p class="gp-none">No play from me in this game yet. If I find one, it shows up here and in Discord.</p>' : '')}
-        ${basketballProps(league, game, detail || {}, props, picks)}${bballOut(game)}${bballTeams(game)}${bballNumbers(game)}`;
+        ${basketballProps(league, game, detail || {}, props, picks)}${bballOut(game)}${bballTeams(game)}${pregame ? bballNumbers(game, detail?.generatedAt) : ''}`;
     }
     return head('', 'Game page not available', 'This matchup is outside the stored basketball schedule.', back);
   };
@@ -881,7 +914,7 @@
     const fresh = q => q && g.status === 'scheduled' && now < tip && now - Date.parse(q.retrievedAt) >= 0 && now - Date.parse(q.retrievedAt) <= 14400000;
     const team = side => { const t = g.teams[side]; return { ...t, name: t.shortName || t.name || t.displayName || t.abbreviation, abbr: t.abbreviation }; };
     const away = team('away'), home = team('home');
-    return gameRow({ href: delayed ? '#games/live?sport=NBA' : `#game/${g.id}`, away, home, league: 'NBA', live,
+    return gameRow({ href: `#game/${g.id}`, away, home, league: 'NBA', live,
       status: delayed ? 'Starting' : live ? 'Live' : final ? 'Final' : clock(g.kickoff),
       score: (live || final) && isNum(g.scores?.away) && isNum(g.scores?.home) ? `${g.scores.away}–${g.scores.home}` : '',
       line: fresh(g.spreadQuote) ? favSpread(home.abbr, away.abbr, g.spreadQuote.homeLine) : '', total: fresh(g.totalQuote) ? C.fixed(g.totalQuote.line, 1) : '' });

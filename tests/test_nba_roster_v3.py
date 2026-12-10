@@ -28,10 +28,12 @@ class ConfirmationTests(unittest.TestCase):
         self.assertFalse(confirmation.archive_errors())
     def test_v3_preserves_feature_values_for_original_exposed_supported_games(self):
         rows=confirmation.read(study.STORE/'test-comparisons.json')['rows']
-        packets=study.packets();boxes=confirmation.boxes()
+        packets=study.packets()
+        # Replay the inputs available when the original comparison was frozen.
+        frozen=boxscores.instant(confirmation.read(study.STORE/'validation.json')['createdAt'])
+        boxes=[b for b in confirmation.boxes() if boxscores.instant(b['retrievedAt']) <= frozen]
         context=confirmation.read(study.STORE/'residual-context.json')['rows']
         records={str(r['eventId']):r for r in confirmation.hoops_store.load('NBA')}
-        plan=confirmation.read(study.STORE/'plan.json')
         for row in rows:
             record=records[row['eventId']]
             day=study.boxscores.instant(record['kickoff']).astimezone(study.EASTERN).date().isoformat()
