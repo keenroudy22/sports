@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 491,
+   "gamesGraded": 493,
    "gamesQuoted": 505,
-   "moneylineSnapshots": 2245,
+   "moneylineSnapshots": 2248,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 452,
+     "gamesGraded": 454,
      "gamesQuoted": 464,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2245,
+   "snapshots": 2248,
    "status": "capturing",
-   "totalSnapshots": 2245
+   "totalSnapshots": 2248
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "TOR",
+    "id": "21",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tor.png",
+    "name": "Toronto Maple Leafs",
+    "shortName": "Maple Leafs"
+   },
+   "awayScore": 0,
+   "gameId": "NHL-401892892",
+   "gradedAt": "2026-12-10T04:30:24Z",
+   "home": {
+    "abbreviation": "DAL",
+    "id": "9",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/dal.png",
+    "name": "Dallas Stars",
+    "shortName": "Stars"
+   },
+   "homeScore": 3,
+   "kickoff": "2026-12-10T00:30:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "DET",
+    "id": "5",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/det.png",
+    "name": "Detroit Red Wings",
+    "shortName": "Red Wings"
+   },
+   "awayScore": 1,
+   "gameId": "NHL-401892891",
+   "gradedAt": "2026-12-10T04:30:24Z",
+   "home": {
+    "abbreviation": "NJ",
+    "id": "11",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nj.png",
+    "name": "New Jersey Devils",
+    "shortName": "Devils"
+   },
+   "homeScore": 7,
+   "kickoff": "2026-12-10T00:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "SEA",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "MTL",
-    "id": "10",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/mtl.png",
-    "name": "Montreal Canadiens",
-    "shortName": "Canadiens"
-   },
-   "awayScore": 0,
-   "gameId": "NHL-401892792",
-   "gradedAt": "2026-11-27T02:04:16Z",
-   "home": {
-    "abbreviation": "COL",
-    "id": "17",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/col.png",
-    "name": "Colorado Avalanche",
-    "shortName": "Avalanche"
-   },
-   "homeScore": 6,
-   "kickoff": "2026-11-26T02:30:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "NSH",
-    "id": "27",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nsh.png",
-    "name": "Nashville Predators",
-    "shortName": "Predators"
-   },
-   "awayScore": 3,
-   "gameId": "NHL-401892790",
-   "gradedAt": "2026-11-26T04:30:28Z",
-   "home": {
-    "abbreviation": "DAL",
-    "id": "9",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/dal.png",
-    "name": "Dallas Stars",
-    "shortName": "Stars"
-   },
-   "homeScore": 1,
-   "kickoff": "2026-11-26T01:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-10T02:05:19Z"
+ "updatedAt": "2026-12-10T04:30:24Z"
 }
