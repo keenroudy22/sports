@@ -145,6 +145,10 @@ class StakingTests(unittest.TestCase):
         self.assertIn('straight-count cap is 5',staking.check(make('NBA-new','NBA'),ctx))
         ctx.risk_external={'personal':dict(make('personal','NBA'),personalTicket=True, riskUnits=.25)}
         self.assertIsNone(staking.check(make('NBA-new','NBA'),ctx))
+        unstaked=dict(make('personal','NBA'),personalTicket=True)
+        unstaked['riskUnits']=None
+        ctx.risk_external={'personal':unstaked}
+        self.assertIsNone(staking.check(make('NBA-new','NBA'),ctx))
     def test_prospective_stakes_and_legacy_results(self):
         for lane, old, new in [('best_bet', 1, .5), ('chef_pick', 2, 1)]:
             row = pick(lane=lane, units=old)

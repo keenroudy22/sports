@@ -150,6 +150,10 @@ def check(candidate, ctx):
         if separate_climb and row.get('parlayType') == 'ladder':
             continue
         value = units(row)
+        if value is None and row.get('personalTicket'):
+            # The owner's own ticket logged without a stake is not a Kook'n play; it must not block the
+            # desk's tickets (Dec 10: an unstaked personal ticket held the Daily Double and the TNF parlay).
+            continue
         if value is None:
             return f'shared exposure: stake unknown for {key}'
         used += value
