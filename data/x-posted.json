@@ -32881,7 +32881,17 @@
     "$1000",
     "$50",
     "$500"
-   ]
+   ],
+   "cancelledAt": "2026-12-11T21:25:37Z",
+   "cancelReason": "Owner social-style correction: house graphic lacks verified current social-style marker",
+   "socialStyleAudit": {
+    "checkedAt": "2026-12-11T21:25:37Z",
+    "state": "cancelled-private",
+    "issues": [
+     "house graphic lacks verified current social-style marker"
+    ],
+    "needsRevision": true
+   }
   }
  ]
 }
