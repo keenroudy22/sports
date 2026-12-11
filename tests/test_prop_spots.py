@@ -23,7 +23,7 @@ def games():
                         'kickoff': (NOW - timedelta(days=40 - turn)).strftime('%Y-%m-%dT%H:%MZ'),
                         'teams': {home: {'abbr': 'T' + home}, away: {'abbr': 'T' + away}},
                         'players': [{'id': 'c' + t, 'team': t, 'group': 'C',
-                                     'stats': {'min': 30, 'reb': 40 - int(other), 'pts': 10 if turn < 5 else 20}}
+                                     'stats': {'min': 30, 'reb': 40 - int(other), 'pts': 10 if turn < 5 else 20, 'ast': 5}}
                                     for t, other in ((home, away), (away, home))]})
     return out
 
@@ -54,6 +54,23 @@ class PropSpots(unittest.TestCase):
         found = prop_spots.board(rows, self.games, NOW)
         self.assertEqual([(s['player'], s['side']) for s in found], [('c15', 'under')])
         self.assertIn('hot scorer: last five average 20', prop_spots.text(found))
+
+    def test_assists_list_the_over_only_on_a_line_well_under_his_average(self):
+        rows = [quote('c15', '15', 'DraftKings', 'ast', 4.5, -120, -110), quote('c15', '15', 'FanDuel', 'ast', 3.5, -130, 100),
+                quote('c16', '16', 'DraftKings', 'ast', 4.5, -115, -115)]
+        found = [s for s in prop_spots.board(rows, self.games, NOW) if s['stat'] == 'ast']
+        self.assertEqual([(s['player'], s['side'], s['line'], s['book']) for s in found], [('c15', 'over', 3.5, 'FanDuel')])
+        self.assertIn('under his season average of 5.0 assists, 30 minutes', prop_spots.text(found))
+
+    def test_it_names_the_games_with_no_spot(self):
+        rows = [quote('c15', '15', 'DraftKings', 'reb', 8.5, -110, -110), quote('c1', '1', 'DraftKings', 'reb', 9.5, -110, -110),
+                quote('c16', '16', 'DraftKings', 'reb', 9.5, -110, -110, event='NBA-8'),
+                quote('c17', '17', 'DraftKings', 'reb', 9.5, -110, -110, event='NBA-8')]
+        found = prop_spots.board(rows, self.games, NOW)
+        self.assertEqual({s['player'] for s in found}, {'c15'})   # team 15 is mid-table, so c1 has no spot
+        unspotted = prop_spots.quiet(rows, found, NOW)
+        self.assertEqual([who for _, who in unspotted], ['T16 v T17'])
+        self.assertIn('No spot in 1 NBA games: T16 v T17', prop_spots.text(found, unspotted))
 
     def test_a_game_that_has_started_is_gone(self):
         rows = [quote('c15', '15', 'FanDuel', 'reb', 8.5, -120, -110), quote('c1', '1', 'FanDuel', 'reb', 8.5, -120, -110)]

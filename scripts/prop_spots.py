@@ -15,6 +15,11 @@ from hours before the game (nba_reasons.py, nba_reb_matchup.py and fb_reasons.py
     lost more than 20%, so a college rushing or passing over there needs a very good reason. The rushing under was best with
     the line already below his season average (+11% on 402) and lost a little with it above.
   - Receiving yards and catches, and every NFL market, showed no matchup effect worth a bet. Role and news decide those.
+  - NBA ASSISTS OVER A LOW LINE (added Dec 10 from every stored main line Nov 14 to Dec 9 at morning prices, both books,
+    a broader search after the owner said the desk kept using the same people). When the assist line sits 15% or more
+    under his season average and he has played 24 or more minutes a game over his last five, the over won 162 of 248
+    (+10%); at -101 to -135 it went 48-32 (+10%), 25-15 and 23-17 in the two halves, across 45 different players.
+    The same test found the rebound-under spot flat over those weeks (117-96, -3%), so it is no longer first.
 
 They were found by looking, in part of one season, so a spot is a place to start and not a pick. Run pick_check.py on the
 player, know who is out on both teams, and name the reason.
@@ -30,7 +35,8 @@ import why_facts
 ROOT = Path(__file__).resolve().parents[1]
 MOST, FEWEST = 10, 5
 PRICE = -135        # a favorite shorter than this pays too little for what these spots win
-LINES = {'reb': 2.5, 'pts': 9.5}
+LINES = {'reb': 2.5, 'pts': 9.5, 'ast': 1.5}
+CHEAP, MINUTES, ASSIST_TOP = .85, 24, 5   # assist line at most 85% of his season average, 24+ minutes lately, under 5
 STINGY = .6         # a college defense past this share of the country, counted from the most given up
 COLLEGE = {'rushYds': 24.5, 'passYds': 149.5}
 AHEAD = timedelta(hours=36)
@@ -79,6 +85,15 @@ def board(rows, games, now):
             why = spot and (f"{teams[event][other]} gives up {why_facts.number(spot['average'])} rebounds a game to "
                             f"{spot['group']}, {why_facts.ordinal(spot['rank'])} most of {spot['of']}")
             strong = spot and min(spot['rank'], spot['of'] + 1 - spot['rank'])
+        elif stat == 'ast':
+            minutes = [p['stats'].get('min') or 0 for _, p in why_facts.played(games, athlete)][-5:]
+            average = sum(values) / len(values)
+            quote = best(quotes, 'over')
+            wanted = quote and quote['line'] < ASSIST_TOP and quote['line'] <= CHEAP * average \
+                and sum(minutes) / len(minutes) >= MINUTES and 'over'
+            why = (f"line sits under his season average of {average:.1f} assists, {sum(minutes) / len(minutes):.0f} "
+                   f"minutes a game over his last five")
+            strong = MOST + 2
         else:
             wanted = 'under' if pick_check.hot_scorer({'stat': 'pts', 'line': first['line'], 'last10': values[-10:]}) else None
             why = f'hot scorer: last five average {sum(values[-5:]) / 5:g}'
@@ -89,7 +104,17 @@ def board(rows, games, now):
                         'tip': first['kickoff'], 'stat': stat, 'side': wanted, 'line': quote['line'], 'odds': quote[wanted],
                         'book': quote['book'], 'why': why, 'strong': strong, 'last10': values[-10:],
                         'average': sum(values) / len(values)})
-    return sorted(out, key=lambda s: (s['stat'] != 'reb', s['strong'], s['tip'], s['player']))
+    return sorted(out, key=lambda s: (s['stat'] != 'ast', s['stat'] != 'reb', s['strong'], s['tip'], s['player']))
+
+
+def quiet(rows, spots, now):
+    """NBA games still to tip with no spot, so the morning look covers the whole slate and not only the same few names."""
+    games, seen = {}, {(s['tip'], s['team']) for s in spots} | {(s['tip'], s['against']) for s in spots}
+    for row in rows:
+        if gates.when(row['kickoff']) > now:
+            games.setdefault((row['eventId'], row['kickoff']), set()).add(row.get('teamAbbr'))
+    return sorted((tip, ' v '.join(sorted(t for t in teams if t))) for (_, tip), teams in games.items()
+                  if not any((tip, t) in seen for t in teams))
 
 
 def college_spot(games, opponent, stat):
@@ -133,14 +158,18 @@ def college_board(captures, games, slate, people):
     return sorted(unique.values(), key=lambda s: (s['strong'], s['tip'], s['player']))
 
 
-def text(spots):
-    if not spots:
+def text(spots, unspotted=()):
+    if not spots and not unspotted:
         return 'No NBA or college spots on the stored lines right now.'
     out = ['Spots that have paid this season (a place to start; run pick_check.py on the player and name the reason):']
     for s in spots:
         tip = gates.when(s['tip']).astimezone(gates.EASTERN)
         out.append(f"{s['player']} ({s['team']} v {s['against']}, {tip:%a %-I:%M %p}) {s['side']} {s['line']:g} {why_facts.NAMES[s['stat']]} "
                    f"{int(s['odds']):+d} {s['book']} · {s['why']} · season {s['average']:.1f}, last ten {s['last10']}")
+    if unspotted:
+        games = ', '.join(f"{who} {gates.when(tip).astimezone(gates.EASTERN):%-I:%M %p}" for tip, who in unspotted)
+        out.append(f"No spot in {len(unspotted)} NBA games: {games}. Read their injury reports too: a regular who is out "
+                   f"and the player who picks up his work is a cause the price may not have yet.")
     return '\n'.join(out)
 
 
@@ -152,13 +181,15 @@ def main(now=None, root=ROOT):
     import nba_player_props
     now = now or datetime.now(timezone.utc)
     boxes = [r for path in (root / 'data/sport-box').glob('nba-*.jsonl') for r in boxscores.read_store(path)]
-    found = board(nba_player_props.build(now, nba_capture.STORE, limit=None)['rows'], why_facts.finals(boxes, now), now)
+    rows = nba_player_props.build(now, nba_capture.STORE, limit=None)['rows']
+    found = board(rows, why_facts.finals(boxes, now), now)
+    unspotted = quiet(rows, found, now)
     raw = boxscores.read_store(root / 'data/boxscores' / f'cfb-{football.season_of(now)}.jsonl')
     people = {(football.plain(p['name']), str(p['team'])): str(p['id'])
               for game in boxscores.latest(raw).values() for p in game['players'] if p.get('name')}
     slate = {g['id']: g for g in json.loads((root / 'site/data/slate.json').read_text(encoding='utf-8'))['games']}
     found += college_board(book_gaps.upcoming(now, root, AHEAD), why_facts.finals(raw, now), slate, people)
-    print(text(found))
+    print(text(found, unspotted))
     return 0
 
 
