@@ -26556,7 +26556,7 @@
    "tweetId": "2128346239057997913",
    "mediaReceipt": {
     "state": "missing",
-    "checkedAt": "2026-12-05T01:04:30Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b10ef97f0f85dd52c5534c5",
     "postUrl": "https://x.com/1753110091912413184/status/2128346239057997913",
@@ -26566,9 +26566,10 @@
     "checkedAt": "2026-12-03T04:35:33Z",
     "state": "already-public"
    },
-   "metricsAttemptAt": "2026-12-05T01:04:30Z",
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
    "metricsAttempts": [
-    "2026-12-05T01:04:30Z"
+    "2026-12-05T01:04:30Z",
+    "2026-12-11T01:04:31Z"
    ],
    "metricsHistory": [
     {
@@ -26584,6 +26585,20 @@
      },
      "providerUpdatedAt": "2026-12-03T04:31:10.149Z",
      "followup": false
+    },
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 168,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0,
+      "reposts": 0,
+      "impressions": 0,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-03T04:31:10.149Z",
+     "followup": true
     }
    ],
    "metrics": {
@@ -26594,7 +26609,10 @@
     "impressions": 0,
     "clicks": 0
    },
-   "metricsAt": "2026-12-05T01:04:30Z"
+   "metricsAt": "2026-12-11T01:04:31Z",
+   "metricsRefreshAttempts": [
+    "2026-12-11T01:04:31Z"
+   ]
   },
   {
    "id": "receipt:day:2026-12-02",
@@ -29584,7 +29602,7 @@
    "tweetId": "2129580388938928389",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-06T14:13:47Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b14fe1fb4760ec00e4fc9ce",
     "postUrl": "https://x.com/1753110091912413184/status/2129580388938928389",
@@ -29599,10 +29617,36 @@
     "checkedAt": "2026-12-06T14:13:47Z",
     "state": "already-public"
    },
-   "metricsAttemptAt": "2026-12-07T16:58:17Z",
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
    "metricsAttempts": [
-    "2026-12-07T16:58:17Z"
-   ]
+    "2026-12-07T16:58:17Z",
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 2.7,
+      "reposts": 0,
+      "impressions": 74,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 2.7,
+    "reposts": 0,
+    "impressions": 74,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "receipt:day:2026-12-05",
@@ -29740,7 +29784,7 @@
    "tweetId": "2129583397638935023",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-06T14:31:10Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b1568eb917a597febc91600",
     "postUrl": "https://x.com/1753110091912413184/status/2129583397638935023",
@@ -29751,10 +29795,36 @@
      }
     ]
    },
-   "metricsAttemptAt": "2026-12-07T18:39:46Z",
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
    "metricsAttempts": [
-    "2026-12-07T18:39:46Z"
-   ]
+    "2026-12-07T18:39:46Z",
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 2,
+      "engagementRate": 2.62,
+      "reposts": 0,
+      "impressions": 381,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 2,
+    "engagementRate": 2.62,
+    "reposts": 0,
+    "impressions": 381,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "appetizer:2026-12-06",
@@ -29784,7 +29854,7 @@
    "tweetId": "2129588436415676442",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-06T14:51:51Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b156b231c202fc1dc92f32a",
     "postUrl": "https://x.com/1753110091912413184/status/2129588436415676442",
@@ -29794,7 +29864,36 @@
       "mimeType": "image/png"
      }
     ]
-   }
+   },
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
+   "metricsAttempts": [
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0.5,
+      "reposts": 0,
+      "impressions": 402,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0.5,
+    "reposts": 0,
+    "impressions": 402,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "NFL-2026-W13-goff-over-256-5-passyds-fd",
@@ -29830,7 +29929,7 @@
    "tweetId": "2129591129544802534",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-06T14:59:23Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b156bf7917a597febcb290e",
     "postUrl": "https://x.com/1753110091912413184/status/2129591129544802534",
@@ -29844,7 +29943,36 @@
    "socialStyleAudit": {
     "checkedAt": "2026-12-06T14:59:23Z",
     "state": "already-public"
-   }
+   },
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
+   "metricsAttempts": [
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 2,
+      "engagementRate": 2.7,
+      "reposts": 0,
+      "impressions": 259,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 2,
+    "engagementRate": 2.7,
+    "reposts": 0,
+    "impressions": 259,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "NBA-reviewed-401937097-4873138-reb-over-fd",
@@ -30278,7 +30406,7 @@
    "tweetId": "2129625103579111914",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-06T17:12:55Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b1597250b3f568c37c1092d",
     "postUrl": "https://x.com/1753110091912413184/status/2129625103579111914",
@@ -30290,10 +30418,36 @@
     ]
    },
    "slipCheckedAt": "2026-12-06T17:25:43Z",
-   "metricsAttemptAt": "2026-12-07T22:42:29Z",
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
    "metricsAttempts": [
-    "2026-12-07T22:42:29Z"
-   ]
+    "2026-12-07T22:42:29Z",
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 1,
+      "comments": 2,
+      "engagementRate": 2.18,
+      "reposts": 0,
+      "impressions": 413,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 1,
+    "comments": 2,
+    "engagementRate": 2.18,
+    "reposts": 0,
+    "impressions": 413,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "story:2026-12-06:2",
@@ -30318,16 +30472,42 @@
    "tweetId": "2129644983485387077",
    "mediaReceipt": {
     "state": "missing",
-    "checkedAt": "2026-12-06T18:40:51Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b15a8f11c3199c0f2be8d95",
     "postUrl": "https://x.com/1753110091912413184/status/2129644983485387077",
     "images": []
    },
-   "metricsAttemptAt": "2026-12-07T23:57:20Z",
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
    "metricsAttempts": [
-    "2026-12-07T23:57:20Z"
-   ]
+    "2026-12-07T23:57:20Z",
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0.28,
+      "reposts": 0,
+      "impressions": 363,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0.28,
+    "reposts": 0,
+    "impressions": 363,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "appetizer-result:2026-12-06",
@@ -30351,7 +30531,7 @@
    "tweetId": "2129692671237066935",
    "mediaReceipt": {
     "state": "missing",
-    "checkedAt": "2026-12-06T21:43:11Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b15d5bf47f4879395220e84",
     "postUrl": "https://x.com/1753110091912413184/status/2129692671237066935",
@@ -30361,10 +30541,36 @@
     "checkedAt": "2026-12-06T21:43:11Z",
     "state": "already-public"
    },
-   "metricsAttemptAt": "2026-12-08T01:04:24Z",
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
    "metricsAttempts": [
-    "2026-12-08T01:04:24Z"
-   ]
+    "2026-12-08T01:04:24Z",
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0,
+      "reposts": 0,
+      "impressions": 239,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0,
+    "reposts": 0,
+    "impressions": 239,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "NBA-reviewed-401937098-4066757-pts-under-dk",
@@ -30407,7 +30613,7 @@
    "tweetId": "2129703937292792194",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-06T22:26:30Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b15e04816ab0e50cab7ded6",
     "postUrl": "https://x.com/1753110091912413184/status/2129703937292792194",
@@ -30418,10 +30624,36 @@
      }
     ]
    },
-   "metricsAttemptAt": "2026-12-08T02:09:52Z",
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
    "metricsAttempts": [
-    "2026-12-08T02:09:52Z"
-   ]
+    "2026-12-08T02:09:52Z",
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 2,
+      "engagementRate": 2.9,
+      "reposts": 0,
+      "impressions": 414,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.669Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 2,
+    "engagementRate": 2.9,
+    "reposts": 0,
+    "impressions": 414,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "cashed:NBA-2026-12-06-dd-34f709fe67cf",
@@ -31924,7 +32156,7 @@
    "tweetId": "2130631737088553204",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-09T11:54:32Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b18ed81e1411cd0877fa846",
     "postUrl": "https://x.com/1753110091912413184/status/2130631737088553204",
@@ -31946,7 +32178,36 @@
    "socialStyleAudit": {
     "checkedAt": "2026-12-09T11:54:32Z",
     "state": "already-public"
-   }
+   },
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
+   "metricsAttempts": [
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0,
+      "reposts": 0,
+      "impressions": 44,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.668Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0,
+    "reposts": 0,
+    "impressions": 44,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "tasting-menu-teaser:2026-12-09",
@@ -31970,7 +32231,7 @@
    "tweetId": "2130667291134067094",
    "mediaReceipt": {
     "state": "missing",
-    "checkedAt": "2026-12-09T14:14:34Z",
+    "checkedAt": "2026-12-11T01:04:31Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b195f7efeec3c12134f0e8d",
     "postUrl": "https://x.com/1753110091912413184/status/2130667291134067094",
@@ -31979,7 +32240,36 @@
    "socialStyleAudit": {
     "checkedAt": "2026-12-09T14:14:34Z",
     "state": "already-public"
-   }
+   },
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
+   "metricsAttempts": [
+    "2026-12-11T01:04:31Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 1,
+      "comments": 0,
+      "engagementRate": 4.35,
+      "reposts": 0,
+      "impressions": 46,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.668Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 1,
+    "comments": 0,
+    "engagementRate": 4.35,
+    "reposts": 0,
+    "impressions": 46,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "NBA-reviewed-401937108-4711294-reb-under-dk",
@@ -32219,7 +32509,49 @@
     "messageId": "1580277375025942618",
     "destination": "plays",
     "text": "Four on the Floor 🏀 I used my 30% DraftKings boost on these four spreads. +889 → +1156.\n\nMichigan State -3.5 at Maryland\nUtah State +7.5 at BYU\nUT Martin -4.5 at North Alabama\nGeorge Washington -13.5 vs. American\n\nFirst tip at 7 ET. Let’s cook. 👨‍🍳\n\n21+ only"
-   }
+   },
+   "metricsAttemptAt": "2026-12-11T01:04:31Z",
+   "metricsAttempts": [
+    "2026-12-11T01:04:31Z"
+   ],
+   "mediaReceipt": {
+    "state": "attached",
+    "checkedAt": "2026-12-11T01:04:31Z",
+    "source": "Buffer Sent API",
+    "bufferPostId": "6b1991ff15ce19455e6b55c8",
+    "postUrl": "https://x.com/1753110091912413184/status/2130718937289510978",
+    "images": [
+     {
+      "url": "https://cdn.discordapp.com/attachments/1554299657432211558/1580277374786736289/four-on-the-floor.png?ex=6b1ae37e&is=6b1991fe&hm=5f3fd9091eacd87821b87843c64ea62e1856cf373bb9037a3aafbf2b123d5d64&",
+      "mimeType": "image/png"
+     }
+    ]
+   },
+   "metricsHistory": [
+    {
+     "at": "2026-12-11T01:04:31Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 1.38,
+      "reposts": 0,
+      "impressions": 217,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-10T09:37:32.668Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 1.38,
+    "reposts": 0,
+    "impressions": 217,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-11T01:04:31Z"
   },
   {
    "id": "community:personal-ticket:four-on-the-floor-2026-12-10",
