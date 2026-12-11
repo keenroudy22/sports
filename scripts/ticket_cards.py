@@ -238,7 +238,7 @@ def leg_rows(card, legs, top, row, compact=False, settled=None):
     big = not compact and row >= 120                  # a short ticket: bigger faces, names and prices
     psize = 40 if compact else (50 if big else 44)
     pw = max(width(kit.price(l['odds']), psize) for l in legs) if all('odds' in l for l in legs) else 0
-    tx = 252 if not compact else 238
+    tx = 238 if compact else (268 if big else 252)   # a big face or logo needs room before the name
     sel_right = X2 - (pw + 22 if pw else 0)
     parts = [kit.leg_parts(l['title']) for l in legs]
     room = sel_right - tx
