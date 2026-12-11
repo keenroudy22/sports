@@ -124,6 +124,18 @@ class OfficialAvailabilityTests(unittest.TestCase):
         self.assertFalse(nba_capture.availability_for_game(snapshot,games[0],NOW)[1])
         self.assertTrue(nba_capture.availability_for_game(snapshot,games[1],NOW)[1])
 
+    def test_a_team_left_off_a_game_day_report_that_covers_its_game_has_nobody_listed(self):
+        text=TEXT.replace('    Boston Celtics    Other, Real    Available    Injury/Illness - Finger\n','')
+        games,_=fixtures();report=self.report(text)
+        merged=official.merge([],report,games)
+        self.assertFalse(merged['27']['teamHolds'])            # Boston has nobody listed, so nothing holds
+        self.assertEqual(set(merged['28']['teamHolds']),{'17','2'})   # tomorrow is still NOT YET SUBMITTED
+        espn=[dict(team='2',athleteId='2',status='Out',date='2026-10-27T11:00:00Z')]
+        held=official.merge(espn,report,games)['27']
+        self.assertIn('2',held['teamHolds'])                    # ESPN says Out and the league says nothing: hold
+        tomorrow=dict(report,reportedAt='2026-10-26T16:00:00Z')
+        self.assertIn('2',official.merge([],tomorrow,games)['27']['teamHolds'])   # not a game-day report
+
     def test_available_can_supersede_older_out_but_not_newer_or_undated_disagreement(self):
         games,_=fixtures();report=self.report()
         old=dict(team='2',athleteId='2',status='Out',date='2026-10-27T10:00:00Z')

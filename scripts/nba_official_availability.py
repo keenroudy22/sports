@@ -233,15 +233,30 @@ def parse(text, games, rosters, expected_at, observed_at, source, *, archive=Fal
     return result
 
 
+def game_day_report(report, game):
+    try:
+        return (boxscores.instant(report['reportedAt']).astimezone(EASTERN).date()
+                == boxscores.instant(game['kickoff']).astimezone(EASTERN).date())
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def merge(provider_rows, report, games):
     """Official submitted rows take precedence; disagreements stay explicit holds."""
     records={(r['eventId'],r['team']):r for r in report['teams']}
+    covered={r['eventId'] for r in report['teams'] if r['submitted'] is True}
     out={}
     for game in games:
         event=str(game['providerId']);rows=[];holds={};conflicts=[]
         for t in game['teams'].values():
             team=str(t['id']);observed=[r for r in provider_rows if r['team']==team]
             record=records.get((event,team))
+            if record is None and event in covered and game_day_report(report,game):
+                # Dec 11: the league's game-day report printed Spurs-Celtics with San Antonio's list and no Boston
+                # line at all (no players, no NOT YET SUBMITTED). A team with nobody to list is left off, and that
+                # held every Boston prop all day. On a game-day report that already covers this game, a team left
+                # off has nobody listed; any ESPN designation it lacks still holds below as a disagreement.
+                record=dict(eventId=event,team=team,submitted=True,rows=[],unmapped=[],omitted=True)
             if not record or record['submitted'] is not True:
                 holds[team]='Official team report not submitted or not found';rows+=observed;continue
             if record['unmapped']:holds[team]='Official report player/roster identity needs verification'
