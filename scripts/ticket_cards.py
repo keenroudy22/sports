@@ -1436,3 +1436,68 @@ def daily_straight_card(p):
     inner += card.text(X1, perf + 60, 'AT MY POSTED PRICES', 42, INK_SOFT)
     frame(card, HOUSE, CHALK, perf, perf + 96, inner)
     return card
+
+
+# ---------------------------------------------------------------------------- Record brag
+def record_card(p):
+    """A run we are proud of, on the winning-green table (owner, Dec 11: "we need to flaunt our record when doing
+    well"). p: label ("CHEF'S PICKS"), record ("8-2"), since ("SINCE NOV 29"), pills (short facts), rows
+    [{title, made, result}] oldest first. Losses stay on the card with a cross: the record is the whole record."""
+    rows, n = p['rows'], len(p['rows'])
+    extra = max(0, n - 10) * 70
+    card = kit.Card(kit.H + extra)
+    kit.base_defs(card, HOUSE, CHALK)
+    _cooked_table(card)
+    season = kit.holiday(p.get('published'))
+    if season == 'christmas':
+        kit.snow(card)
+    _ink_brand(card, 218)
+    label = str(p['label']).upper()
+    card.add(card.text(X2, 96, label, fit(label, 40, X2 - 560, tracking=1), GREEN_INK, anchor='end', tracking=1))
+    head = str(p['record'])
+    head_size = fit(head, 280, X2 - X1 - 40, floor=160)
+    head_base = 190 + round(head_size * CAP)
+    hx = W / 2 - width(head, head_size, tracking=4) / 2
+    mid = head_base - head_size * CAP / 2
+    card.add(f'<g transform="rotate(-3 {W / 2} {mid:.0f})">'
+             + f'<text x="{hx + 9:.1f}" y="{head_base + 10}" font-family="Barlow Condensed" font-weight="700" font-size="{head_size}" '
+               f'letter-spacing="4" fill="{COOKED_SHADE}" aria-hidden="true">{head}</text>'
+             + card.text(hx, head_base, head, head_size, GREEN_INK, tracking=4) + '</g>')
+    line = f"{label} {str(p['since']).upper()}"
+    line_y = head_base + 96
+    card.add(card.text(W / 2, line_y, line, fit(line, 70, X2 - X1, tracking=1), GREEN_INK, anchor='middle', tracking=1))
+    pills, pill_size, pill_y = [str(x).upper() for x in p.get('pills') or ()], 48, line_y + 76
+    if pills:
+        widths = [width(t, pill_size, tracking=1) + 56 for t in pills]
+        x = W / 2 - (sum(widths) + 20 * (len(pills) - 1)) / 2
+        for text, w in zip(pills, widths):
+            markup, _ = _ink_pill(card, x + w / 2, pill_y, text, pill_size)
+            card.add(markup)
+            x += w + 20
+    top, bottom = pill_y + pill_size * 0.74 + 36, card.h - 96
+    row = min(96, (bottom - top - 24) / n)
+    slip = (f'<g transform="translate(8 14)"><rect x="{X1 - 28}" y="{top:.0f}" width="{X2 - X1 + 56}" height="{bottom - top:.0f}" rx="18" '
+            f'fill="#000" opacity="0.35" filter="url(#soft)"/></g>'
+            f'<rect x="{X1 - 28}" y="{top:.0f}" width="{X2 - X1 + 56}" height="{bottom - top:.0f}" rx="18" fill="url(#paper)"/>')
+    y = top + 12 + (bottom - top - 24 - row * n) / 2
+    for i, r in enumerate(rows):
+        cy = y + row * (i + 0.5)
+        won = r['result'] == 'win'
+        made = r.get('made') or ''
+        made_w = width(made, 38) if made else 0
+        title = kit.short_words(r['title'])
+        size = fit(title, 44, X2 - X1 - 70 - made_w - (28 if made else 0), floor=34)
+        mark = (f'<path transform="translate({X1 + 10} {cy - 11:.0f}) scale(0.46)" d="{CHECK}" fill="none" stroke="{GREEN_INK}" '
+                f'stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>') if won else \
+               (f'<path transform="translate({X1 + 11} {cy - 11:.0f}) scale(0.46)" d="{CROSS}" fill="none" stroke="{CHALK}" '
+                f'stroke-width="12" stroke-linecap="round"/>')
+        slip += (f'<circle cx="{X1 + 22}" cy="{cy:.0f}" r="22" fill="{GREEN if won else RED}"/>' + mark
+                 + card.text(X1 + 62, cy + size * CAP / 2, title, size, INK if won else INK_SOFT))
+        if made:
+            slip += card.text(X2, cy + 38 * CAP / 2, made, 38, INK_SOFT, anchor='end')
+        if i:
+            slip += kit.dashed(X1, X2, round(cy - row / 2))
+    card.add(slip)
+    kit.chef_clip(card, hat=season == 'christmas')
+    _ink_footer(card)
+    return card
