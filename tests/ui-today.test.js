@@ -247,6 +247,8 @@ test('the Climb status words still come from one function', () => {
   assert.equal(M.climbWords({ open: { step: 3 }, step: 3, settled: 2 }), 'Step 3 is live');
   assert.equal(M.climbWords({ step: 3, settled: 2, last: { result: 'win', step: 2 } }), 'Step 2 cashed · Step 3 not posted yet');
   assert.equal(M.climbWords({ step: 1, settled: 0 }), 'The first step waits for two clean games');
+  assert.equal(M.climbWords({ run: 7, step: 2, settled: 7, open: { step: 2 } }), 'Low & Slow · hour 2 is in the oven');
+  assert.equal(M.climbWords({ run: 7, step: 1, settled: 6, last: { result: 'loss', step: 1 } }), 'Low & Slow · hour 1 is next');
 });
 
 test('the first paint hangs only game-day bets on the rail, never future, moved or pulled plays', () => {

@@ -993,6 +993,220 @@ def menu_board_card(p):
     return card
 
 
+# ------------------------------------------------------------------ Low & Slow, the Christmas roast (owner, Dec 11:
+# "Lets do it our own... Fun graphics fun plays fun money"). Run 7: $50 cooks into $1,000 by Christmas Day, one oven
+# hour a day. The card is a roast in the oven with a dial meat thermometer whose needle climbs from $50 toward DONE
+# at $1,000. Ember red and charcoal, never a bright green. Only the dollars the challenge itself carries are printed:
+# the $50 start, the money riding, what a win returns and the $1,000 finish.
+ROAST_PANEL = ('#8A1C1C', '#2A0A0A')
+ROAST_GLOW = '#FFE1DC'
+EMBER, EMBER_DEEP, MEAT, MEAT_DARK, TWINE, STEEL = '#C8261E', '#7A1010', '#6E2A1E', '#3F150E', '#F3E7DA', '#C9D2CE'
+ROAST_START, ROAST_DONE, ROAST_HOURS = 50, 1000, 14
+DIAL = (800, 290, 114)              # centre x, centre y, radius of the thermometer face in the panel
+DIAL_SWEEP = (210, -30)             # degrees, counter-clockwise from 3 o'clock: $50 at lower left, DONE at lower right
+
+
+def roast_fraction(value, start=ROAST_START, done=ROAST_DONE):
+    """Where a balance sits on the thermometer: 0 at $50, 1 at DONE, on a doubling (log) scale."""
+    import math
+    value = max(float(value or start), start)
+    return max(0.0, min(1.0, math.log(value / start) / math.log(done / start)))
+
+
+def _dial_point(fraction, radius, cx=DIAL[0], cy=DIAL[1]):
+    import math
+    angle = math.radians(DIAL_SWEEP[0] + (DIAL_SWEEP[1] - DIAL_SWEEP[0]) * fraction)
+    return cx + radius * math.cos(angle), cy - radius * math.sin(angle)
+
+
+def _dial_arc(f0, f1, radius):
+    (x0, y0), (x1, y1) = _dial_point(f0, radius), _dial_point(f1, radius)
+    large = 1 if (f1 - f0) * (DIAL_SWEEP[0] - DIAL_SWEEP[1]) > 180 else 0
+    return f'M{x0:.1f} {y0:.1f} A{radius} {radius} 0 {large} 1 {x1:.1f} {y1:.1f}'
+
+
+def roast(card, cx=DIAL[0], base=514):
+    """The roast in its pan, tied with twine, under the thermometer."""
+    dome = f'M{cx - 160} {base} C{cx - 166} {base - 126} {cx + 166} {base - 126} {cx + 160} {base} Z'
+    clip = card.uid('roast')
+    card.defs.append(f'<clipPath id="{clip}"><path d="{dome}"/></clipPath>')
+    twine = ''.join(f'<path d="M{cx + dx - 8} {base} C{cx + dx - 2} {base - 50} {cx + dx + 2} {base - 80} {cx + dx + 8} {base - 130}" '
+                    f'fill="none" stroke="{TWINE}" stroke-width="7" stroke-linecap="round"/>'
+                    for dx in (-100, -34, 34, 100))
+    return (f'<ellipse cx="{cx}" cy="{base + 6}" rx="196" ry="20" fill="#000" opacity="0.35"/>'
+            f'<path d="{dome}" fill="{MEAT}"/>'
+            f'<g clip-path="url(#{clip})">'
+            f'<path d="M{cx - 170} {base - 34} C{cx - 70} {base - 10} {cx + 70} {base - 10} {cx + 170} {base - 34} V{base} H{cx - 170} Z" fill="{MEAT_DARK}"/>'
+            f'<path d="M{cx - 104} {base - 64} C{cx - 50} {base - 92} {cx + 10} {base - 96} {cx + 66} {base - 86}" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="12" stroke-linecap="round"/>'
+            + twine + '</g>' +
+            f'<path d="M{cx - 196} {base - 6} H{cx + 196} L{cx + 176} {base + 26} H{cx - 176} Z" fill="#15171A"/>'
+            f'<rect x="{cx - 206}" y="{base - 12}" width="412" height="10" rx="5" fill="{STEEL}"/>')
+
+
+def thermometer(card, needle, win=None, done=False):
+    """The dial meat thermometer: chalk face, ember arc up to the needle, $50 at the start and DONE at the end.
+    ``needle`` is the balance riding now; ``win`` marks what a win returns."""
+    cx, cy, r = DIAL
+    f = roast_fraction(needle)
+    ticks = ''
+    for i in range(29):
+        x0, y0 = _dial_point(i / 28, r - 14)
+        x1, y1 = _dial_point(i / 28, r - (30 if i % 7 == 0 else 22))
+        ticks += f'<line x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{INK_SOFT}" stroke-width="{4 if i % 7 == 0 else 2.5}" stroke-linecap="round"/>'
+    out = (f'<rect x="{cx - 7}" y="{cy + r - 6}" width="14" height="{514 - 72 - (cy + r - 6)}" rx="5" fill="{STEEL}"/>'
+           f'<circle cx="{cx}" cy="{cy}" r="{r + 12}" fill="{EMBER_DEEP}" filter="url(#drop)"/>'
+           f'<circle cx="{cx}" cy="{cy}" r="{r + 4}" fill="{STEEL}"/>'
+           f'<circle cx="{cx}" cy="{cy}" r="{r - 2}" fill="{CHALK}"/>'
+           f'<path d="{_dial_arc(0, 1, r - 44)}" fill="none" stroke="{RULE}" stroke-width="16" stroke-linecap="round"/>')
+    if f > 0.004:
+        out += f'<path d="{_dial_arc(0, f, r - 44)}" fill="none" stroke="{EMBER}" stroke-width="16" stroke-linecap="round"/>'
+    out += ticks
+    if win is not None and not done:
+        wx0, wy0 = _dial_point(roast_fraction(win), r - 56)
+        wx1, wy1 = _dial_point(roast_fraction(win), r - 32)
+        out += f'<line x1="{wx0:.1f}" y1="{wy0:.1f}" x2="{wx1:.1f}" y2="{wy1:.1f}" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>'
+    nx, ny = _dial_point(1.0 if done else f, r - 26)
+    out += (f'<line x1="{cx}" y1="{cy}" x2="{nx:.1f}" y2="{ny:.1f}" stroke="{INK}" stroke-width="8" stroke-linecap="round"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="15" fill="{EMBER}"/><circle cx="{cx}" cy="{cy}" r="6" fill="{CHALK}"/>')
+    out += card.text(cx - 40, cy + 92, kit.money(ROAST_START), 40, INK_SOFT, anchor='middle')
+    out += card.text(cx + 40, cy + 92, 'DONE', 40, EMBER_DEEP, anchor='middle')
+    return out
+
+
+def hour_pips(card, step, result, top, hours=ROAST_HOURS, label=True):
+    """One pip per oven hour: cooked hours checked, tonight's ring, a burnt cross, hours still to come muted."""
+    count = max(hours, int(step))
+    pitch = (X2 - X1) / count
+    out = ''
+    for index in range(1, count + 1):
+        cx = X1 + pitch * (index - 0.5)
+        state = ('cooked' if index < step or (index == step and result == 'win') else
+                 'burnt' if index == step and result == 'loss' else
+                 'tonight' if index == step else 'later')
+        if state == 'cooked':
+            out += (f'<circle cx="{cx:.1f}" cy="{top}" r="22" fill="{EMBER}"/>'
+                    f'<path transform="translate({cx - 13:.1f} {top - 12}) scale(0.5)" d="{CHECK}" fill="none" stroke="{CHALK}" '
+                    f'stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>')
+        elif state == 'burnt':
+            out += (f'<circle cx="{cx:.1f}" cy="{top}" r="22" fill="{INK}"/>'
+                    f'<path transform="translate({cx - 11:.1f} {top - 11}) scale(0.46)" d="{CROSS}" fill="none" stroke="{RED}" '
+                    f'stroke-width="12" stroke-linecap="round"/>')
+        elif state == 'tonight':
+            out += (f'<circle cx="{cx:.1f}" cy="{top}" r="24" fill="none" stroke="{EMBER}" stroke-width="7"/>'
+                    f'<circle cx="{cx:.1f}" cy="{top}" r="10" fill="{EMBER}"/>')
+        else:
+            out += f'<circle cx="{cx:.1f}" cy="{top}" r="17" fill="none" stroke="{kit.MUTED}" stroke-width="5"/>'
+        if label and (pitch >= 50 or index % 2 == 0 or index == count):
+            ink = INK if state in ('cooked', 'tonight', 'burnt') else INK_SOFT
+            out += card.text(cx, top + 70, str(index), 40, ink, anchor='middle')
+    return out
+
+
+def roast_flames(cx, cy, scale=1.0):
+    """Two small ember flames, drawn (no emoji font needed)."""
+    return ''.join(f'<path transform="translate({cx + dx} {cy}) scale({scale * s})" d="{kit.CHIP_FLAME}" fill="{EMBER}"/>'
+                   for dx, s in ((-14, 0.9), (14, 0.7)))
+
+
+def _roast_panel(card, panel_bottom, kicker, hero, sub, needle, win=None, done=False):
+    inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(DIAL[0], DIAL[1]))
+    chip, _ = kit.series_chip(card, COL_X, 196, 'LOW & SLOW', flame=True)
+    inner += chip
+    room = DIAL[0] - 190 - COL_X
+    inner += card.text(COL_X, 312, kicker, fit(kicker, 52, room, floor=40, tracking=2), ROAST_GLOW, tracking=2)
+    inner += card.text(COL_X, 430, hero, fit(hero, 150, room, floor=72), CHALK)
+    inner += card.text(COL_X, panel_bottom - 34, sub, fit(sub, 50, room, floor=40, tracking=1), CHALK, tracking=1)
+    inner += roast(card) + thermometer(card, needle, win, done)
+    return inner
+
+
+def _roast_head(card, y, words='THE COOK'):
+    tw = width(words, 48, tracking=6)
+    return (roast_flames(540 - tw / 2 - 44, y - 16, 0.9) + roast_flames(540 + tw / 2 + 44, y - 16, 0.9)
+            + card.text(540, y, words, 48, INK, anchor='middle', tracking=6))
+
+
+def low_slow_card(p):
+    """One Low & Slow cook, open or settled: the hour, the legs, the thermometer and every hour of the roast."""
+    result = p.get('result')
+    card = kit.Card()
+    panel_bottom = 540
+    step, stake, payout = int(p['step']), float(p['stake']), float(p['payout'])
+    done = p.get('course') == 'Done'
+    price_line = f"{kit.price(p['odds'])} {p['book'].upper()}"
+    if not result:
+        kicker = 'THE CHRISTMAS ROAST'
+        hero = f'HOUR {step}'
+        needle, win = stake, payout
+    else:
+        kicker = f'HOUR {step}  {kit.DOT}  THE CHRISTMAS ROAST'
+        hero = {'win': 'DONE' if done or p.get('complete') else 'COOKED', 'loss': 'BURNT',
+                'push': 'BACK IN THE OVEN', 'void': 'BACK IN THE OVEN'}[result]
+        needle, win = (payout if result == 'win' else stake), None
+    inner = _roast_panel(card, panel_bottom, kicker, hero, price_line, needle, win,
+                         done=result == 'win' and (done or p.get('complete')))
+    top = panel_bottom + 18
+    legs = p['legs'][:2]
+    pitch = 130 if len(legs) == 1 else 100
+    rows, _ = leg_rows(card, legs, top, pitch, settled=p.get('leg_results'))
+    inner += rows
+    perf = top + pitch * len(legs) + 22
+    bottom = 1196
+    spare = 0 if len(legs) > 1 else 30            # one leg leaves room to breathe
+    head = perf + 62 + spare
+    inner += _roast_head(card, head)
+    pips = head + 56 + spare // 2
+    inner += hour_pips(card, step, result, pips)
+    y = pips + 128 + spare // 2
+    if not result:
+        lines = [('RIDING TONIGHT', kit.money(stake)), ('A WIN RETURNS', kit.money(payout)),
+                 ('DONE AT', kit.money(ROAST_DONE))]
+    elif result == 'win':
+        lines = [('RODE', kit.money(stake)), ('CAME BACK', kit.money(payout)),
+                 ('DONE AT', kit.money(ROAST_DONE))]
+    elif result == 'loss':
+        lines = [('RODE', kit.money(stake)), ('STARTED AT', kit.money(ROAST_START))]
+    else:
+        lines = [('RIDES THIS HOUR AGAIN', kit.money(stake)), ('DONE AT', kit.money(ROAST_DONE))]
+    pitch_lines = 50 if len(lines) == 3 else 60
+    for label, value in lines:
+        inner += kit.leader(card, y, label, value, lsize=40, rsize=48)
+        y += pitch_lines
+    closing = ('ONE SHOT. BURNT ENDS IT.' if not result else
+               'THE ROAST IS OVER. NO RESTART.' if result == 'loss' else
+               'OUT OF THE OVEN.' if result == 'win' and (done or p.get('complete')) else
+               'THE WHOLE RETURN RIDES ON.' if result == 'win' else 'SAME HOUR, SAME MONEY.')
+    if y - 2 <= bottom - 20:
+        inner += card.text(540, y - 2, closing, 40, INK_SOFT, anchor='middle', tracking=2)
+    frame(card, ROAST_PANEL, ROAST_GLOW, perf, bottom, inner, season='christmas')
+    return card
+
+
+def low_slow_board_card(p):
+    """Low & Slow between cooks (the launch, teasers, milestones): where the roast stands, no legs.
+    p: step (the next hour), stake (riding into it), kicker (one line, e.g. 'FIRST COOK SATURDAY')."""
+    card = kit.Card()
+    panel_bottom = 540
+    step, stake = int(p.get('step') or 1), float(p['stake'])
+    kicker = str(p.get('kicker') or f'HOUR {step} IS NEXT').upper()
+    hero = f"{kit.money(stake)} → {kit.money(ROAST_DONE)}"
+    inner = _roast_panel(card, panel_bottom, kicker, hero, 'BY CHRISTMAS DAY', stake)
+    perf = panel_bottom + 30
+    head = perf + 86
+    inner += _roast_head(card, head, 'THE COOK')
+    pips = head + 96
+    inner += hour_pips(card, step, None, pips)
+    y = pips + 170
+    lines = [('RIDING NEXT', kit.money(stake)), ('ONE COOK A DAY', 'DEC 12 TO 25'),
+             ('DONE AT', kit.money(ROAST_DONE))]
+    for label, value in lines:
+        inner += kit.leader(card, y, label, value, lsize=42, rsize=52)
+        y += 72
+    inner += card.text(540, y + 14, 'ONE SHOT. EVERY HOUR GRADED IN PUBLIC.', 40, INK_SOFT, anchor='middle', tracking=2)
+    frame(card, ROAST_PANEL, ROAST_GLOW, perf, 1196, inner, season='christmas')
+    return card
+
+
 def climb_card(p):
     import social_units
     full = p.get('full_rollover')

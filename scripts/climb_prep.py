@@ -51,14 +51,14 @@ def two_leg_options(legs, now, supported=False, limit=8, mixed_review=False, tar
     return options[:limit]
 
 
-def source_review_options(legs, now, limit=8, full=False):
+def source_review_options(legs, now, limit=8, full=False, run=None):
     """Price-only drafts for the approved sourced review; never model approval."""
     grouped={}
     for leg in legs:
         if leg.get('book') not in ladder.SLUGS or not ladder.LEG_PRICES[0]<=leg['odds']<=ladder.LEG_PRICES[1]:continue
         grouped.setdefault((leg['league'],leg['book'],leg['gameId'],leg['team']),[]).append(leg)
     pool=[]
-    target = ladder.FULL_ROLLOVER_TARGET if full else ladder.TARGET
+    target = ladder.rollover_target(run) if full else ladder.TARGET   # Low & Slow (run 7): -450 to -350
     preferred_leg = parlay.american(parlay.decimal(sum(target) / 2) ** .5) if full else -400
     for rows in grouped.values():
         # Two quoted rungs per team near the preferred two-leg price shape.
@@ -191,14 +191,14 @@ def prepare(ctx, now, day=None):
             kickoff=game['kickoff'],alternateSpreads=quotes,supportedSpreadLegs=len(supported),
             supportedPropLegs=len(props),roleEligiblePropWatch=len(raw_props),
             coverageHold=None if quotes else 'No complete current two-sided alternate spread ladder captured'))
-    full = now >= ladder.FULL_ROLLOVER_FROM and ladder.state(
-        *ladder.with_nba(ctx), now)['fullRollover']
+    where = ladder.state(*ladder.with_nba(ctx), now)
+    full = now >= ladder.FULL_ROLLOVER_FROM and where['fullRollover']
     supported_options=two_leg_options(supported_legs,now,supported=True) if not full else []
     big_slate=len(out)>=8
     return dict(asOf=gates.stamp(now),targetDate=day.isoformat(),planningOnly=True,games=out,
                 twoLegOptions=supported_options,
                 evidenceHeldOptions=two_leg_options(watch_legs,now) if not full and not supported_options else [],
-                sourceReviewOptions=source_review_options(review_legs,now,full=full),
+                sourceReviewOptions=source_review_options(review_legs,now,full=full,run=where['run']),
                 dailyDoubleDrafts=multi_leg_drafts(review_legs,(2,),(-110,110),style='daily-double',ideal_leg=-240),
                 shortParlayDrafts=multi_leg_drafts(review_legs,(3,4),(200,1500),style='short',ideal_leg=-250) if big_slate else [],
                 lottoDrafts=multi_leg_drafts(review_legs,(6,7,8),(1500,20000),style='lotto',ideal_leg=-190) if big_slate else [],

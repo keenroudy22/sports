@@ -462,6 +462,14 @@ def ladder_text(pick):
     if social_units.hide_climb_amounts(pick):
         return (f"Climb #{info.get('run', 1)} · Step {info.get('step', 1)}",
                 f"{int(pick['odds']):+d} {public_book(pick.get('book'))}", '')
+    if info.get('fullRollover') and social_units.low_slow(info):
+        # Owner, Dec 11: Low & Slow, the Christmas roast, run 7.
+        from ticket_kit import money
+        finish = money(info.get('finish') or info.get('goal') or 1000)
+        return (f"🔥 LOW & SLOW · Hour {info['step']}" + (f": a win is Done at {finish}" if info['course'] == 'Done' else ''),
+                f"{money(info['stake'])} → {money(info['payout'])} ({int(pick['odds']):+d}, {public_book(pick.get('book'))})",
+                f"{money(info['start'])} cooking low and slow to {finish} by Christmas Day. The whole return rides. "
+                "One shot: burnt ends it.")
     if info.get('fullRollover') and info.get('course'):
         from ticket_kit import money
         return (f"🎄 CHRISTMAS TASTING MENU · Course {info['step']}: {info['course']}",

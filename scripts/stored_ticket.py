@@ -28,7 +28,9 @@ Usage (through the standard wrapper, from the production checkout):
 
 A Climb step uses the same spec: one or two NFL/CFB alternate-line legs (more
 while the 80/20 format is active), priced in the Climb's current band. The
-Climb's dollars, step and format come from its own ledger.
+Climb's dollars, step and format come from its own ledger. Low & Slow (run 7,
+owner Dec 11) takes one or two legs from different games, main lines or
+alternates (team moneylines and spreads welcome), -450 to -350 combined.
 
 Spec JSON ("book": "DraftKings", "FanDuel" or "best"):
     {"book": "best",
@@ -804,7 +806,7 @@ def build_climb(spec, ctx, now):
     ticket = {'legs': legs, 'book': book, 'odds': odds, 'gameIds': [leg['gameId'] for leg in legs],
               'quotedAt': min(leg['observedAt'] for leg in legs), 'firstKickoff': gates.stamp(first_kickoff),
               'quoteType': 'capture', 'priceEstimated': True, 'selectionMethod': METHOD,
-              'fullRollover': where['fullRollover'],
+              'fullRollover': where['fullRollover'], 'climbRun': where['run'],
               'sources': sorted({f"https://www.espn.com/{ESPN[league]}/game/_/gameId/{leg['gameId'].split('-')[-1]}"
                                  for leg in legs})}
     shape = ladder.shape_refusal(ticket, now)
@@ -816,16 +818,21 @@ def build_climb(spec, ctx, now):
         return None, str(error)
     pick = ladder.ticket_pick(ticket, league, where, now, ctx.games)
     if league == 'NBA':
-        if pick['ladder'].get('course') in ('Dessert', 'Nightcap'):
+        if pick['ladder'].get('course') in ('Dessert', 'Nightcap', 'Done'):
             pick['ladder']['regularCourse'] = ladder.course(where['run'], where['step'], where['stake'],
                                                             past=ladder.after_dinner_served(where))
         pick.update(league='NBA', kind='parlays', family='NBA-alts', parlayStyle='climb',
                     propTicketFingerprint=None, firstKickoff=ticket['firstKickoff'])
     info = pick['ladder']
+    slow = ladder.low_slow(info['run'])
     pick.update(selectionMethod=METHOD, admittedAt=gates.stamp(now),
                 expiresAt=gates.stamp(min(now + HOLD, first_kickoff - RELEASE_MARGIN)),
                 why=spec.get('why', '').strip(), risk=spec.get('risk', '').strip(),
-                edge=(f"Climb step {info['step']}: {len(legs)} legs at {book}, priced from the stored leg prices and "
+                edge=((f"{ladder.LOW_SLOW_NAME} hour {info['step']}: {len(legs)} "
+                       f"{'leg' if len(legs) == 1 else 'legs'} at {book}, priced from the stored leg prices"
+                       + (f" and multiplied to {odds:+d}." if len(legs) > 1 else f" at {odds:+d}.")
+                       + f" ${info['stake']} rides; a win returns ${info['payout']}.") if slow else
+                      f"Climb step {info['step']}: {len(legs)} legs at {book}, priced from the stored leg prices and "
                       f"multiplied to {odds:+d}. ${info['stake']} rides; a win returns ${info['payout']}."),
                 cutoff='A Climb step is not re-entered. It stands or falls as posted.')
     held = refusal(pick, ctx, now)

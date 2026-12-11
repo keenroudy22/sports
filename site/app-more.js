@@ -333,11 +333,17 @@ button.cal-day { cursor: pointer; }
       const START = lad.start || 50, GOAL = lad.goal || 1000;
       /* Owner, Dec 7: from run 6 the Climb is the public Christmas Tasting Menu, $50 to $500 by Christmas and then on
          to $1,000. One shot: a miss ends the menu. Each win is a course. */
-      const menu = Number(lad.run) >= 6 || Number(((lad.open || {}).ladder || {}).run) >= 6;
+      const openRun = Number(((lad.open || {}).ladder || {}).run) || 0;
+      /* Owner, Dec 11: run 7 is Low & Slow, the Christmas roast: $50 cooks into $1,000 by Christmas Day, one oven
+         hour a day. One shot: burnt ends it. */
+      const slow = Number(lad.run) >= 7 || openRun >= 7;
+      const menu = !slow && (Number(lad.run) >= 6 || openRun >= 6);
       const COURSES = ['Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Seconds'];
       const riding = lad.banked + lad.stake;
       const courseName = riding < 500 ? COURSES[Math.min(lad.step, COURSES.length) - 1] : 'after dinner';
-      const menuTop = head('Christmas Tasting Menu', '$50 to $500 by Christmas, then on to $1,000', 'One course at a time, and the whole plate rides into the next. One shot: a miss ends the menu. Every course is graded here in dollars.');
+      const menuTop = slow
+        ? head('Low & Slow', '$50 to $1,000 by Christmas Day', 'The Christmas roast: one heavy favorite a day, one oven hour at a time, and the whole return rides into the next. One shot: burnt ends it. Every hour is graded here in dollars.')
+        : head('Christmas Tasting Menu', '$50 to $500 by Christmas, then on to $1,000', 'One course at a time, and the whole plate rides into the next. One shot: a miss ends the menu. Every course is graded here in dollars.');
       const runs = new Map();
       lad.history.forEach(p => { const run = Number((p.ladder || {}).run) || 0; if (!runs.has(run)) runs.set(run, []); runs.get(run).push(p); });
       /* A climb's high point is its bank plus what rides after a win, the same figure as Best climb. */
@@ -353,8 +359,16 @@ button.cal-day { cursor: pointer; }
       const stops = [START, 100, 250, 500, GOAL];
       const track = `<div class="cl-track" role="img" aria-label="Best climb so far reached ${esc(money(lad.best))} of the ${esc(money(GOAL))} goal">
         <div class="cl-rail"><span class="cl-fill" style="width:${pos(lad.best).toFixed(1)}%"></span>${live ? `<span class="cl-now" style="left:${pos(live).toFixed(1)}%" title="Riding now"></span>` : ''}</div>
-        <div class="cl-stops">${stops.map((v, i) => `<span class="${i === 0 ? 'first' : i === stops.length - 1 ? 'last' : ''}" style="left:${pos(v).toFixed(1)}%">${v >= GOAL ? (menu ? '🌙 $1K' : '🏁 $1K') : menu && v === 500 ? '🍰 $500' : esc(money(v))}</span>`).join('')}</div></div>`;
-      const status = menu && !onBreak
+        <div class="cl-stops">${stops.map((v, i) => `<span class="${i === 0 ? 'first' : i === stops.length - 1 ? 'last' : ''}" style="left:${pos(v).toFixed(1)}%">${v >= GOAL ? (slow ? '🔥 DONE $1K' : menu ? '🌙 $1K' : '🏁 $1K') : menu && v === 500 ? '🍰 $500' : esc(money(v))}</span>`).join('')}</div></div>`;
+      const lastRung = lad.history[lad.history.length - 1] || {};
+      const burnt = slow && !lad.open && lastRung.result === 'loss' && Number((lastRung.ladder || {}).run) >= 7;
+      const doneClimb = slow && !lad.open && lad.climbs.find(c => Number(c.run) >= 7);
+      const status = burnt ? `<p class="cl-status">🔥 <b>Low &amp; Slow burnt at hour ${esc((lastRung.ladder || {}).step || 1)}</b>.</p><p class="cl-sub">One shot, and it is over. Every hour stays below.</p>`
+        : doneClimb ? `<p class="cl-status">🔥 <b>Low &amp; Slow is done</b>: ${esc(money(doneClimb.final))}.</p><p class="cl-sub">The Christmas roast came out of the oven. Every hour stays below.</p>`
+        : slow && !onBreak
+        ? (lad.open ? `<p class="cl-status">🔥 <b>Low &amp; Slow · hour ${esc(lad.step)} is in the oven</b>: ${esc(money(live))} riding.</p><p class="cl-sub">Tonight's cook is on the table. <a href="#today">See Today</a>.</p>`
+          : `<p class="cl-status">🔥 <b>Hour ${esc(lad.step)} is next</b>: ${esc(money(riding))} rides.</p><p class="cl-sub">One cook a day through Christmas Day. Every past climb stays below.</p>`)
+        : menu && !onBreak
         ? (lad.open ? `<p class="cl-status">🔥 <b>Tasting Menu · course ${esc(lad.step)} is live</b>: ${esc(money(live))} riding.</p><p class="cl-sub">A course is on the table now. <a href="#today">See Today</a>.</p>`
           : `<p class="cl-status">🎄 <b>Course ${esc(lad.step)}${courseName ? ` (${esc(courseName)})` : ''} is next</b>: ${esc(money(riding))} rides.</p><p class="cl-sub">It goes out when a great one shows up. Every past climb stays below.</p>`)
         : onBreak
@@ -378,9 +392,10 @@ button.cal-day { cursor: pointer; }
       };
       const climbs = climbList.map(([run, list]) => `<details class="cl-run" data-box="climb-run:${esc(run)}"${bestRun && run === bestRun[0] ? ' open' : ''}><summary><span class="cl-dots">${dots(list)}</span><b>Climb #${esc(run || '?')}</b><span class="cl-story">${esc(story(run, list))}</span></summary>
         <div class="receipts">${list.slice().reverse().map(climbRow).join('')}</div></details>`).join('');
-      const how = menu ? '<div class="card cl-how"><p>The menu starts with $50, and the whole winning return rides into the next course. One shot: a miss ends the menu, with no restart.</p></div>'
+      const how = slow ? '<div class="card cl-how"><p>The roast starts with $50, one heavy favorite a day, and the whole winning return rides into the next hour. $1,000 is Done. One shot: a loss burns it, with no restart.</p></div>'
+        : menu ? '<div class="card cl-how"><p>The menu starts with $50, and the whole winning return rides into the next course. One shot: a miss ends the menu, with no restart.</p></div>'
         : `<div class="card cl-how"><p>${lad.fullRollover ? 'Every climb starts with $50, and the whole winning return rolls into the next step.' : 'Every climb starts with $50. Each win banks 20% and rolls 80% into the next step.'} A miss ends that climb, and the next one starts fresh.</p></div>`;
-      return `${menu ? menuTop : top}${tabs}${hero}${onBreak ? '' : routeHtml}${tiles}${how}
+      return `${menu || slow ? menuTop : top}${tabs}${hero}${onBreak ? '' : routeHtml}${tiles}${how}
         ${section('Every climb', climbs || '<p class="muted">No settled steps yet.</p>', '', `Every step of every climb, win or lose, in dollars.${lad.climbs.length ? ` Climbs finished: ${lad.climbs.length}.` : ''} Tap a climb for its steps.`)}`;
     }
     if (tab === 'model') {

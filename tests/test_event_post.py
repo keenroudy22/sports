@@ -31,6 +31,43 @@ class MenuBoardTests(unittest.TestCase):
         self.assertIn('THE NIGHTCAP IS $1,000', card.svg())
 
 
+class LowAndSlowBoardTests(unittest.TestCase):
+    def test_launch_board_shows_the_roast_and_only_its_own_dollars(self):
+        import social_style
+        state = {'course': 'Hour 1', 'step': 1, 'stake': 50, 'banked': 0}
+        card = ticket_cards.low_slow_board_card(dict(state, kicker='First cook Saturday'))
+        self.assertEqual(ticket_kit.qa(card, 'board'), [])
+        svg = card.svg()
+        ET.fromstring(svg)
+        for words in ('LOW &amp; SLOW', 'FIRST COOK SATURDAY', '$50 → $1,000', 'BY CHRISTMAS DAY', 'THE COOK', 'ONE SHOT'):
+            self.assertIn(words, svg)
+        amounts = event_post.allowed_amounts(state)
+        self.assertEqual(social_style.issues(svg, graphic=True, challenge=amounts), [])
+        ok = "Low & Slow starts Saturday. $50 cooks into $1,000 by Christmas Day, one cook a day.\n\n21+ only"
+        self.assertEqual([p for p in event_post.check_text(ok, amounts) if 'dollar' in p], [])
+
+    def test_slow_state_reads_the_ledger_and_stops_once_burnt(self):
+        import ladder
+        from types import SimpleNamespace
+        from datetime import datetime, timezone
+
+        def rung(key, run, result, published):
+            return ({'id': key, 'parlayType': 'ladder', 'publishedAt': published, 'status': 'active',
+                     'ladder': {'run': run, 'step': 1, 'stake': 50, 'payout': 61.9, 'fullRollover': True}},
+                    {'result': result})
+        rows = [rung(f'r{run}', run, 'loss', f'2026-11-0{run}T12:00:00Z') for run in range(1, 7)]
+        ctx = SimpleNamespace(first={p['id']: p for p, _ in rows}, latest={p['id']: dict(p, **l) for p, l in rows},
+                              now=datetime(2026, 12, 11, 20, tzinfo=timezone.utc))
+        self.assertEqual(event_post.slow_state(ctx), {'course': 'Hour 1', 'step': 1, 'stake': 50, 'banked': 0})
+        with self.assertRaises(SystemExit):
+            event_post.menu_state(ctx)        # the Tasting Menu board is not drawn for run 7
+        burnt, late = rung('c1', 7, 'loss', '2026-12-12T15:00:00Z')
+        ctx.first['c1'], ctx.latest['c1'] = burnt, dict(burnt, **late)
+        with self.assertRaises(SystemExit) as stop:
+            event_post.slow_state(ctx)
+        self.assertIn('burnt', str(stop.exception))
+
+
 class EventTextTests(unittest.TestCase):
     def test_menu_amounts_pass_and_any_other_dollar_figure_is_refused(self):
         amounts = event_post.allowed_amounts(STATE)

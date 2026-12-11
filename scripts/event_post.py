@@ -5,12 +5,14 @@ Owner, Dec 9: "get some better graphics for these events/climbs we do... just wo
 An event post never goes out as words alone: it carries the Tasting Menu board or a PNG made for the event.
 
   run.sh py scripts/event_post.py --key tasting-menu-teaser:2026-12-10 --text-file PATH --menu-board "COURSE 1 TONIGHT"
+  run.sh py scripts/event_post.py --key low-and-slow-launch:2026-12-11 --text-file PATH --low-slow-board "FIRST COOK SATURDAY"
   run.sh py scripts/event_post.py --key soup-bowls-launch:2026-12-18 --text-file PATH --image work/events/soup.png
   ... add --go to publish. Without --go it only checks the words and writes the card for a look.
 
 Publishing: Discord #wins-and-bad-beats first (the upload is the durable image), then X through Buffer with that
 image, then one buffer:hype row in the post log. A key posts once. Dollar amounts are allowed only on the Tasting
-Menu board, and only the amounts the menu itself shows ($50 start, the money riding, $500 and $1,000)."""
+Menu and Low & Slow boards, and only the amounts the board itself shows ($50 start, the money riding, $500 and
+$1,000). Low & Slow (owner, Dec 11) is run 7: $50 cooks into $1,000 by Christmas Day, one oven hour a day."""
 import argparse
 import sys
 from datetime import datetime, timedelta, timezone
@@ -28,11 +30,26 @@ def menu_state(ctx=None):
     if ended := ladder.menu_refusal(ctx):
         raise SystemExit(ended)
     where = ladder.state(*ladder.with_nba(ctx))
-    if where['run'] < ladder.CHRISTMAS_RUN:
-        raise SystemExit('The Tasting Menu is not the current Climb run')
+    if where['run'] < ladder.CHRISTMAS_RUN or ladder.low_slow(where['run']):
+        raise SystemExit('The Tasting Menu is not the current Climb run' + (
+            '; Low & Slow is (use --low-slow-board)' if ladder.low_slow(where['run']) else ''))
     riding = where['banked'] + where['stake']
     nxt = ladder.course(where['run'], where['step'], riding, riding, ladder.after_dinner_served(where))
     return {'course': nxt, 'step': where['step'], 'stake': where['stake'], 'banked': 0}
+
+
+def slow_state(ctx=None):
+    """Where Low & Slow stands, from the Climb ledger: the next oven hour and the money riding into it.
+    The board may go out before the first cook (the launch), so only a burnt or finished roast stops it."""
+    import gates
+    import ladder
+    ctx = ctx or gates.Stores().as_of(datetime.now(timezone.utc))
+    where = ladder.state(*ladder.with_nba(ctx), getattr(ctx, 'now', None))
+    if ended := ladder.low_slow_ended(where):
+        raise SystemExit(ended)
+    if not ladder.low_slow(where['run']):
+        raise SystemExit('Low & Slow is not the current Climb run')
+    return {'course': f"Hour {where['step']}", 'step': where['step'], 'stake': where['stake'], 'banked': 0}
 
 
 def allowed_amounts(state):
@@ -56,10 +73,11 @@ def check_text(text, amounts=()):
     return problems
 
 
-def render_board(state, kicker, out):
+def render_board(state, kicker, out, slow=False):
     import pick_card
     import ticket_cards
-    card = ticket_cards.menu_board_card(dict(state, kicker=kicker))
+    board = ticket_cards.low_slow_board_card if slow else ticket_cards.menu_board_card
+    card = board(dict(state, kicker=kicker))
     import ticket_kit
     problems = ticket_kit.qa(card, 'menu-board')
     if problems:
@@ -110,6 +128,7 @@ def main(argv=None):
     parser.add_argument('--text-file', required=True)
     art = parser.add_mutually_exclusive_group(required=True)
     art.add_argument('--menu-board', metavar='KICKER', help='draw the Tasting Menu board with this top line')
+    art.add_argument('--low-slow-board', metavar='KICKER', help='draw the Low & Slow roast board with this top line')
     art.add_argument('--image', help='a finished 1080x1350 PNG for another event')
     parser.add_argument('--go', action='store_true', help='publish (otherwise check and draw only)')
     args = parser.parse_args(argv)
@@ -117,11 +136,13 @@ def main(argv=None):
         parser.error('--key needs a name and a date, like tasting-menu-teaser:2026-12-10')
     text = Path(args.text_file).read_text(encoding='utf-8').strip()
     amounts = ()
-    if args.menu_board:
-        state = menu_state()
+    if args.menu_board or args.low_slow_board:
+        slow = bool(args.low_slow_board)
+        state = slow_state() if slow else menu_state()
         amounts = allowed_amounts(state)
         OUT.mkdir(parents=True, exist_ok=True)
-        image = render_board(state, args.menu_board, OUT / f"{args.key.replace(':', '-')}.png")
+        image = render_board(state, args.low_slow_board or args.menu_board, OUT / f"{args.key.replace(':', '-')}.png",
+                             slow=slow)
     else:
         image = Path(args.image)
         if not image.is_file() or image.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':

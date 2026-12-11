@@ -61,6 +61,16 @@ START, GOAL = 50, 1000              # dollars
 CHRISTMAS_RUN, CHRISTMAS_GOAL, CHRISTMAS_FINAL = 6, 500, 1000
 COURSES = ('Amuse-bouche', 'Soup', 'Salad', 'Fish', 'Main', 'Cheese', 'Seconds')   # the win reaching $500 is Dessert
 AFTER_DINNER = ('Coffee', 'Petit fours', 'Digestif', 'Cordial')                  # the win reaching $1,000 is the Nightcap
+# Owner, Dec 11: "Lets do it our own. Just run it. Make a plan. We go. Fun graphics fun plays fun money." Run 7 is
+# Low & Slow, the Christmas roast: $50 cooks into $1,000 by Christmas Day, one cook a day from Saturday Dec 12
+# through Friday Dec 25 (14 cooks). Each cook is a heavy favorite, one or two legs from different games (main lines
+# or alternates, team sides welcome) at -450 to -350 combined, and the full return rides. Step N is "Hour N"; the win
+# that reaches $1,000 is "Done". One shot: a loss ("Burnt") ends it, and no weekly cap applies (a daily challenge).
+LOW_SLOW_RUN, LOW_SLOW_GOAL, LOW_SLOW_NAME = 7, 1000, 'Low & Slow'
+LOW_SLOW_TARGET = (-450, -350)
+LOW_SLOW_LEGS = (1, 2)
+LOW_SLOW_FROM, LOW_SLOW_UNTIL = date(2026, 12, 12), date(2026, 12, 25)
+LOW_SLOW_HOURS = 14
 BANK_RATE = 0.20                    # "Bank 20. Ride 80." (owner, 2026-09-28)
 BOOKS = {'draftkings': 'DraftKings', 'fanduel': 'FanDuel'}
 SLUGS = {'DraftKings': 'dk', 'FanDuel': 'fd'}
@@ -103,21 +113,43 @@ def shape_policy(now=None):
     return (MIN_LEGS if current else 1, TARGET if current else LEGACY_TARGET, current)
 
 
+def low_slow(run):
+    """Run 7 onward is Low & Slow (the owner starts anything after it)."""
+    try:
+        return int(run or 0) >= LOW_SLOW_RUN
+    except (TypeError, ValueError):
+        return False
+
+
+def ticket_run(ticket):
+    """The Climb run a ticket belongs to: its published ladder terms, or the run a builder stamped on it."""
+    return (ticket.get('ladder') or {}).get('run') or ticket.get('climbRun') or 0
+
+
+def rollover_target(run):
+    """The combined price band of a full-rollover step in this run."""
+    return LOW_SLOW_TARGET if low_slow(run) else FULL_ROLLOVER_TARGET
+
+
 def shape_refusal(ticket, now=None):
     minimum, target, alternates = shape_policy(now)
     full = full_rollover(ticket)
     maximum = MAX_LEGS
-    if full:
+    slow = full and low_slow(ticket_run(ticket))
+    if slow:
+        (minimum, maximum), target, alternates = LOW_SLOW_LEGS, LOW_SLOW_TARGET, False
+    elif full:
         minimum, maximum, target, alternates = 1, 2, FULL_ROLLOVER_TARGET, True
     legs = ticket.get('legs')
-    words = 'one or two alternate' if full else 'two to three alternate' if alternates else 'one to three'
+    words = ('one or two' if slow else 'one or two alternate' if full else
+             'two to three alternate' if alternates else 'one to three')
     if not isinstance(legs, list) or not minimum <= len(legs) <= maximum or any(not isinstance(l, dict) for l in legs):
         return f'Climb ticket needs {words} valid legs'
     if alternates and any(l.get('alternate') is not True for l in legs):
         return 'Climb needs actual alternate lines, not a main line relabeled as an alternate'
     price = ticket.get('odds')
     if not isinstance(price, (int, float)) or isinstance(price, bool) or not math.isfinite(price) or not target[0] <= price <= target[1]:
-        return f'Climb combined ticket must be priced {target[0]:+d} to {target[1]:+d}'
+        return f"{'A Low & Slow cook' if slow else 'Climb combined ticket'} must be priced {target[0]:+d} to {target[1]:+d}"
     return None
 
 
@@ -161,11 +193,14 @@ def weekly_status(first, now, exclude=None):
 
 
 def weekly_refusal(ctx, now):
-    finished = menu_refusal(ctx)
+    finished = menu_refusal(ctx, now)
     if finished:
         return finished
     if eastern_date(now) < SELECTIVE_FROM:
         return None
+    if low_slow(state(*with_nba(ctx), now)['run']):
+        # Low & Slow is a daily challenge: one cook a day, never a weekly cap.
+        return reviewed_day_refusal(ctx, now=now)
     week = weekly_status(with_nba(ctx)[0], now)
     if week['posted'] >= MAX_WEEKLY_STEPS:
         return f"weekly Climb limit reached: {week['posted']}/{MAX_WEEKLY_STEPS} steps since {week['weekStart']}; restarts do not reset it"
@@ -177,10 +212,32 @@ def reviewed_daily(ticket, now):
                                                                             'stored-price-ticket-v1')
 
 
-def menu_refusal(ctx):
+def low_slow_ended(where):
+    """Why Low & Slow takes no more cooks from the ledger alone (burnt or done), or None."""
+    if any(low_slow(row.get('run')) and row.get('result') == 'loss' for row in where['history']):
+        return 'Low & Slow is burnt: one shot, no restart'
+    if any(low_slow(row.get('run')) for row in where['climbs']):
+        return 'Low & Slow is done; a new challenge needs the owner'
+    return None
+
+
+def menu_refusal(ctx, now=None):
     """Owner, Dec 7: "A miss doesnt start over. Its just done." The Christmas Tasting Menu is one shot: after a
-    Christmas run loses (or reaches its goal) no new Climb step is admitted until the owner starts another."""
-    where = state(*with_nba(ctx), getattr(ctx, 'now', None))
+    Christmas run loses (or reaches its goal) no new Climb step is admitted until the owner starts another.
+    Owner, Dec 11 started run 7, Low & Slow, after the run-6 miss: it cooks Dec 12 through Dec 25, and its own loss
+    or finish ends it the same way."""
+    now = now or getattr(ctx, 'now', None) or datetime.now(timezone.utc)
+    where = state(*with_nba(ctx), now)
+    ended = low_slow_ended(where)
+    if ended:
+        return ended
+    if low_slow(where['run']):
+        day = eastern_date(now)
+        if day < LOW_SLOW_FROM:
+            return 'Low & Slow starts Saturday, December 12'
+        if day > LOW_SLOW_UNTIL:
+            return 'Low & Slow cooked through Christmas Day; what comes next needs the owner'
+        return None
     if any(int(row.get('run') or 0) >= CHRISTMAS_RUN and row.get('result') == 'loss' for row in where['history']):
         return 'The Christmas Tasting Menu ended with a miss; it is one shot and does not restart'
     if any(int(row.get('run') or 0) >= CHRISTMAS_RUN for row in where['climbs']):
@@ -188,13 +245,14 @@ def menu_refusal(ctx):
     return None
 
 
-def reviewed_day_refusal(ctx, exclude=None):
-    finished = menu_refusal(ctx)
+def reviewed_day_refusal(ctx, exclude=None, now=None):
+    now = now or ctx.now
+    finished = menu_refusal(ctx, now)
     if finished:
         return finished
     first, _ = with_nba(ctx)
     if any(key != exclude and pick.get('parlayType') == 'ladder' and pick.get('publishedAt')
-           and gates.when(pick['publishedAt']) <= ctx.now and gates.same_day(pick['publishedAt'], ctx.now)
+           and gates.when(pick['publishedAt']) <= now and gates.same_day(pick['publishedAt'], now)
            for key, pick in first.items()):
         return 'Today’s Eastern Climb slot already has a published or privately reserved rung'
     return None
@@ -366,13 +424,18 @@ def played(rung):
 
 def finish_for(run):
     """The dollars that end a run."""
+    if low_slow(run):
+        return LOW_SLOW_GOAL
     return CHRISTMAS_FINAL if int(run or 1) >= CHRISTMAS_RUN else GOAL
 
 
 def goal_for(run, riding=0):
-    """The next finish line shown for a run: $500 for the Christmas menu until it is reached, then $1,000."""
+    """The next finish line shown for a run: $500 for the Christmas menu until it is reached, then $1,000.
+    Low & Slow (run 7) aims at $1,000 from the first hour."""
     if int(run or 1) < CHRISTMAS_RUN:
         return GOAL
+    if low_slow(run):
+        return LOW_SLOW_GOAL
     return CHRISTMAS_GOAL if (riding or 0) < CHRISTMAS_GOAL else CHRISTMAS_FINAL
 
 
@@ -383,6 +446,9 @@ def course(run, step, before=0, after=0, past=0):
     step = int(step or 1)
     if int(run or 1) < CHRISTMAS_RUN or step < 1:
         return None
+    if low_slow(run):
+        # Low & Slow: every cook is an oven hour, and the win that reaches $1,000 is Done.
+        return 'Done' if after >= LOW_SLOW_GOAL else f'Hour {step}'
     if after >= CHRISTMAS_FINAL:
         return 'Nightcap'
     if before < CHRISTMAS_GOAL <= after:
@@ -898,7 +964,9 @@ def ticket_pick(ticket, league, where, now, games):
         if isinstance(src, str) and src:
             sources.add(src)
     return {'id': base,
-            'title': (f"Christmas Tasting Menu, course {info['step']}: {info['course']}" if info.get('course') else
+            'title': ((f"{LOW_SLOW_NAME}, done" if info.get('course') == 'Done' else f"{LOW_SLOW_NAME}, hour {info['step']}")
+                      if info.get('course') and low_slow(info['run']) else
+                      f"Christmas Tasting Menu, course {info['step']}: {info['course']}" if info.get('course') else
                       f"Climb step {info['step']} at {ticket['book']}" if full else
                       f"Ladder step {info['step']}: {len(ticket['legs'])} legs at {ticket['book']}"),
             'status': 'active', 'favorite': False, 'parlayType': 'ladder', 'riskUnits': STAKE,

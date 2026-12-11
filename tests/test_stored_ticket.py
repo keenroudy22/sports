@@ -577,3 +577,58 @@ class StoredNBATicketAtTheBetterBook(unittest.TestCase):
         import nba_prop_settlement
         play = {'book': 'FanDuel', 'league': 'NBA', 'stat': 'reb', 'direction': 'over', 'line': 5.5}
         self.assertEqual(nba_prop_settlement.evaluate(play, {}, NOW)['rulesSource'], nba_prop_settlement.FANDUEL_RULES)
+
+
+class LowAndSlowStoredClimb(unittest.TestCase):
+    """Owner, Dec 11: Low & Slow (run 7). One heavy favorite a day, -450 to -350, main lines welcome."""
+
+    NOW7 = datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc)
+
+    def setUp(self):
+        now = self.NOW7
+        kick = stamp(now + timedelta(hours=3))
+        self.games = {gid: {'id': gid, 'league': 'NFL', 'state': 'pre', 'kickoff': kick, 'season': 2026, 'week': 15,
+                            'home': {'id': hid, 'abbreviation': habbr, 'name': hname, 'short': hname},
+                            'away': {'id': aid, 'abbreviation': aabbr, 'name': aname, 'short': aname}}
+                      for gid, hid, habbr, hname, aid, aabbr, aname in (
+                          ('NFL-501', '2', 'BUF', 'Bills', '20', 'NYJ', 'Jets'),
+                          ('NFL-502', '8', 'DET', 'Lions', '9', 'CHI', 'Bears'))}
+
+        def lines(home, away):
+            return {'retrievedAt': stamp(now - timedelta(minutes=30)),
+                    'books': {'fanduel': {'title': 'FanDuel', 'gameMarkets': {'schemaVersion': 1, 'moneyline': {
+                        'homePrice': home, 'awayPrice': away, 'observedAt': stamp(now - timedelta(minutes=30))}}}}}
+        self.ctx = gates.Context(now=now, games=self.games)
+        self.ctx.prop_odds = {'NFL-501': lines(-420, 330), 'NFL-502': lines(-200, 170)}
+        for run in range(1, 7):        # runs 1-5 and the Tasting Menu (run 6) all missed
+            key = f'old-{run}'
+            self.ctx.first[key] = dict(id=key, publishedAt=stamp(now - timedelta(days=20 - run)), parlayType='ladder',
+                                       ladder={'run': run, 'step': 1, 'stake': 50, 'fullRollover': run >= 5})
+            self.ctx.latest[key] = {'result': 'loss'}
+        reason = 'The Bills have won five straight at home and the Jets start a backup quarterback.'
+        self.spec = {'book': 'FanDuel', 'why': reason, 'risk': 'A short field turnover could flip a low-scoring game.',
+                     'legs': [{'gameId': 'NFL-501', 'team': 'BUF', 'market': 'moneyline', 'reason': reason}]}
+
+    def build(self, spec=None):
+        with mock.patch.object(t, 'santa_refusal', return_value=None), \
+                mock.patch('passed_today.refusal', return_value=None):
+            return t.build_climb(spec or self.spec, self.ctx, self.NOW7)
+
+    def test_a_single_main_line_moneyline_near_minus_420_is_hour_one(self):
+        import ladder
+        held = ladder.shape_refusal({'legs': [{'alternate': False}], 'odds': -420, 'fullRollover': True,
+                                     'climbRun': 7})
+        self.assertIsNone(held)
+        pick, held = self.build()
+        self.assertIsNone(held)
+        self.assertEqual((pick['ladder']['run'], pick['ladder']['step'], pick['ladder']['course']), (7, 1, 'Hour 1'))
+        self.assertEqual(pick['title'], 'Low & Slow, hour 1')
+        self.assertEqual(pick['odds'], -420)
+        self.assertEqual(pick['ladder']['payout'], 61.9)
+
+    def test_a_two_leg_ticket_outside_the_band_is_refused(self):
+        two = dict(self.spec, legs=[*self.spec['legs'], {'gameId': 'NFL-502', 'team': 'DET', 'market': 'moneyline',
+                                                         'reason': 'Detroit is healthy and Chicago lost both tackles.'}])
+        pick, held = self.build(two)      # -420 and -200 multiply to about -142
+        self.assertIsNone(pick)
+        self.assertIn('Low & Slow cook must be priced -450 to -350', held)

@@ -21,7 +21,8 @@ and a series the X editor can run. Rules for every theme:
 | December | **Naughty or Nice** | Weekly list of players running hot (nice) or cold (naughty) against tonight's lines, from verified stat leads only. | To build |
 | Dec 19 – Jan 8 | **Soup Bowls** (bowl season) | Each bowl game is a bowl of soup. A hit fills the bowl. The season's bowls line up on one shelf as a running record. | To build |
 | Dec 25 | **Christmas Dinner** | The NBA Christmas slate served as a five-course menu: appetizer prop, soup, the Chef's Pick main, a side, and a dessert parlay. | To build |
-| Dec 7 – Dec 25 | **Christmas Tasting Menu** (owner's go, Dec 7) | The public Climb, $50 to $500 by Christmas, one course per win from amuse-bouche to dessert. | Built Dec 7 |
+| Dec 12 – Dec 25 | **Low & Slow: the Christmas roast** (owner's go, Dec 11: "Lets do it our own. Just run it.") | Climb run 7, public in dollars: $50 cooks into $1,000 by Christmas Day. One cook a day (14 hours), each 1 or 2 legs from different games at −450 to −350 combined, mains or alternates, team sides welcome; the full return rides. Step N is Hour N; the win reaching $1,000 is Done; a loss is Burnt and ends it (no restart, no weekly cap). Card: a roast under a dial meat thermometer climbing from $50 to DONE. | Built Dec 11 |
+| Dec 7 – Dec 10 | **Christmas Tasting Menu** (owner's go, Dec 7) | The public Climb, $50 to $500 by Christmas, one course per win from amuse-bouche to dessert. Ended with a miss on Dec 10 (one shot); Low & Slow took its place as run 7. | Built Dec 7, ended Dec 10 |
 | January | **Pressure Cooker** (NFL and college playoffs) | Win-or-go-home plays. The gauge climbs with each win. | To build |
 | Super Bowl Sunday | **Super Bowl Spread** | Every prop is a dish on one party table (wings, nachos, sliders). The table fills as legs hit. | To build |
 | Feb 14 | **Pairings** | Two players who "pair well," served as a two-leg wine-and-cheese pairing. | To build |

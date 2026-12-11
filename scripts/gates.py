@@ -1683,7 +1683,7 @@ def ladder_selective(candidate, ctx):
                 odds = candidate.get('odds')
                 if (candidate.get('selectionMethod') not in ('sourced-climb-review-v1', 'stored-price-ticket-v1')
                         or not isinstance(odds, (int, float))
-                        or not ladder.FULL_ROLLOVER_TARGET[0] <= odds <= ladder.FULL_ROLLOVER_TARGET[1]):
+                        or not ladder.rollover_target(where['run'])[0] <= odds <= ladder.rollover_target(where['run'])[1]):
                     return Decision(False, 'ladder_selective', 'Full-rollover Climb needs its sourced sportsbook price')
                 payout = ladder.payout(where['stake'], odds, True)
                 expected = {'run': where['run'], 'step': where['step'], 'stake': where['stake'],
@@ -1710,7 +1710,8 @@ def ladder_selective(candidate, ctx):
     stored_nba = leagues == {'NBA'} and candidate.get('selectionMethod') == 'stored-price-ticket-v1'
     if not (stored_nba or reviewed_mix or leagues in ({'NFL'}, {'CFB'})):
         return Decision(False, 'ladder_selective', 'Climb needs eligible games; NBA courses require stored NBA alternates')
-    if ladder.reviewed_daily(candidate, ctx.now):
+    # Low & Slow (run 7) is a daily challenge: one cook a day and no weekly cap (owner, Dec 11).
+    if ladder.reviewed_daily(candidate, ctx.now) or ladder.low_slow(info.get('run')):
         held = ladder.reviewed_day_refusal(ctx, exclude=candidate.get('id'))
         return Decision(not held, 'ladder_selective', held or f'{len(legs)} legs in today’s reviewed Climb slot')
     week = ladder.weekly_status(first, ctx.now, exclude=candidate.get('id'))

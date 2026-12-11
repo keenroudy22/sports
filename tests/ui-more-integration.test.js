@@ -448,3 +448,25 @@ test('from run 6 the Climb page is the Christmas Tasting Menu, one shot (owner, 
   const live = await factory(context([...past, rung('c1', 6, 1, null, 50, '2026-12-10T17:00:00Z')])).climb({});
   assert.match(live, /Tasting Menu · course 1 is live<\/b>: \$50 riding/);
 });
+
+test('from run 7 the Climb page is Low & Slow, the Christmas roast (owner, Dec 11)', async () => {
+  const { api, factory } = loadBrowserApi();
+  Object.assign(api.moreContext().state, { league: 'ALL', record: { season: 'current', phase: 'current', q: '' }, watchlist: [], ticket: [] });
+  const rung = (id, run, step, result, stake, kickoff, extra = {}) => ({ id, kind: 'parlays', parlayType: 'ladder', league: 'NFL', legs: ['Bills moneyline'],
+    displayTitle: `Climb step ${step}`, odds: -420, book: 'FanDuel', kickoff, publishedAt: kickoff, result, posted: true, status: 'active',
+    ladder: { step, run, stake, payout: Math.round(stake * 123.81) / 100, fullRollover: true, ...extra } });
+  const past = [1, 2, 3, 4, 5, 6].map(run => rung(`r${run}`, run, 1, 'loss', 50, `2026-11-0${run}T17:00:00Z`));
+  const context = picks => api.moreContext({ get: async path => path === 'app/record.json' ? { climbRoute: { run: 7, step: 1, rows: [] }, climbBreak: null } : { games: [], picks: [] },
+    maybe: async () => null, allPicks: async () => picks });
+  const waiting = await factory(context(past)).climb({});
+  assert.match(waiting, /<h1>\$50 to \$1,000 by Christmas Day<\/h1>/);
+  assert.match(waiting, /Low &amp; Slow|Low & Slow/);
+  assert.match(waiting, /Hour 1 is next<\/b>: \$50 rides/);
+  assert.match(waiting, /🔥 DONE \$1K/);
+  assert.match(waiting, /One shot: a loss burns it, with no restart/);
+  assert.doesNotMatch(waiting, /Tasting Menu|Amuse-bouche|on break/);
+  const live = await factory(context([...past, rung('c1', 7, 1, null, 50, '2026-12-12T17:00:00Z', { course: 'Hour 1' })])).climb({});
+  assert.match(live, /Low &amp; Slow · hour 1 is in the oven<\/b>: \$50 riding/);
+  const burnt = await factory(context([...past, rung('c1', 7, 1, 'loss', 50, '2026-12-12T17:00:00Z', { course: 'Hour 1' })])).climb({});
+  assert.match(burnt, /Low &amp; Slow burnt at hour 1<\/b>/);
+});

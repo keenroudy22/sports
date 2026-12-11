@@ -219,7 +219,10 @@ def climb_data(pick, games, player_team=None, **kwargs):
 
 
 def climb_card_for(data):
-    """A Christmas Tasting Menu course gets the printed holiday menu; every other rung keeps the Climb ticket."""
+    """A Christmas Tasting Menu course gets the printed holiday menu and a Low & Slow cook (run 7, owner Dec 11)
+    gets the roast and its thermometer; every other rung keeps the Climb ticket."""
+    if data.get('course') and social_units.low_slow(data):
+        return ticket_cards.low_slow_card(data)
     return ticket_cards.tasting_menu_card(data) if data.get('course') else ticket_cards.climb_card(data)
 
 

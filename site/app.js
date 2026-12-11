@@ -94,7 +94,9 @@
   const entryOpen = (mode, latest) => latest
     ? ['open', 'expired'].includes(mode) && latest.inside
     : mode === 'open';
-  const climbWords = s => s.open ? `Step ${s.open.step || s.step} is live`
+  /* Owner, Dec 11: run 7 is Low & Slow, the Christmas roast; its steps are oven hours. */
+  const climbWords = s => Number(s.run) === 7 ? (s.open ? `Low & Slow · hour ${s.open.step || s.step} is in the oven` : `Low & Slow · hour ${s.step} is next`)
+    : s.open ? `Step ${s.open.step || s.step} is live`
     : s.last && s.last.result === 'win' ? `Step ${s.last.step || s.step - 1} cashed · Step ${s.step} not posted yet`
       : s.last && s.last.result === 'loss' ? 'New $50 climb · Step 1 not posted yet'
         : s.settled ? `Step ${s.step} not posted yet` : 'The first step waits for two clean games';
@@ -2212,7 +2214,7 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-6b46cc71f25b';
+  const MORE_ASSET = 'app-more.js?v=sha256-32081540c5b4';
   const PLAYER_ASSET = 'app-player.js?v=sha256-ed15d9fbf628';
   const GAMES_ASSET = 'app-games.js?v=sha256-f18c80c10c83';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-40b3979fb699';

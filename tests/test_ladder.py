@@ -542,7 +542,8 @@ class ChristmasTastingMenuTests(unittest.TestCase):
     """Owner, Dec 7: a public challenge from $50 to what we can reach by Christmas. Run 6 aims at $500."""
 
     def test_earlier_runs_keep_their_goal_and_christmas_runs_aim_at_500(self):
-        self.assertEqual([ladder.goal_for(run) for run in (1, 5, 6, 7)], [1000, 1000, 500, 500])
+        # Run 7 is Low & Slow (owner, Dec 11), which aims at $1,000 from its first hour.
+        self.assertEqual([ladder.goal_for(run) for run in (1, 5, 6, 7)], [1000, 1000, 500, 1000])
         self.assertIsNone(ladder.course(5, 1))
         self.assertEqual([ladder.course(6, step) for step in (1, 2, 6, 7, 9)],
                          ['Amuse-bouche', 'Soup', 'Cheese', 'Seconds', 'Seconds'])
@@ -568,7 +569,7 @@ class ChristmasTastingMenuTests(unittest.TestCase):
         self.assertEqual(where['climbs'][0]['run'], 6)
         self.assertGreaterEqual(where['climbs'][0]['final'], 1000)
         self.assertEqual(where['climbs'][0]['steps'], 8)
-        self.assertEqual((where['run'], where['goal']), (7, 500))
+        self.assertEqual((where['run'], where['goal']), (7, 1000))   # run 7 is Low & Slow (owner, Dec 11)
         with patch.object(ladder, 'FULL_ROLLOVER_FROM', datetime(2026, 11, 1, tzinfo=timezone.utc)):
             past_dessert = ladder.state(*book_of(*busts, *steps[:6]), dec)
         self.assertEqual((past_dessert['run'], past_dessert['step'], past_dessert['goal']), (6, 7, 1000))
@@ -603,10 +604,17 @@ class ChristmasTastingMenuOneShotTests(unittest.TestCase):
     def test_a_christmas_miss_ends_the_menu_but_older_misses_do_not(self):
         busts = [rung(f'r{run}', f'2026-11-0{run}T12:00:00Z', 1, 50, 70, 'loss', run=run) for run in range(1, 6)]
         self.assertIsNone(ladder.menu_refusal(self.ctx(*busts)))
+        # A Tasting Menu course still open and then missed: the menu ends with it (run 6 is still the current run
+        # until the miss is graded; afterwards run 7, Low & Slow, takes over under its own rules).
         missed = rung('x1', '2026-12-08T12:00:00Z', 1, 50, 73.81, 'loss', run=6, ladder_info={'fullRollover': True})
-        held = ladder.menu_refusal(self.ctx(*busts, missed))
-        self.assertIn('one shot', held)
-        self.assertEqual(ladder.reviewed_day_refusal(self.ctx(*busts, missed)), held)
+        won = rung('x0', '2026-12-07T12:00:00Z', 1, 50, 73.81, 'win', run=6,
+                   ladder_info={'fullRollover': True, 'nextStake': 73.81, 'banked': 0, 'bankedAfter': 0})
+        open_six = SimpleNamespace(first=book_of(*busts, won)[0], latest=book_of(*busts, won)[1],
+                                   now=datetime(2026, 12, 8, 12, tzinfo=timezone.utc))
+        self.assertIsNone(ladder.menu_refusal(open_six))
+        after = SimpleNamespace(first=book_of(*busts, missed)[0], latest=book_of(*busts, missed)[1],
+                                now=datetime(2026, 12, 9, 12, tzinfo=timezone.utc))
+        self.assertEqual(ladder.menu_refusal(after), 'Low & Slow starts Saturday, December 12')
 
 
 class TastingMenuPhonePingTests(unittest.TestCase):
@@ -623,3 +631,170 @@ class TastingMenuPhonePingTests(unittest.TestCase):
         self.assertIn('• Bills -2.5 (-150)', body)
         self.assertIsNone(run.tasting_menu_ping(dict(pick, ladder={'step': 1})))
         self.assertIsNone(run.tasting_menu_ping({'parlayType': 'longshot'}))
+
+
+class LowAndSlowTests(unittest.TestCase):
+    """Owner, Dec 11: run 7 is Low & Slow, the Christmas roast: $50 into $1,000 by Christmas Day, one cook a day."""
+
+    BUSTS = [rung(f'r{run}', f'2026-11-0{run}T12:00:00Z', 1, 50, 70, 'loss', run=run,
+                  ladder_info={'fullRollover': run >= 5}) for run in range(1, 7)]
+
+    def ctx(self, *rows, now):
+        first, latest = book_of(*self.BUSTS, *rows)
+        return SimpleNamespace(first=first, latest=latest, now=now)
+
+    def cook(self, key, day, step, stake, payout, result=None):
+        return rung(key, f'2026-12-{day:02d}T15:00:00Z', step, stake, payout, result, run=7,
+                    ladder_info={'fullRollover': True, 'course': f'Hour {step}', 'goal': 1000, 'finish': 1000,
+                                 'nextStake': payout, 'banked': 0, 'bankedAfter': 0, 'totalAfter': payout})
+
+    def test_run_seven_shape_and_price_limits(self):
+        def ticket(odds, legs=1, alternate=False, run=7):
+            return {'legs': [{'alternate': alternate}] * legs, 'odds': odds, 'fullRollover': True, 'climbRun': run}
+        self.assertIsNone(ladder.shape_refusal(ticket(-420)))                      # a main-line favorite alone
+        self.assertIsNone(ladder.shape_refusal(ticket(-350, legs=2, alternate=True)))
+        self.assertIsNone(ladder.shape_refusal(ticket(-450, legs=2)))
+        for held in (ladder.shape_refusal(ticket(-340)), ladder.shape_refusal(ticket(-460))):
+            self.assertEqual(held, 'A Low & Slow cook must be priced -450 to -350')
+        self.assertIn('one or two', ladder.shape_refusal(ticket(-420, legs=3)))
+        # The published ladder terms decide the run as well.
+        self.assertIsNone(ladder.shape_refusal({'legs': [{}], 'odds': -400, 'ladder': {'run': 7, 'fullRollover': True}}))
+        # Run 6 (the Tasting Menu) keeps its own rules byte for byte: alternates at -220 to -200.
+        self.assertIn('alternate', ladder.shape_refusal(ticket(-210, run=6)))
+        self.assertIsNone(ladder.shape_refusal(ticket(-210, alternate=True, run=6)))
+        self.assertIn('-220 to -200', ladder.shape_refusal(ticket(-420, alternate=True, run=6)))
+        self.assertEqual((ladder.rollover_target(6), ladder.rollover_target(7)), ((-220, -200), (-450, -350)))
+        self.assertEqual(ladder.LEG_PRICES[0] <= -420 <= ladder.LEG_PRICES[1], True)
+
+    def test_hours_and_done(self):
+        self.assertEqual([ladder.course(7, step, 50, 61.9) for step in (1, 2, 14)], ['Hour 1', 'Hour 2', 'Hour 14'])
+        self.assertEqual(ladder.course(7, 12, 812.5, 1005.95), 'Done')
+        self.assertEqual((ladder.goal_for(7), ladder.goal_for(7, 600), ladder.finish_for(7)), (1000, 1000, 1000))
+        # Run 6 still serves its menu.
+        self.assertEqual((ladder.course(6, 1), ladder.course(6, 6, 350, 517)), ('Amuse-bouche', 'Dessert'))
+        self.assertEqual(ladder.goal_for(6), 500)
+
+    def test_ticket_titles(self):
+        ticket = {'gameIds': ['NFL-1'], 'book': 'FanDuel', 'odds': -420, 'legs': [{'title': 'Bills moneyline'}],
+                  'quotedAt': '2026-12-13T14:00:00Z', 'firstKickoff': '2026-12-13T18:00:00Z'}
+        now = datetime(2026, 12, 13, 14, 30, tzinfo=timezone.utc)
+        where = {'run': 7, 'step': 3, 'stake': 85.15, 'banked': 0, 'fullRollover': True, 'history': []}
+        pick = ladder.ticket_pick(ticket, 'NFL', where, now, {})
+        self.assertEqual((pick['title'], pick['ladder']['course'], pick['ladder']['goal']), ('Low & Slow, hour 3', 'Hour 3', 1000))
+        self.assertEqual(pick['ladder']['payout'], 105.42)
+        done = ladder.ticket_pick(ticket, 'NFL', dict(where, step=13, stake=812.5), now, {})
+        self.assertEqual((done['title'], done['ladder']['course']), ('Low & Slow, done', 'Done'))
+        six = ladder.ticket_pick(dict(ticket, odds=-210), 'NFL', dict(where, run=6, step=1, stake=50), now, {})
+        self.assertEqual(six['title'], 'Christmas Tasting Menu, course 1: Amuse-bouche')
+
+    def test_the_run_six_miss_opens_low_and_slow_on_its_dates(self):
+        at = lambda day, hour=15: datetime(2026, 12, day, hour, tzinfo=timezone.utc)
+        self.assertEqual(ladder.state(*book_of(*self.BUSTS), at(12))['run'], 7)
+        self.assertEqual(ladder.menu_refusal(self.ctx(now=at(11))), 'Low & Slow starts Saturday, December 12')
+        self.assertIsNone(ladder.menu_refusal(self.ctx(now=at(12))))
+        self.assertIsNone(ladder.menu_refusal(self.ctx(now=at(25, 20))))
+        self.assertIn('Christmas Day', ladder.menu_refusal(self.ctx(now=at(26, 18))))
+
+    def test_a_run_seven_loss_or_finish_ends_it(self):
+        now = datetime(2026, 12, 15, 15, tzinfo=timezone.utc)
+        burnt = self.cook('c1', 12, 1, 50, 61.9, 'loss')
+        held = ladder.menu_refusal(self.ctx(burnt, now=now))
+        self.assertEqual(held, 'Low & Slow is burnt: one shot, no restart')
+        self.assertEqual(ladder.reviewed_day_refusal(self.ctx(burnt, now=now)), held)
+        self.assertEqual(ladder.weekly_refusal(self.ctx(burnt, now=now), now), held)
+        done = self.cook('c1', 12, 1, 812.5, 1005.95, 'win')
+        self.assertEqual(ladder.menu_refusal(self.ctx(done, now=now)), 'Low & Slow is done; a new challenge needs the owner')
+
+    def test_no_weekly_cap_but_one_cook_a_day(self):
+        cooks, stake = [], 50.0
+        for step, day in enumerate((14, 15, 16, 17), 1):      # Monday to Thursday, one Eastern week
+            payout = ladder.payout(stake, -420, True)
+            cooks.append(self.cook(f'c{step}', day, step, stake, payout, 'win'))
+            stake = payout
+        friday = datetime(2026, 12, 18, 14, tzinfo=timezone.utc)
+        first, _ = book_of(*self.BUSTS, *cooks)
+        self.assertGreaterEqual(ladder.weekly_status(first, friday)['posted'], ladder.MAX_WEEKLY_STEPS)
+        self.assertIsNone(ladder.weekly_refusal(self.ctx(*cooks, now=friday), friday))
+        self.assertIsNone(ladder.reviewed_day_refusal(self.ctx(*cooks, now=friday)))
+        thursday_again = datetime(2026, 12, 17, 20, tzinfo=timezone.utc)
+        self.assertIn('already has', ladder.weekly_refusal(self.ctx(*cooks, now=thursday_again), thursday_again))
+        import climb_review
+        source = Path(climb_review.__file__).read_text(encoding='utf-8')
+        self.assertIn("ladder.reviewed_daily(spec, now) or ladder.low_slow(where['run'])", source)
+
+    def test_gates_skip_the_weekly_cap_for_low_and_slow(self):
+        import gates as g
+        cooks, stake = [], 50.0
+        for step, day in enumerate((14, 15, 16), 1):
+            payout = ladder.payout(stake, -420, True)
+            cooks.append(self.cook(f'c{step}', day, step, stake, payout, 'win'))
+            stake = payout
+        now = datetime(2026, 12, 17, 14, tzinfo=timezone.utc)
+        ctx = self.ctx(*cooks, now=now)
+        ctx.games = {'NFL-9': {'id': 'NFL-9', 'league': 'NFL'}}
+        payout = ladder.payout(stake, -420, True)
+        candidate = {'id': 'NFL-2026-W15-ladder-1217-c7s4-fd', 'parlayType': 'ladder', 'odds': -420,
+                     'book': 'FanDuel', 'gameIds': ['NFL-9'], 'selectionMethod': 'stored-price-ticket-v1',
+                     'legs': [{'gameId': 'NFL-9', 'book': 'FanDuel', 'alternate': False, 'odds': -420}],
+                     'ladder': {'run': 7, 'step': 4, 'stake': stake, 'payout': payout, 'nextStake': payout,
+                                'totalAfter': payout, 'banked': 0, 'bankThisWin': 0, 'bankedAfter': 0,
+                                'bankPercent': 0, 'ridePercent': 100, 'fullRollover': True, 'course': 'Hour 4'}}
+        decision = g.ladder_selective(candidate, ctx)
+        self.assertTrue(decision.ok, decision.reason)
+        self.assertNotIn('weekly', decision.reason)
+
+    def test_social_units_low_slow_matches_the_ladder_run(self):
+        import social_units
+        self.assertEqual(ladder.LOW_SLOW_RUN, 7)
+        self.assertTrue(social_units.low_slow({'run': 7, 'course': 'Hour 1'}))
+        self.assertFalse(social_units.low_slow({'run': 6, 'course': 'Soup'}))
+        self.assertFalse(social_units.hide_climb_amounts({'parlayType': 'ladder', 'publishedAt': '2026-12-12T15:00:00Z',
+                                                          'ladder': {'run': 7, 'course': 'Hour 1'}}))
+
+
+class LowAndSlowWordsTests(unittest.TestCase):
+    PICK = {'parlayType': 'ladder', 'odds': -420, 'book': 'DraftKings', 'publishedAt': '2026-12-12T15:00:00Z',
+            'ladder': {'run': 7, 'step': 3, 'course': 'Hour 3', 'stake': 85.15, 'payout': 105.42, 'start': 50,
+                       'goal': 1000, 'finish': 1000, 'fullRollover': True, 'nextStake': 105.42,
+                       'totalAfter': 105.42, 'banked': 0, 'bankedAfter': 0, 'bankThisWin': 0},
+            'legs': [{'title': 'Bills moneyline', 'odds': -420}]}
+
+    def test_the_phone_ping_names_the_hour(self):
+        import run
+        title, body = run.tasting_menu_ping(self.PICK)
+        self.assertEqual(title, '🔥 Low & Slow hour 3')
+        self.assertIn('$85.15 → $105.42 (-420, DraftKings)', body)
+        self.assertIn('• Bills moneyline (-420)', body)
+        done = dict(self.PICK, ladder=dict(self.PICK['ladder'], course='Done', step=13))
+        self.assertEqual(run.tasting_menu_ping(done)[0], '🔥 Low & Slow hour 13: a win is Done at $1,000')
+
+    def test_receipts_cook_burn_and_finish(self):
+        import receipts
+        import social_style
+        won = dict(self.PICK, result='win', settledAt='2026-12-12T23:00:00Z')
+        head, body = receipts.ladder_result(won)
+        self.assertEqual(head, '🔥 Low & Slow hour 3 cooked ✅ $105.42 back.')
+        self.assertIn('rides into hour 4', body)
+        lost = dict(self.PICK, result='loss', actual='legs: loss', settledAt='2026-12-12T23:00:00Z')
+        head, _ = receipts.ladder_result(lost)
+        self.assertEqual(head, 'Low & Slow burnt at hour 3. One shot, and it is over.')
+        info = dict(self.PICK['ladder'], step=13, course='Done', stake=812.5, payout=1005.95, totalAfter=1005.95,
+                    nextStake=1005.95)
+        head, body = receipts.ladder_result(dict(self.PICK, ladder=info, result='win'))
+        self.assertEqual(head, '🔥 LOW & SLOW IS DONE: $50 → $1,005.95 in 13 hours')
+        allowed = social_style.challenge_amounts(dict(self.PICK, ladder=info))
+        self.assertEqual(social_style.privacy_issues(f'{head}\n{body}', challenge=allowed), [])
+
+    def test_the_x_text_is_public_safe(self):
+        import public_copy
+        import social_style
+        import voice
+        import x_post
+        head, money, tail = x_post.ladder_text(self.PICK)
+        self.assertEqual(head, '🔥 LOW & SLOW · Hour 3')
+        self.assertEqual(money, '$85.15 → $105.42 (-420, DraftKings)')
+        self.assertIn('$50 cooking low and slow to $1,000 by Christmas Day', tail)
+        text = '\n'.join((head, money, tail))
+        self.assertEqual(social_style.privacy_issues(text, challenge=social_style.challenge_amounts(self.PICK)), [])
+        self.assertFalse(public_copy.issues(text))
+        self.assertEqual(voice.lint(text), [])

@@ -5381,6 +5381,10 @@ def tasting_menu_ping(pick):
     from ticket_kit import money
     legs = '\n'.join(f"• {leg.get('title')}" + (f" ({int(leg['odds']):+d})" if isinstance(leg.get('odds'), (int, float)) else '')
                      for leg in pick.get('legs') or [])
+    if int(info.get('run') or 0) >= 7:      # ladder.LOW_SLOW_RUN: Low & Slow, the Christmas roast (owner, Dec 11)
+        done = ': a win is Done at $1,000' if info['course'] == 'Done' else ''
+        return (f"🔥 Low & Slow hour {info.get('step', 1)}{done}",
+                f"{money(info.get('stake'))} → {money(info.get('payout'))} ({int(pick.get('odds')):+d}, {pick.get('book')})\n{legs}")
     return (f"🎄 Tasting Menu course {info.get('step', 1)}: {info['course']}",
             f"{money(info.get('stake'))} → {money(info.get('payout'))} ({int(pick.get('odds')):+d}, {pick.get('book')})\n{legs}")
 

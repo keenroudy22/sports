@@ -56,6 +56,7 @@ def refusal(ticket, ctx):
     if not isinstance(review.get('receipt'), str) or not review['receipt'].strip():
         return 'Climb needs its saved ticket verification receipt'
     full = ladder.full_rollover(ticket)
+    slow = full and ladder.low_slow(ladder.ticket_run(ticket))
     if full:
         if review.get('unboosted') is not True:
             return 'The full-rollover Climb needs an unboosted sportsbook price'
@@ -87,7 +88,8 @@ def refusal(ticket, ctx):
         price, line = leg.get('odds'), leg.get('line')
         if not number(price) or not -900 <= price <= -180 or int(price) != price:
             return 'Climb leg needs an exact supported American price'
-        if leg.get('book') != ticket.get('book') or leg.get('alternate') is not True:
+        # Low & Slow (owner, Dec 11) also takes the main line; every other Climb needs a real alternate.
+        if leg.get('book') != ticket.get('book') or (leg.get('alternate') is not True and not slow):
             return 'Climb legs must be real alternates at the same book'
         market = leg.get('marketType')
         side = leg.get('direction')
@@ -103,7 +105,10 @@ def refusal(ticket, ctx):
         if leg.get('title') != title or leg.get('kickoff') != game.get('kickoff'):
             return f'Climb display must match the exact game, side, line and kickoff: {title}'
         main = leg.get('mainLine')
-        if not number(main) or not (line < main if market == 'total' and side == 'over' else line > main):
+        if slow and leg.get('alternate') is not True:
+            if not number(main) or line != main:
+                return 'A Low & Slow main-line leg must be the observed main line'
+        elif not number(main) or not (line < main if market == 'total' and side == 'over' else line > main):
             return 'Reviewed Climb needs a genuinely cushioned alternate versus the observed main line'
         if leg.get('marketWindow') != 'Full game' or not https(leg.get('source'), ticket.get('book')):
             return 'Climb leg needs its exact full-game sportsbook source'
@@ -134,7 +139,7 @@ def refusal(ticket, ctx):
     odds = ticket.get('odds')
     # The visibly quoted ticket is authoritative. Books may round/reprice a
     # cross-game combo slightly; reject material mismatches, not that rounding.
-    low, high = ladder.FULL_ROLLOVER_TARGET if full else ladder.TARGET
+    low, high = ladder.rollover_target(ladder.ticket_run(ticket)) if full else ladder.TARGET
     if (not number(odds) or not low <= odds <= high or int(odds) != odds
             or (full and len(legs) == 1 and odds != legs[0]['odds'])
             or abs(parlay.decimal(odds)-product) > .03):
@@ -147,11 +152,11 @@ def candidate(ctx, games, now, spec):
     where = ladder.state(*ladder.with_nba(ctx), now)
     if where['open']:
         return None, 'An existing Climb is still open'
-    held = (ladder.reviewed_day_refusal(ctx) if ladder.reviewed_daily(spec, now)
+    held = (ladder.reviewed_day_refusal(ctx) if ladder.reviewed_daily(spec, now) or ladder.low_slow(where['run'])
             else ladder.weekly_refusal(ctx, now))
     if held:
         return None, held
-    ticket = dict(spec, selectionMethod=METHOD, fullRollover=where['fullRollover'])
+    ticket = dict(spec, selectionMethod=METHOD, fullRollover=where['fullRollover'], climbRun=where['run'])
     ticket.pop('ladder', None)
     legs = ticket.get('legs')
     if not isinstance(legs, list) or any(not isinstance(leg, dict) for leg in legs):

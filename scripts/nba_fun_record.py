@@ -312,7 +312,7 @@ def stored_revision(ticket, finals, now, grade=None, football=None):
         if repriced:
             returned = ladder.payout(info['stake'], american(value), True)
             course = info.get('course')
-            if course in ('Dessert', 'Nightcap') and returned < (500 if course == 'Dessert' else 1000):
+            if course in ('Dessert', 'Nightcap', 'Done') and returned < (500 if course == 'Dessert' else 1000):
                 course = info['regularCourse']
             adjustment['ladder'] = dict(info, payout=returned, nextStake=returned, totalAfter=returned, course=course)
         units = round((returned - info['stake'] if result == 'win' else

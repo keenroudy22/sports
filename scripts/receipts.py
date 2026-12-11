@@ -1276,6 +1276,14 @@ def ladder_result(pick):
     total = cast(info.get('totalAfter') if info.get('totalAfter') is not None else banked_after + next_stake)
     stake, won = money(info.get('stake')), money(returned)
     heading = f"{money(info['start'])} to {money(info['goal'])} Climb\n" if full else ''
+    slow = social_units.low_slow(info)
+    if slow and result == 'win':
+        # Owner, Dec 11: Low & Slow, the Christmas roast. Each win is an oven hour; $1,000 is Done.
+        if total >= (info.get('finish') or info.get('goal') or 1000):
+            return (f"🔥 LOW & SLOW IS DONE: {money(info.get('start', 50))} → {money(total)} in {info.get('step', 1)} hours",
+                    "The Christmas roast came out of the oven. Every hour graded in public.")
+        return (f"🔥 Low & Slow hour {info.get('step', 1)} cooked ✅ {won} back.",
+                f"The whole return rides into hour {info.get('step', 1) + 1}. Next stop: {money(info.get('finish') or 1000)}.")
     if result == 'win' and info.get('course') == 'Dessert' and total < (info.get('finish') or 1000):
         return (f"🍰 DESSERT IS SERVED: {money(info.get('start', 50))} → {money(total)} in {info.get('step', 1)} courses",
                 f"We don't stop at dessert. The whole return rides on to {money(info.get('finish') or 1000)}.")
@@ -1318,6 +1326,8 @@ def ladder_result(pick):
             miss_line += '.'
         else:
             miss_line = 'One leg missed.'
+        if slow:
+            return f"Low & Slow burnt at hour {info.get('step', 1)}. One shot, and it is over.", miss_line
         if info.get('course'):
             return f"The Christmas Tasting Menu ended at course {info['step']}: {info['course']}.", miss_line
         head = f"{heading}The climb stopped at step {info.get('step', 1)}. {miss_line} Back to {money(info.get('start', 50))}."

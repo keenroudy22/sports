@@ -545,5 +545,74 @@ class TastingMenuCardTests(unittest.TestCase):
         self.assertIn('SENT BACK', ticket_card.climb_result_svg(dict(self.course(), result='loss', actual='legs: loss, win'), {}))
 
 
+
+class LowAndSlowCardTests(unittest.TestCase):
+    """Owner, Dec 11: Low & Slow gets its own roast card: a dial meat thermometer climbing from $50 to DONE."""
+
+    def cook(self, legs=2, **info):
+        ladder = {'run': 7, 'step': 1, 'stake': 50, 'payout': 61.9, 'banked': 0, 'bankThisWin': 0, 'nextStake': 61.9,
+                  'totalAfter': 61.9, 'start': 50, 'goal': 1000, 'finish': 1000, 'fullRollover': True,
+                  'course': 'Hour 1'}
+        ladder.update(info)
+        return {'id': 'NFL-2026-W15-ladder-1212-c7s1-dk', 'parlayType': 'ladder', 'publishedAt': '2026-12-12T15:00:00Z',
+                'odds': -420, 'book': 'DraftKings', 'ladder': ladder, 'gameIds': [],
+                'legs': [{'title': 'Bills moneyline', 'odds': -240}, {'title': 'Lions -1.5', 'odds': -180}][:legs]}
+
+    def test_cook_cards_render_and_pass_the_style_checks(self):
+        import social_style
+        for info, legs, result, actual in (({}, 2, None, None), ({}, 1, None, None),
+                                           ({'step': 6, 'stake': 171.4, 'payout': 212.21, 'course': 'Hour 6'}, 1, 'win', 'legs: win'),
+                                           ({}, 2, 'loss', 'legs: win, loss'), ({}, 2, 'push', 'legs: push, win'),
+                                           ({'step': 13, 'stake': 812.5, 'payout': 1005.95, 'totalAfter': 1005.95,
+                                             'course': 'Done'}, 2, 'win', 'legs: win, win'),
+                                           ({'step': 16, 'stake': 600, 'payout': 742.86, 'course': 'Hour 16'}, 2, None, None)):
+            pick = self.cook(legs, **info)
+            if result:
+                pick.update(result=result, actual=actual, settledAt='2026-12-12T23:00:00Z')
+                svg = ticket_card.climb_result_svg(pick, {})
+            else:
+                svg = ticket_card.climb_svg(pick, {})
+            ET.fromstring(svg)   # climb_svg/climb_result_svg already raise on any QA problem
+            self.assertEqual(social_style.issues(svg, graphic=True, challenge=social_style.challenge_amounts(pick)), [],
+                             (info, result))
+            self.assertIn('LOW &amp; SLOW', svg)
+            self.assertNotIn('TASTING MENU', svg)
+        svg = ticket_card.climb_svg(self.cook(), {})
+        for words in ('HOUR 1', 'THE CHRISTMAS ROAST', 'RIDING TONIGHT', '$61.90', '$1,000', 'DONE', 'ONE SHOT. BURNT ENDS IT.'):
+            self.assertIn(words, svg)
+        self.assertIn('BURNT', ticket_card.climb_result_svg(dict(self.cook(), result='loss', actual='legs: loss, win'), {}))
+
+    def test_no_lime_or_bright_green_fill(self):
+        import re
+        import ticket_kit
+        svg = ticket_card.climb_svg(self.cook(), {})
+        for color in set(re.findall(r'fill="(#[0-9A-Fa-f]{6})"', svg)):
+            if color.upper() in (ticket_kit.GREEN.upper(),):
+                continue                              # the shared footer link keeps the house green text
+            self.assertFalse(ticket_kit.greenish(color) and ticket_kit.luminance(color) > 0.3, color)
+        for color in ticket_cards.ROAST_PANEL:
+            self.assertFalse(ticket_kit.greenish(color) or ticket_kit.banned_hue(color), color)
+
+    def test_thermometer_climbs_on_a_doubling_scale(self):
+        self.assertEqual(ticket_cards.roast_fraction(50), 0)
+        self.assertEqual(ticket_cards.roast_fraction(1000), 1)
+        self.assertEqual(ticket_cards.roast_fraction(5000), 1)
+        self.assertLess(ticket_cards.roast_fraction(100), ticket_cards.roast_fraction(400))
+
+    def test_hour_pips_mark_cooked_tonight_and_burnt(self):
+        import ticket_kit
+        card = ticket_kit.Card()
+        svg = ticket_cards.hour_pips(card, 3, 'loss', 900)
+        self.assertEqual([t['text'] for t in card.texts], [str(i) for i in range(1, 15)])
+        self.assertEqual(svg.count(ticket_cards.CHECK), 2)
+        self.assertEqual(svg.count(ticket_cards.CROSS), 1)
+
+    def test_the_tasting_menu_still_prints_its_menu(self):
+        course = TastingMenuCardTests.course(self)
+        svg = ticket_card.climb_svg(course, {})
+        self.assertIn('CHRISTMAS TASTING MENU', svg)
+        self.assertNotIn('LOW &amp; SLOW', svg)
+
+
 if __name__ == '__main__':
     unittest.main()
