@@ -1202,7 +1202,7 @@ def low_slow_board_card(p):
     for label, value in lines:
         inner += kit.leader(card, y, label, value, lsize=42, rsize=52)
         y += 72
-    inner += card.text(540, y + 14, 'ONE SHOT. EVERY HOUR GRADED IN PUBLIC.', 40, INK_SOFT, anchor='middle', tracking=2)
+    inner += card.text(540, y + 14, 'ONE SHOT. BURNT ENDS IT.', 40, INK_SOFT, anchor='middle', tracking=2)
     frame(card, ROAST_PANEL, ROAST_GLOW, perf, 1196, inner, season='christmas')
     return card
 

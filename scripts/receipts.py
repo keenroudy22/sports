@@ -1281,7 +1281,7 @@ def ladder_result(pick):
         # Owner, Dec 11: Low & Slow, the Christmas roast. Each win is an oven hour; $1,000 is Done.
         if total >= (info.get('finish') or info.get('goal') or 1000):
             return (f"🔥 LOW & SLOW IS DONE: {money(info.get('start', 50))} → {money(total)} in {info.get('step', 1)} hours",
-                    "The Christmas roast came out of the oven. Every hour graded in public.")
+                    "The Christmas roast came out of the oven. Every hour on the record.")
         return (f"🔥 Low & Slow hour {info.get('step', 1)} cooked ✅ {won} back.",
                 f"The whole return rides into hour {info.get('step', 1) + 1}. Next stop: {money(info.get('finish') or 1000)}.")
     if result == 'win' and info.get('course') == 'Dessert' and total < (info.get('finish') or 1000):
