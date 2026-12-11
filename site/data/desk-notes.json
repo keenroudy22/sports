@@ -1,21 +1,40 @@
 {
   "schemaVersion": 1,
-  "selectedAt": "2026-12-11T04:30:27Z",
+  "selectedAt": "2026-12-11T13:35:09Z",
   "mode": "local",
   "rows": [
     {
-      "gameId": "CBB-401926231",
-      "league": "CBB",
+      "gameId": "CFB-401862844",
+      "league": "CFB",
+      "kickoff": "2026-12-12T20:00:00Z",
+      "matchup": "NAVY at ARMY",
+      "href": "#game/CFB-401862844",
+      "kind": "trend",
+      "label": "Season trend",
+      "player": "Michael Barrow",
+      "stat": "rushYds",
+      "title": "Michael Barrow \u00b7 Over 32.5 rushing yards",
+      "text": "9/10 recorded games this season. DraftKings -122 captured; history, not a prediction.",
+      "observedAt": "2026-12-11T13:31:19Z",
+      "expiresAt": "2026-12-11T17:31:19Z",
+      "rate": 0.9,
+      "sample": 10,
+      "price": -122,
+      "id": "E0"
+    },
+    {
+      "gameId": "NBA-401909456",
+      "league": "NBA",
       "kind": "schedule",
       "label": "Next up",
-      "kickoff": "2026-12-11T17:00:00Z",
-      "matchup": "DEN at UTSA",
-      "title": "DEN at UTSA",
-      "text": "Fri 12:00 PM ET \u00b7 Scores and schedule.",
-      "observedAt": "2026-12-11T03:38:45Z",
-      "expiresAt": "2026-12-11T07:38:45Z",
-      "href": "#scores/CBB",
-      "id": "E1"
+      "kickoff": "2026-12-12T01:00:00Z",
+      "matchup": "SA at BOS",
+      "title": "SA at BOS",
+      "text": "Fri 8:00 PM ET \u00b7 Scores and schedule.",
+      "observedAt": "2026-12-11T11:49:13Z",
+      "expiresAt": "2026-12-11T15:49:13Z",
+      "href": "#scores/NBA",
+      "id": "E3"
     },
     {
       "gameId": "NHL-401892905",
@@ -26,24 +45,10 @@
       "matchup": "NYR at DET",
       "title": "NYR at DET",
       "text": "Fri 7:00 PM ET \u00b7 Scores and schedule.",
-      "observedAt": "2026-12-11T03:38:45Z",
-      "expiresAt": "2026-12-11T07:38:45Z",
+      "observedAt": "2026-12-11T11:49:13Z",
+      "expiresAt": "2026-12-11T15:49:13Z",
       "href": "#scores/NHL",
-      "id": "E2"
-    },
-    {
-      "gameId": "EPL-401878743",
-      "league": "EPL",
-      "kind": "schedule",
-      "label": "Next up",
-      "kickoff": "2026-12-12T15:00:00Z",
-      "matchup": "LEE at LIV",
-      "title": "LEE at LIV",
-      "text": "Sat 10:00 AM ET \u00b7 Scores and schedule.",
-      "observedAt": "2026-12-11T03:38:45Z",
-      "expiresAt": "2026-12-11T07:38:45Z",
-      "href": "#scores/EPL",
-      "id": "E3"
+      "id": "E5"
     }
   ]
 }
