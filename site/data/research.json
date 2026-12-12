@@ -95544,5 +95544,133 @@
         "units": -1
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-12T12:17:38Z",
+    "summary": "Released 1: Low & Slow, hour 1 -350 at FanDuel.",
+    "takeaways": [],
+    "parlays": [
+      {
+        "id": "CFB-2026-W15-ladder-1212-c7s1-fd",
+        "title": "Low & Slow, hour 1",
+        "status": "active",
+        "favorite": false,
+        "parlayType": "ladder",
+        "riskUnits": 0.25,
+        "ladder": {
+          "run": 7,
+          "step": 1,
+          "stake": 50,
+          "payout": 64.29,
+          "banked": 0,
+          "bankThisWin": 0,
+          "bankedAfter": 0,
+          "nextStake": 64.29,
+          "totalAfter": 64.29,
+          "bankPercent": 0,
+          "ridePercent": 100,
+          "start": 50,
+          "goal": 1000,
+          "fullRollover": true,
+          "course": "Hour 1",
+          "finish": 1000
+        },
+        "legs": [
+          {
+            "id": "stored-CFB-401934114-spread-home--2.5",
+            "title": "Stephen F. Austin -2.5",
+            "gameId": "CFB-401934114",
+            "team": "2617",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "home",
+            "line": -2.5,
+            "odds": -350,
+            "book": "FanDuel",
+            "kickoff": "2026-12-12T20:00Z",
+            "observedAt": "2026-12-12T12:08:37Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "Stephen F. Austin allows an FCS-best 13.3 points per game and hosts Austin Peay."
+          }
+        ],
+        "correlation": "One leg per game, so the book prices the ticket as the legs multiplied.",
+        "gameIds": [
+          "CFB-401934114"
+        ],
+        "book": "FanDuel",
+        "odds": -350,
+        "quotedAt": "2026-12-12T12:08:37Z",
+        "priceEstimated": true,
+        "expiresAt": "2026-12-12T14:15:44Z",
+        "quoteType": "capture",
+        "confidence": 1,
+        "edge": "Low & Slow hour 1: 1 leg at FanDuel, priced from the stored leg prices at -350. $50 rides; a win returns $64.29.",
+        "cutoff": "A Climb step is not re-entered. It stands or falls as posted.",
+        "sources": [
+          "https://sharpapi.io/",
+          "https://www.espn.com/college-football/game/_/gameId/401934114"
+        ],
+        "selectionMethod": "stored-price-ticket-v1",
+        "admittedAt": "2026-12-12T12:15:44Z",
+        "why": "I\u2019m taking Stephen F. Austin with its FCS-best 13.3 points allowed per game at home against Austin Peay.",
+        "risk": "Austin Peay averages 5.15 yards per carry and can keep this inside a field goal.",
+        "jurisdictionVerified": true,
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I\u2019m taking Stephen F. Austin with its FCS-best 13.3 points allowed per game at home against Austin Peay.",
+              "numbers": {},
+              "source": "Published ticket detail",
+              "time": "2026-12-12T12:15:44Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Austin Peay averages 5.15 yards per carry and can keep this inside a field goal.",
+              "numbers": {},
+              "source": "Published ticket risk",
+              "time": "2026-12-12T12:15:44Z"
+            }
+          ],
+          "reports": [],
+          "weather": null,
+          "line": {
+            "legs": [
+              {
+                "gameId": "CFB-401934114",
+                "title": "Stephen F. Austin -2.5",
+                "line": -2.5,
+                "price": -350,
+                "book": "FanDuel"
+              }
+            ],
+            "best": {
+              "book": "FanDuel",
+              "price": -350,
+              "time": "2026-12-12T12:08:37Z"
+            }
+          },
+          "ours": null,
+          "history": null,
+          "sources": [
+            {
+              "label": "Published source",
+              "url": "https://sharpapi.io/",
+              "time": "2026-12-12T12:15:44Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401934114",
+              "time": "2026-12-12T12:15:44Z"
+            }
+          ],
+          "partial": true
+        },
+        "publishedAt": "2026-12-12T12:17:38Z"
+      }
+    ]
   }
 ]
