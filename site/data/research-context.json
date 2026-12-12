@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T12:06:48Z",
+  "updatedAt": "2026-12-12T16:47:28Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -467,6 +467,15 @@
           "name": "Baltimore Ravens",
           "players": [
             {
+              "id": "3916387",
+              "name": "Lamar Jackson",
+              "position": "QB",
+              "status": "Injured Reserve",
+              "injury": "Thumb",
+              "reportedAt": "2026-12-12T14:57Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3916387/lamar-jackson"
+            },
+            {
               "id": "4832793",
               "name": "Olaivavega Ioane",
               "position": "G",
@@ -609,15 +618,6 @@
               "injury": null,
               "reportedAt": "2026-12-01T02:21Z",
               "source": "https://www.espn.com/nfl/player/_/id/4432260/matt-hibner"
-            },
-            {
-              "id": "3916387",
-              "name": "Lamar Jackson",
-              "position": "QB",
-              "status": "Injured Reserve",
-              "injury": "Thumb",
-              "reportedAt": "2026-11-30T20:50Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3916387/lamar-jackson"
             },
             {
               "id": "4565311",
@@ -3227,22 +3227,13 @@
           "name": "Jacksonville Jaguars",
           "players": [
             {
-              "id": "3916433",
-              "name": "Jakobi Meyers",
-              "position": "WR",
-              "status": "Questionable",
-              "injury": "Ankle",
-              "reportedAt": "2026-12-11T21:54Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3916433/jakobi-meyers"
-            },
-            {
-              "id": "4432620",
-              "name": "Parker Washington",
-              "position": "WR",
-              "status": "Questionable",
-              "injury": "Shoulder - AC Joint",
-              "reportedAt": "2026-12-11T21:10Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4432620/parker-washington"
+              "id": "4241985",
+              "name": "J.K. Dobbins",
+              "position": "RB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-12T16:03Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4241985/jk-dobbins"
             },
             {
               "id": "4882093",
@@ -3250,8 +3241,26 @@
               "position": "RB",
               "status": "Questionable",
               "injury": "Ankle",
-              "reportedAt": "2026-12-11T21:08Z",
+              "reportedAt": "2026-12-12T15:55Z",
               "source": "https://www.espn.com/nfl/player/_/id/4882093/bhayshul-tuten"
+            },
+            {
+              "id": "4432620",
+              "name": "Parker Washington",
+              "position": "WR",
+              "status": "Questionable",
+              "injury": "Shoulder - AC Joint",
+              "reportedAt": "2026-12-12T15:46Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4432620/parker-washington"
+            },
+            {
+              "id": "3916433",
+              "name": "Jakobi Meyers",
+              "position": "WR",
+              "status": "Questionable",
+              "injury": "Ankle",
+              "reportedAt": "2026-12-11T21:54Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3916433/jakobi-meyers"
             },
             {
               "id": "4334300",
@@ -3396,15 +3405,6 @@
               "injury": null,
               "reportedAt": "2026-12-07T16:24Z",
               "source": "https://www.espn.com/nfl/player/_/id/4612298/albert-regis"
-            },
-            {
-              "id": "4241985",
-              "name": "J.K. Dobbins",
-              "position": "RB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-07T15:56Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4241985/jk-dobbins"
             },
             {
               "id": "4879194",
@@ -7137,6 +7137,15 @@
           "name": "Washington Commanders",
           "players": [
             {
+              "id": "4360438",
+              "name": "Brandon Aiyuk",
+              "position": "WR",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-12T15:34Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4360438/brandon-aiyuk"
+            },
+            {
               "id": "3929865",
               "name": "Charles Omenihu",
               "position": "DE",
@@ -7351,15 +7360,6 @@
               "injury": null,
               "reportedAt": "2026-12-06T21:45Z",
               "source": "https://www.espn.com/nfl/player/_/id/4575131/jacory-croskey-merritt"
-            },
-            {
-              "id": "2576980",
-              "name": "Marcus Mariota",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-06T21:39Z",
-              "source": "https://www.espn.com/nfl/player/_/id/2576980/marcus-mariota"
             }
           ]
         }
@@ -7767,8 +7767,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-12T12:06:48Z",
-      "lastAttemptAt": "2026-12-12T12:06:48Z",
+      "checkedAt": "2026-12-12T16:47:28Z",
+      "lastAttemptAt": "2026-12-12T16:47:28Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-12T12:06:48Z",
-      "lastAttemptAt": "2026-12-12T12:06:48Z",
+      "checkedAt": "2026-12-12T16:47:28Z",
+      "lastAttemptAt": "2026-12-12T16:47:28Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
