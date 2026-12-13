@@ -95810,5 +95810,133 @@
         "units": 0.071
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-13T12:17:36Z",
+    "summary": "Released 1: Low & Slow, hour 2 -388 at DraftKings.",
+    "takeaways": [],
+    "parlays": [
+      {
+        "id": "NFL-2026-W14-ladder-1213-c7s2-dk",
+        "title": "Low & Slow, hour 2",
+        "status": "active",
+        "favorite": false,
+        "parlayType": "ladder",
+        "riskUnits": 0.25,
+        "ladder": {
+          "run": 7,
+          "step": 2,
+          "stake": 64.29,
+          "payout": 80.86,
+          "banked": 0,
+          "bankThisWin": 0,
+          "bankedAfter": 0,
+          "nextStake": 80.86,
+          "totalAfter": 80.86,
+          "bankPercent": 0,
+          "ridePercent": 100,
+          "start": 50,
+          "goal": 1000,
+          "fullRollover": true,
+          "course": "Hour 2",
+          "finish": 1000
+        },
+        "legs": [
+          {
+            "id": "stored-NFL-401873112-spread-away-5.5",
+            "title": "Broncos +5.5",
+            "gameId": "NFL-401873112",
+            "team": "7",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "away",
+            "line": 5.5,
+            "odds": -388,
+            "book": "DraftKings",
+            "kickoff": "2026-12-13T18:00Z",
+            "observedAt": "2026-12-13T10:04:26Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "Denver has 36 defensive sacks and has allowed 16. The Jets have allowed 35 and convert 41.7% of red-zone trips into touchdowns."
+          }
+        ],
+        "correlation": "One leg per game, so the book prices the ticket as the legs multiplied.",
+        "gameIds": [
+          "NFL-401873112"
+        ],
+        "book": "DraftKings",
+        "odds": -388,
+        "quotedAt": "2026-12-13T10:04:26Z",
+        "priceEstimated": true,
+        "expiresAt": "2026-12-13T14:17:03Z",
+        "quoteType": "capture",
+        "confidence": 1,
+        "edge": "Low & Slow hour 2: 1 leg at DraftKings, priced from the stored leg prices at -388. $64.29 rides; a win returns $80.86.",
+        "cutoff": "A Climb step is not re-entered. It stands or falls as posted.",
+        "sources": [
+          "https://sharpapi.io/",
+          "https://www.espn.com/nfl/game/_/gameId/401873112"
+        ],
+        "selectionMethod": "stored-price-ticket-v1",
+        "admittedAt": "2026-12-13T12:17:03Z",
+        "why": "I\u2019m taking Denver +5.5. Denver has 36 sacks against a Jets line that has allowed 35, and five points of cushion are in play.",
+        "risk": "New York has 34 sacks of its own and allows the fourth-fewest passing yards. Denver scored five on the road at Pittsburgh.",
+        "jurisdictionVerified": false,
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I\u2019m taking Denver +5.5. Denver has 36 sacks against a Jets line that has allowed 35, and five points of cushion are in play.",
+              "numbers": {},
+              "source": "Published ticket detail",
+              "time": "2026-12-13T12:17:03Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "New York has 34 sacks of its own and allows the fourth-fewest passing yards. Denver scored five on the road at Pittsburgh.",
+              "numbers": {},
+              "source": "Published ticket risk",
+              "time": "2026-12-13T12:17:03Z"
+            }
+          ],
+          "reports": [],
+          "weather": null,
+          "line": {
+            "legs": [
+              {
+                "gameId": "NFL-401873112",
+                "title": "Broncos +5.5",
+                "line": 5.5,
+                "price": -388,
+                "book": "DraftKings"
+              }
+            ],
+            "best": {
+              "book": "DraftKings",
+              "price": -388,
+              "time": "2026-12-13T10:04:26Z"
+            }
+          },
+          "ours": null,
+          "history": null,
+          "sources": [
+            {
+              "label": "Published source",
+              "url": "https://sharpapi.io/",
+              "time": "2026-12-13T12:17:03Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873112",
+              "time": "2026-12-13T12:17:03Z"
+            }
+          ],
+          "partial": true
+        },
+        "publishedAt": "2026-12-13T12:17:36Z"
+      }
+    ]
   }
 ]
