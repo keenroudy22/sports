@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 511,
+   "gamesGraded": 513,
    "gamesQuoted": 526,
-   "moneylineSnapshots": 2350,
+   "moneylineSnapshots": 2353,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 472,
+     "gamesGraded": 474,
      "gamesQuoted": 485,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2350,
+   "snapshots": 2353,
    "status": "capturing",
-   "totalSnapshots": 2350
+   "totalSnapshots": 2353
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "PIT",
+    "id": "16",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/pit.png",
+    "name": "Pittsburgh Penguins",
+    "shortName": "Penguins"
+   },
+   "awayScore": 2,
+   "gameId": "NHL-401892911",
+   "gradedAt": "2026-12-13T02:04:52Z",
+   "home": {
+    "abbreviation": "TB",
+    "id": "20",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tb.png",
+    "name": "Tampa Bay Lightning",
+    "shortName": "Lightning"
+   },
+   "homeScore": 1,
+   "kickoff": "2026-12-12T20:30:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final/SO",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "WPG",
+    "id": "28",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wpg.png",
+    "name": "Winnipeg Jets",
+    "shortName": "Jets"
+   },
+   "awayScore": 1,
+   "gameId": "NHL-401892912",
+   "gradedAt": "2026-12-13T02:04:52Z",
+   "home": {
+    "abbreviation": "MIN",
+    "id": "30",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/min.png",
+    "name": "Minnesota Wild",
+    "shortName": "Wild"
+   },
+   "homeScore": 3,
+   "kickoff": "2026-12-12T20:30:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "NJ",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "WSH",
-    "id": "23",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wsh.png",
-    "name": "Washington Capitals",
-    "shortName": "Capitals"
-   },
-   "awayScore": 4,
-   "gameId": "NHL-401892817",
-   "gradedAt": "2026-11-29T04:30:20Z",
-   "home": {
-    "abbreviation": "STL",
-    "id": "19",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/stl.png",
-    "name": "St. Louis Blues",
-    "shortName": "Blues"
-   },
-   "homeScore": 1,
-   "kickoff": "2026-11-29T00:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "TB",
-    "id": "20",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tb.png",
-    "name": "Tampa Bay Lightning",
-    "shortName": "Lightning"
-   },
-   "awayScore": 2,
-   "gameId": "NHL-401892811",
-   "gradedAt": "2026-11-29T02:03:05Z",
-   "home": {
-    "abbreviation": "FLA",
-    "id": "26",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png",
-    "name": "Florida Panthers",
-    "shortName": "Panthers"
-   },
-   "homeScore": 1,
-   "kickoff": "2026-11-28T23:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-12T23:29:58Z"
+ "updatedAt": "2026-12-13T02:04:52Z"
 }
