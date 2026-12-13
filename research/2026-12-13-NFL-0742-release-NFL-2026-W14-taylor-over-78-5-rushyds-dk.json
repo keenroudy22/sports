@@ -1,0 +1,421 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-13T12:42:50Z",
+  "summary": "Released 1: Jonathan Taylor OVER 78.5 rushing yards -114 at DraftKings.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "4242335",
+      "market": "rushYds",
+      "line": 78.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873114"
+      ],
+      "book": "DraftKings",
+      "odds": -114,
+      "projection": 75.8,
+      "edge": "Price-checked chance 49.8% against the exact two-sided price; 53.3% needed at -114: -3.5 percentage points.",
+      "cutoff": "OVER 78.5 at -114 or better; off the card at 79+, or at -115 or worse at 78.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-13T02:15:09Z",
+      "quotedAt": "2026-12-13T12:40:47Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 7:40 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-13T14:40:47Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.474,
+        "chance": 0.498,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -3.5,
+        "evPerUnit": -0.065,
+        "snapshotAt": "2026-12-13T02:15:09Z",
+        "probabilitySpec": "28104d91560e08d1a53a582d1e21f38c36ccfb78b1770ffed6ab51f8cfce5d9a",
+        "evaluatedAt": "2026-12-13T12:40:47Z",
+        "fairChance": 0.504,
+        "anchoredChance": 0.498,
+        "gap": -0.6,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Indianapolis Colts at Philadelphia Eagles",
+      "title": "Jonathan Taylor OVER 78.5 rushing yards",
+      "id": "NFL-2026-W14-taylor-over-78-5-rushyds-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873114",
+        "https://www.colts.com/team/injury-report/week/reg-14",
+        "https://www.philadelphiaeagles.com/news/colts-vs-eagles-injury-report-2026-nfl-week-14-jeremiah-trotter-jr-riq-woolen-dallas-goedert",
+        "https://www.colts.com/news/despite-loss-to-giants-the-colts-run-game-came-to-life-sunday",
+        "https://www.colts.com/team/players-roster/jonathan-taylor/logs/2026/",
+        "https://www.colts.com/team/players-roster/seth-mcgowan/logs/"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-13T12:35:00Z",
+        "why": "I’m over 78.5 rush yards for Jonathan Taylor. He had 21 carries with Anthony Richardson Sr. starting, and Seth McGowan is out.",
+        "risk": "If Philadelphia builds a lead or Richardson takes a bigger share of the runs, Taylor can fall short on volume.",
+        "role": "Taylor led Indianapolis with 21 carries for 133 yards in Richardson’s first start of the season. Backup Seth McGowan is out and right tackle Jalen Travis is available.",
+        "case": [
+          "Seth McGowan had 12 carries in his last full game and is out this week.",
+          "Taylor had 133 rush yards on 21 carries with Richardson starting. McGowan is out.",
+          "Taylor cleared 78.5 in seven of 12, including 92 at Kansas City and 95 at Minnesota."
+        ],
+        "sources": [
+          {
+            "kind": "injury",
+            "url": "https://www.colts.com/team/injury-report/week/reg-14",
+            "fact": "Colts reserve running back Seth McGowan and Philadelphia starting linebacker Jeremiah Trotter Jr. are out.",
+            "checkedAt": "2026-12-13T12:35:00Z"
+          },
+          {
+            "kind": "injury",
+            "url": "https://www.philadelphiaeagles.com/news/colts-vs-eagles-injury-report-2026-nfl-week-14-jeremiah-trotter-jr-riq-woolen-dallas-goedert",
+            "fact": "Trotter is out and Zack Baun is on injured reserve, with Jihaad Campbell and Smael Mondon Jr. in line to start. Colts tackle Jalen Travis has no injury designation.",
+            "checkedAt": "2026-12-13T12:35:00Z"
+          },
+          {
+            "kind": "role",
+            "url": "https://www.colts.com/news/despite-loss-to-giants-the-colts-run-game-came-to-life-sunday",
+            "fact": "Taylor had 133 rushing yards on 21 carries against the Giants with Richardson starting.",
+            "checkedAt": "2026-12-13T12:35:00Z"
+          },
+          {
+            "kind": "stats",
+            "url": "https://www.colts.com/team/players-roster/jonathan-taylor/logs/2026/",
+            "fact": "Taylor reached 79 rushing yards in seven of 12 games, including 92 at Kansas City and 95 at Minnesota.",
+            "checkedAt": "2026-12-13T12:35:00Z"
+          },
+          {
+            "kind": "stats",
+            "url": "https://www.colts.com/team/players-roster/seth-mcgowan/logs/",
+            "fact": "Seth McGowan logged 12 carries against Miami, his last full game before the Week 11 injury.",
+            "checkedAt": "2026-12-13T12:35:00Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I’m over 78.5 rush yards for Jonathan Taylor. He had 21 carries with Anthony Richardson Sr. starting, and Seth McGowan is out.",
+      "risk": "If Philadelphia builds a lead or Richardson takes a bigger share of the runs, Taylor can fall short on volume.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m over 78.5 rush yards for Jonathan Taylor. He had 21 carries with Anthony Richardson Sr. starting, and Seth McGowan is out.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-13T12:40:47Z"
+          },
+          {
+            "text": "Colts reserve running back Seth McGowan and Philadelphia starting linebacker Jeremiah Trotter Jr. are out.",
+            "numbers": {},
+            "source": "https://www.colts.com/team/injury-report/week/reg-14",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "text": "Trotter is out and Zack Baun is on injured reserve, with Jihaad Campbell and Smael Mondon Jr. in line to start. Colts tackle Jalen Travis has no injury designation.",
+            "numbers": {},
+            "source": "https://www.philadelphiaeagles.com/news/colts-vs-eagles-injury-report-2026-nfl-week-14-jeremiah-trotter-jr-riq-woolen-dallas-goedert",
+            "time": "2026-12-13T12:35:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 78.5. I say 75.8.",
+            "numbers": {
+              "projection": 75.8,
+              "line": 78.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-13T02:15:09Z"
+          },
+          {
+            "text": "2 of his last 5 games finished over 78.5 rushing yards.",
+            "numbers": {
+              "values": [
+                23,
+                46,
+                83,
+                21,
+                133
+              ],
+              "hits": 2,
+              "games": 5,
+              "line": 78.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-29T18:00Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Colts reserve running back Seth McGowan and Philadelphia starting linebacker Jeremiah Trotter Jr. are out.",
+            "numbers": {},
+            "source": "https://www.colts.com/team/injury-report/week/reg-14",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "text": "Trotter is out and Zack Baun is on injured reserve, with Jihaad Campbell and Smael Mondon Jr. in line to start. Colts tackle Jalen Travis has no injury designation.",
+            "numbers": {},
+            "source": "https://www.philadelphiaeagles.com/news/colts-vs-eagles-injury-report-2026-nfl-week-14-jeremiah-trotter-jr-riq-woolen-dallas-goedert",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "text": "Taylor had 133 rushing yards on 21 carries against the Giants with Richardson starting.",
+            "numbers": {},
+            "source": "https://www.colts.com/news/despite-loss-to-giants-the-colts-run-game-came-to-life-sunday",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "text": "Tank Bigsby (PHI) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429013/tank-bigsby",
+            "time": "2026-12-12T21:11Z"
+          },
+          {
+            "text": "Kelee Ringo (PHI) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4428992/kelee-ringo",
+            "time": "2026-12-12T02:21Z"
+          },
+          {
+            "text": "Jonathan Jones (PHI) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/2971027/jonathan-jones",
+            "time": "2026-12-12T02:19Z"
+          },
+          {
+            "text": "Jeremiah Trotter Jr. (PHI) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4432777/jeremiah-trotter-jr",
+            "time": "2026-12-12T00:05Z"
+          },
+          {
+            "text": "Riq Woolen (PHI) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4245185/riq-woolen",
+            "time": "2026-12-11T23:57Z"
+          },
+          {
+            "text": "Dallas Goedert (PHI) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3121023/dallas-goedert",
+            "time": "2026-12-11T20:56Z"
+          },
+          {
+            "text": "Kenny Moore II (PHI) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4218312/kenny-moore-ii",
+            "time": "2026-12-09T21:53Z"
+          },
+          {
+            "text": "Seth McGowan (IND) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4686468/seth-mcgowan",
+            "time": "2026-12-12T17:18Z"
+          },
+          {
+            "text": "Drew Ogletree (IND) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4722908/drew-ogletree",
+            "time": "2026-12-11T23:34Z"
+          },
+          {
+            "text": "Arden Key (IND) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3843843/arden-key",
+            "time": "2026-12-11T19:35Z"
+          },
+          {
+            "text": "Will Mallory (IND) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4362523/will-mallory",
+            "time": "2026-12-11T19:17Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 78.5,
+                "price": -114,
+                "time": "2026-12-13T10:04:26Z"
+              },
+              "now": {
+                "line": 78.5,
+                "price": -114,
+                "time": "2026-12-13T10:04:26Z"
+              }
+            },
+            "FanDuel": null
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 78.5,
+            "price": -114,
+            "time": "2026-12-13T12:40:47Z"
+          }
+        },
+        "ours": {
+          "projection": 75.8,
+          "line": 78.5,
+          "market": "rushYds",
+          "text": "I’m over 78.5 rush yards for Jonathan Taylor. He had 21 carries with Anthony Richardson Sr. starting, and Seth McGowan is out.",
+          "snapshotAt": "2026-12-13T02:15:09Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "injury",
+            "url": "https://www.colts.com/team/injury-report/week/reg-14",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "label": "injury",
+            "url": "https://www.philadelphiaeagles.com/news/colts-vs-eagles-injury-report-2026-nfl-week-14-jeremiah-trotter-jr-riq-woolen-dallas-goedert",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "label": "role",
+            "url": "https://www.colts.com/news/despite-loss-to-giants-the-colts-run-game-came-to-life-sunday",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "label": "stats",
+            "url": "https://www.colts.com/team/players-roster/jonathan-taylor/logs/2026/",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "label": "stats",
+            "url": "https://www.colts.com/team/players-roster/seth-mcgowan/logs/",
+            "time": "2026-12-13T12:35:00Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429013/tank-bigsby",
+            "time": "2026-12-12T21:11Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4428992/kelee-ringo",
+            "time": "2026-12-12T02:21Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/2971027/jonathan-jones",
+            "time": "2026-12-12T02:19Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4432777/jeremiah-trotter-jr",
+            "time": "2026-12-12T00:05Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4245185/riq-woolen",
+            "time": "2026-12-11T23:57Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3121023/dallas-goedert",
+            "time": "2026-12-11T20:56Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4218312/kenny-moore-ii",
+            "time": "2026-12-09T21:53Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4686468/seth-mcgowan",
+            "time": "2026-12-12T17:18Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4722908/drew-ogletree",
+            "time": "2026-12-11T23:34Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3843843/arden-key",
+            "time": "2026-12-11T19:35Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4362523/will-mallory",
+            "time": "2026-12-11T19:17Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873114",
+            "time": "2026-12-13T12:40:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.colts.com/team/injury-report/week/reg-14",
+            "time": "2026-12-13T12:40:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.philadelphiaeagles.com/news/colts-vs-eagles-injury-report-2026-nfl-week-14-jeremiah-trotter-jr-riq-woolen-dallas-goedert",
+            "time": "2026-12-13T12:40:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.colts.com/news/despite-loss-to-giants-the-colts-run-game-came-to-life-sunday",
+            "time": "2026-12-13T12:40:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.colts.com/team/players-roster/jonathan-taylor/logs/2026/",
+            "time": "2026-12-13T12:40:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.colts.com/team/players-roster/seth-mcgowan/logs/",
+            "time": "2026-12-13T12:40:47Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-13T12:42:50Z"
+    }
+  ]
+}
