@@ -288,8 +288,11 @@ def read_later(first, second):
         return True
 
 
-def book_record(ctx, game_id, book, now=None):
+def book_record(ctx, game_id, book, now=None, game_markets=False):
     """The latest stored prop capture that has this book's prices for the game, read at or before now.
+
+    With game_markets, only a read that holds this book's game lines (moneyline, spreads and their alternates)
+    counts. Dec 13: a 12:04 player-prop-only read hid the 9:59 DraftKings alternate spreads for every 1 PM game.
 
     A later read of the other book alone must not hide them (Dec 5: an 11:00 FanDuel-only read hid DraftKings'
     9:22 Wake Forest-Miami prices, and a queued DraftKings ticket would have failed its release recheck). The
@@ -301,6 +304,8 @@ def book_record(ctx, game_id, book, now=None):
     for row in (getattr(ctx, 'prop_odds_history', None) or {}).get(game_id) or []:
         entry = (row.get('books') or {}).get(key) or {}
         if not (entry.get('markets') or entry.get('gameMarkets')):
+            continue
+        if game_markets and (entry.get('gameMarkets') or {}).get('schemaVersion') != 1:
             continue
         try:
             at = gates.when(row['retrievedAt'])
@@ -331,7 +336,7 @@ def game_line_offer(game, market, side, book, ctx, now):
         quote = build_site.market(game) or {}
         if quote.get('book') == book and type(quote.get(f'{side}ML')) in (int, float):
             return 0.0, quote[f'{side}ML'], quote.get(f'{other}ML'), game.get('marketRetrievedAt')
-        record = book_record(ctx, game['id'], book, now)    # ESPN has DraftKings only; the prop captures read both books
+        record = book_record(ctx, game['id'], book, now, game_markets=True)    # ESPN has DraftKings only; the prop captures read both books
         markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
         prices = markets.get('moneyline') or {}
         if markets.get('schemaVersion') != 1 or not prices:
@@ -341,7 +346,7 @@ def game_line_offer(game, market, side, book, ctx, now):
     offer, seen = entry.get('spread') or {}, entry.get('updatedAt')
     # FCS playoff games are only in the prop captures, and those read FBS main spreads too, often hours after the
     # last game-line capture (Dec 5: a 4 AM read sat unused behind a 4 PM one). Use whichever read is newer.
-    record = book_record(ctx, game['id'], book, now)
+    record = book_record(ctx, game['id'], book, now, game_markets=True)
     markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
     captured = (markets.get('spread') or {}) if markets.get('schemaVersion') == 1 else {}
     if type(captured.get('home')) in (int, float) and (type(offer.get('home')) not in (int, float)
@@ -366,7 +371,7 @@ def spread_ladder(game, side, book, ctx, now, alternates=True):
         seen, row = stored.get((str(game['id']).removeprefix('NBA-'), book), (None, {}))
         spread = row.get('spread') or {}
     else:
-        record = book_record(ctx, game['id'], book, now)
+        record = book_record(ctx, game['id'], book, now, game_markets=True)
         markets = ((record.get('books') or {}).get(BOOKS[book]) or {}).get('gameMarkets') or {}
         spread, seen = markets.get('spread') or {}, record.get('retrievedAt')
         if markets.get('schemaVersion') != 1:

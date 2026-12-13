@@ -75,6 +75,16 @@ class StoredTicket(unittest.TestCase):
         earlier['retrievedAt'] = stamp(NOW - timedelta(hours=7))          # the hidden read keeps its own age
         self.assertIn('within six hours', self.legs()[1])
 
+    def test_a_later_player_prop_only_read_does_not_hide_game_lines(self):
+        # Dec 13: a 12:04 prop-only read hid the 9:59 DraftKings alternate spreads for every 1 PM game.
+        lines = {'retrievedAt': stamp(NOW - timedelta(hours=2)),
+                 'books': {'draftkings': {'gameMarkets': {'schemaVersion': 1, 'spread': {'home': -3}}}}}
+        props = {'retrievedAt': stamp(NOW - timedelta(minutes=5)),
+                 'books': {'draftkings': {'markets': {'rec': {'Ann Able': {'line': 4.5}}}}}}
+        self.ctx.prop_odds_history = {'NFL-9': [lines, props]}
+        self.assertIs(t.book_record(self.ctx, 'NFL-9', 'DraftKings', NOW), props)
+        self.assertIs(t.book_record(self.ctx, 'NFL-9', 'DraftKings', NOW, game_markets=True), lines)
+
     def test_ticket_price_is_the_product_of_leg_prices(self):
         self.assertEqual(t.combined([-110, -110]), 264)
         self.assertEqual(t.combined([-250, -105, -110]), 422)
