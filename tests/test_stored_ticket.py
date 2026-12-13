@@ -85,6 +85,19 @@ class StoredTicket(unittest.TestCase):
         self.assertIs(t.book_record(self.ctx, 'NFL-9', 'DraftKings', NOW), props)
         self.assertIs(t.book_record(self.ctx, 'NFL-9', 'DraftKings', NOW, game_markets=True), lines)
 
+    def test_a_later_main_lines_only_read_does_not_hide_player_alternates(self):
+        # Dec 13: a 12:04 read had Lions main player lines only and hid the 10:04 alternate ladders.
+        ladder = {'retrievedAt': stamp(NOW - timedelta(hours=2)),
+                  'books': {'draftkings': {'markets': {'rec': {'Ann Able': {
+                      'line': 6.5, 'over': -139, 'under': 109, 'alternates': [{'line': 5.5, 'over': -249}]}}}}}}
+        mains = {'retrievedAt': stamp(NOW - timedelta(minutes=5)),
+                 'books': {'draftkings': {'markets': {'rec': {'Ann Able': {'line': 6.5, 'over': -140, 'under': 110}}}}}}
+        self.ctx.prop_odds_history = {'NFL-9': [ladder, mains]}
+        self.assertIs(t.player_record(self.ctx, 'NFL-9', 'DraftKings', NOW, 'Ann Able', 'rec', 5.5, 'over'), ladder)
+        self.assertIs(t.player_record(self.ctx, 'NFL-9', 'DraftKings', NOW, 'Ann Able', 'rec', 6.5, 'over'), mains)
+        mains['books']['draftkings']['markets']['rec']['Ann Able']['line'] = 7.5     # the market moved: no stale rung
+        self.assertIs(t.player_record(self.ctx, 'NFL-9', 'DraftKings', NOW, 'Ann Able', 'rec', 5.5, 'over'), mains)
+
     def test_ticket_price_is_the_product_of_leg_prices(self):
         self.assertEqual(t.combined([-110, -110]), 264)
         self.assertEqual(t.combined([-250, -105, -110]), 422)

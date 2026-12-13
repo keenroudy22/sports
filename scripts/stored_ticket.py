@@ -150,6 +150,38 @@ def leg_quote(record, book, name, market, line, direction):
     return None, None
 
 
+def player_record(ctx, game_id, book, now, name, market, line, direction):
+    """The newest read that prices this exact player line, falling back past a newer read that lists only main lines.
+
+    Dec 13: a 12:04 read carried Lions and Bears main player lines but no alternates and hid the 10:04 ladders.
+    An older read counts only while its main line for this player matches the newest one, so a moved market
+    never revives a stale alternate.
+    """
+    newest = book_record(ctx, game_id, book, now)
+    key = BOOKS.get(book, book)
+    def main(row):
+        offer = (((row or {}).get('books') or {}).get(key) or {}).get('markets', {}).get(market, {}).get(name)
+        return offer.get('line') if isinstance(offer, dict) else None
+    if leg_quote(newest, book, name, market, line, direction)[0] is not None:
+        return newest
+    current = main(newest)
+    rows = []
+    for row in (getattr(ctx, 'prop_odds_history', None) or {}).get(game_id) or []:
+        try:
+            at = gates.when(row['retrievedAt'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if now is None or at <= now:
+            rows.append((at, row))
+    for _, row in sorted(rows, key=lambda pair: pair[0], reverse=True):
+        if leg_quote(row, book, name, market, line, direction)[0] is None:
+            continue
+        if current is not None and main(row) != current:
+            return newest
+        return row
+    return newest
+
+
 def title(name, market, line, direction):
     words = NBA_MARKETS.get(market) or pricing.WORDS.get(market, market)
     if direction == 'over' and float(line) == int(line) + 0.5:
@@ -503,7 +535,7 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False):
             return None, f'Leg {index}: line is missing'
         if line != int(line) + 0.5:
             return None, f'Leg {index}: use a half-point line so the leg cannot push'
-        record = book_record(ctx, game['id'], book, now)
+        record = player_record(ctx, game['id'], book, now, name, leg['market'], line, leg['direction'])
         try:
             seen = gates.when((record or {}).get('retrievedAt'))
         except (TypeError, ValueError):
