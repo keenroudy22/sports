@@ -97964,5 +97964,379 @@
         "units": -0.25
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-13T22:10:14Z",
+    "summary": "Released 1: James Cook III OVER 20.5 carries -128 at DraftKings.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "RB",
+        "athleteId": "4379399",
+        "market": "car",
+        "line": 20.5,
+        "direction": "over",
+        "gameIds": [
+          "NFL-401873122"
+        ],
+        "book": "DraftKings",
+        "odds": -128,
+        "projection": 23.1,
+        "edge": "Price-checked chance 50.8% against the exact two-sided price; 56.1% needed at -128: -5.3 percentage points.",
+        "cutoff": "OVER 20.5 at -128 or better; off the card at 21+, or at -129 or worse at 20.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-12T23:30:15Z",
+        "quotedAt": "2026-12-13T22:08:16Z",
+        "quoteType": "capture",
+        "quoteNote": "DraftKings's number and price from the 5:08 PM ET capture across 1 book; DraftKings is the only book with this market so far.",
+        "expiresAt": "2026-12-14T00:08:16Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.618,
+          "chance": 0.508,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.561,
+          "edgePoints": -5.3,
+          "evPerUnit": -0.095,
+          "snapshotAt": "2026-12-12T23:30:15Z",
+          "probabilitySpec": "f0c0bfb44daa51896b3ddd30c3578e3de1eaf9fbd87c629d6037e9ec03151955",
+          "evaluatedAt": "2026-12-13T22:08:16Z",
+          "fairChance": 0.529,
+          "anchoredChance": 0.508,
+          "gap": -2.1,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Buffalo Bills at Green Bay Packers",
+        "title": "James Cook III OVER 20.5 carries",
+        "id": "NFL-2026-W14-iii-over-20-5-car-dk",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873122",
+          "https://www.packers.com/news/it-s-a-copycat-league-packers-run-defense-will-keep-getting-tested-dec-7-2026",
+          "https://www.espn.com/nfl/player/gamelog/_/id/4379399/james-cook-iii",
+          "https://www.buffalobills.com/news/buffalo-bills-injury-report-vs-packers-week-14",
+          "https://www.espn.com/nfl/boxscore/_/gameId/401873082",
+          "https://www.espn.com/nfl/boxscore/_/gameId/401873105",
+          "https://pro.nfl.com/games/game/ac41381d-4feb-11f1-abca-2c54536568a9"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-13T22:02:51Z",
+          "why": "I\u2019m over 20.5 carries for James Cook III. He took 47 of 54 non-QB carries over two games. Green Bay faced 41 rushes last week.",
+          "risk": "Cook had only 15 carries last week. If Green Bay takes an early lead, Buffalo can lean on Josh Allen instead.",
+          "role": "Cook took 32 and 15 carries over his last two games, 47 of Buffalo\u2019s 54 non-quarterback carries.",
+          "case": [
+            "Green Bay has missed 28 tackles against the run in two weeks, most in the NFL.",
+            "Cook took 47 of Buffalo\u2019s 54 non-quarterback carries over the last two games.",
+            "Cook reached 21 carries in eight of 12 games and twice in his last three."
+          ],
+          "sources": [
+            {
+              "kind": "matchup",
+              "url": "https://www.packers.com/news/it-s-a-copycat-league-packers-run-defense-will-keep-getting-tested-dec-7-2026",
+              "fact": "LaFleur expects Buffalo to test Green Bay with run-heavy looks. New Orleans rushed 41 times last week.",
+              "checkedAt": "2026-12-13T22:02:51Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4379399/james-cook-iii",
+              "fact": "Cook reached at least 21 carries in eight of 12 and two of his last three. Buffalo\u2019s official box-score stats for its last two games show Cook took 47 of 54 non-quarterback carries.",
+              "checkedAt": "2026-12-13T22:02:51Z"
+            },
+            {
+              "kind": "availability",
+              "url": "https://www.buffalobills.com/news/buffalo-bills-injury-report-vs-packers-week-14",
+              "fact": "The team injury report does not list James Cook III.",
+              "checkedAt": "2026-12-13T22:02:51Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873082",
+              "fact": "Cook took 32 of Buffalo\u2019s 36 non-quarterback carries against Kansas City.",
+              "checkedAt": "2026-12-13T22:02:51Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873105",
+              "fact": "Cook took 15 of Buffalo\u2019s 18 non-quarterback carries against New England.",
+              "checkedAt": "2026-12-13T22:02:51Z"
+            },
+            {
+              "kind": "matchup",
+              "url": "https://pro.nfl.com/games/game/ac41381d-4feb-11f1-abca-2c54536568a9",
+              "fact": "Green Bay missed 28 tackles against the run in its last two games, most in the NFL over that period.",
+              "checkedAt": "2026-12-13T22:02:51Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I\u2019m over 20.5 carries for James Cook III. He took 47 of 54 non-QB carries over two games. Green Bay faced 41 rushes last week.",
+        "risk": "Cook had only 15 carries last week. If Green Bay takes an early lead, Buffalo can lean on Josh Allen instead.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I\u2019m over 20.5 carries for James Cook III. He took 47 of 54 non-QB carries over two games. Green Bay faced 41 rushes last week.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-13T22:08:16Z"
+            },
+            {
+              "text": "Book says 20.5. I say 23.1.",
+              "numbers": {
+                "projection": 23.1,
+                "line": 20.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-12T23:30:15Z"
+            },
+            {
+              "text": "3 of his last 5 games finished over 20.5 carries.",
+              "numbers": {
+                "values": [
+                  31,
+                  18,
+                  22,
+                  32,
+                  15
+                ],
+                "hits": 3,
+                "games": 5,
+                "line": 20.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-12-06T21:25Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Cook had only 15 carries last week. If Green Bay takes an early lead, Buffalo can lean on Josh Allen instead.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-13T22:08:16Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Cook reached at least 21 carries in eight of 12 and two of his last three. Buffalo\u2019s official box-score stats for its last two games show Cook took 47 of 54 non-quarterback carries.",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/player/gamelog/_/id/4379399/james-cook-iii",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "text": "The team injury report does not list James Cook III.",
+              "numbers": {},
+              "source": "https://www.buffalobills.com/news/buffalo-bills-injury-report-vs-packers-week-14",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "text": "Cook took 32 of Buffalo\u2019s 36 non-quarterback carries against Kansas City.",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/boxscore/_/gameId/401873082",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "text": "Cook took 15 of Buffalo\u2019s 18 non-quarterback carries against New England.",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/boxscore/_/gameId/401873105",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "text": "Josh Jacobs (GB) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4047365/josh-jacobs",
+              "time": "2026-12-13T12:06Z"
+            },
+            {
+              "text": "Jacob Monk (GB) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4428037/jacob-monk",
+              "time": "2026-12-13T00:59Z"
+            },
+            {
+              "text": "Jonathan Ford (GB) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4259762/jonathan-ford",
+              "time": "2026-12-13T00:55Z"
+            },
+            {
+              "text": "Sean Rhyan (GB) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4426411/sean-rhyan",
+              "time": "2026-12-12T01:46Z"
+            },
+            {
+              "text": "Aaron Banks (GB) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4242390/aaron-banks",
+              "time": "2026-12-12T01:42Z"
+            },
+            {
+              "text": "Skyy Moore (GB) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4430191/skyy-moore",
+              "time": "2026-12-11T23:04Z"
+            },
+            {
+              "text": "Greg Rousseau (BUF) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4362506/greg-rousseau",
+              "time": "2026-12-11T19:06Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": null,
+              "FanDuel": null
+            },
+            "best": {
+              "book": "DraftKings",
+              "line": 20.5,
+              "price": -128,
+              "time": "2026-12-13T22:08:16Z"
+            }
+          },
+          "ours": {
+            "projection": 23.1,
+            "line": 20.5,
+            "market": "car",
+            "text": "I\u2019m over 20.5 carries for James Cook III. He took 47 of 54 non-QB carries over two games. Green Bay faced 41 rushes last week.",
+            "snapshotAt": "2026-12-12T23:30:15Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "matchup",
+              "url": "https://www.packers.com/news/it-s-a-copycat-league-packers-run-defense-will-keep-getting-tested-dec-7-2026",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4379399/james-cook-iii",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "label": "availability",
+              "url": "https://www.buffalobills.com/news/buffalo-bills-injury-report-vs-packers-week-14",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873082",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873105",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "label": "matchup",
+              "url": "https://pro.nfl.com/games/game/ac41381d-4feb-11f1-abca-2c54536568a9",
+              "time": "2026-12-13T22:02:51Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4047365/josh-jacobs",
+              "time": "2026-12-13T12:06Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4428037/jacob-monk",
+              "time": "2026-12-13T00:59Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4259762/jonathan-ford",
+              "time": "2026-12-13T00:55Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4426411/sean-rhyan",
+              "time": "2026-12-12T01:46Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4242390/aaron-banks",
+              "time": "2026-12-12T01:42Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4430191/skyy-moore",
+              "time": "2026-12-11T23:04Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4362506/greg-rousseau",
+              "time": "2026-12-11T19:06Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873122",
+              "time": "2026-12-13T22:08:16Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.packers.com/news/it-s-a-copycat-league-packers-run-defense-will-keep-getting-tested-dec-7-2026",
+              "time": "2026-12-13T22:08:16Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/player/gamelog/_/id/4379399/james-cook-iii",
+              "time": "2026-12-13T22:08:16Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.buffalobills.com/news/buffalo-bills-injury-report-vs-packers-week-14",
+              "time": "2026-12-13T22:08:16Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873082",
+              "time": "2026-12-13T22:08:16Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/boxscore/_/gameId/401873105",
+              "time": "2026-12-13T22:08:16Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://pro.nfl.com/games/game/ac41381d-4feb-11f1-abca-2c54536568a9",
+              "time": "2026-12-13T22:08:16Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-12-13T22:10:14Z"
+      }
+    ]
   }
 ]
