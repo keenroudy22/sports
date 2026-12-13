@@ -1,0 +1,307 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-13T21:25:09Z",
+  "targetWeek": 14,
+  "summary": "Research update for Dec 13: Settled 2: Low & Slow, hour 2 win; Early-slate parlay at DraftKings loss. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "NFL-2026-W14-ladder-1213-c7s2-dk",
+      "title": "Low & Slow, hour 2",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "ladder",
+      "riskUnits": 0.25,
+      "ladder": {
+        "run": 7,
+        "step": 2,
+        "stake": 64.29,
+        "payout": 80.86,
+        "banked": 0,
+        "bankThisWin": 0,
+        "bankedAfter": 0,
+        "nextStake": 80.86,
+        "totalAfter": 80.86,
+        "bankPercent": 0,
+        "ridePercent": 100,
+        "start": 50,
+        "goal": 1000,
+        "fullRollover": true,
+        "course": "Hour 2",
+        "finish": 1000
+      },
+      "legs": [
+        {
+          "id": "stored-NFL-401873112-spread-away-5.5",
+          "title": "Broncos +5.5",
+          "gameId": "NFL-401873112",
+          "team": "7",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "away",
+          "line": 5.5,
+          "odds": -388,
+          "book": "DraftKings",
+          "kickoff": "2026-12-13T18:00Z",
+          "observedAt": "2026-12-13T10:04:26Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Denver has 36 defensive sacks and has allowed 16. The Jets have allowed 35 and convert 41.7% of red-zone trips into touchdowns."
+        }
+      ],
+      "correlation": "One leg per game, so the book prices the ticket as the legs multiplied.",
+      "gameIds": [
+        "NFL-401873112"
+      ],
+      "book": "DraftKings",
+      "odds": -388,
+      "quotedAt": "2026-12-13T10:04:26Z",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-13T14:17:03Z",
+      "quoteType": "capture",
+      "confidence": 1,
+      "edge": "Low & Slow hour 2: 1 leg at DraftKings, priced from the stored leg prices at -388. $64.29 rides; a win returns $80.86.",
+      "cutoff": "A Climb step is not re-entered. It stands or falls as posted.",
+      "sources": [
+        "https://sharpapi.io/",
+        "https://www.espn.com/nfl/game/_/gameId/401873112"
+      ],
+      "selectionMethod": "stored-price-ticket-v1",
+      "admittedAt": "2026-12-13T12:17:03Z",
+      "why": "I’m taking Denver +5.5. Denver has 36 sacks against a Jets line that has allowed 35, and five points of cushion are in play.",
+      "risk": "New York has 34 sacks of its own and allows the fourth-fewest passing yards. Denver scored five on the road at Pittsburgh.",
+      "jurisdictionVerified": false,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m taking Denver +5.5. Denver has 36 sacks against a Jets line that has allowed 35, and five points of cushion are in play.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-13T12:17:03Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "New York has 34 sacks of its own and allows the fourth-fewest passing yards. Denver scored five on the road at Pittsburgh.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-13T12:17:03Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "NFL-401873112",
+              "title": "Broncos +5.5",
+              "line": 5.5,
+              "price": -388,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": -388,
+            "time": "2026-12-13T10:04:26Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://sharpapi.io/",
+            "time": "2026-12-13T12:17:03Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873112",
+            "time": "2026-12-13T12:17:03Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-13T12:17:36Z",
+      "result": "win",
+      "actual": "all 1 legs won",
+      "settledAt": "2026-12-13T21:25:09Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873112",
+      "settlementLegActuals": [
+        2
+      ],
+      "settlementReason": "Every leg won.",
+      "units": 0.064
+    },
+    {
+      "id": "NFL-2026-12-13-fun-1ad5605312c8",
+      "title": "Early-slate parlay at DraftKings",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-NFL-401873116-spread-away-3.5",
+          "title": "Buccaneers +3.5",
+          "gameId": "NFL-401873116",
+          "team": "27",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "away",
+          "line": 3.5,
+          "odds": -158,
+          "book": "DraftKings",
+          "kickoff": "2026-12-13T18:00Z",
+          "observedAt": "2026-12-13T12:31:51Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Tampa Bay averages an NFL-best 154.6 rushing yards and gets a full field goal of protection. Baltimore allows 26.7 points per game and is without Trey Hendrickson."
+        },
+        {
+          "id": "stored-NFL-401873119-moneyline-away",
+          "title": "Chiefs moneyline",
+          "gameId": "NFL-401873119",
+          "team": "12",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "away",
+          "line": 0.0,
+          "odds": -144,
+          "book": "DraftKings",
+          "kickoff": "2026-12-13T18:00Z",
+          "observedAt": "2026-12-13T09:54:04Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Kansas City gives up a league-low 15.5 points per game. Five straight Mahomes–Burrow games have been decided by three or fewer, so I’m paying for the win without needing a margin."
+        },
+        {
+          "id": "stored-NFL-401873113-spread-home-7.5",
+          "title": "Commanders +7.5",
+          "gameId": "NFL-401873113",
+          "team": "28",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": 7.5,
+          "odds": -224,
+          "book": "DraftKings",
+          "kickoff": "2026-12-13T18:00Z",
+          "observedAt": "2026-12-13T10:04:26Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Houston has won by eight or more only against Tennessee, the Chargers and Indianapolis. Both Houston starting tackles are out, and Jayden Daniels finished the week with two full practices."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 300,
+      "gameIds": [
+        "NFL-401873116",
+        "NFL-401873119",
+        "NFL-401873113"
+      ],
+      "firstKickoff": "2026-12-13T18:00:00Z",
+      "quotedAt": "2026-12-13T09:54:04Z",
+      "admittedAt": "2026-12-13T12:48:12Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-13T14:48:12Z",
+      "confidence": 1,
+      "why": "I’m taking a full touchdown with Washington. Houston’s three wins by more than seven came against teams with three wins or fewer.",
+      "risk": "Danielle Hunter was full Friday and can rush opposite Will Anderson Jr. Washington allowed three sacks last week. Brissett can hurt Tampa Bay through the air, and Cincinnati can win against press.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 3 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +300. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873113",
+        "https://www.espn.com/nfl/game/_/gameId/401873116",
+        "https://www.espn.com/nfl/game/_/gameId/401873119"
+      ],
+      "slateWindow": "early",
+      "jurisdictionVerified": false,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m taking a full touchdown with Washington. Houston’s three wins by more than seven came against teams with three wins or fewer.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-13T12:48:12Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Danielle Hunter was full Friday and can rush opposite Will Anderson Jr. Washington allowed three sacks last week. Brissett can hurt Tampa Bay through the air, and Cincinnati can win against press.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-13T12:48:12Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "NFL-401873116",
+              "title": "Buccaneers +3.5",
+              "line": 3.5,
+              "price": -158,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873119",
+              "title": "Chiefs moneyline",
+              "line": 0.0,
+              "price": -144,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873113",
+              "title": "Commanders +7.5",
+              "line": 7.5,
+              "price": -224,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 300,
+            "time": "2026-12-13T09:54:04Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873113",
+            "time": "2026-12-13T12:48:12Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873116",
+            "time": "2026-12-13T12:48:12Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873119",
+            "time": "2026-12-13T12:48:12Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-13T12:50:15Z",
+      "result": "loss",
+      "actual": "legs: win, loss, win",
+      "settledAt": "2026-12-13T21:25:09Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873116",
+      "settlementReason": "One leg lost; the ticket loses.",
+      "units": -0.25
+    }
+  ]
+}
