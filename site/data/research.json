@@ -95938,5 +95938,345 @@
         "publishedAt": "2026-12-13T12:17:36Z"
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-13T12:18:36Z",
+    "summary": "Released 1: Rome Odunze OVER 51.5 receiving yards -110 at DraftKings.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "WR",
+        "athleteId": "4431299",
+        "market": "recYds",
+        "line": 51.5,
+        "direction": "over",
+        "gameIds": [
+          "NFL-401873111"
+        ],
+        "book": "DraftKings",
+        "odds": -110,
+        "projection": 59.0,
+        "edge": "Price-checked chance 50.6% against the exact two-sided price; 52.4% needed at -110: -1.8 percentage points.",
+        "cutoff": "OVER 51.5 at -110 or better; off the card at 52+, or at -111 or worse at 51.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-12T03:39:22Z",
+        "quotedAt": "2026-12-13T12:17:08Z",
+        "quoteType": "capture",
+        "quoteNote": "DraftKings's number and price from the 7:17 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+        "expiresAt": "2026-12-13T14:17:08Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 2,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.582,
+          "chance": 0.506,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.524,
+          "edgePoints": -1.8,
+          "evPerUnit": -0.034,
+          "snapshotAt": "2026-12-12T03:39:22Z",
+          "probabilitySpec": "693038a1ef7fa9c686e430075784070e2dcff23d8dee58f373b8cffee480b9c8",
+          "evaluatedAt": "2026-12-13T12:17:08Z",
+          "fairChance": 0.496,
+          "anchoredChance": 0.506,
+          "gap": 1.0,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Chicago Bears at Miami Dolphins",
+        "title": "Rome Odunze OVER 51.5 receiving yards",
+        "id": "NFL-2026-W14-odunze-over-51-5-recyds-dk",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873111",
+          "https://www.nfl.com/news/nfl-week-14-injury-report-2026-season",
+          "https://www.nfl.com/players/rome-odunze/stats/logs/2026/",
+          "https://www.chicagobears.com/news/game-preview-bears-dolphins-2026-week-14",
+          "https://www.nfl.com/players/colston-loveland/stats/logs/2026/"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-13T12:03:26Z",
+          "why": "With Colston Loveland out, I\u2019m on Rome Odunze over 51.5 receiving yards. He went for 129 last week without Loveland.",
+          "risk": "If Chicago pulls away early, it can lean on the run and cut Odunze\u2019s second-half targets.",
+          "role": "Odunze drew 21% of Bears targets over his last three games versus 17% earlier. Tight end Colston Loveland is out. Both books now offer 51.5 yards.",
+          "case": [
+            "Odunze cleared 51.5 in five of his last six and seven of 12.",
+            "Chicago misses Loveland, who caught 41 passes before missing the Jacksonville game.",
+            "Odunze had 87 at Detroit and 129 vs Jacksonville with Caleb Williams back."
+          ],
+          "sources": [
+            {
+              "kind": "injury",
+              "url": "https://www.nfl.com/news/nfl-week-14-injury-report-2026-season",
+              "fact": "Colston Loveland is out with a knee injury. Odunze has no injury designation.",
+              "checkedAt": "2026-12-13T12:03:26Z"
+            },
+            {
+              "kind": "stats",
+              "url": "https://www.nfl.com/players/rome-odunze/stats/logs/2026/",
+              "fact": "Odunze cleared 51.5 in five of his last six and seven of 12. He had 87 at Detroit and 129 vs Jacksonville.",
+              "checkedAt": "2026-12-13T12:03:26Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.chicagobears.com/news/game-preview-bears-dolphins-2026-week-14",
+              "fact": "Caleb Williams and Rome Odunze connected on four touchdowns over the last two games, including gains of 41, 49 and 44 yards.",
+              "checkedAt": "2026-12-13T12:03:26Z"
+            },
+            {
+              "kind": "stats",
+              "url": "https://www.nfl.com/players/colston-loveland/stats/logs/2026/",
+              "fact": "Loveland had 41 catches over 11 games and no receptions last week when he was out.",
+              "checkedAt": "2026-12-13T12:03:26Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "dailyChef": true,
+        "why": "With Colston Loveland out, I\u2019m on Rome Odunze over 51.5 receiving yards. He went for 129 last week without Loveland.",
+        "risk": "If Chicago pulls away early, it can lean on the run and cut Odunze\u2019s second-half targets.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "With Colston Loveland out, I\u2019m on Rome Odunze over 51.5 receiving yards. He went for 129 last week without Loveland.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-13T12:17:08Z"
+            },
+            {
+              "text": "Book says 51.5. I say 59.",
+              "numbers": {
+                "projection": 59.0,
+                "line": 51.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-12T03:39:22Z"
+            },
+            {
+              "text": "4 of his last 5 games finished over 51.5 receiving yards.",
+              "numbers": {
+                "values": [
+                  87,
+                  60,
+                  45,
+                  87,
+                  129
+                ],
+                "hits": 4,
+                "games": 5,
+                "line": 51.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-12-06T18:00Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "If Chicago pulls away early, it can lean on the run and cut Odunze\u2019s second-half targets.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-13T12:17:08Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Colston Loveland is out with a knee injury. Odunze has no injury designation.",
+              "numbers": {},
+              "source": "https://www.nfl.com/news/nfl-week-14-injury-report-2026-season",
+              "time": "2026-12-13T12:03:26Z"
+            },
+            {
+              "text": "Caleb Williams and Rome Odunze connected on four touchdowns over the last two games, including gains of 41, 49 and 44 yards.",
+              "numbers": {},
+              "source": "https://www.chicagobears.com/news/game-preview-bears-dolphins-2026-week-14",
+              "time": "2026-12-13T12:03:26Z"
+            },
+            {
+              "text": "Jared Wayne (MIA) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4430681/jared-wayne",
+              "time": "2026-12-12T01:13Z"
+            },
+            {
+              "text": "Austin Jackson (MIA) is listed Doubtful.",
+              "numbers": {
+                "status": "Doubtful"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4271632/austin-jackson",
+              "time": "2026-12-12T01:13Z"
+            },
+            {
+              "text": "Dante Trader Jr. (MIA) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431664/dante-trader-jr",
+              "time": "2026-12-11T22:40Z"
+            },
+            {
+              "text": "Ollie Gordon II (MIA) is listed Doubtful.",
+              "numbers": {
+                "status": "Doubtful"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii",
+              "time": "2026-12-11T20:35Z"
+            },
+            {
+              "text": "Colston Loveland (CHI) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4723086/colston-loveland",
+              "time": "2026-12-11T20:08Z"
+            },
+            {
+              "text": "D'Andre Swift (CHI) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4259545/dandre-swift",
+              "time": "2026-12-11T19:27Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 51.5,
+                  "price": -110,
+                  "time": "2026-12-13T12:04:02Z"
+                },
+                "now": {
+                  "line": 51.5,
+                  "price": -110,
+                  "time": "2026-12-13T12:04:02Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 51.5,
+                  "price": -113,
+                  "time": "2026-12-13T12:04:02Z"
+                },
+                "now": {
+                  "line": 51.5,
+                  "price": -113,
+                  "time": "2026-12-13T12:04:02Z"
+                }
+              }
+            },
+            "best": {
+              "book": "DraftKings",
+              "line": 51.5,
+              "price": -110,
+              "time": "2026-12-13T12:17:08Z"
+            }
+          },
+          "ours": {
+            "projection": 59.0,
+            "line": 51.5,
+            "market": "recYds",
+            "text": "With Colston Loveland out, I\u2019m on Rome Odunze over 51.5 receiving yards. He went for 129 last week without Loveland.",
+            "snapshotAt": "2026-12-12T03:39:22Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "injury",
+              "url": "https://www.nfl.com/news/nfl-week-14-injury-report-2026-season",
+              "time": "2026-12-13T12:03:26Z"
+            },
+            {
+              "label": "stats",
+              "url": "https://www.nfl.com/players/rome-odunze/stats/logs/2026/",
+              "time": "2026-12-13T12:03:26Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.chicagobears.com/news/game-preview-bears-dolphins-2026-week-14",
+              "time": "2026-12-13T12:03:26Z"
+            },
+            {
+              "label": "stats",
+              "url": "https://www.nfl.com/players/colston-loveland/stats/logs/2026/",
+              "time": "2026-12-13T12:03:26Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4430681/jared-wayne",
+              "time": "2026-12-12T01:13Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4271632/austin-jackson",
+              "time": "2026-12-12T01:13Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4431664/dante-trader-jr",
+              "time": "2026-12-11T22:40Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii",
+              "time": "2026-12-11T20:35Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4723086/colston-loveland",
+              "time": "2026-12-11T20:08Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4259545/dandre-swift",
+              "time": "2026-12-11T19:27Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873111",
+              "time": "2026-12-13T12:17:08Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.nfl.com/news/nfl-week-14-injury-report-2026-season",
+              "time": "2026-12-13T12:17:08Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.nfl.com/players/rome-odunze/stats/logs/2026/",
+              "time": "2026-12-13T12:17:08Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.chicagobears.com/news/game-preview-bears-dolphins-2026-week-14",
+              "time": "2026-12-13T12:17:08Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.nfl.com/players/colston-loveland/stats/logs/2026/",
+              "time": "2026-12-13T12:17:08Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-12-13T12:18:36Z"
+      }
+    ]
   }
 ]
