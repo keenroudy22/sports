@@ -547,6 +547,10 @@ def _short_reason(text):
     # stored fact.  The send guard will hold when no complete reason survives.
     for clause in llm.re.split(r'\s+(?:and|but|which|while|so|after|because|when)\s+|[;:]', value, maxsplit=1):
         clause = clause.strip().rstrip(',;: ')
+        # The words after "and" have lost their subject: "Brenton Strange cleared protocol and was expected ..."
+        # became "was expected ..." under Josh Cameron's name (Dec 14). A later clause must open its own sentence.
+        if not value.startswith(clause) and not clause[:1].isupper():
+            continue
         complete = clause + ('' if clause.endswith(('.', '!', '?')) else '.')
         if (4 <= len(clause.split()) <= 18 and plain(complete)
                 and llm.re.search(r'\b(?:is|are|was|were|has|have|had|said|says|will|would|can|could|allows?|averages?|gave|gets?|got|played|plays|caught|rushed|threw|faces?|forecast)\b', clause, llm.re.I)):

@@ -830,5 +830,26 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual({r[1] for r in rows}, {'favorite'})
 
 
+class StraightPricePauseTests(unittest.TestCase):
+    """Josh Cameron under 2.5 catches posted at +145 on Dec 14: rank_card passed his -155 board price, then run.price
+    moved him to BetMGM. The gate reads the final quote."""
+    AFTER = datetime(2026, 12, 14, 19, 30, tzinfo=timezone.utc)
+
+    def test_final_plus_money_price_is_refused(self):
+        for make in (prop_lean, total_lean):
+            for odds in (145, 100, -100):
+                refused = gates.refusals(gates.evaluate(make(odds=odds), context(now=self.AFTER)))
+                self.assertIn('straight_price_pause', [d.rule for d in refused])
+
+    def test_minus_money_tickets_and_history_pass(self):
+        self.assertTrue(gates.straight_price_pause(prop_lean(odds=-101), context(now=self.AFTER)).ok)
+        self.assertTrue(gates.straight_price_pause({'odds': 367, 'legs': [{}, {}]}, context(now=self.AFTER)).ok)
+        self.assertTrue(gates.straight_price_pause(prop_lean(odds=145), context()).ok)
+
+    def test_every_straight_kind_carries_the_rule(self):
+        for kind in ('modelLean', 'propLean', 'favorite', 'researched', 'sourcedProp'):
+            self.assertIn(gates.straight_price_pause, gates.RULES[kind])
+
+
 if __name__ == '__main__':
     unittest.main()

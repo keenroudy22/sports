@@ -869,6 +869,19 @@ def pulled_before_post(key, ctx):
     return 'before its post went out' in note or note.startswith('Pulled before posting:')
 
 
+STRAIGHT_PRICE_PAUSE_FROM = datetime(2026, 12, 8, 17, tzinfo=timezone.utc)
+
+
+def straight_price_pause(candidate, ctx):
+    """Owner, Dec 8: a straight posts at -101 or shorter. Checked on the final quote: run.price can move a play to
+    another book after rank_card screened its board price (Josh Cameron under 2.5, +145 BetMGM, Dec 14)."""
+    import line_shop
+    if ctx.now < STRAIGHT_PRICE_PAUSE_FROM or candidate.get('legs'):
+        return Decision(True, 'straight_price_pause', 'not a straight under the pause')
+    refusal = line_shop.plus_money_refusal(candidate.get('odds'))
+    return Decision(not refusal, 'straight_price_pause', refusal or 'the final price is -101 or shorter')
+
+
 TIER_POLICY = '2026-10-19-1u-2u'
 OFFICIAL_STRAIGHT_LANES = frozenset(('best_bet', 'chef_pick', 'hot_plate', 'gut_call', 'upset', 'safer_combo'))
 
@@ -1755,7 +1768,7 @@ def reviewed_football_prop(candidate, ctx):
     return football_reviewed_props.rule(candidate, ctx)
 
 
-COMMON = (not_started, x_window, expiry_ok, fresh_quote, price_present, two_sided_straight, data_sanity,
+COMMON = (not_started, x_window, expiry_ok, fresh_quote, price_present, straight_price_pause, two_sided_straight, data_sanity,
           sources_https, not_duplicate, not_republished, cfb_jurisdiction, totals_policy, player_overlap,
           player_projection_sanity, qb_change_recent)
 SHOP = (one_book, best_quote_by_ev)

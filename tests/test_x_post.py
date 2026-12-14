@@ -196,6 +196,12 @@ class DraftTests(unittest.TestCase):
         self.assertIn('play reason is only a player-name fragment',
                       x_post.guard('Best Bet\n\n' + reason, PICK, reason))
 
+    def test_short_reason_never_starts_after_the_subject(self):
+        # Dec 14: this ran under Josh Cameron's name as "was expected to be available ...".
+        reason = ('Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh '
+                  'after missing the Bears game.')
+        self.assertFalse(x_post._short_reason(reason).startswith('was '))
+
     def test_short_reason_does_not_cut_a_compound_subject_into_a_name(self):
         reason = ('UCF linebacker Tackett Curtis and safety Demari Henderson were ruled out against Colorado, '
                   'and linebacker Jayden Jennings was listed as questionable.')
