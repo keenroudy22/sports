@@ -98726,5 +98726,319 @@
         "units": -1
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-14T19:30:57Z",
+    "summary": "Released 1: Josh Cameron UNDER 2.5 receptions +145 at BetMGM.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "WR",
+        "athleteId": "4879194",
+        "market": "rec",
+        "line": 2.5,
+        "direction": "under",
+        "gameIds": [
+          "NFL-401873123"
+        ],
+        "book": "BetMGM",
+        "odds": 145,
+        "projection": 3.0,
+        "edge": "Price-checked chance 49.3% against the exact two-sided price; 40.8% needed at +145: +8.5 percentage points.",
+        "cutoff": "UNDER 2.5 at +145 or better; off the card at 2 or lower, or at +144 or worse at 2.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-12T23:30:15Z",
+        "quotedAt": "2026-12-14T19:22:19Z",
+        "quoteType": "capture",
+        "quoteNote": "BetMGM's number and price from the 2:22 PM ET capture across 3 books, the best expected value on the board for this side. BetMGM is the only book with this market; its paired game-day price passed the check.",
+        "expiresAt": "2026-12-14T22:30:00Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.399,
+          "chance": 0.493,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.408,
+          "edgePoints": 8.5,
+          "evPerUnit": 0.208,
+          "snapshotAt": "2026-12-12T23:30:15Z",
+          "probabilitySpec": "8293befa2752fa2cd3cebc1b92b901ce9c59968c0769d3e58f825f1538aaba16",
+          "evaluatedAt": "2026-12-14T19:25:13Z",
+          "fairChance": 0.38,
+          "anchoredChance": 0.493,
+          "gap": 11.3,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Pittsburgh Steelers at Jacksonville Jaguars",
+        "title": "Josh Cameron UNDER 2.5 receptions",
+        "id": "NFL-2026-W14-cameron-under-2-5-rec-mgm",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873123",
+          "https://api.sharpapi.io/api/v1/odds",
+          "https://www.steelers.com/news/asked-and-answered-dec-8-x0093",
+          "https://www.jaguars.com/news/you-earn-these-opportunities-liam-coen-previews-week-14-monday-night-football-matchup-against-steelers",
+          "https://www.steelers.com/news/week-14-injury-report-jaguars",
+          "https://www.jaguars.com/news/jaguars-saturday-washington-ruled-out"
+        ],
+        "reasoning": {
+          "history": "Last 10 games: 6 of 10 under 2.5.",
+          "context": [
+            "Role: 2nd of 5 JAX WRs by projected targets, 4.8 a game.",
+            "Defense: PIT allows 12.58 receptions a game to WRs, 25th-stingiest of 32 this season."
+          ],
+          "cautions": [
+            "The defense leans against this side (that's the whole position group, not just him)."
+          ],
+          "historyNote": "Past hit rate is context, not the predicted chance; opponents and roles can change."
+        },
+        "why": "Prop lean: our projection is 3 against 2.5. The under reads 49.3% after adjustment from the raw 39.9%; 40.8% is needed at +145. Last 10 games: 6 of 10 under 2.5. Role: 2nd of 5 JAX WRs by projected targets, 4.8 a game. Defense: PIT allows 12.58 receptions a game to WRs, 25th-stingiest of 32 this season.",
+        "risk": "The defense leans against this side (that's the whole position group, not just him). An estimated chance, not a guarantee; a player line turns on a handful of touches. 10 games this season. A player who does not take the field is voided; an in-game injury is graded unless a verified book protection applies.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh after missing the Bears game.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "text": "Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh after missing the Bears game.",
+              "numbers": {},
+              "source": "https://www.jaguars.com/news/jaguars-saturday-washington-ruled-out",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "text": "Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh after missing the Bears game.",
+              "numbers": {},
+              "source": "https://www.jaguars.com/news/jaguars-saturday-washington-ruled-out",
+              "time": "2026-12-14T19:25:13Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Book says 2.5. I say 3.",
+              "numbers": {
+                "projection": 3.0,
+                "line": 2.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-12T23:30:15Z"
+            },
+            {
+              "text": "2 of his last 5 games finished under 2.5 receptions.",
+              "numbers": {
+                "values": [
+                  1,
+                  3,
+                  3,
+                  5,
+                  2
+                ],
+                "hits": 2,
+                "games": 5,
+                "line": 2.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-12-06T18:00Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh after missing the Bears game.",
+              "numbers": {},
+              "source": "https://www.jaguars.com/news/jaguars-saturday-washington-ruled-out",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "text": "Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh after missing the Bears game.",
+              "numbers": {},
+              "source": "https://www.jaguars.com/news/jaguars-saturday-washington-ruled-out",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "text": "Bhayshul Tuten (JAX) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4882093/bhayshul-tuten",
+              "time": "2026-12-13T17:57Z"
+            },
+            {
+              "text": "Parker Washington (JAX) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4432620/parker-washington",
+              "time": "2026-12-13T17:46Z"
+            },
+            {
+              "text": "Donte Kent (PIT) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4608004/donte-kent",
+              "time": "2026-12-12T20:41Z"
+            },
+            {
+              "text": "Jack Sawyer (PIT) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431590/jack-sawyer",
+              "time": "2026-12-12T20:36Z"
+            },
+            {
+              "text": "Brandin Echols (PIT) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4567979/brandin-echols",
+              "time": "2026-12-12T20:33Z"
+            },
+            {
+              "text": "Rico Dowdle (PIT) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4038815/rico-dowdle",
+              "time": "2026-12-12T19:44Z"
+            }
+          ],
+          "weather": {
+            "tempF": 68,
+            "windMph": 10,
+            "windDirection": "S",
+            "precipProb": 59,
+            "periodStart": "2026-12-14T20:00:00-05:00",
+            "issuedAt": "2026-12-14T18:21:05+00:00",
+            "source": "https://api.weather.gov/gridpoints/JAX/66,65/forecast/hourly"
+          },
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 3.5,
+                  "price": -160,
+                  "time": "2026-12-13T18:55:00Z"
+                },
+                "now": {
+                  "line": 3.5,
+                  "price": -155,
+                  "time": "2026-12-14T19:22:19Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 3.5,
+                  "price": -174,
+                  "time": "2026-12-13T18:55:00Z"
+                },
+                "now": {
+                  "line": 3.5,
+                  "price": -174,
+                  "time": "2026-12-14T19:21:18Z"
+                }
+              }
+            },
+            "best": {
+              "book": "BetMGM",
+              "line": 2.5,
+              "price": 145,
+              "time": "2026-12-14T19:22:19Z"
+            }
+          },
+          "ours": {
+            "projection": 3.0,
+            "line": 2.5,
+            "market": "rec",
+            "text": "Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh after missing the Bears game.",
+            "snapshotAt": "2026-12-12T23:30:15Z"
+          },
+          "history": "Last 10 games: 6 of 10 under 2.5.",
+          "sources": [
+            {
+              "label": "injury",
+              "url": "https://www.jaguars.com/news/jaguars-saturday-washington-ruled-out",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4882093/bhayshul-tuten",
+              "time": "2026-12-13T17:57Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4432620/parker-washington",
+              "time": "2026-12-13T17:46Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4608004/donte-kent",
+              "time": "2026-12-12T20:41Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4431590/jack-sawyer",
+              "time": "2026-12-12T20:36Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4567979/brandin-echols",
+              "time": "2026-12-12T20:33Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4038815/rico-dowdle",
+              "time": "2026-12-12T19:44Z"
+            },
+            {
+              "label": "National Weather Service",
+              "url": "https://api.weather.gov/gridpoints/JAX/66,65/forecast/hourly",
+              "time": "2026-12-14T18:21:05+00:00"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873123",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://api.sharpapi.io/api/v1/odds",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.steelers.com/news/asked-and-answered-dec-8-x0093",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.jaguars.com/news/you-earn-these-opportunities-liam-coen-previews-week-14-monday-night-football-matchup-against-steelers",
+              "time": "2026-12-14T19:25:13Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.steelers.com/news/week-14-injury-report-jaguars",
+              "time": "2026-12-14T19:25:13Z"
+            }
+          ],
+          "partial": false
+        },
+        "publishedAt": "2026-12-14T19:30:57Z"
+      }
+    ]
   }
 ]
