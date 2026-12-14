@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T10:16:49Z",
+  "updatedAt": "2026-12-14T14:50:53Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -2540,9 +2540,9 @@
               "id": "4572680",
               "name": "Tucker Kraft",
               "position": "TE",
-              "status": "Questionable",
+              "status": "Doubtful",
               "injury": "Knee",
-              "reportedAt": "2026-12-14T06:22Z",
+              "reportedAt": "2026-12-14T14:38Z",
               "source": "https://www.espn.com/nfl/player/_/id/4572680/tucker-kraft"
             },
             {
@@ -3457,6 +3457,15 @@
           "name": "Kansas City Chiefs",
           "players": [
             {
+              "id": "3139477",
+              "name": "Patrick Mahomes",
+              "position": "QB",
+              "status": "Questionable",
+              "injury": "Hamstring",
+              "reportedAt": "2026-12-14T13:47Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3139477/patrick-mahomes"
+            },
+            {
               "id": "4832955",
               "name": "Emmett Johnson",
               "position": "RB",
@@ -3509,15 +3518,6 @@
               "injury": null,
               "reportedAt": "2026-12-13T23:19Z",
               "source": "https://www.espn.com/nfl/player/_/id/15847/travis-kelce"
-            },
-            {
-              "id": "3139477",
-              "name": "Patrick Mahomes",
-              "position": "QB",
-              "status": "Questionable",
-              "injury": "Hamstring",
-              "reportedAt": "2026-12-13T22:49Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3139477/patrick-mahomes"
             },
             {
               "id": "4567048",
@@ -4837,13 +4837,13 @@
           "name": "New England Patriots",
           "players": [
             {
-              "id": "4431465",
-              "name": "Behren Morton",
+              "id": "4431452",
+              "name": "Drake Maye",
               "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-13T17:02Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4431465/behren-morton"
+              "status": "Out",
+              "injury": "Lower Leg",
+              "reportedAt": "2026-12-14T14:23Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye"
             },
             {
               "id": "4240391",
@@ -4851,8 +4851,26 @@
               "position": "QB",
               "status": "Questionable",
               "injury": "Ribs",
-              "reportedAt": "2026-12-13T16:25Z",
+              "reportedAt": "2026-12-14T14:17Z",
               "source": "https://www.espn.com/nfl/player/_/id/4240391/tommy-devito"
+            },
+            {
+              "id": "4921438",
+              "name": "Caleb Lomu",
+              "position": "OT",
+              "status": "Doubtful",
+              "injury": "Knee",
+              "reportedAt": "2026-12-14T12:29Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4921438/caleb-lomu"
+            },
+            {
+              "id": "4431465",
+              "name": "Behren Morton",
+              "position": "QB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-13T17:02Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4431465/behren-morton"
             },
             {
               "id": "2574056",
@@ -4999,15 +5017,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/3916923/carlton-davis-iii"
             },
             {
-              "id": "4921438",
-              "name": "Caleb Lomu",
-              "position": "OT",
-              "status": "Questionable",
-              "injury": "Knee",
-              "reportedAt": "2026-12-11T03:18Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4921438/caleb-lomu"
-            },
-            {
               "id": "16771",
               "name": "Morgan Moses",
               "position": "OT",
@@ -5033,15 +5042,6 @@
               "injury": "Coach's Decision",
               "reportedAt": "2026-12-10T23:58Z",
               "source": "https://www.espn.com/nfl/player/_/id/4613202/kyle-williams"
-            },
-            {
-              "id": "4431452",
-              "name": "Drake Maye",
-              "position": "QB",
-              "status": "Out",
-              "injury": "Lower Leg",
-              "reportedAt": "2026-12-10T23:51Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye"
             },
             {
               "id": "4565293",
@@ -5072,7 +5072,7 @@
               "position": "WR",
               "status": "Questionable",
               "injury": "Concussion",
-              "reportedAt": "2026-12-14T10:01Z",
+              "reportedAt": "2026-12-14T14:16Z",
               "source": "https://www.espn.com/nfl/player/_/id/4426990/jalen-moreno-cropper"
             },
             {
@@ -6948,7 +6948,7 @@
               "position": "OT",
               "status": "Questionable",
               "injury": "Shoulder - AC Joint",
-              "reportedAt": "2026-12-13T21:30Z",
+              "reportedAt": "2026-12-13T20:46Z",
               "source": "https://www.espn.com/nfl/player/_/id/4431437/jc-latham"
             },
             {
@@ -7366,22 +7366,6 @@
       },
       "changes": [
         {
-          "teamId": "33",
-          "name": "Devontez Walker",
-          "from": "Active",
-          "to": "Questionable",
-          "observedAt": "2026-12-13T23:09:20Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4696882/devontez-walker"
-        },
-        {
-          "teamId": "3",
-          "name": "Stephen Carlson",
-          "from": "Doubtful",
-          "to": "Questionable",
-          "observedAt": "2026-12-13T23:09:20Z",
-          "source": "https://www.espn.com/nfl/player/_/id/3948283/stephen-carlson"
-        },
-        {
           "teamId": "5",
           "name": "Denzel Boston",
           "from": "Out",
@@ -7764,11 +7748,27 @@
           "to": "Questionable",
           "observedAt": "2026-12-14T06:40:36Z",
           "source": "https://www.espn.com/nfl/player/_/id/4572680/tucker-kraft"
+        },
+        {
+          "teamId": "9",
+          "name": "Tucker Kraft",
+          "from": "Questionable",
+          "to": "Doubtful",
+          "observedAt": "2026-12-14T14:50:53Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4572680/tucker-kraft"
+        },
+        {
+          "teamId": "17",
+          "name": "Caleb Lomu",
+          "from": "Questionable",
+          "to": "Doubtful",
+          "observedAt": "2026-12-14T14:50:53Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4921438/caleb-lomu"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-14T10:16:49Z",
-      "lastAttemptAt": "2026-12-14T10:16:49Z",
+      "checkedAt": "2026-12-14T14:50:53Z",
+      "lastAttemptAt": "2026-12-14T14:50:53Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-14T10:16:49Z",
-      "lastAttemptAt": "2026-12-14T10:16:49Z",
+      "checkedAt": "2026-12-14T14:50:53Z",
+      "lastAttemptAt": "2026-12-14T14:50:53Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }

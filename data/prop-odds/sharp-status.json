@@ -1,16 +1,16 @@
 {
- "at": "2026-12-14T13:30:14Z",
+ "at": "2026-12-14T14:51:29Z",
  "attempted": {
-  "NFL-401873123": "2026-12-14T13:30:14Z"
+  "NFL-401873123": "2026-12-14T14:51:29Z"
  },
  "confirmed": {
-  "NFL-401873123": "2026-12-14T13:31:09Z"
+  "NFL-401873123": "2026-12-14T14:52:21Z"
  },
  "leagues": {
   "NFL": {
    "books": {
-    "draftkings": 1279,
-    "fanduel": 321
+    "draftkings": 1285,
+    "fanduel": 315
    },
    "eventsListed": 17,
    "eventsMatched": 1,
@@ -24,33 +24,33 @@
     "player_interceptions": 8,
     "player_kicking_points": 11,
     "player_longest_passing_completion": 14,
-    "player_longest_reception": 108,
+    "player_longest_reception": 111,
     "player_longest_rush": 18,
     "player_passing_+_rushing_yards": 52,
-    "player_passing_attempts": 28,
-    "player_passing_completions": 20,
+    "player_passing_attempts": 29,
+    "player_passing_completions": 19,
     "player_passing_touchdowns": 18,
     "player_passing_yards": 70,
     "player_passing_yards_combo_": 14,
     "player_passing_yards_either_": 9,
-    "player_receiving_yards": 325,
+    "player_receiving_yards": 337,
     "player_receiving_yards_combo_": 7,
     "player_receiving_yards_either_": 5,
-    "player_receptions": 171,
-    "player_rushing_+_receiving_yards": 31,
+    "player_receptions": 153,
+    "player_rushing_+_receiving_yards": 28,
     "player_rushing_attempts": 17,
     "player_rushing_yards": 59,
     "player_rushing_yards_combo_": 3,
     "player_rushing_yards_either_": 2,
     "player_sacks": 10,
     "player_tackles": 71,
-    "player_tackles_+_assists": 107,
-    "player_touchdowns": 84,
-    "player_touchdowns_combo_": 60,
+    "player_tackles_+_assists": 110,
+    "player_touchdowns": 83,
+    "player_touchdowns_combo_": 64,
     "player_touchdowns_either_": 74,
     "point_spread": 82
    },
-   "requestsLeft": 1,
+   "requestsLeft": 51,
    "rows": 1600,
    "slateGames": [
     "Pittsburgh Steelers at Jacksonville Jaguars 2026-12-15T01:15Z"
@@ -62,6 +62,7 @@
       "ballybet": "1028825060",
       "bet105": "nfl_49ers_chargers_2026-12-17_b3",
       "bet365": "205941351",
+      "betfair": "202612186677B88C",
       "betmgm": "6:44100",
       "betonline": "491202652",
       "betparx": "1028825060",
@@ -87,7 +88,7 @@
       "gemini": "NFL-2612180115-SF-LAC-S",
       "goldrush": "31840621",
       "hardrock": "8882530926125515141",
-      "kalshi": "KXNFLRECYDS-26DEC17SFLAC-LACLMCCONKEY15-60",
+      "kalshi": "KXNFLTD-26DEC17SFLAC-SFMEVANS5-1",
       "ladbrokes": "ac647a59-c49e-4b47-a393-960feb9f2c99",
       "ladbrokes_uk": "lduk-260534908",
       "lowvig": "491202652",
@@ -101,7 +102,7 @@
       "prizepicks": "prizepicks_205271",
       "prizepicks_flex": "prizepicks_205271",
       "rebet": "sr:match:71516142",
-      "robinhood": "a5d985dc-1aad-4f90-9cdf-9ca341034d14",
+      "robinhood": "aedd1f53-6728-4f3e-939e-31b181d77d3a",
       "saba": "139093635",
       "sbobet": "11043130",
       "skybet": "36416008",
@@ -128,7 +129,11 @@
        "1st_half_first_team_to_score",
        "1st_half_moneyline",
        "1st_half_moneyline_3-way",
+       "1st_half_player_passing_touchdowns",
+       "1st_half_player_passing_yards",
+       "1st_half_player_receiving_yards",
        "1st_half_player_receptions",
+       "1st_half_player_rushing_yards",
        "1st_half_player_touchdowns",
        "1st_half_point_spread",
        "1st_half_team_total",
@@ -137,6 +142,7 @@
        "1st_half_total_points",
        "1st_half_total_points_odd_even",
        "1st_half_total_touchdowns",
+       "1st_half_winning_margin",
        "1st_quarter_anytime_touchdown_scorer",
        "1st_quarter_both_teams_to_score",
        "1st_quarter_correct_score",
@@ -159,7 +165,13 @@
        "2nd_half_player_receptions",
        "2nd_half_player_touchdowns",
        "2nd_half_point_spread",
+       "2nd_half_race_to_10_points",
+       "2nd_half_race_to_15_points",
+       "2nd_half_race_to_20_points",
+       "2nd_half_race_to_25_points",
+       "2nd_half_race_to_30_points",
        "2nd_half_team_total",
+       "2nd_half_team_total_odd_even",
        "2nd_half_total_points",
        "2nd_half_total_points_odd_even",
        "2nd_half_total_touchdowns",
@@ -207,6 +219,7 @@
        "game_prop",
        "halftime_fulltime",
        "highest_scoring_half",
+       "highest_scoring_quarter",
        "last_team_to_score",
        "last_touchdown_scorer",
        "moneyline",
@@ -237,7 +250,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_first_touchdown_scorer",
@@ -268,7 +280,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-18T01:15:00Z",
@@ -280,6 +293,7 @@
       "ballybet": "1028825058",
       "bet105": "nfl_eagles_seahawks_2026-12-19_b2",
       "bet365": "205941355",
+      "betfair": "20261219E941F42E",
       "betmgm": "6:44106",
       "betonline": "491202654",
       "betparx": "1028825058",
@@ -294,11 +308,15 @@
       "codere": "14390610101",
       "coral": "cor-48282830",
       "draftkings": "34118079",
+      "draftkings_pick2": "dkpick6_6176378",
+      "draftkings_pick3": "dkpick6_6176378",
+      "draftkings_pick6": "dkpick6_6176378",
+      "draftkings_pick6_multipliers": "dkpick6_6176378",
       "fanatics": "6166880",
       "fanatics_markets": "11340933",
       "fanduel": "36416009",
       "fliff": "407974_c_p_202_prematch",
-      "gemini": "NFL-2612192200-SEA-PHI-T",
+      "gemini": "NFL-2612192200-SEA-PHI-S",
       "goldrush": "31840629",
       "hardrock": "186902016782631308",
       "kalshi": "KXNFL1HTEAMTOTAL-26DEC19SEAPHI",
@@ -446,7 +464,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-19T22:00:00Z",
@@ -457,12 +476,14 @@
      "external": {
       "ballybet": "1028825054",
       "bet365": "205941358",
+      "betfair": "202612201462341B",
       "betmgm": "6:44103",
       "betonline": "491202653",
       "betparx": "1028825054",
       "betrivers": "1028825054",
       "betsson": "f-9qi5LMgROEmLjKdH4YO0pw",
       "betway": "17609356",
+      "bovada": "29514783",
       "bwin": "6:44103",
       "caesars": "1679d4fc-def8-4c7b-80d2-3d96c9814fce",
       "circa": "266066",
@@ -470,6 +491,7 @@
       "codere": "14390613160",
       "coral": "cor-48282833",
       "draftkings": "34118217",
+      "draftkings_pick6_multipliers": "dkpick6_6176402",
       "fanatics": "6167592",
       "fanatics_markets": "11340940",
       "fanduel": "36416014",
@@ -477,7 +499,7 @@
       "gemini": "NFL-2612200120-CHI-BUF-S",
       "goldrush": "31840633",
       "hardrock": "2091924659160351107",
-      "kalshi": "KXNFL1HTEAMTOTAL-26DEC19CHIBUF",
+      "kalshi": "KXNFLTOTAL-26DEC19CHIBUF",
       "ladbrokes": "8e8aba05-38f1-4da6-8ec6-27746e117979",
       "ladbrokes_uk": "lduk-260534912",
       "lowvig": "491202653",
@@ -577,6 +599,7 @@
        "moneyline_3-way",
        "player_passing_yards",
        "player_receiving_yards",
+       "player_rushing_yards",
        "player_touchdowns",
        "point_spread",
        "race_to_10_points",
@@ -585,7 +608,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_first_touchdown_scorer",
@@ -618,7 +640,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T01:20:00Z",
@@ -651,7 +674,7 @@
       "gemini": "NFL-2612201800-CIN-CAR-S",
       "goldrush": "31840624",
       "hardrock": "5882136747552407979",
-      "kalshi": "KXNFL1HTEAMTOTAL-26DEC20CINCAR",
+      "kalshi": "KXNFLTOTAL-26DEC20CINCAR",
       "ladbrokes": "c182d702-6f84-40c0-8cc9-fbb7c9f1aaa7",
       "ladbrokes_uk": "lduk-260534913",
       "lowvig": "491202662",
@@ -663,7 +686,7 @@
       "polymarket": "nfl_bengals_panthers_2026-12-20_b2",
       "polymarket_us": "nfl-cin-car-2026-12-20",
       "rebet": "sr:match:71516148",
-      "robinhood": "6db8098e-94ba-40b4-aa0e-665151cceb95",
+      "robinhood": "780ad827-fa22-4bf4-8255-2cf6e645e38e",
       "saba": "139208940",
       "sbobet": "11043133",
       "skybet": "36416012",
@@ -763,7 +786,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_first_touchdown_scorer",
@@ -796,7 +818,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -808,6 +831,7 @@
       "ballybet": "1028825119",
       "bet105": "nfl_browns_giants_2026-12-20_b2",
       "bet365": "205941372",
+      "betfair": "202612202CDD1CF8",
       "betmgm": "6:44110",
       "betonline": "491202664",
       "betparx": "1028825119",
@@ -841,7 +865,7 @@
       "polymarket": "nfl_browns_giants_2026-12-20_b2",
       "polymarket_us": "nfl-cle-nyg-2026-12-20",
       "rebet": "sr:match:71516154",
-      "robinhood": "2d20a6ea-5e27-4524-8cc0-8b038227f5f6",
+      "robinhood": "208e6965-54cc-4331-8153-c14cd27c9445",
       "saba": "139208949",
       "sbobet": "11043136",
       "skybet": "36416019",
@@ -939,7 +963,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_first_touchdown_scorer",
@@ -971,7 +994,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -1114,7 +1138,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_first_touchdown_scorer",
@@ -1147,7 +1170,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -1159,6 +1183,7 @@
       "ballybet": "1028825127",
       "bet105": "nfl_colts_titans_2026-12-20_b2",
       "bet365": "205941381",
+      "betfair": "2026122006094E22",
       "betmgm": "6:44111",
       "betonline": "491202659",
       "betparx": "1028825127",
@@ -1180,7 +1205,7 @@
       "gemini": "NFL-2612201800-IND-TEN-S",
       "goldrush": "31840623",
       "hardrock": "8316164052147634571",
-      "kalshi": "KXNFLTEAMTOTAL-26DEC20INDTEN",
+      "kalshi": "KXNFL1HTEAMTOTAL-26DEC20INDTEN",
       "ladbrokes": "3f43073a-75cc-4459-a1db-c95219c88468",
       "ladbrokes_uk": "lduk-260534925",
       "lowvig": "491202659",
@@ -1287,7 +1312,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_first_touchdown_scorer",
@@ -1320,7 +1344,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -1365,7 +1390,7 @@
       "polymarket": "nfl_commanders_falcons_2026-12-20_b2",
       "polymarket_us": "nfl-atl-was-2026-12-20",
       "rebet": "sr:match:71516162",
-      "robinhood": "29c0c31b-24fc-404b-b181-fcbc2fa7051c",
+      "robinhood": "5f4c6f00-0cd7-406d-b9f3-bd2787c9a4b7",
       "saba": "139208958",
       "sbobet": "11043140",
       "skybet": "36416017",
@@ -1497,7 +1522,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -1508,6 +1534,7 @@
      "external": {
       "ballybet": "1028825121",
       "bet365": "205941364",
+      "betfair": "202612202F4F1AF0",
       "betmgm": "6:44108",
       "betonline": "491202663",
       "betparx": "1028825121",
@@ -1532,13 +1559,14 @@
       "ladbrokes": "c0fbc439-29bd-435b-83c9-1f096f42ef35",
       "ladbrokes_uk": "lduk-260534919",
       "lowvig": "491202663",
+      "matchbook": "mb-33828721496300023",
       "novig": "01a2578d-9c7a-7e81-98f0-1e45d45a4ca1",
       "onexbet": "777979810",
       "paddypower": "36416018",
       "polymarket": "nfl_dolphins_packers_2026-12-20_b2",
       "polymarket_us": "nfl-mia-gb-2026-12-20",
       "rebet": "sr:match:71516150",
-      "robinhood": "c2220429-af6e-4b73-be66-d98a66f7d609",
+      "robinhood": "5ac24330-10b7-421f-a7bc-0c355c680cfe",
       "saba": "139208951",
       "skybet": "36416018",
       "smarkets": "45274704",
@@ -1667,7 +1695,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -1709,7 +1738,7 @@
       "polymarket": "nfl_jaguars_texans_2026-12-20_b2",
       "polymarket_us": "nfl-jax-hou-2026-12-20",
       "rebet": "sr:match:71516152",
-      "robinhood": "b7dacda1-0b3d-43c9-8c88-ccef5bd23ba7",
+      "robinhood": "ff308750-e2aa-448f-9543-336a9cd1782c",
       "saba": "139208967",
       "skybet": "36416011",
       "smarkets": "45274705",
@@ -1807,7 +1836,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_to_score_2_point_conversion",
@@ -1839,7 +1867,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -1880,7 +1909,7 @@
       "polymarket": "nfl_ravens_steelers_2026-12-20_b2",
       "polymarket_us": "nfl-bal-pit-2026-12-20",
       "rebet": "sr:match:71516156",
-      "robinhood": "044efad7-aee0-466e-88bb-1c3c15a50beb",
+      "robinhood": "c05bc1a8-5084-430c-9df7-35b51f839ca9",
       "saba": "139208971",
       "skybet": "36416010",
       "smarkets": "45274707",
@@ -1978,7 +2007,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_to_score_2_point_conversion",
@@ -2010,7 +2038,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T18:00:00Z",
@@ -2043,7 +2072,7 @@
       "gemini": "NFL-2612202105-NYJ-ARI-S",
       "goldrush": "31840627",
       "hardrock": "3835082422913991067",
-      "kalshi": "KXNFLGAME-26DEC20NYJARI",
+      "kalshi": "KXNFL1HTEAMTOTAL-26DEC20NYJARI",
       "ladbrokes": "791c0a90-9392-45a1-8f9f-c5575c31c396",
       "ladbrokes_uk": "lduk-260534927",
       "lowvig": "491202665",
@@ -2055,7 +2084,7 @@
       "polymarket": "nfl_cardinals_jets_2026-12-20_b2",
       "polymarket_us": "nfl-nyj-ari-2026-12-20",
       "rebet": "sr:match:71516164",
-      "robinhood": "0c3efff1-f22a-4624-8f80-2f910923ac2a",
+      "robinhood": "b0680732-0a17-4960-b38e-532b73427fd8",
       "saba": "139208973",
       "sbobet": "11043141",
       "skybet": "36416020",
@@ -2152,7 +2181,6 @@
        "race_to_25_points",
        "race_to_30_points",
        "race_to_35_points",
-       "race_to_40_points",
        "race_to_5_points",
        "successful_2_point_conversion",
        "team_first_touchdown_scorer",
@@ -2185,7 +2213,8 @@
        "total_touchdowns",
        "will_there_be_a_safety",
        "will_there_be_overtime",
-       "winning_margin"
+       "winning_margin",
+       "winning_margin_5-way"
       ]
      },
      "start": "2026-12-20T21:05:00Z",
