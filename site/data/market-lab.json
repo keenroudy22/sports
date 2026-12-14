@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 523,
+   "gamesGraded": 524,
    "gamesQuoted": 531,
-   "moneylineSnapshots": 2366,
+   "moneylineSnapshots": 2369,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,44 @@
      "season": 2027
     },
     {
-     "gamesGraded": 484,
+     "gamesGraded": 485,
      "gamesQuoted": 490,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2366,
+   "snapshots": 2369,
    "status": "capturing",
-   "totalSnapshots": 2366
+   "totalSnapshots": 2369
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "CBJ",
+    "id": "29",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cbj.png",
+    "name": "Columbus Blue Jackets",
+    "shortName": "Blue Jackets"
+   },
+   "awayScore": 1,
+   "gameId": "NHL-401892923",
+   "gradedAt": "2026-12-14T02:03:44Z",
+   "home": {
+    "abbreviation": "NYR",
+    "id": "13",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyr.png",
+    "name": "New York Rangers",
+    "shortName": "Rangers"
+   },
+   "homeScore": 2,
+   "kickoff": "2026-12-13T23:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "BOS",
@@ -2619,33 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final/OT",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "MIN",
-    "id": "30",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/min.png",
-    "name": "Minnesota Wild",
-    "shortName": "Wild"
-   },
-   "awayScore": 2,
-   "gameId": "NHL-401892823",
-   "gradedAt": "2026-11-29T22:08:22Z",
-   "home": {
-    "abbreviation": "CHI",
-    "id": "4",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/chi.png",
-    "name": "Chicago Blackhawks",
-    "shortName": "Blackhawks"
-   },
-   "homeScore": 3,
-   "kickoff": "2026-11-29T19:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-14T00:28:09Z"
+ "updatedAt": "2026-12-14T02:03:44Z"
 }
