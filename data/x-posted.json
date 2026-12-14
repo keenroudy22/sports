@@ -34335,7 +34335,7 @@
    "tweetId": "2132081543128428695",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-13T12:00:50Z",
+    "checkedAt": "2026-12-14T12:01:14Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b1e338ebee0e9daaec0e45a",
     "postUrl": "https://x.com/1753110091912413184/status/2132081543128428695",
@@ -34357,7 +34357,36 @@
    "socialStyleAudit": {
     "checkedAt": "2026-12-13T12:00:50Z",
     "state": "already-public"
-   }
+   },
+   "metricsAttemptAt": "2026-12-14T12:01:14Z",
+   "metricsAttempts": [
+    "2026-12-14T12:01:14Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-14T12:01:14Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0.67,
+      "reposts": 0,
+      "impressions": 149,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-14T05:38:12.401Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0.67,
+    "reposts": 0,
+    "impressions": 149,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-14T12:01:14Z"
   },
   {
    "id": "four-on-the-floor-cashed:2026-12-12",
@@ -35006,14 +35035,52 @@
    "socialVoiceVersion": "casual-20261022",
    "socialAgeVersion": "age-20261023",
    "discord": {
-    "state": "pending",
+    "state": "sent",
     "text": "Sun Dec 13 recap 🍳 2-2 on straights (+0.70u)\n❌ James Cook III over 20.5 carries\n✅ Jonathan Taylor over 78.5 rush yds\n✅ Rome Odunze over 51.5 rec yds\n❌ Domantas Sabonis OVER 11.5 rebounds\n\nSince Nov 29: 31-26 (+6.76u)\n\n21+ only",
     "destination": "plays",
     "readyAt": "2026-12-14T11:53:00Z",
-    "image": "https://keenkooks.com/data/cards/receipt-day-2026-12-13-all-sports.png"
+    "image": "https://keenkooks.com/data/cards/receipt-day-2026-12-13-all-sports.png",
+    "sentAt": "2026-12-14T12:01:14Z",
+    "messageId": "1582004558610047120",
+    "attachmentReceipt": "https://cdn.discordapp.com/attachments/1577717800573599784/1582004558698389564/kookn-card.png?ex=6b212c0f&is=6b1fda8f&hm=c4a13aae600508577f9eccb8b5069f9235a4840d00acf9feeb62c040fe1cd83b&",
+    "attachmentState": "attached",
+    "beforeX": true,
+    "channel": "recaps"
    },
    "fullDailyRecap": true,
-   "cardKey": "receipt-day-2026-12-13-all-sports"
+   "cardKey": "receipt-day-2026-12-13-all-sports",
+   "sentAt": "2026-12-14T11:53:03.055Z",
+   "link": "https://x.com/1753110091912413184/status/2132443746616656091",
+   "tweetId": "2132443746616656091",
+   "mediaReceipt": {
+    "state": "attached",
+    "checkedAt": "2026-12-14T12:01:14Z",
+    "source": "Buffer Sent API",
+    "bufferPostId": "6b1f8523bee0e9daae25191a",
+    "postUrl": "https://x.com/1753110091912413184/status/2132443746616656091",
+    "images": [
+     {
+      "url": "https://keenkooks.com/data/cards/rail-2026-12-13-028e6d929c-1.png",
+      "mimeType": "image/png"
+     },
+     {
+      "url": "https://keenkooks.com/data/cards/rail-2026-12-13-028e6d929c-2.png",
+      "mimeType": "image/png"
+     },
+     {
+      "url": "https://keenkooks.com/data/cards/rail-2026-12-13-028e6d929c-3.png",
+      "mimeType": "image/png"
+     },
+     {
+      "url": "https://keenkooks.com/data/cards/rail-2026-12-13-028e6d929c-4.png",
+      "mimeType": "image/png"
+     }
+    ]
+   },
+   "socialStyleAudit": {
+    "checkedAt": "2026-12-14T12:01:14Z",
+    "state": "already-public"
+   }
   }
  ]
 }
