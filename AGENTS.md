@@ -60,7 +60,9 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - 6:00: grade yesterday, post the straight recap, check `scripts/closing_line.py --days 14` (did our prices beat the close?).
 - 7:00: rank the whole day and admit every play that is ready, football, NBA and tickets. 12:00: only the NBA plays
   that waited on the 11:30 report.
-- Every 30 minutes until noon, then 2:30, 5:00 and 7:30 PM: news on posted plays, finish what is missing.
+- 8:00, 9:30, 11:00, 2:30, 5:00 and 7:30 PM: news on posted plays, finish what is missing. These nine runs a day
+  are the plan on the $20 Codex and Gemini plans. Gemini gets 12 calls a day at most, saved for final checks on
+  plays about to post. Builder chats are for real breakages until the plan has room.
 - 7:30 PM: a short ranked list for tomorrow, with backups from different games.
 - `scripts/daily_checklist.py` shows what today's card still needs; run it first every time.
 - Handoff: five lines at most. Bugs go to Claude in the handoff; operators never change code.
