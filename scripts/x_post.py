@@ -864,7 +864,7 @@ def guard(text, pick, reason=None, now_quote=None, *, now=None):
     if name_only_reason(reason or reason_in(text)):
         problems.append('play reason is only a player-name fragment')
     # Audit Dec 14 (Cameron): a clause cut from after another player's name reads as being about our player.
-    if re.match(r'[a-z]', str(reason or reason_in(text) or '').strip()):
+    if not pick.get('legs') and re.match(r'[a-z]', str(reason or reason_in(text) or '').strip()):
         problems.append('play reason starts mid-sentence with no subject')
     lane = pick.get('lane')
     if lane in ('best_bet', 'chef_pick', 'hot_plate', 'gut_call', 'upset') and not reason:

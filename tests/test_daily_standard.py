@@ -267,7 +267,7 @@ class Lotto(unittest.TestCase):
     def test_short_price_is_not_a_lotto(self):
         ctx = football(SATURDAY, 8)
         held = build(spec(8), ctx, SATURDAY, 'lotto')[1]                       # eight legs at -300 = +896
-        self.assertIn('+1000 or longer', held)
+        self.assertIn('+1000 to +3000', held)
 
 
 class LottoCaption(unittest.TestCase):

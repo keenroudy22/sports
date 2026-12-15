@@ -4,7 +4,7 @@ Three styles, each at most once a day and 0.25u:
   fun           the daily parlay: three to six favorites, every leg -115 or shorter (and up to two college
                 rushing or passing unders at their main price), +300 to +560
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
-  lotto         the long shot, any day (owner, Dec 3): five or more legs, one per game, +1000 or longer
+  lotto         the long shot, any day (owner, Dec 3): five or more legs, one per game, +1000 to +3000
 
 The desk names two to four player legs from different games at one book, all
 NFL, all CFB or all NBA; a ticket may also mix NBA legs with football ones
@@ -720,7 +720,7 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
     if not climb and not shape['price'][0] <= pick['odds'] <= shape['price'][1]:
         low, high = shape['price']
         return (f"A {shape['word']} prices {low:+d} to {high:+d}; this one multiplies to {pick['odds']:+d}"
-                if style != 'lotto' else f"A lotto prices {low:+d} or longer")
+                if style != 'lotto' else f"A lotto prices {low:+d} to {high:+d}")
     return None
 
 
@@ -922,7 +922,7 @@ def main():
     parser.add_argument('--queue', action='store_true', help='admit to the private release queue; never a wager')
     parser.add_argument('--climb', action='store_true', help='build the next Climb step instead of the fun ticket')
     parser.add_argument('--style', choices=sorted(STYLES), default='fun',
-                        help='fun (daily parlay), daily-double or lotto (+1000 or longer)')
+                        help='fun (daily parlay), daily-double or lotto (+1000 to +3000)')
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 
