@@ -2218,7 +2218,7 @@
   const PLAYER_ASSET = 'app-player.js?v=sha256-d13c5ed57ab4';
   const GAMES_ASSET = 'app-games.js?v=sha256-a10598ffb1e0';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-40b3979fb699';
-  const TICKER_ASSET = 'app-ticker.js?v=sha256-11857e603bc9';
+  const TICKER_ASSET = 'app-ticker.js?v=sha256-e123fafca9de';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';
   let researchCssLoading = null;

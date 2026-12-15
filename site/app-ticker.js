@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const STYLE = `/* The ticker: today's posted plays, live, under the header. Pauses on hover, focus or a tap on its label; still for reduced motion. */
-.ticker { position: relative; z-index: 1; display: flex; align-items: stretch; height: 34px; background: #EEEEF2; border-bottom: 1px solid #D4D4DD; overflow: hidden; font: 600 14px/34px var(--font-body); }
+.ticker { position: relative; z-index: 1; display: flex; align-items: stretch; height: 36px; background: #EEEEF2; border-bottom: 1px solid #D4D4DD; overflow: hidden; font: 600 15px/36px var(--font-body); }
 .ticker[hidden] { display: none; }
 .tk-label { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; background: var(--kookd); color: #06121F; font: 700 13px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .tk-label:focus-visible { outline: 2px solid #06121F; outline-offset: -2px; }
@@ -19,7 +19,7 @@
 .tk-part.tk-win { color: #17703F; }
 .tk-part.tk-loss { color: #B4232F; }
 .tk-note { color: var(--dim); }
-.tk-pre { color: var(--chalk); }
+.tk-pre { color: #15151C; }
 .tk-sep { flex: none; width: 1px; margin: 9px 18px; background: #C4C4CE; }
 .tk-tag { padding: 2px 6px; border-radius: 4px; font: 700 12px/1.25 var(--font-display); letter-spacing: .1em; text-transform: uppercase; background: #DCDCE4; color: #3A3A46; }
 .tk-live .tk-tag { background: #15151C; color: #fff; }
