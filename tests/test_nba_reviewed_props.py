@@ -50,6 +50,14 @@ class ReviewedNBAProps(unittest.TestCase):
     def refusal(self,play=None,current=None,now=NOW):
         return n.refusal(play or self.play,now,root=self.root,current=[current or self.current])
 
+    def test_plus_money_straight_refused_even_as_a_complete_offer(self):
+        # Audit Dec 14: a complete offer skips offer_from(), so refusal() itself must hold the Dec 8 price pause.
+        later = datetime(2026, 12, 14, 17, tzinfo=timezone.utc)
+        p = copy.deepcopy(self.play); p['odds'] = 120; p['sourceReview']['checkedAt'] = '2026-12-14T16:50:00Z'
+        self.assertIn('+120', n.refusal(p, later, root=self.root, current=[self.current]) or '')
+        p['sourceReview']['checkedAt'] = '2026-11-10T16:50:00Z'
+        self.assertNotIn('+120', n.refusal(p, NOW, root=self.root, current=[self.current]) or '')
+
     def test_valid_sourced_review_has_no_probability(self):
         self.assertIsNone(self.refusal())
         self.assertIsNone(self.play['rawChance'])

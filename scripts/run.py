@@ -6163,7 +6163,7 @@ def precheck(args):
             raw_first = raw_first_publications(stores.reports)
             context_file = live_context(stores.context_file, now)
             use_llm = not args.no_llm and llm.available()
-            closures, parlays = [], []
+            closures, parlays, already_closed = [], [], set()
             for entry in due:
                 key = entry['id']
                 if key not in ctx.first:
@@ -6171,7 +6171,7 @@ def precheck(args):
                 pick = dict(ctx.first[key], **ctx.latest.get(key, {}))
                 if pick.get('result') or pick.get('entryNote') or (pick.get('status') or 'active') != 'active':
                     entry['precheck'] = {'at': stamp(now), 'result': 'closed already'}
-                    closures.append(None)
+                    already_closed.add(key)       # audit Dec 14: still take back its scheduled X post
                     continue
                 pick['_league'] = pick.get('league') or key.split('-')[0]
                 if pick.get('legs') or pick.get('parlayType'):
@@ -6196,7 +6196,6 @@ def precheck(args):
                             requote(entry, pick, game, ctx, now)
                         except Exception as error:        # the post stands as scheduled; the number is only context
                             log(f"precheck: {key} not rescheduled with the number now ({type(error).__name__}: {error})")
-            closures = [c for c in closures if c]
             for entry, pick in parlays:
                 # Every leg gets the look a single play gets; a leg the desk has pulled closes the ticket.
                 reason = parlay_last_look(pick, ctx, context_file, use_llm, status, now,
@@ -6210,8 +6209,8 @@ def precheck(args):
                 else:
                     entry['precheck'] = {'at': stamp(now), 'result': 'clear', 'note': f"every leg checked ({len(pick['legs'])})"}
                     log(f"precheck: {entry['id']} clear: every leg checked")
-            if closures and not args.dry_run:
-                buffer_post.cancel_closed({c[2]['id'] for c in closures}, log_book, now, log=log)
+            if (closures or already_closed) and not args.dry_run:
+                buffer_post.cancel_closed({c[2]['id'] for c in closures} | already_closed, log_book, now, log=log)
             if now >= gates.PUBLIC_PLAYS_STAND_FROM:
                 # These are original published reports. An unsent mirror can be held independently.
                 for entry in due:

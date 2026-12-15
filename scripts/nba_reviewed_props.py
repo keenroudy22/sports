@@ -25,6 +25,8 @@ STATS = {'pts', 'reb', 'ast'}
 # DraftKings capture must still match the exact two-sided price, and the
 # player's own listed status still blocks.
 RULEBOOK = datetime(2026, 11, 29, 21, 0, tzinfo=timezone.utc)
+# Owner, Dec 8: straights post at -101 or shorter. Checked here too, so a complete offer cannot skip offer_from().
+PLUS_MONEY_PAUSE = datetime(2026, 12, 8, 17, 0, tzinfo=timezone.utc)
 REVIEWERS = ('kookn-desk', 'kookn-backstop')
 # Owner, Dec 1: "You need to check other markets for better lines." Reviewed straights may post at
 # FanDuel when its captured number clearly beats DraftKings (line_shop.py). Reviews made before the
@@ -233,6 +235,11 @@ def refusal(play, now, *, root=nba_capture.STORE, current=None, send_recheck=Fal
             return 'Primary unboosted straight terms only'
         review = play['sourceReview']
         at = boxscores.instant(review['checkedAt'])
+        if at >= PLUS_MONEY_PAUSE:
+            import line_shop
+            paused = line_shop.plus_money_refusal(play.get('odds'))
+            if paused:
+                return paused
         if send_recheck and not at<=boxscores.instant(play['publishedAt'])<=now:
             return 'Original reviewed publication clock required'
         if at >= RULEBOOK:

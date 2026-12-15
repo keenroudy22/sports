@@ -1802,6 +1802,27 @@ class ParlayGuardTests(unittest.TestCase):
         self.assertIn('Navy at UAB over 51.5', entry['precheck']['reason'])
         self.assertTrue(any('closed before its post' in line for line in lines))
 
+    def test_the_price_check_takes_back_the_post_of_a_play_already_closed(self):
+        # Audit Dec 14: a play closed between runs was marked "closed already" but its X post stayed scheduled.
+        from unittest import mock
+        import x_post
+        ctx, raw_first, ticket, _ = self.world()
+        ctx.latest[ticket['id']] = dict(ctx.latest.get(ticket['id'], {}), status='expired', entryNote='pulled')
+        entry = {'id': ticket['id'], 'kind': 'buffer:play', 'bufferPostId': 'b', 'dueAt': run.stamp(self.NOW + timedelta(minutes=40))}
+        log_book = {'posts': [entry]}
+        stores = mock.MagicMock(reports=[], context_file={})
+        stores.as_of.return_value = ctx
+        with mock.patch.object(x_post, 'load_log', return_value=log_book), mock.patch.object(run, 'Lock'), \
+                mock.patch.object(run, 'live_games', return_value=self.GAMES), mock.patch.object(run.features, 'load', return_value=[]), \
+                mock.patch.object(run.gates, 'Stores', return_value=stores), mock.patch.object(run, 'raw_first_publications', return_value=raw_first), \
+                mock.patch.object(run, 'live_context', return_value={}), mock.patch.object(run.llm, 'available', return_value=False), \
+                mock.patch.object(run, 'close_moves', return_value=([], None)), mock.patch.object(run.desk, 'captures', return_value=[]), \
+                mock.patch('buffer_post.cancel_closed') as cancel, mock.patch.object(x_post, 'save_log'), \
+                mock.patch.object(run, 'commit_push'), mock.patch.object(run, 'commit_log'), mock.patch.object(run, 'sync'), mock.patch.object(run, 'log'):
+            self.assertEqual(run.precheck(SimpleNamespace(now=run.stamp(self.NOW), dry_run=False, no_llm=True, no_push=True)), 0)
+        self.assertEqual(entry['precheck']['result'], 'closed already')
+        self.assertIn(ticket['id'], cancel.call_args[0][0])
+
     def test_a_run_waits_out_a_price_check_for_the_lock(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'run.lock'
