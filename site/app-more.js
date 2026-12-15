@@ -42,7 +42,7 @@ button.cal-day { cursor: pointer; }
 .cal-slips { margin-top: 16px; }
 .cal-slips .kt-slips { padding-left: 0; }
 .cal-card { display: inline-flex; align-items: center; min-height: var(--tap); margin: -8px 0 6px; font: 600 14px/1 var(--font-body); }
-@media (min-width: 1140px) { .cal-dow, .cal-grid { grid-template-columns: repeat(7, 92px); justify-content: start; gap: 6px; } .cal-day { aspect-ratio: 1; } .cal-day .n { font-size: 24px; } .cal-day small { font-size: 12px; } .cal-tot { grid-template-columns: repeat(5, minmax(0, 1fr)); } }`;
+@media (min-width: 1140px) { .cal-dow, .cal-grid { grid-template-columns: repeat(7, 92px); justify-content: start; gap: 6px; } .cal-day { aspect-ratio: 1; } .cal-day .n { font-size: 24px; } .cal-day small { font-size: 12px; } .cal-tot { grid-template-columns: repeat(5, minmax(0, 1fr)); } } .ww-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; } .ww-card { padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--felt); } .ww-card.up { box-shadow: inset 3px 0 0 var(--win); } .ww-card.down { box-shadow: inset 3px 0 0 var(--burnt); } .ww-card.hot { box-shadow: inset 3px 0 0 var(--kookd); } .ww-card small { display: block; color: var(--dim); font: 700 12px/1 var(--font-body); text-transform: uppercase; letter-spacing: .07em; } .ww-card b { display: block; margin: 6px 0 4px; font: 700 18px/1.15 var(--font-display); } .ww-card span { display: block; color: var(--dim); font-size: 13px; } .ww-card .ww-big { margin-bottom: 2px; font: 700 26px/1 var(--font-display); font-variant-numeric: tabular-nums; } .ww-card .ww-big.green { color: var(--win); } .ww-card .ww-big.red { color: var(--burnt-text); } .ww-block { margin: 0 0 14px; padding: 2px 14px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--felt); } .ww-h { margin: 12px 0 2px; color: var(--dim); font: 700 12px/1 var(--font-body); text-transform: uppercase; letter-spacing: .08em; } .ww-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 11px 0; border-top: 1px solid var(--line); } .ww-h + .ww-row { border-top: 0; } .ww-name b { display: block; font-size: 15px; } .ww-name > span { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; } .ww-since { white-space: nowrap; } .ww-u { align-self: center; font: 700 19px/1 var(--font-display); font-variant-numeric: tabular-nums; } .ww-bar { position: relative; align-self: center; height: 6px; border-radius: 3px; background: var(--line); } .ww-bar::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line-strong); } .ww-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; } .ww-bar i.pos { left: 50%; background: var(--win); } .ww-bar i.neg { right: 50%; background: var(--burnt); } .ww-form { display: flex; gap: 3px; align-self: center; justify-content: flex-end; } .ww-form i { width: 9px; height: 9px; border-radius: 2px; background: var(--push); } .ww-form i.w { background: var(--win); } .ww-form i.l { background: var(--burnt); }`;
   if (typeof document !== 'undefined' && document.head && document.createElement && !(document.getElementById && document.getElementById('kr-calendar-css'))) {
     const style = document.createElement('style'); style.id = 'kr-calendar-css'; style.textContent = CALENDAR_CSS; document.head.appendChild(style);
   }
@@ -196,25 +196,49 @@ button.cal-day { cursor: pointer; }
   const LANE = { gut_call: 'Full Sends', safer_combo: 'Safer combos', upset: 'Upset picks', personal: 'Personal straights' };
   const SPLITS = {
     best: [['Sport', p => p.league, 1], ['Bet', p => `${p.league} ${BET[p.kind === 'gamePicks' ? p.marketType : p.market] || 'other'}`, 5],
-      ['Side', p => /\bunder\b/i.test(`${p.direction} ${p.title}`) ? 'Unders' : /\bover\b/i.test(`${p.direction} ${p.title}`) ? 'Overs' : 'Teams', 1]],
+      ['Side', p => /\bunder\b/i.test(`${p.direction} ${p.title}`) ? 'Unders' : /\bover\b/i.test(`${p.direction} ${p.title}`) ? 'Overs' : 'Teams', 1],
+      ['Price', p => !Number.isFinite(Number(p.odds)) ? 'No price' : Number(p.odds) > 0 ? 'Plus money' : Number(p.odds) <= -150 ? '−150 or shorter' : '−101 to −149', 3]],
     chef: [['Sport', p => p.league, 1]],
     double: [],
     fun: [['Legs', p => (p.legs || []).length > 5 ? '6 or more legs' : `${(p.legs || []).length} legs`, 1]],
     all: [['Kind', p => p.parlayStyle === 'daily-double' ? 'Daily Doubles' : C.isParlay(p) ? 'Parlays' : C.isHeadline(p) ? 'Straights' : LANE[p.lane] || 'Other straights', 1]],
   };
+  /* Each kind of bet as a row: record and win rate, a bar for units won or lost (scaled to the biggest row), and the
+     last ten results as squares. Three cards up top: the best spot, the leak and what is hot since Nov 29 (5+ plays). */
+  const winRate = t => t.wins + t.losses ? Math.round(100 * t.wins / (t.wins + t.losses)) : null;
+  const formOf = list => list.slice().sort((a, b) => String(a.kickoff || a.settledAt || '').localeCompare(String(b.kickoff || b.settledAt || ''))).slice(-10)
+    .map(p => p.result === 'win' ? 'W' : p.result === 'loss' ? 'L' : 'P');
   const working = (rows, ledger) => {
+    const spots = [];
     const tables = SPLITS[ledger].map(([name, key, min]) => {
       const groups = new Map();
       rows.filter(p => RESULTS.includes(p.result)).forEach(p => { const k = key(p); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
       const small = [...groups].filter(([, list]) => list.length < min).flatMap(([k, list]) => { groups.delete(k); return list; });
       /* The straights row keeps the Straights tab's own units, promo credits out. */
-      const line = ([k, list]) => { const l = k === 'Straights' ? 'best' : ledger; return { k, all: cal.stats(list, l), now: cal.stats(list.filter(isSince), l) }; };
+      const line = ([k, list]) => { const l = k === 'Straights' ? 'best' : ledger; return { k, list, all: cal.stats(list, l), now: cal.stats(list.filter(isSince), l) }; };
       const lines = [...groups].map(line).sort((a, b) => b.all.net - a.all.net);
       if (small.length) lines.push(line(['Everything else', small]));
-      return !lines.length ? '' : `<div class="table-wrap split"><table class="t"><thead><tr><th>${esc(name)}</th><th class="n">Since Nov&nbsp;29</th><th class="n">Season</th><th class="n">Units</th></tr></thead><tbody>${lines.map(r =>
-        `<tr><td>${esc(r.k)}</td><td class="n">${r.now.plays ? esc(wl(r.now)) : '–'}</td><td class="n">${esc(wl(r.all))}</td><td class="n${tone(r.all)}">${esc(r.all.priced ? units(r.all.net) : '–')}</td></tr>`).join('')}</tbody></table></div>`;
+      if (!lines.length) return '';
+      if (SPLITS[ledger].length > 1) spots.push(...lines.filter(r => r.k !== 'Everything else' && r.all.priced && r.all.plays >= 5));
+      const top = Math.max(1, ...lines.map(r => Math.abs(r.all.net || 0)));
+      return `<div class="ww-block" data-split="${esc(name)}"><p class="ww-h">By ${esc(name.toLowerCase())}</p>${lines.map(r => {
+        const rate = winRate(r.all), form = formOf(r.list), width = r.all.priced ? Math.round(50 * Math.abs(r.all.net) / top) : 0;
+        return `<div class="ww-row"><div class="ww-name"><b>${esc(r.k)}</b><span><span class="ww-wl">${esc(wl(r.all))}</span>${rate == null ? '' : ` · ${rate}%`}${r.now.plays ? ` · <span class="ww-since">since Nov 29 <span class="ww-now">${esc(wl(r.now))}</span></span>` : ''}</span></div>`
+          + `<b class="ww-u num${tone(r.all)}">${esc(r.all.priced ? units(r.all.net) : '–')}</b>`
+          + `<div class="ww-bar" aria-hidden="true"><i class="${r.all.net < 0 ? 'neg' : 'pos'}" style="width:${width}%"></i></div>`
+          + `<div class="ww-form" role="img" aria-label="Last ${form.length}: ${esc(form.join(' '))}">${form.map(f => `<i class="${f.toLowerCase()}"></i>`).join('')}</div></div>`;
+      }).join('')}</div>`;
     }).filter(Boolean).join('');
-    return tables ? section('What’s working', tables, '', 'Season units at the prices we posted, best to worst. This is how we decide what to play more of and what to drop.') : '';
+    if (!tables) return '';
+    const best = spots.length ? spots.reduce((a, b) => b.all.net > a.all.net ? b : a) : null;
+    const leak = spots.length ? spots.reduce((a, b) => b.all.net < a.all.net ? b : a) : null;
+    const hot = spots.filter(r => r.now.plays >= 5 && r.now.priced).reduce((a, b) => !a || b.now.net > a.now.net ? b : a, null);
+    const card = (cls, label, r, t, note) => `<div class="ww-card ${cls}"><small>${esc(label)}</small><b>${esc(r.k)}</b><span class="ww-big num${tone(t)}">${esc(units(t.net))}</span><span>${esc(wl(t))} · ${esc(note)}</span></div>`;
+    const cards = [best && best.all.net > 0 ? card('up', 'Best spot', best, best.all, 'this season') : '',
+      leak && leak.all.net < 0 ? card('down', 'Leaking', leak, leak.all, 'this season') : '',
+      hot && hot.now.net > 0 ? card('hot', 'Hot lately', hot, hot.now, 'since Nov 29') : ''].join('');
+    return section('What’s working', `${cards ? `<div class="ww-cards">${cards}</div>` : ''}${tables}`, '',
+      'Units at the prices we posted, best to worst. The squares are each spot’s last ten results. This is how we decide what to play more of and what to drop.');
   };
   const moreGroup = (title, links) => `<p class="eyebrow more-group">${title}</p><div class="list-links">${links}</div>`;
   /* One sport's research status: a paper trial, data collection or scores only. Shared by Today and Record › Trials. */

@@ -49,7 +49,9 @@ test('the top card counts only plays from Nov 29 Eastern on beside the season, f
 });
 
 test("What's working ranks the same straights by sport, bet and side, and pools the small samples", () => {
-  const V = load(), rows = (html, name) => [...html.split(`<th>${name}</th>`)[1].split('</table>')[0].matchAll(/<tr><td>([^<]+)<\/td><td class="n">([^<]+)<\/td><td class="n">([^<]+)<\/td><td class="n ?(\w*)">([^<]+)<\/td><\/tr>/g)].map(m => m.slice(1));
+  const V = load(), rows = (html, name) => html.split(`data-split="${name}"`)[1].split('class="ww-block"')[0].split('<div class="ww-row">').slice(1).map(r => [
+    r.match(/<b>([^<]+)<\/b>/)[1], (r.match(/class="ww-now">([^<]+)</) || [0, '–'])[1], r.match(/class="ww-wl">([^<]+)</)[1],
+    (r.match(/class="ww-u num ?(\w*)">/) || [0, ''])[1], r.match(/class="ww-u[^"]*">([^<]+)</)[1]]);
   const straights = picks.filter(p => ['before', 'late-28th', 'w1', 'w2', 'l1', 'open'].includes(p.id)), html = V.working(straights, 'best');
   assert.deepEqual(rows(html, 'Sport'), [['NBA', '2–0', '2–2', 'red', '−0.50u'], ['NFL', '0–1', '0–1', 'red', '−1.00u']]);
   assert.deepEqual(rows(html, 'Bet'), [['Everything else', '2–1', '2–3', 'red', '−1.50u']], 'under five graded plays a kind of bet has no row of its own');
@@ -59,4 +61,8 @@ test("What's working ranks the same straights by sport, bet and side, and pools 
   assert.deepEqual(rows(V.working(picks.filter(p => p.id === 'ticket'), 'fun'), 'Legs').map(r => r[0]), ['2 legs']);
   assert.deepEqual(rows(V.working(picks.filter(p => p.posted), 'all'), 'Kind').map(r => r[0]), ['Full Sends', 'Daily Doubles', 'Parlays', 'Straights']);
   assert.equal(V.working([], 'best'), '');
+  assert.match(five, /class="ww-card up"><small>Best spot<\/small><b>NBA<\/b>/, 'the best spot needs five graded plays');
+  assert.match(five, /role="img" aria-label="Last 5: W W W W W"/, 'each row shows its last results in words for screen readers');
+  assert.deepEqual(rows(five, 'Price').map(r => r[0]), ['Plus money']);
+  assert.doesNotMatch(html, /ww-card/, 'no highlight card from fewer than five plays');
 });

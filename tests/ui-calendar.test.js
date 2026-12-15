@@ -159,7 +159,7 @@ test('delivered fallback results retain their own visible Full Send lane and uni
     riskUnits: .5, odds: 100, units: .5, title: 'Gut winner', displayTitle: 'Gut winner', settledAt: '2026-10-11T21:00:00Z' };
   const ctx = api.moreContext({ get: async () => ({ games: [], picks: [] }), maybe: async () => null, allPicks: async () => [gut] });
   const html = await factory(ctx).record({ tab: 'all' });
-  assert.match(html, /<td>Full Sends<\/td>/);
+  assert.match(html, /<div class="ww-name"><b>Full Sends<\/b>/);
   assert.doesNotMatch(await factory(ctx).record({ tab: 'official' }), /Gut winner/, 'a Full Send never joins the straights');
   assert.match(html, /1–0/);
   assert.match(html, /\+0\.50u/);

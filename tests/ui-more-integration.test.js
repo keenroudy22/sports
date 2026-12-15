@@ -197,8 +197,8 @@ test('Results splits moneylines from spreads and uses saved graded estimates', a
   const html = await factory(ctx).record({tab:'official'});
   const all = [...picks, ...[1, 2, 3, 4, 5].flatMap(i => [{...pick,id:`m${i}`,marketType:'moneyline',result:'loss'}, {...pick,id:`s${i}`,marketType:'spread',result:'win'}])];
   const split = await factory(api.moreContext({allPicks:async()=>all,get:async()=>({}),maybe:async()=>null})).record({tab:'official'});
-  assert.match(split, /<td>CFB spreads<\/td><td class="n">–<\/td><td class="n">5–1–1<\/td><td class="n green">\+4\.00u/);
-  assert.match(split, /<td>CFB teams to win<\/td><td class="n">–<\/td><td class="n">1–5<\/td><td class="n red">−4\.00u/);
+  assert.match(split, /<b>CFB spreads<\/b><span><span class="ww-wl">5–1–1<\/span> · 83%<\/span><\/div><b class="ww-u num green">\+4\.00u/);
+  assert.match(split, /<b>CFB teams to win<\/b><span><span class="ww-wl">1–5<\/span> · 17%<\/span><\/div><b class="ww-u num red">−4\.00u/);
   const calibration = html.split('Posted win chances vs results')[1].split('</details>')[0];
   assert.match(calibration, /50–&lt;60%[\s\S]*55\.5%[\s\S]*1\/2 · 50\.0%/);
   assert.doesNotMatch(calibration, /60–&lt;70%/);
