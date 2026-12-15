@@ -16,7 +16,7 @@
 .tk-item:hover { text-decoration: none; color: #fff; }
 .tk-part { color: var(--dim); font-weight: 500; }
 .tk-part::before { content: ''; display: inline-block; width: 4px; height: 4px; margin: 0 8px 3px 0; border-radius: 50%; background: currentColor; opacity: .6; }
-.tk-part.tk-win { color: var(--kookd); }
+.tk-part.tk-win { color: var(--win); }
 .tk-part.tk-loss { color: var(--burnt-text); }
 .tk-note { color: var(--dim); }
 .tk-pre { color: var(--chalk); }
@@ -24,13 +24,13 @@
 .tk-tag { padding: 2px 6px; border-radius: 4px; font: 700 12px/1.25 var(--font-display); letter-spacing: .1em; text-transform: uppercase; background: var(--felt-high); color: var(--dim); }
 .tk-live .tk-tag { background: var(--felt-high); color: var(--chalk); }
 .tk-live .tk-tag::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 5px 1px 0; border-radius: 50%; background: var(--burnt); animation: tk-pulse 1.6s ease-in-out infinite; }
-.tk-win .tk-tag { background: var(--kookd); color: var(--kookd-ink); }
+.tk-win .tk-tag { background: var(--win); color: var(--win-ink); }
 .tk-loss .tk-tag { background: var(--burnt-soft); color: var(--burnt-text); }
 .tk-part.tk-ahead { color: var(--chalk); }
 .tk-part.tk-behind { color: #D9A3A8; }
 .tk-sizzle { animation: tk-sizzle 1.2s ease-out 3; }
 @keyframes tk-roll { to { transform: translateX(-50%); } }
-@keyframes tk-sizzle { 0% { box-shadow: inset 0 0 0 0 rgba(255, 198, 47, 0); } 30% { box-shadow: inset 0 0 0 2px var(--kookd), 0 0 18px rgba(255, 198, 47, .45); } 100% { box-shadow: inset 0 0 0 0 rgba(255, 198, 47, 0); } }
+@keyframes tk-sizzle { 0% { box-shadow: inset 0 0 0 0 rgba(54, 179, 126, 0); } 30% { box-shadow: inset 0 0 0 2px var(--win), 0 0 18px rgba(54, 179, 126, .45); } 100% { box-shadow: inset 0 0 0 0 rgba(54, 179, 126, 0); } }
 @media (prefers-reduced-motion: reduce) { .tk-window { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .tk-run[aria-hidden] { display: none; } }
 @media (max-width: 600px) { .tk-label { padding: 0 9px; font-size: 12px; } .tk-label .tk-word { display: none; } }`;
   /* ---------- The ticker: our posted plays, live, with what each still needs. Facts only, from the box score. ---------- */

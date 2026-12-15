@@ -864,7 +864,7 @@
   /* ---------- the Kitchen Ticket (design/site, NOTES.md section 4) ---------- */
   const FLAME = '<svg viewBox="0 0 14 18" aria-hidden="true"><path fill="#F5F5F7" d="M7 0C8 4 13 6 13 11.5 13 15.5 10.3 18 7 18 3.7 18 1 15.5 1 12 1 9 3 7.5 4 6c.2 2 1 3 2.2 3.5C6 6 5 3 7 0z"/></svg>';
   const CHEF = '<img class="kt-clip" src="kookn-chef-clip.png" alt="" width="54" height="54">';
-  const MARK = { hit: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.4 3.4L12 3.5" fill="none" stroke="#1A1300" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  const MARK = { hit: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.4 3.4L12 3.5" fill="none" stroke="#06121F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     miss: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#0B0B10" stroke-width="3" stroke-linecap="round"/></svg>',
     hold: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="#0B0B10" stroke-width="3" stroke-linecap="round"/></svg>' };
   const stampFor = result => result === 'win' ? `<span class="kt-stamp hit" aria-hidden="true">${MARK.hit}HIT</span>`
@@ -2068,7 +2068,7 @@
     let bar = '';
     if (share != null) {
       let colors = [barColor(g.away), barColor(g.home)];
-      if (colors.some(c => !c) || colors[0] === colors[1]) colors = ['#A8A8B8', '#FFC62F'];
+      if (colors.some(c => !c) || colors[0] === colors[1]) colors = ['#A8A8B8', '#5E9BD6'];
       const ink = c => luminance(c) > 0.179 ? '#0B0B10' : '#FFFFFF', h = Math.round(100 * share);
       bar = `<div class="pc-bar" role="img" aria-label="Win chance from the odds: ${esc(g.away.name)} ${100 - h}%, ${esc(g.home.name)} ${h}%"><span style="width:${100 - h}%;background:${esc(colors[0])};color:${ink(colors[0])}">${100 - h}%</span><span style="width:${h}%;background:${esc(colors[1])};color:${ink(colors[1])}">${h}%</span></div><div class="pc-bar-labels"><span>${esc(g.away.abbr)}</span><span>Win chance from the odds</span><span>${esc(g.home.abbr)}</span></div>`;
     }
@@ -2214,13 +2214,13 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-0da04cb9ae34';
-  const PLAYER_ASSET = 'app-player.js?v=sha256-2291c750f534';
-  const GAMES_ASSET = 'app-games.js?v=sha256-fb25e036e5d2';
+  const MORE_ASSET = 'app-more.js?v=sha256-597d10911ff7';
+  const PLAYER_ASSET = 'app-player.js?v=sha256-d13c5ed57ab4';
+  const GAMES_ASSET = 'app-games.js?v=sha256-a10598ffb1e0';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-40b3979fb699';
-  const TICKER_ASSET = 'app-ticker.js?v=sha256-b22488d38ead';
-  const KVB_ASSET = 'app-kvb.js?v=sha256-a4146b61db85';
-  const RESEARCH_CSS = 'research.css?v=sha256-82df5fafa3e2';
+  const TICKER_ASSET = 'app-ticker.js?v=sha256-8238dbec8c25';
+  const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
+  const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';
   let researchCssLoading = null;
   const ensureResearchCss = () => researchCssLoading || (researchCssLoading = new Promise((ok, fail) => {
       const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = RESEARCH_CSS; link.onload = ok;
