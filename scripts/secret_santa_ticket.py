@@ -82,7 +82,8 @@ def build(spec, ctx, now, swap=False, restart=False, cashout=False):
               if secret_santa.team_leg(leg) else
               {'gameId': leg.get('gameId'), 'athleteId': str(leg.get('athleteId') or ''), 'market': leg.get('stat'),
                'line': leg.get('line'), 'direction': leg.get('side'), 'reason': why(leg)} for leg in legs]
-    priced, held = stored_ticket.price_legs(shaped, book, ctx, now, LEG_RANGE)
+    # Rulebook: no player over into one of the 8 stingiest defenses for that stat, Santa included.
+    priced, held = stored_ticket.price_legs(shaped, book, ctx, now, LEG_RANGE, stingy=True)
     if held:
         return None, held
     out = []

@@ -30,8 +30,26 @@ REVIEW = {'workload': 'Nineteen or more carries in each of his last three games 
           'matchupSource': 'https://www.espn.com/nfl/stats', 'availabilitySource': 'https://www.espn.com/nfl/injuries'}
 
 
+def ranked_finals(teams=16):
+    """Finals in why_facts' shape where team i gives up 100 - i rushing yards and 50 - i catches a game: team 0 the
+    most, the last the least. The fixture opponents (2 and 4) sit in the middle; 8 to 15 are the 8 stingiest."""
+    games = []
+    for round_ in range(3):
+        for i in range(teams // 2):
+            a, b = str(i), str(teams // 2 + (i + round_) % (teams // 2))
+            row = lambda me, them: {'id': f'p{me}', 'team': me, 'group': '',
+                                    'stats': {'rushYds': 100 - int(them), 'rec': 50 - int(them)}}
+            games.append({'kickoff': f'2026-11-0{round_ + 1}T18:00Z', 'season': 2026, 'teams': {a: a, b: b},
+                          'players': [row(a, b), row(b, a)]})
+    return games
+
+
 class SecretSantaTicket(unittest.TestCase):
     def setUp(self):
+        import pick_check
+        finals = mock.patch.object(pick_check, 'league_finals', return_value=ranked_finals())
+        finals.start()
+        self.addCleanup(finals.stop)
         kick = stamp(NOW + timedelta(hours=3))
         self.ctx = SimpleNamespace(
             now=NOW, names={'11': 'Ann Able', '22': 'Ben Bell'}, player_team={'11': '1', '22': '3'},
@@ -55,6 +73,16 @@ class SecretSantaTicket(unittest.TestCase):
 
     def leg(self, game, athlete, stat, line):
         return {'gameId': game, 'athleteId': athlete, 'stat': stat, 'side': 'over', 'line': line, 'review': REVIEW}
+
+    def test_an_over_into_one_of_the_eight_stingiest_defenses_is_refused(self):
+        spec = self.spec([self.leg('NFL-101', '11', 'rushYds', 74.5)])
+        self.assertIsNone(s.build(spec, self.ctx, NOW)[1])            # the Vikings (2) rank 3rd most allowed
+        self.ctx.games['NFL-101']['away']['id'] = '15'                # 16th of 16: one of the 8 stingiest
+        entry, held = s.build(spec, self.ctx, NOW)
+        self.assertIsNone(entry)
+        self.assertIn('Leg 1: An over into a stingy defense', held)
+        under = dict(self.leg('NFL-101', '11', 'rushYds', 74.5), side='under')
+        self.assertIsNone(s.build(self.spec([under]), self.ctx, NOW)[1], 'unders pass')
 
     def test_two_players_multiply_their_stored_prices(self):
         entry, held = s.build(self.spec([self.leg('NFL-101', '11', 'rushYds', 59.5),

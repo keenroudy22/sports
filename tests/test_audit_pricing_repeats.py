@@ -118,15 +118,15 @@ class SameRunSecondMarket(unittest.TestCase):
         self.assertIn('gates.player_exposure(pick) == mine', gut)
 
 
-def ranked_games(teams=16):
-    """Finals in why_facts' shape where team i gives up 50 - i catches a game: team 0 the most, the last the least."""
+def ranked_games(teams=16, stat='rec'):
+    """Finals in why_facts' shape where team i gives up 50 - i of the stat a game: team 0 the most, the last the least."""
     games = []
     for round_ in range(3):
         for i in range(teams // 2):
             a, b = str(i), str(teams // 2 + (i + round_) % (teams // 2))
             games.append({'kickoff': f'2026-11-0{round_ + 1}T18:00Z', 'season': 2026, 'teams': {a: a, b: b},
-                          'players': [{'id': f'p{a}', 'team': a, 'group': '', 'stats': {'rec': 50 - int(b)}},
-                                      {'id': f'p{b}', 'team': b, 'group': '', 'stats': {'rec': 50 - int(a)}}]})
+                          'players': [{'id': f'p{a}', 'team': a, 'group': '', 'stats': {stat: 50 - int(b)}},
+                                      {'id': f'p{b}', 'team': b, 'group': '', 'stats': {stat: 50 - int(a)}}]})
     return games
 
 
@@ -165,6 +165,43 @@ class StingyDefenseOvers(unittest.TestCase):
             self.assertIsNone(stored_ticket.stingy_leg_refusal(2, game, '3', 'rec', 'over', ctx, NOW),
                               'no ranking: not blocked')
 
+
+    def test_automatic_football_lane_refuses_the_over(self):
+        game = {'id': 'NFL-1', 'league': 'NFL', 'home': {'id': '3'}, 'away': {'id': '15'}}
+        ctx = SimpleNamespace(now=NOW, first={}, games={'NFL-1': game}, player_team={'7': '3'}, root=None)
+        over = straight('auto-over', publishedAt=None)
+        with patch.object(pick_check, 'league_finals', return_value=ranked_games()):
+            held = gates.stingy_over(over, ctx)
+            self.assertFalse(held.ok)
+            self.assertIn('stingiest', held.reason)
+            self.assertTrue(gates.stingy_over(dict(over, direction='under'), ctx).ok)
+            self.assertTrue(gates.stingy_over(over, SimpleNamespace(ctx.__dict__, player_team={'7': '15'})).ok)
+            self.assertTrue(gates.stingy_over(over, SimpleNamespace(ctx.__dict__, player_team={})).ok,
+                            'unknown team: not blocked')
+            posted = SimpleNamespace(ctx.__dict__, first={'auto-over': {'publishedAt': stamp(NOW - timedelta(hours=1))}})
+            self.assertTrue(gates.stingy_over(over, posted).ok, 'a posted play stands')
+            self.assertTrue(gates.stingy_over({'id': 'ml', 'marketType': 'moneyline', 'direction': 'over',
+                                               'gameIds': ['NFL-1']}, ctx).ok)
+        with patch.object(pick_check, 'league_finals', return_value=[]):
+            self.assertTrue(gates.stingy_over(over, ctx).ok, 'no ranking: not blocked')
+        for kind in ('propLean', 'favorite', 'researched'):
+            self.assertIn(gates.stingy_over, gates.RULES[kind])
+
+    def test_reviewed_nba_over_is_refused_at_admission(self):
+        import nba_reviewed_props
+        play = {'direction': 'over', 'team': '3', 'stat': 'reb',
+                'game': {'teams': {'home': {'id': '3'}, 'away': {'id': '15'}}}}
+        with patch.object(pick_check, 'league_finals', return_value=ranked_games(stat='reb')) as finals:
+            self.assertIn('stingiest', nba_reviewed_props.stingy_refusal(play, NOW))
+            self.assertEqual(finals.call_args.args[0], 'NBA')
+            self.assertIsNone(nba_reviewed_props.stingy_refusal(dict(play, direction='under'), NOW))
+            self.assertIsNone(nba_reviewed_props.stingy_refusal(dict(play, team='15'), NOW))
+            self.assertIsNone(nba_reviewed_props.stingy_refusal(dict(play, team='99'), NOW), 'unknown team: not blocked')
+        with patch.object(pick_check, 'league_finals', return_value=[]):
+            self.assertIsNone(nba_reviewed_props.stingy_refusal(play, NOW), 'no ranking: not blocked')
+        main = inspect.getsource(nba_reviewed_props.main)
+        self.assertIn('stingy_refusal(offer, now)', main)                 # spec and --admit
+        self.assertNotIn('stingy_refusal', inspect.getsource(nba_reviewed_props.refusal))   # posted plays stand
 
     def test_desk_tickets_price_their_legs_with_the_hold(self):
         source = inspect.getsource(stored_ticket)

@@ -525,7 +525,7 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False, sti
     """Priced legs from the latest stored capture, or (None, reason).
 
     With stingy (the desk's own tickets: fun, Daily Double, lotto, Climb), a player over into one of the 8
-    stingiest defenses for that stat is refused (rulebook). Secret Santa keeps its own private rules.
+    stingiest defenses for that stat is refused (rulebook). Secret Santa passes it too.
     """
     priced = []
     for index, leg in enumerate(legs, 1):

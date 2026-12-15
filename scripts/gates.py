@@ -451,6 +451,23 @@ def player_projection_sanity(candidate, ctx):
     return Decision(True, 'player_projection_sanity', 'role and main price pass')
 
 
+def stingy_over(candidate, ctx):
+    """Rulebook (Dec 5, section 2 item 3): no player over into a defense pick_check ranks among the 8 stingiest
+    for that stat. Unders, team markets, an unknown team or an unreadable ranking pass; a published play stands."""
+    athlete = str(candidate.get('athleteId') or '')
+    if not athlete or side_of(candidate) != 'over':
+        return Decision(True, 'stingy_over', 'not a player over')
+    original = (getattr(ctx, 'first', None) or {}).get(candidate.get('id'))
+    if (original or {}).get('publishedAt') and when(original['publishedAt']) <= ctx.now:
+        return Decision(True, 'stingy_over', 'already published; it stands as written')
+    import pick_check
+    game = game_of(candidate, ctx) or {}
+    opponent = pick_check.opponent_of(game, (getattr(ctx, 'player_team', None) or {}).get(athlete))
+    held = opponent and pick_check.stingy_over_refusal(game.get('league'), opponent, market_key(candidate), 'over',
+                                                       ctx.now, root=getattr(ctx, 'root', None) or pick_check.ROOT)
+    return Decision(not held, 'stingy_over', held or 'the defense is not among the 8 stingiest for this stat')
+
+
 def calibrated_desk(value, candidate, ctx):
     league = candidate.get('league') or (game_of(candidate, ctx) or {}).get('league') or str(candidate.get('id', '')).split('-')[0]
     value = pricing.calibrated_prop(value, (ctx.policy.get('calibration') or {}).get(f'{league}/prop') or {})
@@ -1818,9 +1835,11 @@ RULES = {
     # raw/fair tier is applied after sourced reasons are assembled in run.py.
     'modelLean': COMMON + SHOP + (learned_pause, card_cap, lean_nothing_against, qb_available),
     'propLean': COMMON + SHOP + (learned_pause, prop_market_not_trailing, prop_settled_role,
-                                 prop_not_in_longshot, prop_injury_clear, card_cap, lean_nothing_against),
-    'favorite': COMMON + SHOP + (learned_pause, prop_market_not_trailing, card_cap, lean_nothing_against, qb_available, prop_injury_clear),
-    'researched': COMMON + SHOP + (learned_pause, prop_market_not_trailing, card_cap, lean_nothing_against, qb_available, prop_injury_clear),
+                                 prop_not_in_longshot, prop_injury_clear, card_cap, lean_nothing_against, stingy_over),
+    'favorite': COMMON + SHOP + (learned_pause, prop_market_not_trailing, card_cap, lean_nothing_against, qb_available, prop_injury_clear,
+                                 stingy_over),
+    'researched': COMMON + SHOP + (learned_pause, prop_market_not_trailing, card_cap, lean_nothing_against, qb_available, prop_injury_clear,
+                                   stingy_over),
     # Owner rulebook, Nov 29: a desk-reviewed prop keeps the honesty, price,
     # timing, card and the player's own injury holds. Model value, projection
     # sanity, teammate news and recent QB changes are context, not holds.

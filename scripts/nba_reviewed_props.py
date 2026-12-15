@@ -508,6 +508,19 @@ def offer_from(spec, now, root=nba_capture.STORE):
     return proposal(row, game, review, now, chef=spec.get('chef') is True)
 
 
+def stingy_refusal(play, now, root=None):
+    """Rulebook (Dec 5, section 2 item 3): no over into a defense pick_check ranks among the 8 stingiest for that
+    stat. Admission only; a posted play stands. Unders, an unknown team or an unreadable ranking pass."""
+    if play.get('direction') != 'over':
+        return None
+    import pick_check
+    game = play.get('game') or {}
+    opponent = pick_check.opponent_of(game.get('teams') or game, play.get('team'))
+    if not opponent:
+        return None
+    return pick_check.stingy_over_refusal('NBA', opponent, play.get('stat'), 'over', now, root=root or pick_check.ROOT)
+
+
 def main():
     import argparse
     import run
@@ -523,7 +536,7 @@ def main():
         offer = json.loads(args.spec.read_text())
         if 'selectionMethod' not in offer:
             offer = offer_from(offer, now)
-        held = refusal(offer, now)
+        held = refusal(offer, now) or stingy_refusal(offer, now)
         if held:
             raise ValueError(held)
         import gates
