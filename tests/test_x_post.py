@@ -196,6 +196,14 @@ class DraftTests(unittest.TestCase):
         self.assertIn('play reason is only a player-name fragment',
                       x_post.guard('Best Bet\n\n' + reason, PICK, reason))
 
+    def test_guard_refuses_a_saved_reason_that_starts_mid_sentence(self):
+        # Audit Dec 14: a short subjectless clause skipped _short_reason and reached guard() unflagged.
+        pick = {'id': 'NFL-x', 'title': 'Josh Cameron UNDER 2.5 receptions', 'odds': -110, 'book': 'DraftKings'}
+        bad = 'was expected to be available against Pittsburgh after missing the Bears game.'
+        self.assertIn('play reason starts mid-sentence with no subject', x_post.guard('Josh Cameron under 2.5 catches', pick, reason=bad))
+        good = 'Brenton Strange was expected to be available against Pittsburgh.'
+        self.assertNotIn('play reason starts mid-sentence with no subject', x_post.guard('Josh Cameron under 2.5 catches', pick, reason=good))
+
     def test_short_reason_never_starts_after_the_subject(self):
         # Dec 14: this ran under Josh Cameron's name as "was expected to be available ...".
         reason = ('Brenton Strange cleared concussion protocol and was expected to be available against Pittsburgh '

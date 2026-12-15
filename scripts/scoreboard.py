@@ -324,16 +324,29 @@ def feed_lines(games, root=None):
     return out
 
 
+# ESPN lists a player in a category only once he records something there, so a whole missing category is a
+# real zero. A category that is present but missing the stat asked for is a broken row: unknown, never zero
+# (audit Dec 14: 5 catches with no yards would otherwise grade an under as a win on "0 receiving yards").
+CATEGORY = ({'rec', 'recYds'}, {'car', 'rushYds'}, {'cmp', 'att', 'passYds'})
+
+
+def _stat(player, stat):
+    if stat in player:
+        return player[stat]
+    if any(stat in group and any(other in player for other in group - {stat}) for group in CATEGORY):
+        return None
+    return 0
+
+
 def settle_value(player, stat):
     if player is None:
         return None
-    if stat == 'rushRecYds':
-        return player.get('rushYds', 0) + player.get('recYds', 0)
-    if stat == 'passRushYds':
-        return player.get('passYds', 0) + player.get('rushYds', 0)
+    if stat in ('rushRecYds', 'passRushYds'):
+        parts = [_stat(player, part) for part in (('rushYds', 'recYds') if stat == 'rushRecYds' else ('passYds', 'rushYds'))]
+        return None if None in parts else sum(parts)
     if stat in features.LONGEST:
         return player.get(stat)
-    return player.get(stat, 0)
+    return _stat(player, stat)
 
 
 def projection_rows(games, snapshots, captures):

@@ -151,6 +151,17 @@ class NBAPlayerPropTests(unittest.TestCase):
             q=n.build(NOW,root,b)['rows'][0];self.assertIsNone(q['projection']);self.assertNotIn('favorite',q)
             self.assertIn('Out',q['hold'])
             self.assertEqual(n.build(NOW+timedelta(hours=5),root,b)['rows'],[])
+    def test_an_out_player_keeps_his_hard_hold_when_the_official_report_is_missing(self):
+        # Audit Dec 14: the team-wide "report unavailable" label hid a player's own Out listing from hard holds.
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);b=self.write(root)
+            gap=lambda snapshot,game,now,max_hours=4:([{'athleteId':'123','status':'Out'}],
+                {str(t['id']):'Official NBA availability unavailable' for t in game['teams'].values()})
+            with mock.patch.object(n.nba_capture,'availability_for_game',side_effect=gap):
+                q=n.build(NOW,root,b)['rows'][0]
+            self.assertEqual(q['hold'],'Availability: Out')
+
     def test_larger_current_workload_holds_public_favorite_preserving_frozen_baseline(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);b=self.write(root)

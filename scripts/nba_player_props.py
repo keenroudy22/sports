@@ -635,8 +635,10 @@ def build(now, root=STORE, boxes=None, limit=60, *, _forward_capture=False):
         # freshness window. The separate official NBA Trial keeps its 60-minute
         # availability gate; research does not change admission or publish odds.
         elif not fresh(injury.get('retrievedAt'),now,4):reason='Availability update needed'
-        elif q['team'] in team_holds:reason=team_holds[q['team']]
+        # A player's own Out/Doubtful listing wins over a team-wide report gap (audit Dec 14): the gap's softer
+        # label must never hide an Out player from the hard-hold checks in straights and ticket legs.
         elif q['athleteId'] in holds:reason=f"Availability: {holds[q['athleteId']]}"
+        elif q['team'] in team_holds:reason=team_holds[q['team']]
         elif (not fresh(own.get('retrievedAt'),now,24) or own.get('season')!=q['season'] or own.get('team')!=q['team']
               or len(p)!=1 or not p[0]['active']
               or str(p[0].get('status','')).lower() in ('inactive','suspended','injured-reserve')

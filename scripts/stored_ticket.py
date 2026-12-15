@@ -85,7 +85,8 @@ STYLES = {
     # Owner, Dec 5, re-sending the +561, +314 and +337 slips: "Here's what I meant for parlays early mid late."
     # Three or four team legs, each about -115 to -275, the ticket +300 to +560. Every leg -115 or shorter
     # replaces the one-conviction-leg rule; the two college unders at their main price stay.
-    'fun': {'parlayStyle': 'stored-fun', 'legs': (3, 6), 'price': (300, 560), 'legPrice': (-600, -115),
+    # Audit Dec 14: the code allowed 6 legs and -600 legs; the rulebook says 3 or 4 legs, each about -115 to -275.
+    'fun': {'parlayStyle': 'stored-fun', 'legs': (3, 4), 'price': (300, 560), 'legPrice': (-300, -115),
             'heavy': -115, 'convictionLegs': 0, 'spotLegs': 2,
             'word': 'fun ticket', 'slug': 'fun'},
     # Two favorites near even money. Stored NBA prices are main lines only, so the
@@ -96,7 +97,8 @@ STYLES = {
                      'word': 'Daily Double', 'slug': 'dd'},
     # Owner, Dec 3: "I LOVE lottos like 1-3k odds randomly. And especially on big slate football days."
     # Before that: Saturday/Sunday football only, 8+ legs, +1500 or longer.
-    'lotto': {'parlayStyle': 'stored-lotto', 'legs': (5, 16), 'price': (1000, 1000000), 'legPrice': (-600, 400),
+    # Rulebook (Dec 5): a lotto is +1000 to +3000 with five or more legs (audit Dec 14: the cap was +1,000,000).
+    'lotto': {'parlayStyle': 'stored-lotto', 'legs': (5, 16), 'price': (1000, 3000), 'legPrice': (-600, 400),
               'word': 'lotto', 'slug': 'lotto'},
 }
 BY_PARLAY_STYLE = {value['parlayStyle']: key for key, value in STYLES.items()}

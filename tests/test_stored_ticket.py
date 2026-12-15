@@ -128,7 +128,7 @@ class StoredTicket(unittest.TestCase):
         ticket = self.ticket()
         self.assertIsNone(t.refusal(ticket, self.ctx))
         self.assertIn('different game', t.refusal(dict(ticket, legs=[ticket['legs'][0]] * 3), self.ctx))
-        self.assertIn('3 to 6 legs', t.refusal(dict(ticket, legs=ticket['legs'][:1]), self.ctx))
+        self.assertIn('3 to 4 legs', t.refusal(dict(ticket, legs=ticket['legs'][:1]), self.ctx))
         # A worse current price at release holds; a better one keeps the posted terms.
         self.ctx.prop_odds['NFL-3']['books']['fanduel']['markets']['rushYds']['Cal Cole']['under'] = -240
         self.assertIn('no longer holds', t.refusal(ticket, self.ctx, send_recheck=True))
@@ -148,6 +148,12 @@ class StoredTicket(unittest.TestCase):
         self.assertNotIn('or shorter', t.refusal(self.ticket(), self.ctx) or '')
         self.ctx.prop_odds['NFL-3']['books']['fanduel']['markets']['rushYds']['Cal Cole'].update(over=-110, under=-110)
         self.assertIn('leg', t.refusal(self.ticket(), self.ctx) or '')
+
+    def test_rulebook_leg_count_leg_price_and_lotto_cap(self):
+        # Audit Dec 14: the rulebook's 3-4 legs about -115 to -275 and the +3000 lotto ceiling are enforced.
+        self.assertEqual(t.STYLES['fun']['legs'], (3, 4))
+        self.assertEqual(t.STYLES['fun']['legPrice'][0], -300)
+        self.assertEqual(t.STYLES['lotto']['price'], (1000, 3000))
 
     def test_started_leg_and_effective_clock(self):
         ticket = self.ticket()

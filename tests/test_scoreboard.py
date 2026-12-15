@@ -157,3 +157,13 @@ class SnapshotSelectionTests(unittest.TestCase):
         self.assertEqual(final['NFL-1']['margin'], 6.0, 'the late line and the post-kickoff line are not the graded forecast')
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]['margin'], 6.0)
+
+
+class SettleValueTests(unittest.TestCase):
+    def test_a_missing_category_is_zero_but_a_broken_row_is_unknown(self):
+        import scoreboard
+        self.assertEqual(scoreboard.settle_value({'id': '7', 'rushYds': 12}, 'recYds'), 0)
+        self.assertEqual(scoreboard.settle_value({'id': '7', 'rec': 5, 'recYds': 41}, 'recYds'), 41)
+        self.assertIsNone(scoreboard.settle_value({'id': '7', 'rec': 5}, 'recYds'))
+        self.assertIsNone(scoreboard.settle_value({'id': '7', 'rec': 5, 'rushYds': 9}, 'rushRecYds'))
+        self.assertEqual(scoreboard.settle_value({'id': '7', 'rec': 2, 'recYds': 20}, 'rushRecYds'), 20)
