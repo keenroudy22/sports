@@ -867,7 +867,9 @@ class ScheduleTests(unittest.TestCase):
         post = result['posts'][0]
         self.assertEqual(post['kind'], 'buffer:community')
         self.assertEqual(post['discord']['destination'], 'plays')
-        self.assertNotIn('readyAt', post['discord'])
+        # Site, then Discord, then X: the pregame ticket is ready for Plays & Results before its X slot.
+        self.assertIn('readyAt', post['discord'])
+        self.assertLessEqual(bp.gates.when(post['discord']['readyAt']), NOW + timedelta(hours=1))
 
     def test_cancelled_discord_first_play_gets_a_public_pull_update(self):
         fake = FakeBuffer()

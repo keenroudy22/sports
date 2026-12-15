@@ -83,7 +83,7 @@ def public_note(result):
     return note or 'Personal ticket; separate from Best Bets.'
 
 
-PUBLIC_SOURCE_FIELDS = PUBLIC_TICKET_FIELDS | frozenset(('legs', 'card', 'riskUnits', 'parlayType'))
+PUBLIC_SOURCE_FIELDS = PUBLIC_TICKET_FIELDS | frozenset(('legs', 'card', 'riskUnits', 'parlayType', 'publishedAt'))
 PUBLIC_LEG_FIELDS = frozenset(('gameId', 'athleteId', 'player', 'market', 'direction',
     'line', 'period', 'book', 'odds', 'kickoff', 'title', 'milestone', 'alternate'))
 PUBLIC_SETTLEMENT_FIELDS = frozenset(('id', 'result', 'settledAt', 'cashout', 'publicNote',
@@ -229,6 +229,16 @@ def league_season(league, kickoff):
     return local.year
 
 
+def site_publication(ticket):
+    """The ticket's own site-first publication time, or None.
+
+    The rulebook posts site, then Discord, then X. A ticket registered with ``publishedAt`` (UTC, before its
+    kickoff) is public from that moment even before its X post exists. A missing, malformed or post-kickoff stamp
+    is ignored, so such a ticket still waits for a pregame X receipt exactly as before."""
+    published, kickoff = instant(ticket.get('publishedAt')), instant(ticket.get('kickoff'))
+    return ticket['publishedAt'] if published and kickoff and published < kickoff else None
+
+
 def build(root=ROOT):
     root = Path(root)
     posts = read(root / 'data/x-posted.json', {'posts': []})['posts']
@@ -251,11 +261,14 @@ def build(root=ROOT):
         kickoff = instant(ticket.get('kickoff'))
         releases = [p for p in posts if p.get('id') == key and instant(p.get('sentAt')) and kickoff
                     and instant(p['sentAt']) < kickoff and p.get('link')]
-        if not releases:
+        post = min(releases, key=lambda p: p['sentAt']) if releases else None
+        published = site_publication(ticket)
+        if post and (not published or instant(post['sentAt']) < instant(published)):
+            published = post['sentAt']
+        if not published:
             continue
-        post = min(releases, key=lambda p: p['sentAt'])
         result = results.get(key, {})
-        out.append({**{k: v for k, v in ticket.items() if k in PUBLIC_TICKET_FIELDS}, 'community': True, 'publishedAt': post['sentAt'], 'posted': True,
+        out.append({**{k: v for k, v in ticket.items() if k in PUBLIC_TICKET_FIELDS}, 'community': True, 'publishedAt': published, 'posted': True,
                     'season': league_season(ticket.get('league'), kickoff), 'seasonType': 2, 'lane': 'personal',
                     'kind': ('parlays' if len(ticket.get('legs', [])) > 1 else
                              ticket['kind'] if ticket.get('kind') in ('spreads', 'totals', 'moneyline') else 'props'),
@@ -272,7 +285,7 @@ def build(root=ROOT):
                     **{k: result[k] for k in ('settlementBasis', 'actual', 'settlementLegResults', 'settlementLegActuals') if k in result},
                     **{k: v for k, v in (public_accounting(result) if public_source else accounting(result)).items()
                        if k in ('accountingUnknown', 'units', 'riskUnits')},
-                    'delivery': {'xAt': post['sentAt'], 'link': post['link']}})
+                    'delivery': {'xAt': post['sentAt'], 'link': post['link']} if post else {}})
         # New structured owner tickets retain their reviewed native card. Do not
         # restore old screenshot paths removed by the accounting privacy audit.
         structured = ticket.get('legs') and all(isinstance(leg, dict) for leg in ticket['legs'])

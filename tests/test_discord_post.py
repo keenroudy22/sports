@@ -498,6 +498,17 @@ class DiscordPostTests(unittest.TestCase):
                                  fetch=fetch, log=lambda *_: None)
         self.assertEqual(len(sent), 1)
 
+    def test_site_first_owner_ticket_reaches_plays_before_its_x_post(self):
+        row = {'id': 'community:personal-ticket:four-on-the-floor-test', 'kind': 'buffer:community',
+               'discord': {'state': 'pending', 'destination': 'plays', 'communityType': 'ticket',
+                           'text': 'Four on the Floor', 'readyAt': '2026-09-28T15:55:00Z'}}
+        sent = []
+        send = lambda url, body, headers: (sent.append((url, body)) or (204, b''))
+        discord_post.mirror_sent({'posts': [row]}, NOW, url='plays', wins_url='wins', send=send, log=lambda *_: None)
+        self.assertEqual([s[0] for s in sent], ['plays'])
+        self.assertEqual(row['discord']['state'], 'sent')
+        self.assertTrue(row['discord']['beforeX'])
+
     def test_unknown_community_and_unsettled_result_never_default_to_wins(self):
         self.assertIsNone(discord_post.community_type('community:unknown'))
         self.assertIsNone(discord_post.community_type('community:unknown', {

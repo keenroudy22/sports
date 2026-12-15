@@ -122,3 +122,52 @@ class CommunityRecordTests(unittest.TestCase):
             ticket['kind'] = 'parlays'
             (root / 'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
             self.assertEqual(record.build(root)[0]['kind'], 'props')
+
+    def test_site_first_ticket_shows_before_x_and_keeps_its_original_publication(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); (root/'data').mkdir()
+            legs = [{'gameId': 'CBB-1', 'title': 'A -2.5', 'line': -2.5, 'odds': -175, 'market': 'spread'},
+                    {'gameId': 'CBB-2', 'title': 'B +4.5', 'line': 4.5, 'odds': -200, 'market': 'spread'}]
+            key = 'community:personal-ticket:four-on-the-floor-2026-12-16'
+            ticket = {'id': key, 'title': 'Four on the Floor', 'league': 'CBB', 'odds': 480, 'personalTicket': True,
+                      'kickoff': '2026-12-16T23:00Z', 'publishedAt': '2026-12-16T15:00:00Z', 'legs': legs}
+            (root/'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
+            (root/'data/x-posted.json').write_text(json.dumps({'posts': []}))
+            (root/'data/community-settlements.jsonl').write_text('')
+            self.assertEqual(record.source_privacy_issues(root), [])
+            [row] = record.build(root)
+            self.assertEqual(row['publishedAt'], '2026-12-16T15:00:00Z')
+            self.assertTrue(row['posted']); self.assertEqual(row['delivery'], {})
+            self.assertEqual(row['season'], 2027); self.assertIsNone(row['result'])
+            # The X post arrives later: its link fills delivery, the site time stays the original publication.
+            post = {'id': key, 'sentAt': '2026-12-16T15:40:00Z', 'link': 'https://x.com/a/status/2'}
+            late = dict(post, sentAt='2026-12-17T01:00:00Z', link='https://x.com/a/status/3')
+            (root/'data/x-posted.json').write_text(json.dumps({'posts': [late, post]}))
+            [row] = record.build(root)
+            self.assertEqual(row['publishedAt'], '2026-12-16T15:00:00Z')
+            self.assertEqual(row['delivery'], {'xAt': '2026-12-16T15:40:00Z', 'link': 'https://x.com/a/status/2'})
+            # Grading is unchanged: the standing settlement attaches the same way.
+            (root/'data/community-settlements.jsonl').write_text(json.dumps({
+                'id': key, 'result': 'loss', 'settledAt': '2026-12-17T05:00:00Z', 'cashout': False,
+                'publicNote': 'Three of four covered.', 'accountingUnknown': True, 'units': None,
+                'riskUnits': None}) + '\n')
+            [row] = record.build(root)
+            self.assertEqual((row['result'], row['entryNote']), ('loss', 'Three of four covered.'))
+
+    def test_ticket_without_or_with_a_late_site_stamp_still_needs_a_pregame_x_post(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); (root/'data').mkdir()
+            base = {'id': 't', 'title': 'Ticket', 'league': 'CBB', 'odds': 400, 'kickoff': '2026-12-16T23:00Z',
+                    'legs': ['A', 'B']}
+            post = {'id': 't', 'sentAt': '2026-12-16T18:00:00Z', 'link': 'https://x.com/a/status/1'}
+            for ticket in (base, dict(base, publishedAt='2026-12-16T23:30:00Z'), dict(base, publishedAt='soon')):
+                (root/'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
+                (root/'data/x-posted.json').write_text(json.dumps({'posts': []}))
+                self.assertEqual(record.build(root), [])
+                (root/'data/x-posted.json').write_text(json.dumps({'posts': [post]}))
+                [row] = record.build(root)
+                self.assertEqual(row['publishedAt'], '2026-12-16T18:00:00Z')
+                self.assertEqual(row['delivery'], {'xAt': '2026-12-16T18:00:00Z', 'link': 'https://x.com/a/status/1'})
+            # An X post earlier than a later site stamp stays the first publication.
+            (root/'data/community.json').write_text(json.dumps({'tickets': [dict(base, publishedAt='2026-12-16T20:00:00Z')]}))
+            self.assertEqual(record.build(root)[0]['publishedAt'], '2026-12-16T18:00:00Z')

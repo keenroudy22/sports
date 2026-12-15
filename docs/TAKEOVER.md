@@ -58,6 +58,14 @@ reviews**. This page is what Claude knew that is not obvious from the code. Read
 - **Teammate injury news** (fixed Dec 7): a neutral web report naming only teammates, dated before the play was
   priced, no longer pulls a player prop. Own-player news, any QB, same-day reports and "against" facts still do.
 - **Secret Santa** stays private: its own task, never on X, Discord, the site or in Gemini prompts.
+- **Four on the Floor and other owner tickets go site first (Dec 15).** Order: site, then Discord, then X.
+  1) Append the ticket to `data/community.json` (append only; never edit an older ticket) with
+  `"publishedAt"` set to the current UTC time (e.g. `"2026-12-16T15:02:00Z"`), which must be before its
+  `"kickoff"` (the first tip), plus its card in `site/img/tickets/`. 2) Commit as keenroudy22 under the run lock and
+  push; the site shows it from `publishedAt` with "Posted here first · X to follow". 3) Schedule its X post through
+  Buffer as `community` content (`buffer_post.schedule`, id `community:personal-ticket:...`); the Discord job sends
+  it to Plays & Results before the X slot, and the X link fills in on the site once Buffer confirms it. A stamp
+  after kickoff is ignored, and a ticket without `publishedAt` still appears only after a pregame X post.
 
 ## Open work, in order
 0. **Make pick_check say when a play doesn't add up (owner, Dec 7).** Pickens over 5.5 catches went out (and Lamb
