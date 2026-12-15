@@ -46,6 +46,14 @@ def spec(count, line=1.5):
                       'direction': 'over', 'reason': REASON} for i in range(1, count + 1)]}
 
 
+def lotto_spec(count=8, long=2):
+    """A rulebook lotto (+1000 to +3000): `long` legs at the +120 alternate, the rest at -300."""
+    s = spec(count)
+    for leg in s['legs'][:long]:
+        leg['line'] = 2.5
+    return s
+
+
 def build(s, ctx, now, style):
     with mock.patch.object(gates, 'admit', return_value=(True, [])):
         return t.build(s, ctx, now, style)
@@ -100,15 +108,15 @@ class DailyParlay(unittest.TestCase):
         self.assertIn('leg range', held)
         pick, held = build(spec(3), ctx, MONDAY, 'fun')                      # three -300 legs: +137
         self.assertIn('+300 to +560', held)
-        pick, held = build(spec(5), ctx, MONDAY, 'fun')                      # five -300 legs: +321
-        self.assertIsNone(held)
-        self.assertEqual((pick['odds'], pick['parlayStyle']), (321, 'stored-fun'))
+        pick, held = build(spec(5), ctx, MONDAY, 'fun')                      # five legs: the rulebook says 3 or 4
+        self.assertIsNone(pick)
+        self.assertIn('3 to 4 legs', held)
         # Owner, Dec 1: the daily parlay tops out at +500; longer belongs to the lotto.
-        long = football(MONDAY, 6)
-        for record in long.prop_odds.values():                       # six -220 legs: about +846
+        long = football(MONDAY, 4)
+        for record in long.prop_odds.values():                       # four -150 legs: about +672
             for player in record['books']['draftkings']['markets']['rec'].values():
-                player['alternates'][0]['over'] = -220
-        self.assertIn('+300 to +560', build(spec(6), long, MONDAY, 'fun')[1] or '')
+                player['alternates'][0]['over'] = -150
+        self.assertIn('+300 to +560', build(spec(4), long, MONDAY, 'fun')[1] or '')
         # Owner, Dec 5: every leg -115 or shorter, up to +560 (their +561 slip lost on a -137 leg).
         flip = football(MONDAY, 3)
         records = list(flip.prop_odds.values())
@@ -227,11 +235,11 @@ class Lotto(unittest.TestCase):
     """Owner, Dec 3: "I LOVE lottos like 1-3k odds randomly. And especially on big slate football days." """
     def test_eight_legs_on_a_saturday(self):
         ctx = football(SATURDAY, 8)
-        pick, held = build(spec(8, line=2.5), ctx, SATURDAY, 'lotto')
+        pick, held = build(lotto_spec(), ctx, SATURDAY, 'lotto')
         self.assertIsNone(held)
         self.assertEqual(pick['parlayStyle'], 'stored-lotto')
         self.assertEqual(len(pick['legs']), 8)
-        self.assertGreaterEqual(pick['odds'], 1000)
+        self.assertTrue(1000 <= pick['odds'] <= 3000)
         self.assertTrue(gates.longshot_shape(pick, ctx).ok)
         import x_post
         self.assertEqual(x_post.parlay_head(pick, 'CFB'), f"🎰 {pick['odds']:+d} CFB full-slate lotto (DraftKings)")
@@ -239,7 +247,7 @@ class Lotto(unittest.TestCase):
     def test_a_lotto_can_have_a_name_and_nothing_else_can(self):
         import x_post
         ctx = football(SATURDAY, 8)
-        pick, held = build(dict(spec(8, line=2.5), name='Trophy Case'), ctx, SATURDAY, 'lotto')
+        pick, held = build(dict(lotto_spec(), name='Trophy Case'), ctx, SATURDAY, 'lotto')
         self.assertIsNone(held)
         self.assertEqual(x_post.parlay_head(pick, 'CFB'), f"🎰 {pick['odds']:+d} Trophy Case lotto (DraftKings)")
         self.assertIn('-leg lotto', pick['title'], 'the records keep the plain title')
@@ -249,7 +257,7 @@ class Lotto(unittest.TestCase):
     def test_any_day_works_and_four_legs_is_a_parlay(self):
         import x_post
         monday = football(MONDAY, 8)
-        pick, held = build(spec(8, line=2.5), monday, MONDAY, 'lotto')
+        pick, held = build(lotto_spec(), monday, MONDAY, 'lotto')
         self.assertIsNone(held)
         self.assertTrue(gates.longshot_shape(pick, monday).ok)
         self.assertEqual(x_post.parlay_head(pick, 'CFB'), f"🎰 {pick['odds']:+d} CFB lotto (DraftKings)")
