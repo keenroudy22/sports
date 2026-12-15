@@ -1235,7 +1235,7 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if phase == 'ticket' and entry['discord'].get('state') != 'sent':
                 # Rulebook order is site, then Discord, then X: a pregame owner ticket reaches Plays & Results
                 # before its X slot, like an official play. It stays community content, never a Best Bet.
-                entry['discord']['readyAt'] = gates.stamp(max(now, due - post_windows.discord_play_lead(now)))
+                entry['discord']['readyAt'] = gates.stamp(now)
         if kind == 'research':
             # There is deliberately no readyAt: research mirrors only after Buffer confirms X.
             entry['discord']['destination'] = 'research'
