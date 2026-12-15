@@ -58,6 +58,12 @@ class NBASpec(unittest.TestCase):
     NOW = n.RULEBOOK + timedelta(days=2)
 
     def setUp(self):
+        # The stingy-defense hold is tested on its own (test_audit_pricing_repeats); keep these fixtures neutral.
+        import pick_check
+        from unittest import mock as _mock
+        _stingy = _mock.patch.object(pick_check, 'stingy_over_refusal', return_value=None)
+        _stingy.start()
+        self.addCleanup(_stingy.stop)
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         kickoff = (self.NOW + timedelta(hours=6)).strftime('%Y-%m-%dT%H:%M:%SZ')

@@ -199,9 +199,9 @@ class StingyDefenseOvers(unittest.TestCase):
             self.assertIsNone(nba_reviewed_props.stingy_refusal(dict(play, team='99'), NOW), 'unknown team: not blocked')
         with patch.object(pick_check, 'league_finals', return_value=[]):
             self.assertIsNone(nba_reviewed_props.stingy_refusal(play, NOW), 'no ranking: not blocked')
-        main = inspect.getsource(nba_reviewed_props.main)
-        self.assertIn('stingy_refusal(offer, now)', main)                 # spec and --admit
-        self.assertNotIn('stingy_refusal', inspect.getsource(nba_reviewed_props.refusal))   # posted plays stand
+        check = inspect.getsource(nba_reviewed_props.refusal)
+        self.assertIn('if held or send_recheck:', check)                 # a posted play's recheck skips the hold
+        self.assertIn('return stingy_refusal(play, now)', check)         # every admission caller, not just the CLI
 
     def test_desk_tickets_price_their_legs_with_the_hold(self):
         source = inspect.getsource(stored_ticket)

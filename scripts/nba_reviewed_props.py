@@ -243,7 +243,11 @@ def refusal(play, now, *, root=nba_capture.STORE, current=None, send_recheck=Fal
         if send_recheck and not at<=boxscores.instant(play['publishedAt'])<=now:
             return 'Original reviewed publication clock required'
         if at >= RULEBOOK:
-            return rulebook_refusal(play, now, root, current, send_recheck)
+            held = rulebook_refusal(play, now, root, current, send_recheck)
+            if held or send_recheck:
+                return held
+            # Admission only (every caller, not just the CLI); a posted play is rechecked without it and stands.
+            return stingy_refusal(play, now)
         if play.get('book') != 'DraftKings':
             return 'Unsupported sourced NBA identity or market'
         kick = boxscores.instant(play['kickoff'])
@@ -536,7 +540,7 @@ def main():
         offer = json.loads(args.spec.read_text())
         if 'selectionMethod' not in offer:
             offer = offer_from(offer, now)
-        held = refusal(offer, now) or stingy_refusal(offer, now)
+        held = refusal(offer, now)
         if held:
             raise ValueError(held)
         import gates
