@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 527,
+   "gamesGraded": 529,
    "gamesQuoted": 542,
-   "moneylineSnapshots": 2400,
+   "moneylineSnapshots": 2405,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 488,
+     "gamesGraded": 490,
      "gamesQuoted": 501,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2400,
+   "snapshots": 2405,
    "status": "capturing",
-   "totalSnapshots": 2400
+   "totalSnapshots": 2405
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "EDM",
+    "id": "6",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/edm.png",
+    "name": "Edmonton Oilers",
+    "shortName": "Oilers"
+   },
+   "awayScore": 1,
+   "gameId": "NHL-401892928",
+   "gradedAt": "2026-12-15T04:30:24Z",
+   "home": {
+    "abbreviation": "MTL",
+    "id": "10",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/mtl.png",
+    "name": "Montreal Canadiens",
+    "shortName": "Canadiens"
+   },
+   "homeScore": 4,
+   "kickoff": "2026-12-15T00:30:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "FLA",
+    "id": "26",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png",
+    "name": "Florida Panthers",
+    "shortName": "Panthers"
+   },
+   "awayScore": 3,
+   "gameId": "NHL-401892927",
+   "gradedAt": "2026-12-15T04:30:24Z",
+   "home": {
+    "abbreviation": "PHI",
+    "id": "15",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/phi.png",
+    "name": "Philadelphia Flyers",
+    "shortName": "Flyers"
+   },
+   "homeScore": 4,
+   "kickoff": "2026-12-15T00:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final/SO",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "BUF",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "CHI",
-    "id": "4",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/chi.png",
-    "name": "Chicago Blackhawks",
-    "shortName": "Blackhawks"
-   },
-   "awayScore": 3,
-   "gameId": "NHL-401892829",
-   "gradedAt": "2026-12-01T04:30:21Z",
-   "home": {
-    "abbreviation": "WPG",
-    "id": "28",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wpg.png",
-    "name": "Winnipeg Jets",
-    "shortName": "Jets"
-   },
-   "homeScore": 2,
-   "kickoff": "2026-12-01T00:30:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "CAR",
-    "id": "7",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/car.png",
-    "name": "Carolina Hurricanes",
-    "shortName": "Hurricanes"
-   },
-   "awayScore": 5,
-   "gameId": "NHL-401892826",
-   "gradedAt": "2026-12-01T04:30:21Z",
-   "home": {
-    "abbreviation": "NYR",
-    "id": "13",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyr.png",
-    "name": "New York Rangers",
-    "shortName": "Rangers"
-   },
-   "homeScore": 0,
-   "kickoff": "2026-12-01T00:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-15T04:05:54Z"
+ "updatedAt": "2026-12-15T04:30:24Z"
 }
