@@ -25,6 +25,7 @@ Injury Report: 10/27/26 08:00 AM
 Game Date    Game Time    Matchup    Team    Player Name    Current Status    Reason
 10/28/2026    07:30 (ET)    BKN@BOS    Brooklyn Nets    NOT YET SUBMITTED
     Boston Celtics    NOT YET SUBMITTED
+Page 2 of 2
 '''
 
 
@@ -107,6 +108,93 @@ class OfficialAvailabilityTests(unittest.TestCase):
         r.update(league='NBA',season=2027)
         return r
 
+    # Dec 14, 2:30 PM (pdftotext -layout): a wrapped reason printed half above and half below its row.
+    DEC14='''                                         Injury Report: 12/14/26 02:30 PM
+
+Game Date    Game Time    Matchup   Team                       Player Name         Current Status   Reason
+
+12/14/2026   07:00 (ET)   BKN@DET   Brooklyn Nets              Jefferson, Joshua   Out              G League - On Assignment
+
+                                                                                                    Injury/Illness - Bilateral Patellar
+                                                               Murphy III, Trey    Out
+                                                                                                    Tendinopathy Injury Management
+
+                                                                                                    Injury/Illness - Right Knee
+                                    Detroit Pistons            Cunningham, Cade    Out
+                                                                                                    Tendinopathy
+
+                                                                                                    Injury/Illness - Right Hamstring
+                                                               Duren, Jalen        Doubtful
+                                                                                                    Strain, Left Ankle Sprain
+
+                                                               Green, Javonte      Out              Injury/Illness - Left Adductor Strain
+
+                                                         Page 1 of 1
+'''
+
+    def dec14(self, text=None):
+        at=datetime(2026,12,14,19,30,tzinfo=timezone.utc)
+        source='https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-14_02_30PM.pdf'
+        games=[dict(providerId='77',season=2027,kickoff='2026-12-15T00:00:00Z',teams={
+            'away':dict(id='17',name='Brooklyn Nets',abbreviation='BKN'),
+            'home':dict(id='8',name='Detroit Pistons',abbreviation='DET')})]
+        people={'17':[('1','Joshua Jefferson'),('2','Trey Murphy III')],
+                '8':[('3','Cade Cunningham'),('4','Jalen Duren'),('5','Javonte Green')]}
+        rosters={t:dict(team=t,season=2027,retrievedAt='2026-12-14T18:00:00Z',players=[dict(id=i,name=n) for i,n in ps])
+                 for t,ps in people.items()}
+        report=official.parse(text or self.DEC14,games,rosters,at,at+timedelta(minutes=4),source)
+        return {t['team']:t for t in report['teams']},official.merge([],report,games)['77']
+
+    def test_wrapped_reason_with_a_comma_is_not_a_player_row(self):
+        teams,merged=self.dec14()
+        self.assertEqual({r['name']:r['status'] for r in teams['8']['rows']},
+                         {'Cade Cunningham':'Out','Jalen Duren':'Doubtful','Javonte Green':'Out'})
+        self.assertEqual(len(teams['17']['rows']),2)
+        self.assertEqual(teams['8']['unmapped'],[])
+        self.assertFalse(merged['teamHolds'])
+
+    def test_reason_continuations_with_status_words_or_commas_are_reason_text(self):
+        pad=' '*100
+        for fragment in ('Out for season','Doubtful, Out for season','Available, then Out','Questionable'):
+            with self.subTest(fragment=fragment):
+                teams,merged=self.dec14(self.DEC14.replace(pad+'Strain, Left Ankle Sprain',pad+fragment))
+                self.assertEqual(next(r['status'] for r in teams['8']['rows'] if r['name']=='Jalen Duren'),'Doubtful')
+                self.assertFalse(merged['teamHolds'])
+
+    def test_unreadable_player_row_holds_only_its_team(self):
+        # A name or status split across lines cannot be read; Detroit is held, Brooklyn still clears.
+        for old,new in (('Duren, Jalen        Doubtful','Duren, Jalen'),
+                        ('Duren, Jalen        Doubtful','Duren,              Doubtful\n'+' '*63+'Jalen'),
+                        ('Duren, Jalen        Doubtful','Duren, Jalen        Sidelined')):
+            with self.subTest(new=new):
+                teams,merged=self.dec14(self.DEC14.replace(old,new))
+                self.assertEqual(set(merged['teamHolds']),{'8'})
+                self.assertNotIn('Jalen Duren',[r['name'] for r in teams['8']['rows']])
+                self.assertEqual(len(teams['17']['rows']),2)
+        with self.assertRaises(ValueError):   # a player row before any team cannot be placed at all
+            self.dec14(self.DEC14.replace('BKN@DET   Brooklyn Nets              Jefferson','BKN@DET                              Jefferson'))
+
+    def test_single_space_structural_boundaries_still_read_the_fixture(self):
+        text=self.DEC14.replace('12/14/2026   07:00 (ET)   BKN@DET   Brooklyn Nets              Jefferson',
+                                '12/14/2026 07:00 (ET) BKN@DET Brooklyn Nets Jefferson')
+        text=text.replace('Detroit Pistons            Cunningham','Detroit Pistons Cunningham')
+        teams,merged=self.dec14(text)
+        self.assertEqual([r['name'] for r in teams['17']['rows']],['Joshua Jefferson','Trey Murphy III'])
+        self.assertEqual(len(teams['8']['rows']),3)
+        self.assertFalse(merged['teamHolds'])
+
+    def test_missing_page_cannot_clear_the_team_printed_on_it(self):
+        two=TEXT.replace('    Boston Celtics    Other, Real    Available    Injury/Illness - Finger\n','')
+        with self.assertRaises(ValueError):
+            self.report(two.replace('Page 2 of 2\n',''))          # page 2 announced, never read
+        with self.assertRaises(ValueError):
+            self.report(two.replace('Page 2 of 2','Page 2 of 3'))
+        games,_=fixtures()
+        unfooted=self.report(two.replace('Page 1 of 2\n','').replace('Page 2 of 2\n',''))
+        self.assertIsNone(unfooted['pages'])
+        self.assertIn('2',official.merge([],unfooted,games)['27']['teamHolds'])   # no proof every page was read
+        self.assertFalse(official.merge([],self.report(two),games)['27']['teamHolds'])
+
     def test_report_time_selects_one_completed_quarter_with_no_probing(self):
         url,at=official.report_url(NOW)
         self.assertTrue(url.endswith('_08_15AM.pdf'))
@@ -159,7 +247,9 @@ class OfficialAvailabilityTests(unittest.TestCase):
         self.assertTrue(official.merge([],r,games)['27']['teamHolds'])
 
     def test_malformed_status_blank_submission_and_missing_reader_fail_closed(self):
-        with self.assertRaises(ValueError):self.report(TEXT.replace('Available','Something Else'))
+        # An unknown status holds that team only; the other team's submission still counts.
+        games,_=fixtures();bad=self.report(TEXT.replace('Available','Something Else'))
+        self.assertEqual(set(official.merge([],bad,games)['27']['teamHolds']),{'2'})
         r=self.report(TEXT.replace('Other, Real    Available    Injury/Illness - Finger',''))
         games,_=fixtures();self.assertTrue(official.merge([],r,games)['27']['teamHolds'])
         with patch.object(official.shutil,'which',return_value=None):

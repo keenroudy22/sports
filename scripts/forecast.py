@@ -36,7 +36,8 @@ STORE = ROOT / 'data' / 'forecasts'
 HORIZON = timedelta(days=8)
 BUFFER = timedelta(minutes=60)       # no new forecast inside an hour of kickoff
 INJURY_FRESH = timedelta(days=21)    # older injury entries are ignored
-RULED_OUT = {'out', 'injured reserve', 'doubtful', 'suspension'}
+RULED_OUT = {'out', 'injured reserve', 'doubtful', 'suspension', 'inactive'}
+CURRENT_READ = timedelta(hours=12)   # a successful injury read this recent lists who is out today
 LIMITED = {'questionable', 'game-time decision'}
 MATERIAL = {'points': 0.5, 'share': 0.10, 'floor': 0.5}  # what counts as a changed forecast
 PLAYERS_PER_TEAM = {'NFL': 14, 'CFB': 8}
@@ -44,7 +45,15 @@ PLAYERS_PER_TEAM = {'NFL': 14, 'CFB': 8}
 
 def injuries(context, league, now, depth_charts=None):
     """team ID -> ({athlete: status} ruled out, {athlete: status} limited), from recent entries."""
-    teams = ((context or {}).get('leagues', {}).get(league) or {}).get('teams') or {}
+    block = (context or {}).get('leagues', {}).get(league) or {}
+    teams = block.get('teams') or {}
+    # Audit Dec 14: an Out listing first reported weeks ago is still current when today's successful read
+    # still prints it. The 21-day rule only guards entries carried in a failed or old snapshot.
+    try:
+        current = (block.get('status') == 'ok'
+                   and timedelta(0) <= now - features.when(block.get('checkedAt')) <= CURRENT_READ)
+    except (TypeError, ValueError):
+        current = False
     out = {}
     for team, data in teams.items():
         ruled, limited = {}, {}
@@ -55,7 +64,7 @@ def injuries(context, league, now, depth_charts=None):
             except ValueError:
                 fresh = False
             status = str(player.get('status', '')).lower()
-            if not fresh or not player.get('id'):
+            if not player.get('id') or not (fresh or current and status in RULED_OUT):
                 continue
             if status in RULED_OUT:
                 ruled[str(player['id'])] = player['status']

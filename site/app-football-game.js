@@ -32,7 +32,7 @@
   }
   /* ---------- game page ---------- */
   const MATCHUP = [['QB', 'passYds'], ['RB', 'rushYds'], ['WR', 'recYds'], ['TE', 'recYds']];
-  const HARD_INJURY = /out|doubtful|suspension|reserve/i;
+  const HARD_INJURY = /out|doubtful|suspension|reserve|inactive/i;
   /* A depth role's actual season usage (snaps, volume with coverage, red-zone and inside-10 work, TDs), as the old site showed. */
   const roleUsageText = (u, subject) => {
     if (!u) return '';

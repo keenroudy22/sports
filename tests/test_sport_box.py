@@ -121,3 +121,20 @@ class NBACaptureOrderTests(unittest.TestCase):
                  {'eventId': 'NBA-42', 'result': 'win'}]
         self.assertEqual(sport_box.nba_capture_order(final_ids, history, saved, plays),
                          ['43', '42', '41', '44'])
+
+    def test_the_48_hour_read_of_a_played_game_is_due_at_its_cutoff_and_goes_first(self):
+        from datetime import timedelta
+        kickoff = '2026-12-13T00:30:00Z'
+        start = datetime(2026, 12, 13, 0, 30, tzinfo=timezone.utc)
+        saved = {'kickoff': kickoff, 'retrievedAt': '2026-12-13T03:30:00Z'}
+        self.assertFalse(sport_box.recheck_due(saved, start + timedelta(hours=30)), 'no 24-hour recheck under the rule')
+        self.assertTrue(sport_box.recheck_due(saved, start + timedelta(hours=51)))
+        self.assertFalse(sport_box.recheck_due(dict(saved, retrievedAt='2026-12-15T04:00:00Z'), start + timedelta(hours=60)))
+        old = {'kickoff': '2026-12-01T00:30:00Z', 'retrievedAt': '2026-12-01T03:30:00Z'}
+        self.assertTrue(sport_box.recheck_due(old, datetime(2026, 12, 2, 4, tzinfo=timezone.utc)))
+        self.assertTrue(sport_box.recheck_due(saved, start + timedelta(hours=30), league='CBB'))
+        order = sport_box.nba_capture_order(
+            ['50', '51', '52'], [], {'NBA-50': {'kickoff': '2026-11-01T00:30:00Z', 'retrievedAt': '2026-11-01T03:00:00Z'},
+                                     'NBA-51': saved}, [{'eventId': 'NBA-52'}], start + timedelta(hours=52))
+        self.assertEqual(order, ['52', '51', '50'])
+

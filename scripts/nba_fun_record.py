@@ -225,6 +225,16 @@ def american(value):
     return int(round((value - 1) * 100)) if value >= 2 else -int(round(100 / (value - 1)))
 
 
+def final_game(final, leg):
+    """The game a ticket leg's postgame injury check asks about, in the slate shape the straights carry
+    (teams by side), from the official final's own teams."""
+    teams = {}
+    for team in ((final or {}).get('teams') or {}).values():
+        abbr = team.get('abbr')
+        teams['home' if team.get('home') else 'away'] = {'abbreviation': abbr, 'name': abbr}
+    return {'id': leg['gameId'], 'league': 'NBA', 'kickoff': leg['kickoff'], 'teams': teams}
+
+
 def stored_revision(ticket, finals, now, grade=None, football=None):
     """Grade a stored-price ticket leg by leg from official finals; None while any result is open.
 
@@ -267,7 +277,8 @@ def stored_revision(ticket, finals, now, grade=None, football=None):
                         retrievedAt=ticket['quotedAt'], kickoff=leg['kickoff'], eventId=leg['gameId'],
                         athleteId=str(leg['athleteId']), team=str(player.get('team')),
                         publishedAt=ticket['publishedAt'], selectionMethod=nba_reviewed_props.METHOD,
-                        model=nba_reviewed_props.METHOD, calibrated=False, rawChance=None, chance=None)
+                        model=nba_reviewed_props.METHOD, calibrated=False, rawChance=None, chance=None,
+                        game=final_game(final, leg))
             row = grade(play, final, now)
         results.append(row['result'] if row else None)
         actuals.append(row.get('actual') if row else None)
@@ -331,11 +342,38 @@ def settle_stored(root, posts, finals, now, grade=None, football=None):
     """Append grades for delivered stored-price NBA tickets. Returns the count added."""
     added = 0
     for key, ticket in rows(root, now).items():
-        if ticket.get('selectionMethod') != STORED or ticket.get('result') or not delivery(ticket, posts, now):
+        if ticket.get('selectionMethod') != STORED or not delivery(ticket, posts, now):
+            continue
+        if ticket.get('result') and not stat_rule_recheck(ticket, now):
             continue
         revision = stored_revision(ticket, finals, now, grade, football)
         if revision is None:
             continue
+        if ticket.get('result'):
+            if all(revision.get(k) == ticket.get(k) for k in ('result', 'units', 'settledOdds')):
+                continue
+            if ticket.get('parlayType') == 'ladder':
+                # A Climb course that turns on a stat correction is the owner's call: the next course may
+                # already be posted. Report it; never rewrite the challenge's path automatically.
+                print(f'NBA course {key}: the 48-hour official stats say {revision["result"]}, '
+                      f'recorded {ticket["result"]}; a person decides')
+                continue
+            revision['correctedAt'] = revision['settledAt']
+            revision['settlementCorrection'] = {
+                'rule': STAT_RULE, 'previousResult': ticket.get('result'), 'previousUnits': ticket.get('units'),
+                'previousSettledAt': ticket.get('settledAt')}
         boxscores.append(Path(root) / PATH, [dict(revision, type='settle', id=key)])
         added += 1
     return added
+
+
+STAT_RULE = 'Official stats as they stood 48 hours after the game (owner, Dec 11)'
+
+
+def stat_rule_recheck(ticket, now):
+    """Is a settled ticket's last game past its 48-hour read and still inside the correction window? Every game
+    must fall under the rule, so a ticket graded before it never moves."""
+    starts = [leg.get('kickoff') for leg in ticket.get('legs') or [] if leg.get('kickoff')] or [ticket['firstKickoff']]
+    last = max(starts, key=gates.when)
+    return (all(boxscores.stat_rule_applies(start) for start in starts)
+            and boxscores.stat_rule_open(last, now) and now >= boxscores.stat_cutoff(last))

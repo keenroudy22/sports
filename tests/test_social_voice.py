@@ -14,7 +14,8 @@ class SocialVoiceTests(unittest.TestCase):
     def test_live_schedule_uses_same_voice_on_both_channels(self):
         now = datetime(2026, 10, 22, 20, tzinfo=timezone.utc)
         old = "A 20+ points (-110, FanDuel)\n\n❤️ if you're tailing"
-        with patch.object(buffer_post, 'create_post', return_value='test') as send:
+        with patch.object(buffer_post, 'create_post', return_value='test') as send, \
+                patch.object(buffer_post, 'discord_confirmed', return_value=True):
             log = buffer_post.schedule([('test', 'play', old, now + timedelta(hours=1), None)],
                                       'x', {'posts': []}, now, log=lambda *_: None)
         expected = social_voice.finish(old)

@@ -157,16 +157,18 @@ def player_record(ctx, game_id, book, now, name, market, line, direction):
 
     Dec 13: a 12:04 read carried Lions and Bears main player lines but no alternates and hid the 10:04 ladders.
     An older read counts only while its main line for this player matches the newest one, so a moved market
-    never revives a stale alternate.
+    never revives a stale alternate. The newest read that carries this market at this book must still list the
+    player's main line: a player missing from it (props pulled, say) never revives an older quote (audit Dec 14).
     """
     newest = book_record(ctx, game_id, book, now)
     key = BOOKS.get(book, book)
+    def offers(row):
+        return ((((row or {}).get('books') or {}).get(key) or {}).get('markets') or {}).get(market) or {}
     def main(row):
-        offer = (((row or {}).get('books') or {}).get(key) or {}).get('markets', {}).get(market, {}).get(name)
+        offer = offers(row).get(name)
         return offer.get('line') if isinstance(offer, dict) else None
     if leg_quote(newest, book, name, market, line, direction)[0] is not None:
         return newest
-    current = main(newest)
     rows = []
     for row in (getattr(ctx, 'prop_odds_history', None) or {}).get(game_id) or []:
         try:
@@ -175,10 +177,17 @@ def player_record(ctx, game_id, book, now, name, market, line, direction):
             continue
         if now is None or at <= now:
             rows.append((at, row))
-    for _, row in sorted(rows, key=lambda pair: pair[0], reverse=True):
+    rows.sort(key=lambda pair: pair[0], reverse=True)
+    # The current market is the newest read that lists this market at this book at all; a read of other markets
+    # or of game lines only says nothing about it.
+    carrying = next((row for _, row in rows if offers(row)), newest)
+    current = main(carrying)
+    if current is None:
+        return newest
+    for _, row in rows:
         if leg_quote(row, book, name, market, line, direction)[0] is None:
             continue
-        if current is not None and main(row) != current:
+        if main(row) != current:
             return newest
         return row
     return newest
@@ -496,8 +505,28 @@ def spot_leg(leg, ctx):
             and (ctx.games.get(leg.get('gameId')) or {}).get('league') == 'CFB')
 
 
-def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False):
-    """Priced legs from the latest stored capture, or (None, reason)."""
+def stingy_leg_refusal(index, game, team, market, direction, ctx, now):
+    """Rulebook: no player over into a defense pick_check ranks among the 8 stingiest for that stat.
+
+    Unders and team legs pass; an unknown team or ranking does not block.
+    """
+    if direction != 'over':
+        return None
+    import pick_check
+    opponent = pick_check.opponent_of(game, team)
+    if not opponent:
+        return None
+    held = pick_check.stingy_over_refusal(game.get('league'), opponent, market, 'over', now,
+                                          root=getattr(ctx, 'root', None) or pick_check.ROOT)
+    return f'Leg {index}: {held}' if held else None
+
+
+def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False, stingy=False):
+    """Priced legs from the latest stored capture, or (None, reason).
+
+    With stingy (the desk's own tickets: fun, Daily Double, lotto, Climb), a player over into one of the 8
+    stingiest defenses for that stat is refused (rulebook). Secret Santa keeps its own private rules.
+    """
     priced = []
     for index, leg in enumerate(legs, 1):
         game = ctx.games.get(leg.get('gameId')) or {}
@@ -523,6 +552,9 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False):
                 return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {quote['odds']:+d}; re-rank"
             if not text(leg.get('reason')):
                 return None, f'Leg {index}: a specific reason (role, opponent or price) is required'
+            held = stingy and stingy_leg_refusal(index, game, quote.get('team'), leg['market'], leg['direction'], ctx, now)
+            if held:
+                return None, held
             line = quote['line']
             priced.append({'id': f"stored-{game['id']}-{leg['athleteId']}-{leg['market']}-{line:g}-{leg['direction']}",
                            'title': title(quote['player'], leg['market'], line, leg['direction']),
@@ -568,6 +600,10 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False):
             return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {odds:+d}; re-rank"
         if not text(leg.get('reason')):
             return None, f'Leg {index}: a specific reason (role, opponent or price) is required'
+        held = stingy and stingy_leg_refusal(index, game, (getattr(ctx, 'player_team', {}) or {}).get(athlete),
+                                             leg['market'], leg['direction'], ctx, now)
+        if held:
+            return None, held
         priced.append({'id': f"stored-{game['id']}-{athlete}-{leg['market']}-{line:g}-{leg['direction']}",
                        'title': title(name, leg['market'], line, leg['direction']),
                        'gameId': game['id'], 'athleteId': athlete, 'player': name, 'market': leg['market'],
@@ -722,7 +758,7 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
             return held
     leg_range = climb_leg_range() if climb else shape['legPrice']
     current, held = price_legs([dict(leg, odds=None) for leg in legs], pick['book'], ctx, now, leg_range,
-                               spots=not climb and bool(shape.get('spotLegs')))
+                               spots=not climb and bool(shape.get('spotLegs')), stingy=not send_recheck)
     if held:
         return held
     for leg, now_leg in zip(legs, current):
@@ -776,7 +812,8 @@ def build(spec, ctx, now, style='fun'):
         return best_book(spec, lambda one: build(one, ctx, now, style), ctx)
     if book not in BOOKS:
         return None, 'Book must be DraftKings, FanDuel or best'
-    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, shape['legPrice'], bool(shape.get('spotLegs')))
+    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, shape['legPrice'], bool(shape.get('spotLegs')),
+                              stingy=True)
     if held:
         return None, held
     legs.sort(key=lambda leg: (leg['kickoff'], leg['title']))
@@ -845,7 +882,7 @@ def build_climb(spec, ctx, now):
         return best_book(spec, lambda one: build_climb(one, ctx, now), ctx)
     if book not in BOOKS:
         return None, 'Book must be DraftKings, FanDuel or best'
-    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, climb_leg_range())
+    legs, held = price_legs(spec.get('legs') or [], book, ctx, now, climb_leg_range(), stingy=True)
     if held:
         return None, held
     legs.sort(key=lambda leg: (leg['kickoff'], leg['title']))

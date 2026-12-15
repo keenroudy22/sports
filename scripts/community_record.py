@@ -58,6 +58,9 @@ def append(row, path=None):
         if publish_projection:
             append_public(row, root=ROOT)
         return False
+    earlier = [instant(r.get('settledAt')) for r in existing if r.get('id') == row['id'] and instant(r.get('settledAt'))]
+    if earlier and instant(row['settledAt']) < max(earlier):
+        raise ValueError('A correction must be newer than the standing settlement; never backdate a result')
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open('a') as stream:
         stream.write(json.dumps(row, sort_keys=True) + '\n')
@@ -147,6 +150,38 @@ def public_accounting(row):
     return {'accountingUnknown': False, 'units': units, 'riskUnits': risk}
 
 
+def leg_mark(leg, actual):
+    """'win' or 'loss' for one reviewed leg's official actual, or None when the terms or a tie leave it open.
+
+    The same market-aware rule settlement review applies: a moneyline leg (home/away, no line) wins on a
+    positive margin for its side; any other leg compares its actual with its numeric line, over or under."""
+    if type(actual) not in (int, float):
+        return None
+    if leg.get('market') == 'moneyline':
+        if leg.get('direction') not in ('home', 'away') or leg.get('line') is not None:
+            return None
+        threshold, above = 0, True
+    else:
+        if type(leg.get('line')) not in (int, float) or leg.get('direction') not in ('over', 'under'):
+            return None
+        threshold, above = leg['line'], leg['direction'] == 'over'
+    if actual == threshold:
+        return None
+    return 'win' if (actual > threshold) == above else 'loss'
+
+
+def latest_results(rows):
+    """Each ticket's standing settlement: the latest settledAt wins, and an equal time keeps the later append.
+    An older receipt appended after a correction never undoes it."""
+    out = {}
+    for row in rows:
+        key, at = row.get('id'), instant(row.get('settledAt'))
+        prior = out.get(key)
+        if prior is None or at is None or instant(prior.get('settledAt')) is None or at >= instant(prior['settledAt']):
+            out[key] = row
+    return out
+
+
 def source_privacy_issues(root=ROOT):
     root = Path(root)
     issues = []
@@ -173,13 +208,25 @@ def source_privacy_issues(root=ROOT):
                 if row['units'] != units:
                     raise ValueError('Unit settlement contradicts the original posted price')
                 for leg, actual, mark in zip(ticket['legs'], row['settlementLegActuals'], row['settlementLegResults']):
-                    if (not isinstance(leg, dict) or type(leg.get('line')) not in (int, float)
-                            or leg.get('direction') not in ('over', 'under') or actual == leg['line']
-                            or mark != ('win' if (actual > leg['line']) == (leg['direction'] == 'over') else 'loss')):
+                    if not isinstance(leg, dict) or mark is None or mark != leg_mark(leg, actual):
                         raise ValueError('Public leg actual contradicts its original line or result')
             if public_note(row) != row.get('publicNote'):
                 issues.append('Private text in public community settlement')
     return issues
+
+
+def league_season(league, kickoff):
+    """The season label the official plays of the same league carry, so a community ticket lands in the same
+    current-season slice: basketball seasons are named for the year they end (an October-to-June season), football
+    seasons for the year they start (a January playoff game belongs to the season before)."""
+    from zoneinfo import ZoneInfo
+    local = kickoff.astimezone(ZoneInfo('America/New_York'))
+    league = str(league or '').upper()
+    if league in ('NBA', 'CBB'):
+        return local.year + (local.month >= 10)
+    if league in ('NFL', 'CFB'):
+        return local.year - (local.month < 7)
+    return local.year
 
 
 def build(root=ROOT):
@@ -194,7 +241,7 @@ def build(root=ROOT):
             raise ValueError('; '.join(issues))
     else:
         path = root / 'data/community-results.jsonl'
-    results = {r['id']: r for r in (json.loads(line) for line in path.read_text().splitlines())} if path.exists() else {}
+    results = latest_results(json.loads(line) for line in path.read_text().splitlines()) if path.exists() else {}
     out, seen = [], set()
     for ticket in tickets:
         key = ticket.get('id')
@@ -209,7 +256,7 @@ def build(root=ROOT):
         post = min(releases, key=lambda p: p['sentAt'])
         result = results.get(key, {})
         out.append({**{k: v for k, v in ticket.items() if k in PUBLIC_TICKET_FIELDS}, 'community': True, 'publishedAt': post['sentAt'], 'posted': True,
-                    'season': kickoff.year, 'seasonType': 2, 'lane': 'personal',
+                    'season': league_season(ticket.get('league'), kickoff), 'seasonType': 2, 'lane': 'personal',
                     'kind': ('parlays' if len(ticket.get('legs', [])) > 1 else
                              ticket['kind'] if ticket.get('kind') in ('spreads', 'totals', 'moneyline') else 'props'),
                     'parlayType': 'community' if len(ticket.get('legs', [])) > 1 else None,

@@ -496,7 +496,7 @@
     const vs = opp ? C.splits(recent, keys, stat, opp.id, (row, k, s2) => read(row, s2)).vs : null;
     const availability = side && nextDetail ? ((((nextDetail.teams || {})[side] || {}).injuries || [])
       .find(player => String(player.id || '') === String(route.id) || String(player.name || '') === String(data.name)) || null) : null;
-    const availabilityHeld = Boolean(availability && /out|doubtful|suspension|reserve/i.test(availability.status || ''));
+    const availabilityHeld = Boolean(availability && /out|doubtful|suspension|reserve|inactive/i.test(availability.status || ''));
     const summary = C.summarize(values);
     const split = C.splits(recent, keys, stat, null, (row, k, s2) => read(row, s2));
     const valueText = v => C.statValue(v, stat, Number.isInteger(v) ? 0 : 1);

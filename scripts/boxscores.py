@@ -53,6 +53,54 @@ POSITIONS = {'1': 'WR', '4': 'C', '7': 'TE', '8': 'QB', '9': 'RB', '10': 'FB', '
 # ESPN carried for 2024-2025 games. In-game "Live Odds" feeds are never used.
 PROVIDER_PREFERENCE = ('100', '58')
 RECHECK_AFTER = timedelta(days=4)  # after the NFL's weekly stat-correction window
+# Owner, Dec 11: a play is graded on the official stats as they stand 48 hours after the game, both ways. A game
+# ends about three hours after its start, so the deciding read is due 51 hours after kickoff. A first grade at the
+# final is provisional; a different outcome at the 48-hour read is appended as a dated correction. A read that
+# lands more than a day after the cutoff is not the 48-hour state, so it never moves a grade.
+STAT_RULE_FROM = datetime(2026, 12, 11, 5, tzinfo=timezone.utc)
+STAT_FINAL_AFTER = timedelta(hours=51)
+STAT_RULE_GRACE = timedelta(hours=24)
+
+
+def stat_rule_applies(kickoff):
+    return instant(kickoff) >= STAT_RULE_FROM
+
+
+def stat_cutoff(kickoff):
+    """When the stats that decide a game's plays are read (game end plus 48 hours)."""
+    return instant(kickoff) + STAT_FINAL_AFTER
+
+
+def stat_rule_version(versions, kickoff):
+    """The version of one game that decides its plays: the latest read no later than a day past the 48-hour
+    cutoff, or the first read when every read came later. Versions are in append order."""
+    if not versions:
+        return None
+    limit = stat_cutoff(kickoff) + STAT_RULE_GRACE
+    timely = [row for row in versions if instant(row['retrievedAt']) <= limit]
+    return timely[-1] if timely else versions[0]
+
+
+def stat_rule_rows(rows):
+    """Append-ordered rows without the reads that came too late to be a game's 48-hour state (a game's first
+    read always stays). Games before the rule keep every read."""
+    seen, kept = set(), []
+    for row in rows:
+        key = row.get('eventId')
+        try:
+            late = (key in seen and stat_rule_applies(row['kickoff'])
+                    and instant(row['retrievedAt']) > stat_cutoff(row['kickoff']) + STAT_RULE_GRACE)
+        except (KeyError, TypeError, ValueError):
+            late = False
+        seen.add(key)
+        if not late:
+            kept.append(row)
+    return kept
+
+
+def stat_rule_open(kickoff, now):
+    """A settled play can still be corrected by the 48-hour read only until a day past the cutoff."""
+    return stat_rule_applies(kickoff) and now <= stat_cutoff(kickoff) + STAT_RULE_GRACE
 MAX_FETCH_ATTEMPTS = 3  # then back off to one attempt a day; never give up
 BACKOFF = timedelta(hours=24)
 
@@ -567,6 +615,10 @@ def due(game_id, kickoff, existing, status, now):
     if any(str(v).startswith('error') for v in (record['quality'].get('plays'), record['quality'].get('odds'))) \
             and status.get('retries', {}).get(game_id, 0) < MAX_FETCH_ATTEMPTS:
         return 'retry'
+    if (stat_rule_applies(kickoff) and game_id not in status.get('statRechecked', {})
+            and stat_cutoff(kickoff) <= now <= stat_cutoff(kickoff) + STAT_RULE_GRACE
+            and instant(record.get('officialRetrievedAt', record['retrievedAt'])) < stat_cutoff(kickoff)):
+        return 'stat-recheck'
     if game_id not in status.get('rechecked', {}) and now >= instant(kickoff) + RECHECK_AFTER \
             and instant(record.get('officialRetrievedAt', record['retrievedAt'])) < instant(kickoff) + RECHECK_AFTER:
         return 'recheck'
@@ -628,7 +680,7 @@ def run(games, status, now, fetch=fetch_json, workers=4, limit=None, log=print, 
             for reason in [due(eid, kickoff, existing, status, now)] if reason]
     if limit:
         work = work[:limit]
-    for key in ('failures', 'rechecked', 'retries'):
+    for key in ('failures', 'rechecked', 'retries', 'statRechecked'):
         status.setdefault(key, {})
     appended = defaultdict(list)
 
@@ -660,6 +712,8 @@ def run(games, status, now, fetch=fetch_json, workers=4, limit=None, log=print, 
             status['failures'].pop(eid, None)
             if reason == 'recheck':
                 status['rechecked'][eid] = record['retrievedAt']
+            if reason == 'stat-recheck':
+                status['statRechecked'][eid] = record['retrievedAt']
             if reason == 'retry':
                 status['retries'][eid] = status['retries'].get(eid, 0) + 1
             previous = existing.get(eid)

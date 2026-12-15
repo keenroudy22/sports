@@ -92,6 +92,7 @@ class NbaFunRecordTests(unittest.TestCase):
                     patch.object(buffer_post.quota, 'buffer_block_reason', return_value=None),
                     patch.object(buffer_post, 'live_card_url', side_effect=[None, 'https://keenroudy.com/fixture.png']),
                     patch.object(discord_post, 'webhook', return_value='fixture'),
+                    patch.object(run, 'site_live_since', return_value=True),
                 ):
                     bind(setup)
                 stores = bind(patch.object(gates, 'Stores'))

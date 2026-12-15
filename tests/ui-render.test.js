@@ -130,6 +130,10 @@ test('suspect player projections and prices have no ranked board row or profile 
   assert.doesNotMatch(source, /Lines under review|Projection under review/);
   /* No projection is printed on a player page at all, so only his own availability can hold it. */
   assert.match(more, /const held = availabilityHeld;/);
+  /* Audit Dec 14: a literal NFL "Inactive" holds the player page and the next-up panel like Out does. */
+  const hard = more.match(/availabilityHeld = Boolean\(availability && (\/[^/]+\/i)\.test/)[1];
+  assert.ok(new Function(`return ${hard}`)().test('Inactive'));
+  assert.match(fs.readFileSync('site/app-football-game.js', 'utf8'), /HARD_INJURY = \/[^/]*inactive[^/]*\/i/);
   assert.doesNotMatch(more, /projectionReview|Kook’n projects|My average for this game/);
   assert.match(more, /UNAVAILABLE/);
 });

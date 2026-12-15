@@ -146,6 +146,45 @@ def extract(pdf):
     return result.stdout.decode('utf-8')
 
 
+def cells_of(line):
+    """Layout cells (runs separated by two or more spaces) with their start columns."""
+    return [(m.start(),m[0]) for m in re.finditer(r'\S+(?: \S+)*',line)]
+
+
+def reason_columns(lines):
+    """Each page's status column: where a status cell that follows a name cell starts.
+
+    pdftotext lays each page out separately, so columns move page to page. A page
+    with no such row borrows the leftmost status column seen anywhere (key None).
+    """
+    found={};page=0
+    for line in lines:
+        if line.strip().startswith('Injury Report:'):page+=1
+        cells=cells_of(line)
+        for (start,text),before in zip(cells[1:],cells):
+            if text in STATUSES and ',' in before[1]:
+                found[page]=min(found.get(page,start),start)
+    if found:found[None]=min(found.values())
+    return found
+
+
+def team_prefix(body, provider, names):
+    """The team cell at the start of a row, even when one space separates it from the name."""
+    cells=re.split(r'\s{2,}',body,maxsplit=1)
+    team=names.get((provider,normal(cells[0])))
+    if team:return team,(cells[1] if len(cells)>1 else '')
+    words=body.split()
+    for count in range(min(4,len(words)),0,-1):
+        head=words[:count]
+        if any(',' in w for w in head):continue
+        team=names.get((provider,normal(' '.join(head))))
+        if team:
+            rest=body
+            for word in head:rest=rest[rest.index(word)+len(word):]
+            return team,rest.strip()
+    return None
+
+
 def parse(text, games, rosters, expected_at, observed_at, source, *, archive=False):
     expected_source='https://ak-static.cms.nba.com/referee/injury/Injury-Report_'+expected_at.astimezone(EASTERN).strftime('%Y-%m-%d_%I_%M%p')+'.pdf'
     if source!=expected_source:raise ValueError('Official source URL/report clock mismatch')
@@ -156,6 +195,12 @@ def parse(text, games, rosters, expected_at, observed_at, source, *, archive=Fal
         raise ValueError('Official report clock unavailable, mismatched or stale')
     if 'Player Name' not in text or 'Current Status' not in text:
         raise ValueError('Official report columns unavailable')
+    # Audit Dec 14: a report missing a page could clear the team printed on it, because a
+    # team left off a game-day report counts as nobody listed. Every footer must be present.
+    footers=[(int(a),int(b)) for a,b in re.findall(r'^\s*Page\s+(\d+)\s+of\s+(\d+)\s*$',text,re.M)]
+    totals={b for _,b in footers}
+    if footers and (len(totals)!=1 or sorted(a for a,_ in footers)!=list(range(1,max(totals)+1))):
+        raise ValueError('Official report pages incomplete')
     index={};names={}
     for game in games:
         try:
@@ -170,41 +215,57 @@ def parse(text, games, rosters, expected_at, observed_at, source, *, archive=Fal
         except KeyError:
             continue
     rows={};day=matchup=team_id=game=None;game_time=None
-    for raw in text.splitlines():
-        line=raw.strip('\f \t')
+    lines=[raw.replace('\f','').expandtabs() for raw in text.splitlines()]
+    status_columns=reason_columns(lines)
+    page=0
+    for raw in lines:
+        line=raw.strip()
+        if line.startswith('Injury Report:'):page+=1
         if not line or line.startswith(('Injury Report:','Game Date','Page ')):continue
-        parts=re.split(r'\s{2,}',line)
-        if re.fullmatch(r'\d{2}/\d{2}/\d{4}',parts[0]):day=parts.pop(0);game=None;team_id=None
-        if parts and re.fullmatch(r'\d{2}:\d{2}\s*\(ET\)',parts[0]):game_time=parts.pop(0).split()[0]
-        if parts and re.fullmatch(r'[A-Z]{2,4}@[A-Z]{2,4}',parts[0]):
-            matchup=parts.pop(0);game=index.get((day,matchup));team_id=None
+        cells=cells_of(raw)
+        column=status_columns.get(page,status_columns.get(None))
+        # Dec 14, 2:30 PM: "Duren, Jalen  Doubtful" sat between two halves of a wrapped
+        # reason ("Injury/Illness - Right Hamstring" / "Strain, Left Ankle Sprain"). A lone
+        # cell to the right of this page's status column is reason text, whatever it says.
+        if (len(cells)==1 and column is not None and cells[0][0]>column
+                and 'NOT YET SUBMITTED' not in line and line!='None'):
+            continue
+        body=line
+        found=re.match(r'(\d{2}/\d{2}/\d{4})(?:\s+|$)',body)
+        if found:day=found[1];body=body[found.end():];game=None;team_id=None
+        found=re.match(r'(\d{2}:\d{2})\s*\(ET\)(?:\s+|$)',body)
+        if found:game_time=found[1];body=body[found.end():]
+        found=re.match(r'([A-Z]{2,4}@[A-Z]{2,4})(?:\s+|$)',body)
+        if found:
+            matchup=found[1];body=body[found.end():];game=index.get((day,matchup));team_id=None
             if game:
                 local=boxscores.instant(game['kickoff']).astimezone(EASTERN)
                 if game_time not in (local.strftime('%I:%M'),local.strftime('%H:%M')):
                     if archive:
                         game=None;continue  # No historical clearance for this fixture.
                     raise ValueError('Official matchup kickoff differs from stored schedule')
-        if not game or not parts:continue
+        if not game or not body:continue
         provider=str(game['providerId'])
-        found=names.get((provider,normal(parts[0])))
+        found=team_prefix(body,provider,names)
         if found:
-            team_id=found;parts.pop(0)
+            team_id,body=found
             rows.setdefault((provider,team_id),dict(eventId=provider,team=team_id,kickoff=game['kickoff'],submitted=None,rows=[],unmapped=[],unmappedRows=[]))
         if not team_id:
             raise ValueError('Official team identity unavailable')
         record=rows[(provider,team_id)]
-        if 'NOT YET SUBMITTED' in ' '.join(parts):
+        if 'NOT YET SUBMITTED' in body:
             record['submitted']=False;continue
-        if not parts:continue
-        if parts==['None']:
+        if not body:continue
+        if body=='None':
             record['submitted']=True;continue
-        body='  '.join(parts)
+        body=re.sub(r'\s{2,}','  ',body)
         player=re.match(r'^(.+?,\s*.+?)\s+('+'|'.join(STATUSES)+r')\b',body)
         if not player:
-            if ',' in body or any(re.search(r'\b'+s+r'\b',body) for s in STATUSES):
-                if archive:
-                    record['unmapped'].append('Unrecognized status row');continue
-                raise ValueError('Unrecognized official player/status row')
+            if (',' in body or any(re.search(r'\b'+s+r'\b',body) for s in STATUSES)
+                    or column is not None and len(cells)==1):
+                # A row this reader cannot split (a wrapped name or status, an unknown status)
+                # holds its own team, never clears it, and leaves the rest of the report usable.
+                record['unmapped'].append('Unrecognized status row');continue
             continue  # Wrapped reason only, never a participation claim.
         identity=player_identity(player[1])
         record['submitted']=True
@@ -227,7 +288,7 @@ def parse(text, games, rosters, expected_at, observed_at, source, *, archive=Fal
         if len(ids)!=len(set(ids)) or (not record['submitted'] and record['rows']):
             raise ValueError('Conflicting official team/player entries')
     result=dict(reportedAt=boxscores.stamp(expected_at),retrievedAt=boxscores.stamp(observed_at),
-                source=source,teams=list(rows.values()),scope='Official participation statuses, not expected minutes or a model adjustment')
+                source=source,teams=list(rows.values()),pages=max(totals) if footers else None,scope='Official participation statuses, not expected minutes or a model adjustment')
     if archive:
         result.update(archive=True,analysisOnly=True,scope='Retrospectively retrieved official report; identity mapping only, not an original capture or current roster clearance')
     return result
@@ -251,11 +312,12 @@ def merge(provider_rows, report, games):
         for t in game['teams'].values():
             team=str(t['id']);observed=[r for r in provider_rows if r['team']==team]
             record=records.get((event,team))
-            if record is None and event in covered and game_day_report(report,game):
+            if record is None and event in covered and game_day_report(report,game) and report.get('pages'):
                 # Dec 11: the league's game-day report printed Spurs-Celtics with San Antonio's list and no Boston
                 # line at all (no players, no NOT YET SUBMITTED). A team with nobody to list is left off, and that
                 # held every Boston prop all day. On a game-day report that already covers this game, a team left
                 # off has nobody listed; any ESPN designation it lacks still holds below as a disagreement.
+                # Only a report whose every page footer was read (pages) can say a team was left off.
                 record=dict(eventId=event,team=team,submitted=True,rows=[],unmapped=[],omitted=True)
             if not record or record['submitted'] is not True:
                 holds[team]='Official team report not submitted or not found';rows+=observed;continue

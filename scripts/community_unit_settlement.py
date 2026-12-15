@@ -119,8 +119,8 @@ def _review(ticket, evidence, posts, now):
         threshold = 0 if leg['market'] == 'moneyline' else leg['line']
         if value == threshold or row.get('result') in ('push', 'void'):
             return None, 'Removed leg needs an actual book decision and verified revised ticket price'
-        result = 'win' if (value > threshold) == (leg['direction'] in ('over', 'home', 'away')) else 'loss'
-        if row.get('result') != result:
+        result = record.leg_mark(leg, value)
+        if result is None or row.get('result') != result:
             return None, 'Leg outcome contradicts its original threshold'
         results.append(result)
         label = leg.get('title', leg['market']) if team_market else leg['player']

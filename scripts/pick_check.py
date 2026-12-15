@@ -139,6 +139,74 @@ def reasons(athlete, other, lines, absent, now, boxes=None):
     return found
 
 
+STINGIEST = 8          # rulebook: no over into one of the 8 stingiest defenses for that stat (25th to 32nd most)
+_FINALS = {}
+
+
+def league_finals(league, now, root=ROOT):
+    """This season's finals before now, in the shape why_facts reads; the same stores the printed checks use."""
+    import boxscores
+    import why_facts
+    league = str(league or '').upper()
+    root = Path(root)
+    if league == 'NBA':
+        paths = sorted((root / 'data/sport-box').glob('nba-*.jsonl'))
+    elif league in ('NFL', 'CFB'):
+        season = now.year if now.month > 2 else now.year - 1
+        paths = [root / 'data/boxscores' / f'{league.lower()}-{season}.jsonl']
+    else:
+        return []
+    key = (league, tuple((str(p), p.stat().st_mtime_ns) for p in paths if p.is_file()))
+    if key not in _FINALS:
+        if len(_FINALS) > 8:
+            _FINALS.clear()
+        _FINALS[key] = why_facts.finals([row for p in paths if p.is_file() for row in boxscores.read_store(p)])
+    cut = now.strftime('%Y-%m-%dT%H:%MZ')
+    return [game for game in _FINALS[key] if game['kickoff'] < cut]
+
+
+def stingy_defense(league, opponent, stat, now, root=ROOT, games=None):
+    """why_facts.allowed for the opponent when it is among the 8 stingiest for this stat, else None.
+
+    None too when the ranking cannot be read (no stored finals, an unranked team or too few ranked teams); the
+    caller does not block on a missing ranking.
+    """
+    import why_facts
+    if not opponent or not stat:
+        return None
+    try:
+        games = league_finals(league, now, root) if games is None else games
+        given = why_facts.allowed(games, str(opponent), stat)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not given or given['of'] < 2 * STINGIEST:
+        return None
+    return given if given['rank'] > given['of'] - STINGIEST else None
+
+
+def stingy_over_refusal(league, opponent, stat, direction, now, root=ROOT, games=None, label='An over'):
+    """The rulebook's hard hold: a player over into one of the 8 stingiest defenses for that stat. Unders pass."""
+    if direction != 'over':
+        return None
+    given = stingy_defense(league, opponent, stat, now, root, games)
+    if not given:
+        return None
+    import why_facts
+    return (f"{label} into a stingy defense: the opponent gives up {why_facts.number(given['average'])} "
+            f"{why_facts.NAMES.get(stat, stat)} a game, {why_facts.ordinal(given['rank'])} most of {given['of']} "
+            f"(one of the {STINGIEST} stingiest); no over there")
+
+
+def opponent_of(game, team):
+    """The other team's id in this game for a player's team id, or None when his team is not in it."""
+    sides = [str(((game or {}).get(side) or {}).get('id') or '') for side in ('home', 'away')]
+    team = str(team or '')
+    if not team or team not in sides:
+        return None
+    other = sides[1 - sides.index(team)]
+    return other or None
+
+
 def hot_scorer(line):
     """Points only: last five 15% or more above the book's number (work/studies/nba_pts_under.py, Dec 4)."""
     five = [v for v in (line.get('last10') or [])[-5:] if isinstance(v, (int, float))]

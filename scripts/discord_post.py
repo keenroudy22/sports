@@ -124,7 +124,8 @@ def send_message(url, text, image_url=None, send=http_send, username="Kook'n Spo
     """Send one webhook message without ever putting the secret URL in an error or log.
 
     Cards are uploaded to Discord so an old post cannot break when the generated site card rolls out of the
-    current build. If the card cannot be downloaded, the external embed remains a safe delivery fallback.
+    current build. If the card cannot be downloaded the message is held (DiscordError) and retried on a later
+    run: a temporary site embed is not a durable card (AGENTS.md; audit Dec 14 #8).
     """
     import x_post
     # The owner-approved live pilot has one exact cheering exception.
@@ -154,7 +155,7 @@ def send_message(url, text, image_url=None, send=http_send, username="Kook'n Spo
         except DiscordError:
             if owner_slip:
                 raise DiscordError('owner slip unavailable for privacy verification; original held')
-            body['embeds'] = [{'image': {'url': image_url}}]
+            raise DiscordError('card download failed; held until it can be uploaded as a durable attachment')
         else:
             if owner_slip and not (image[0].startswith(b'\x89PNG\r\n\x1a\n') and social_style.MARKER in image[0][:256]):
                 raise DiscordError('owner slip needs a privacy-checked native graphic; original held')
@@ -521,7 +522,8 @@ def mirror_sent(log_book, now, url=None, wins_url=None, research_url=None,
         if not target:
             continue
         try:
-            receipt = send_message(target, followup.get('text') or '', followup.get('image'), send=send, return_receipt=True)
+            receipt = send_message(target, followup.get('text') or '', followup.get('image'), send=send, fetch=fetch,
+                                   return_receipt=True)
         except DiscordError as error:
             message = str(error)
             changed = followup.get('error') != message

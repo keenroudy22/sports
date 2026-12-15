@@ -502,6 +502,24 @@ class PostTests(unittest.TestCase):
         with self.assertRaises(x_post.Refused):
             x_post.post_tweet('x', creds, lambda *a: (401, b'Unauthorized'))
 
+    def test_direct_x_commands_never_reach_x_outside_buffer(self):
+        # Audit Dec 14 #7: post/recap --confirm and auto called the X API directly.
+        for send in (None, x_post.http_send):
+            with self.assertRaisesRegex(x_post.Refused, 'Buffer'):
+                x_post.post_tweet('hello', {}, send)
+        text = 'Iowa at Michigan: 2-1 yesterday.'
+        out = []
+        with mock.patch.object(x_post, 'load_picks', return_value=({}, {}, {})), \
+                mock.patch.object(x_post, 'recap', return_value=text), \
+                mock.patch.object(x_post, 'load_log', return_value={'posts': []}), \
+                mock.patch.object(x_post, 'save_log', side_effect=AssertionError('nothing is logged')), \
+                mock.patch.object(x_post, 'credentials', side_effect=AssertionError('no credentials read')), \
+                mock.patch.object(x_post, 'post_tweet', side_effect=AssertionError('no direct send')), \
+                mock.patch('builtins.print', side_effect=lambda *a, **k: out.append(' '.join(map(str, a)))):
+            self.assertEqual(x_post.main(['recap', '--day', '2026-09-26', '--confirm']), 1)
+            self.assertEqual(x_post.main(['auto', '--i-understand']), 1)
+        self.assertTrue(any('direct X posting is off' in line for line in out))
+
     def test_seeded_log_holds_the_two_hand_posts(self):
         log = x_post.load_log()
         self.assertEqual({p['id'] for p in log['posts']} & {'CFB-2026-W3-tamu-minus-16-5-vs-uk-dk', 'CFB-2026-W3-duke-minus-10-vs-stan-dk'},

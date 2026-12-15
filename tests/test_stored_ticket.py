@@ -661,3 +661,73 @@ class LowAndSlowStoredClimb(unittest.TestCase):
         pick, held = self.build(two)      # -420 and -200 multiply to about -142
         self.assertIsNone(pick)
         self.assertIn('Low & Slow cook must be priced -450 to -350', held)
+
+
+class StoredTicketStatRule(unittest.TestCase):
+    """Owner, Dec 11: the official stats 48 hours after the game decide an NBA ticket, both ways."""
+    KICK = '2026-12-13T00:30:00Z'
+
+    def ledger(self, root, result='win'):
+        import boxscores
+        import nba_fun_record
+        leg = {'gameId': 'NBA-401910001', 'athleteId': '1', 'player': 'Player 1', 'market': 'reb',
+               'direction': 'over', 'line': 4.5, 'odds': -300, 'book': 'DraftKings', 'kickoff': self.KICK}
+        ticket = {'id': 'NBA-fun-stat-rule', 'type': 'publish', 'selectionMethod': nba_fun_record.STORED,
+                  'parlayType': 'longshot', 'book': 'DraftKings', 'odds': 300, 'riskUnits': .25,
+                  'gameIds': ['NBA-401910001'], 'firstKickoff': self.KICK, 'quotedAt': '2026-12-12T20:00:00Z',
+                  'publishedAt': '2026-12-12T21:00:00Z', 'legs': [leg]}
+        rows = [ticket, {'id': ticket['id'], 'type': 'settle', 'result': result, 'units': .75,
+                         'settledAt': '2026-12-13T04:00:00Z', 'actual': 'Player 1: 5 rebounds (win)'}]
+        boxscores.append(Path(root) / nba_fun_record.PATH, rows)
+        return ticket
+
+    def test_a_settled_ticket_takes_a_dated_correction_from_the_48_hour_stats(self):
+        import boxscores
+        import nba_fun_record
+        outcome = {'result': 'loss'}
+        grade = lambda play, final, now: {'result': outcome['result'], 'actual': 4, 'source': 'https://site.api.espn.com/x'}
+        finals = {'401910001': {'season': 2027, 'players': [{'id': '1', 'team': '11'}],
+                                'teams': {'11': {'abbr': 'AAA', 'home': False}, '12': {'abbr': 'BBB', 'home': True}}}}
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(nba_fun_record, 'delivery', return_value={'xAt': 'x'}):
+            self.ledger(folder)
+            kick = datetime(2026, 12, 13, 0, 30, tzinfo=timezone.utc)
+            self.assertEqual(nba_fun_record.settle_stored(folder, [], finals, kick + timedelta(hours=30), grade), 0,
+                             'no correction before the 48-hour read')
+            at = kick + timedelta(hours=52)
+            self.assertEqual(nba_fun_record.settle_stored(folder, [], finals, at, grade), 1)
+            row = nba_fun_record.rows(folder, at)['NBA-fun-stat-rule']
+            self.assertEqual((row['result'], row['units'], row['correctedAt']), ('loss', -.25, gates.stamp(at)))
+            self.assertEqual(row['settlementCorrection']['previousResult'], 'win')
+            self.assertEqual(len(boxscores.read_store(Path(folder) / nba_fun_record.PATH)), 3, 'append-only')
+            self.assertEqual(nba_fun_record.settle_stored(folder, [], finals, at + timedelta(hours=1), grade), 0)
+            outcome['result'] = 'win'
+            self.assertEqual(nba_fun_record.settle_stored(folder, [], finals, kick + timedelta(hours=80), grade), 0,
+                             'a day past the read the grade is final')
+
+    def test_a_ticket_leg_carries_its_game_to_the_injury_check(self):
+        import nba_fun_record
+        import nba_prop_release
+        seen = []
+        final = {'season': 2027, 'source': 'https://site.api.espn.com/x', 'players': [{'id': '1', 'team': '11'}],
+                 'teams': {'11': {'abbr': 'AAA', 'home': False}, '12': {'abbr': 'BBB', 'home': True}}}
+        leg = {'gameId': 'NBA-401910001', 'kickoff': self.KICK}
+        game = nba_fun_record.final_game(final, leg)
+        self.assertEqual((game['teams']['away']['abbreviation'], game['teams']['home']['abbreviation']), ('AAA', 'BBB'))
+        play = {'eventId': 'NBA-401910001', 'athleteId': '1', 'kickoff': self.KICK, 'season': 2027,
+                'player': 'Player 1', 'game': game}
+        def check(game, player, now):
+            seen.append((game['away']['abbreviation'], game['home']['abbreviation'], player))
+            return {'checked': True, 'facts': [], 'dropped': []}
+        with tempfile.TemporaryDirectory() as folder:
+            review = nba_prop_release.injury_review(play, final, datetime(2026, 12, 13, 4, tzinfo=timezone.utc),
+                                                    root=Path(folder), check=check)
+        self.assertEqual(seen, [('AAA', 'BBB', 'Player 1')])
+        self.assertEqual(review['status'], 'no-injury')
+        captured = []
+        ticket = {'id': 't', 'legs': [dict(leg, athleteId='1', market='reb', direction='over', line=4.5, odds=-300,
+                                           book='DraftKings', player='Player 1')],
+                  'quotedAt': '2026-12-12T20:00:00Z', 'publishedAt': '2026-12-12T21:00:00Z', 'odds': -300}
+        nba_fun_record.stored_revision(ticket, {'401910001': final}, datetime(2026, 12, 13, 4, tzinfo=timezone.utc),
+                                       lambda play, final, now: captured.append(play) or None)
+        self.assertEqual(captured[0]['game'], game)

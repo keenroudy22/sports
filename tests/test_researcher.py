@@ -192,6 +192,23 @@ class ReliabilityTests(unittest.TestCase):
                         'a claim with no status word falls back to the name check')
 
 
+    def test_another_players_status_or_a_negation_never_confirms_the_claim(self):
+        # Audit Dec 14: both of these verified "Test Player is active".
+        fact = {'kind': 'injury', 'claim': 'Test Player is active.', 'entities': ['Test Player']}
+        self.assertFalse(researcher.status_near_name(fact, 'test player is out. other player is active.'))
+        self.assertFalse(researcher.status_near_name(fact, 'test player is not active for sunday.'))
+        self.assertFalse(researcher.status_near_name(fact, 'test player is out. jones is active.'))
+        self.assertTrue(researcher.status_near_name(fact, 'test player is active after a full week of practice.'))
+        negative = dict(fact, claim='Test Player is not active.')
+        self.assertTrue(researcher.status_near_name(negative, 'test player is not active for sunday.'))
+        self.assertFalse(researcher.status_near_name(negative, 'test player is active for sunday.'))
+        out = {'kind': 'injury', 'claim': 'Blake Horvath is out.', 'entities': ['Blake Horvath']}
+        self.assertTrue(researcher.status_near_name(out, 'blake horvath hurt his knee saturday. he is out for the season.'))
+        self.assertTrue(researcher.status_near_name(out, 'injury report. out: blake horvath (knee), jones (ankle).'))
+        self.assertTrue(researcher.status_near_name(out, 'navy qb blake horvath jr. is out this week.'))
+        self.assertFalse(researcher.status_near_name(out, 'blake horvath threw twice. the backup tackle is out.'))
+
+
 class QuarterbackTests(unittest.TestCase):
     def test_the_prompt_names_every_quarterback_who_started_this_season(self):
         game = {'away': {'name': 'Navy Midshipmen'}, 'home': {'name': 'UAB Blazers'}, 'league': 'CFB', 'kickoff': 'k'}

@@ -29,6 +29,9 @@ LEAGUES = ('NFL', 'CFB')
 BOOKS = ('DraftKings', 'FanDuel')
 MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
 REVIEW_AGE = timedelta(hours=2)
+# A reviewed play keeps its captured number for two hours from that capture's own read (gates.expiry_ok), so a
+# capture older than that is no longer a current price (audit Dec 14: stale reads were stamped as fresh).
+QUOTE_HOLD = timedelta(hours=2)
 SOURCE_AGE = timedelta(hours=48)
 RELEASE_MARGIN = timedelta(minutes=15)
 MIN_TEXT = 20
@@ -103,6 +106,10 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         return 'The release window for this game has closed'
     if not send_recheck and gates.eastern_date(kickoff) != gates.eastern_date(now):
         return 'Reviewed football props are admitted on game day'
+    if not send_recheck:
+        held = stingy_refusal(pick, game, ctx, now)
+        if held:
+            return held
     review = pick.get('sourceReview')
     held = review_refusal(review, now, published=pick.get('publishedAt') if send_recheck else None)
     if held:
@@ -122,6 +129,22 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
                 return held
         return play_case.refusal(pick, review, reviewed)
     return None
+
+
+def stingy_refusal(pick, game, ctx, now):
+    """Rulebook: no over into a defense pick_check ranks among the 8 stingiest for that stat.
+
+    Unders pass. An unknown team or ranking does not block (pick_check prints the ranking for the desk).
+    """
+    if gates.side_of(pick) != 'over':
+        return None
+    import pick_check
+    team = (getattr(ctx, 'player_team', {}) or {}).get(str(pick.get('athleteId') or ''))
+    opponent = pick_check.opponent_of(game, team)
+    if not opponent:
+        return None
+    return pick_check.stingy_over_refusal(game.get('league'), opponent, pick.get('market'), 'over', now,
+                                          root=getattr(ctx, 'root', None) or pick_check.ROOT)
 
 
 def rule(candidate, ctx):
@@ -228,6 +251,13 @@ def build(spec, ctx, now, records, context_file):
                  '_player': name, '_row': {'id': f"reviewed-{game['id']}-{athlete}-{spec['market']}"}}
     if not _price_at(candidate, ctx, now, spec['book']):
         return None, f"No current two-sided {spec['book']} price for this line; re-rank at the current number"
+    try:
+        read = gates.when(candidate.get('quotedAt'))
+    except (TypeError, ValueError):
+        return None, 'The stored price has no capture time'
+    if not timedelta(minutes=-1) <= now - read <= QUOTE_HOLD:
+        return None, (f"The stored {spec['book']} price was read at {gates.stamp(read)}, more than two hours ago; "
+                      'wait for the next capture and re-rank at that number')
     if candidate.get('book') != spec['book'] or candidate.get('line') != float(spec['line']):
         return None, (f"Current {spec['book']} number is {candidate.get('line')}, not {spec['line']}; "
                       're-rank at the current number')

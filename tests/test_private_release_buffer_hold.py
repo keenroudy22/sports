@@ -63,6 +63,7 @@ class PrivateReleaseBufferHoldTests(unittest.TestCase):
             send = stack.enter_context(mock.patch('discord_post.send_message',
                 return_value={'id': 'message', 'image': 'https://example.com/card.png'}))
             create = stack.enter_context(mock.patch('buffer_post.create_post', return_value='buffer-id'))
+            site_live = stack.enter_context(mock.patch('run.site_live_since', return_value=False))
             for _ in range(2):
                 self.assertEqual(run.release_private(now, log=lambda *_: None), [])
             saved = release_queue.load(root)['plays'][0]
@@ -93,6 +94,12 @@ class PrivateReleaseBufferHoldTests(unittest.TestCase):
             channel.side_effect = None
             channel.return_value = {'id': 'channel'}
             blocked.return_value = None
+            # Audit Dec 14 #6: a pushed record is not a live site row; X waits for the hosted deploy.
+            self.assertEqual(run.release_private(now, log=lambda *_: None), [])
+            create.assert_not_called()
+            self.assertTrue(site_live.called)
+            self.assertEqual(site_live.call_args.args[0], saved['publicPushedAt'])
+            site_live.return_value = True
             elapsed = iter((0, 180))
             self.assertEqual(run.release_private(now, log=lambda *_: None, clock=lambda: next(elapsed)), [key])
             send.assert_called_once()
@@ -105,3 +112,13 @@ class PrivateReleaseBufferHoldTests(unittest.TestCase):
             self.assertEqual(entry['bufferPostId'], 'buffer-id')
             self.assertIn('dueAt', entry)
 
+
+    def test_site_is_live_only_after_a_deploy_newer_than_the_push(self):
+        pushed = '2026-10-26T12:00:00Z'
+        at = datetime(2026, 10, 26, 12, tzinfo=timezone.utc)
+        self.assertFalse(run.site_live_since(None, published=at + timedelta(minutes=5)))
+        self.assertFalse(run.site_live_since(pushed, published=at - timedelta(minutes=5)))
+        self.assertFalse(run.site_live_since(pushed, published=at))
+        self.assertTrue(run.site_live_since(pushed, published=at + timedelta(minutes=5)))
+        with mock.patch('daily_checklist.published_at', return_value=None):
+            self.assertFalse(run.site_live_since(pushed), 'an unreadable site holds X')

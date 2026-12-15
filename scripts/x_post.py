@@ -1,10 +1,10 @@
 """Posting researched favorites to X as @keenkooks, behind a review gate. Stdlib only.
 
   python scripts/x_post.py draft PICK_ID            write the draft to the sports config folder and print it
-  python scripts/x_post.py post PICK_ID --confirm   post that draft (the refusals run again at post time)
-  python scripts/x_post.py recap --day YYYY-MM-DD   draft the day's results; add --confirm to post it
-  python scripts/x_post.py auto --i-understand      post every open favorite that passes; also needs
-                                                    KEENROUDY_X_AUTONOMOUS=1 in the environment
+  python scripts/x_post.py post PICK_ID            run the post-time refusals on that draft (no send)
+  python scripts/x_post.py recap --day YYYY-MM-DD   draft the day's results
+
+Direct X sending (--confirm, auto) is off: every post goes through Buffer (scripts/buffer_post.py).
 
 Only researched favorites go to X. Model leans, prop leans and longshots never do. A post is refused
 when the game has started, the pick has expired or closed, it is not a favorite, or its id or its
@@ -120,11 +120,18 @@ def http_send(url, body, headers):
         return error.code, error.read()
 
 
-def post_tweet(text, creds, send=http_send, media_ids=None):
+DIRECT_X_OFF = 'direct X posting is off: every post goes through Buffer (scripts/buffer_post.py)'
+
+
+def post_tweet(text, creds, send=None, media_ids=None):
     """The new post's id, or Refused when X turns it down (a duplicate is a 403)."""
     problems = x_style(text)
     if problems:
         raise Refused('; '.join(problems))
+    if send is None or send is http_send:
+        # Rulebook: never post to X outside Buffer. The direct API lacks the
+        # Discord receipt, live site row and card checks (audit Dec 14 #7).
+        raise Refused(DIRECT_X_OFF)
     body = {'text': text}
     if media_ids:
         body['media'] = {'media_ids': [str(m) for m in media_ids]}
@@ -1054,7 +1061,9 @@ def do_draft(pick_id, now, first, latest, games, out=None, reason=None):
     # verified release reason must travel with the private draft instead of
     # disappearing between selection and the release queue.
     text = draft(merged, game, reason=reason)
-    problems = guard(text, merged, reason=reason)
+    # Audit Dec 14 #10: without a supplied reason, draft() uses the saved one;
+    # validate the reason the caption actually carries, as every other caller does.
+    problems = guard(text, merged, reason=reason if reason is not None else reason_in(text))
     if problems:
         raise Refused(f"the draft fails the guards: {'; '.join(problems)}")
     refuse(merged, game, load_log(), now, text)
@@ -1089,16 +1098,11 @@ def main(argv=None):
                 print(f'card: {card}')
             if args.command == 'post':
                 if not args.confirm:
-                    print('\nnot posted: add --confirm to post this text')
+                    print('\nnot posted: X posts go through Buffer')
                     return 0
                 log = load_log()
                 refuse(pick, game, log, now, text)
-                creds = credentials()
-                media = [upload_media(card.read_bytes(), creds)] if card else None
-                theme = pick_card.card_theme(item=pick) if card else 'none'
-                tweet_id = post_tweet(text, creds, media_ids=media)
-                save_log(record(log, pick['id'], text, tweet_id, 'pick', now, theme))
-                print(f'\nposted: {tweet_id}; logged in {LOG.relative_to(ROOT)}')
+                raise Refused(DIRECT_X_OFF)
         elif args.command in ('recap', 'scoreboard'):
             day = args.day or eastern_date(now).isoformat()
             if args.command == 'recap':
@@ -1115,31 +1119,11 @@ def main(argv=None):
                 print('\nalready posted')
                 return 0
             if args.confirm:
-                tweet_id = post_tweet(text, credentials())
-                save_log(record(log, key, text, tweet_id, args.command, now))
-                print(f'\nposted: {tweet_id}')
+                raise Refused(DIRECT_X_OFF)
             else:
-                print('\nnot posted: add --confirm to post this text')
+                print('\nnot posted: X posts go through Buffer')
         else:
-            if os.environ.get('KEENROUDY_X_AUTONOMOUS') != '1' or not args.i_understand:
-                sys.exit('autonomous posting is off: it needs KEENROUDY_X_AUTONOMOUS=1 and --i-understand')
-            log = load_log()
-            posted = 0
-            for key, pick in first.items():
-                merged = dict(pick, **latest.get(key, {}))
-                if (merged.get('favorite') is not True and not merged.get('modelLean') and not merged.get('legs')) \
-                        or merged.get('result') or key in {p['id'] for p in log['posts']}:
-                    continue
-                try:
-                    text, merged, game = do_draft(key, now, first, latest, games)
-                    tweet_id = post_tweet(text, credentials())
-                    record(log, key, text, tweet_id, 'pick', now)
-                    posted += 1
-                    print(f'posted {key}: {tweet_id}')
-                except Refused as why:
-                    print(f'skipped {key}: {why}')
-            save_log(log)
-            print(f'{posted} posted')
+            raise Refused(DIRECT_X_OFF)        # 'auto' posted straight to X; Buffer runs the desk now
     except (Refused, MissingCredentials) as error:
         print(f'\nrefused: {error}')
         return 1

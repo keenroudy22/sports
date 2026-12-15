@@ -108,6 +108,27 @@ class BufferPastDue(BufferError):
 class BufferCaptionTooLong(BufferError):
     """The provider rejected the caption without creating a post."""
 
+
+class BufferUncertain(BufferError):
+    """createPost reached Buffer but its answer was lost (gateway error, timeout, unreadable reply).
+
+    Buffer may have created the post. Never submit it again until someone
+    reconciles it against the Buffer queue (audit Dec 14 #2)."""
+
+
+def _create(variables, key, send, essential):
+    """graphql(CREATE) that marks an ambiguous outcome as BufferUncertain."""
+    try:
+        return graphql(CREATE, variables, key=key, send=send, essential=essential)
+    except BufferRateLimited:
+        raise
+    except BufferError as error:
+        if re.match(r'Buffer returned HTTP 5\d\d', str(error)):
+            raise BufferUncertain(f'createPost outcome unknown: {error}') from error
+        raise
+    except (OSError, ValueError) as error:      # URLError, timeouts, a cut-off or unreadable reply
+        raise BufferUncertain(f'createPost outcome unknown: {type(error).__name__}') from error
+
 class BufferRateLimited(BufferError):
     def __init__(self, retry_at, window='unknown'):
         self.retry_at, self.window = retry_at, window
@@ -317,11 +338,11 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
         # Buffer publishes the thread items, so the first one repeats the post with its card.
         payload['metadata'] = {'twitter': {'thread': [{'text': text, 'assets': payload['assets']},
                                                       {'text': reply, 'assets': [{'image': {'url': url}} for url in more]}]}}
-    data = graphql(CREATE, {'input': payload}, key=key, send=send, essential=essential)
+    data = _create({'input': payload}, key, send, essential)
     result = data.get('createPost') or {}
     if (reply and result.get('message') and not result.get('post') and payload.pop('metadata', None)
             and result['message'] != 'Scheduled time must be in the future'):
-        data = graphql(CREATE, {'input': payload}, key=key, send=send, essential=essential)
+        data = _create({'input': payload}, key, send, essential)
         result = data.get('createPost') or {}
     if result.get('message') == 'Scheduled time must be in the future' and not result.get('post'):
         raise BufferPastDue(f"createPost refused: {result['message']}")
@@ -477,6 +498,10 @@ def yield_optional(log_book, desired, now, channel_id, key=None, send=http_send,
         entry.setdefault('deliveryHistory',[]).append({'bufferPostId':old_id,'dueAt':gates.stamp(old_due),
             'rescheduledAt':gates.stamp(now),'reason':'Fresh official play takes priority'})
         try:new_id=create_post(post['text'],channel_id,due,image,key=key,send=send)
+        except BufferUncertain:
+            # The new post may exist: never restore the old one on top of it (audit Dec 14).
+            entry['error']='Rescheduled post answer lost; check the Buffer queue before any retry'
+            raise
         except BufferError:
             try:entry['bufferPostId']=create_post(post['text'],channel_id,old_due,image,key=key,send=send)
             except BufferError:
@@ -799,6 +824,15 @@ def slip_reply(guid, kind, send):
     return slip_links.reply(play) if play else None
 
 
+def discord_confirmed(prior):
+    """A regular play's confirmed Discord receipt, carried from its earlier release row.
+
+    schedule() copies only a cancelled private draft's sent receipt into the new
+    row; any other sent receipt would make the mirror publish the play twice.
+    """
+    return ((prior or {}).get('discord') or {}).get('state') == 'sent'
+
+
 def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=None, log=print, stats=None, items=None, clock=None):
     """Create the planned posts in Buffer and record each in the log; a play whose card is not live yet is left
     for the next run, never posted bare. Returns the log."""
@@ -859,6 +893,9 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if not original or not cbb_picks.current_match(original, now):
                 log(f'buffer: {guid} held: CBB quote/review needs renewal')
                 continue
+        if any(p.get('id') == guid and p.get('bufferUncertain') for p in log_book.get('posts', [])):
+            log(f'buffer: {guid} held: an earlier Buffer answer was lost; check the Buffer queue before any retry')
+            continue
         nba_discord = next((p for p in log_book.get('posts', [])
                             if p.get('id') == guid and (p.get('nbaDiscordOnly') or p.get('cbbDiscordOnly'))
                             and not p.get('bufferPostId') and not p.get('sentAt')), None) if nba_regular or cbb_regular else None
@@ -1063,6 +1100,14 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if not reserved:
                 log(f'buffer: {guid} held: NBA delivery not cleared or already attempted; recheck before retry')
                 continue
+        if kind == 'play' and not discord_confirmed(prior):
+            # Rulebook: site, then Discord, then X. A play reaches X only after a
+            # confirmed Discord receipt; the private release worker sends Discord
+            # first. Never let a pending mirror ride on a time allowance (audit Dec 14 #5).
+            if missed_target(guid, due, now, items):
+                stats['officialNotScheduled'] += 1
+            log(f'buffer: {guid} held: no confirmed Discord receipt; X waits for the Discord-first release')
+            continue
         if guid.startswith('research:end-zone:'):
             import research_posts
             problem = scorer_release_issue(research_posts.planned_metadata(guid), card_key, now, max(now, due))
@@ -1089,6 +1134,20 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                     options.pop('reply', None)
                 post_id = create_post(text, channel_id, due, image, **options)
         except BufferError as error:
+            if isinstance(error, BufferUncertain):
+                # Buffer may already hold this post. Keep a durable row so no
+                # later plan submits it again; a person reconciles it with Buffer.
+                uncertain = {'at': gates.stamp(now), 'error': str(error)[:300],
+                             'needs': 'reconcile against the Buffer queue before any retry'}
+                stats.setdefault('uncertain', []).append(guid)
+                if nba_discord:
+                    nba_discord['bufferUncertain'] = uncertain
+                else:
+                    log_book.setdefault('posts', []).append({
+                        'id': guid, 'kind': f'buffer:{kind}', 'postedAt': gates.stamp(now), 'dueAt': gates.stamp(due),
+                        'textHash': x_post.text_hash(text), 'queuedText': text, 'bufferUncertain': uncertain})
+                log(f'buffer: {guid} outcome unknown, not retried until reconciled: {error}')
+                continue
             if cbb_regular:
                 cbb_picks.delivery_failed(guid, now)
             if kind == 'nba-trial':
@@ -1228,6 +1287,10 @@ def expedite_cashed(entry, channel_id, now, key=None, send=http_send):
     try:
         new_id = create_post(text, channel_id, due, card, key=key, send=send)
     except BufferError as error:
+        if isinstance(error, BufferUncertain):
+            # The replacement may exist; restoring could post the result twice.
+            entry['bufferUncertain'] = {'at': gates.stamp(now), 'error': str(error)[:300], 'replaces': old_id}
+            raise
         try:
             entry['bufferPostId'] = create_post(text, channel_id, old_due, card, key=key, send=send)
         except BufferError as restore_error:

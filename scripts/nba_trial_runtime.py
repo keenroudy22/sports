@@ -310,10 +310,11 @@ def queue_discord_results(log_book, now, plays=None):
 
 def grade(now,root=nba_trial.STORE,boxroot=None,football=None):
  boxroot=boxroot or ROOT/'data'/'sport-box'
- finals={r['eventId']:r for p in boxroot.glob('*.jsonl') for r in boxscores.read_store(p)}
+ # Owner, Dec 11: the official stats as they stand 48 hours after the game decide; a later read never does.
+ boxes=boxscores.stat_rule_rows([r for p in sorted(boxroot.glob('*.jsonl')) for r in boxscores.read_store(p)])
+ finals={r['eventId']:r for r in boxes}
  import nba_roles
- prop_finals={str(r['eventId']).removeprefix('NBA-'):r for r in nba_roles.available_boxes(
-     [r for p in boxroot.glob('*.jsonl') for r in boxscores.read_store(p)],now)}
+ prop_finals={str(r['eventId']).removeprefix('NBA-'):r for r in nba_roles.available_boxes(boxes,now)}
  added=0
  # Owner rulebook, Nov 29: the daily NBA fun ticket grades itself leg by leg.
  try:

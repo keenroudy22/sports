@@ -65,6 +65,20 @@ class DepthChartTests(unittest.TestCase):
         self.assertFalse(rb['players'][0]['availability']['unavailable'])
         self.assertEqual(rb['players'][2]['availability'], {'status': 'Injured Reserve', 'unavailable': True})
 
+    def test_an_athletes_own_out_or_doubtful_status_counts_outside_reserve_groups(self):
+        # Audit Dec 14: an offensive athlete marked Out with no injuries entry read as Active.
+        roster = {'athletes': [{'position': 'offense', 'items': [
+            {'id': '1', 'status': {'name': 'Out'}, 'injuries': []},
+            {'id': '2', 'status': {'name': 'Doubtful'}},
+            {'id': '3', 'status': {'name': 'Inactive'}},
+            {'id': '4', 'status': {'name': 'Active'}, 'injuries': []},
+            {'id': '5', 'status': {'name': 'Active'}, 'injuries': [{'status': 'Out'}]}]},
+            {'position': 'injuredReserveOrOut', 'items': [{'id': '6', 'status': {'name': 'Injured Reserve'}}]}]}
+        found = module.roster_availability(roster)
+        self.assertEqual({k: v['status'] for k, v in found.items() if v['unavailable']},
+                         {'1': 'Out', '2': 'Doubtful', '3': 'Inactive', '5': 'Out', '6': 'Injured Reserve'})
+        self.assertEqual(found['4'], {'status': 'Active', 'unavailable': False})
+
     def test_a_failed_read_keeps_the_last_good_depth_chart(self):
         old = module.refresh({}, context(), slate(), lambda _: payload(), NOW)
         new = module.refresh(old, context(), slate(), lambda _: (_ for _ in ()).throw(OSError()), NOW)

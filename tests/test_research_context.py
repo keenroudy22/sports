@@ -38,6 +38,21 @@ class ContextTests(unittest.TestCase):
         result = module.normalize(payload, 'NFL', '2026-09-17')
         self.assertEqual(result['teams']['1']['players'][0]['id'], '123')
 
+    def test_an_unidentifiable_injured_player_marks_the_team_instead_of_vanishing(self):
+        # Audit Dec 14: the Out row disappeared and the team read as complete.
+        payload = self.payload('Out')
+        payload['injuries'][0]['injuries'].append({'status': 'Out', 'athlete': {'displayName': 'No Id'}})
+        payload['injuries'].append({'id': '2', 'displayName': 'Other', 'injuries': [
+            {'status': 'Questionable', 'athlete': {'id': '5', 'displayName': 'Fine'}}]})
+        result = module.normalize(payload, 'NFL', '2026-09-17T00:00:00Z')
+        self.assertEqual(result['status'], 'ok')
+        self.assertEqual(result['teams']['1']['unidentified'], [{'name': 'No Id', 'status': 'Out'}])
+        self.assertEqual([p['id'] for p in result['teams']['1']['players']], ['9'])
+        self.assertNotIn('unidentified', result['teams']['2'])
+        only = {'injuries': [{'id': '1', 'injuries': [{'status': 'Out', 'athlete': {}}]}]}
+        with self.assertRaises(ValueError):
+            module.normalize(only, 'NFL', '2026-09-17')
+
     def test_malformed_payload_fails_closed(self):
         with self.assertRaises(ValueError):
             module.normalize({}, 'NFL', '2026-09-17')

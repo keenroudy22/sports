@@ -348,6 +348,35 @@ class RunTests(unittest.TestCase):
         self.assertEqual(len(self.lines()), 1)
         self.assertEqual(self.go(feed, status, self.FIRST_READ + timedelta(days=6)), ({}, 0), 'one recheck only')
 
+    def test_the_48_hour_stat_read_is_due_once_inside_its_window(self):
+        kickoff = '2026-12-13T18:00:00Z'
+        start = bx.instant(kickoff)
+        record = {'retrievedAt': '2026-12-13T21:30:00Z', 'quality': {}}
+        existing = {'9': record}
+        cutoff = start + timedelta(hours=51)
+        self.assertIsNone(bx.due('9', kickoff, existing, {}, cutoff - timedelta(minutes=1)))
+        self.assertEqual(bx.due('9', kickoff, existing, {}, cutoff), 'stat-recheck')
+        self.assertIsNone(bx.due('9', kickoff, existing, {'statRechecked': {'9': 'x'}}, cutoff))
+        self.assertIsNone(bx.due('9', kickoff, existing, {}, cutoff + timedelta(hours=25)), 'a late read is not the 48-hour state')
+        self.assertEqual(bx.due('9', kickoff, existing, {'statRechecked': {'9': 'x'}}, start + timedelta(days=5)), 'recheck')
+        # Games before the owner's rule keep the four-day archive recheck only.
+        old = '2026-11-29T18:00:00Z'
+        self.assertIsNone(bx.due('9', old, {'9': dict(record, retrievedAt='2026-11-29T21:30:00Z')}, {},
+                                 bx.instant(old) + timedelta(hours=52)))
+
+    def test_the_48_hour_version_decides_and_a_later_read_never_does(self):
+        kickoff = '2026-12-13T18:00:00Z'
+        final = {'eventId': '9', 'kickoff': kickoff, 'retrievedAt': '2026-12-13T21:30:00Z', 'v': 1}
+        at_48 = dict(final, retrievedAt='2026-12-15T22:00:00Z', v=2)
+        archive = dict(final, retrievedAt='2026-12-17T19:00:00Z', v=3)
+        self.assertEqual(bx.stat_rule_version([final, at_48, archive], kickoff)['v'], 2)
+        self.assertEqual(bx.stat_rule_version([archive], kickoff)['v'], 3, 'a first read always stands')
+        self.assertEqual([r['v'] for r in bx.stat_rule_rows([final, at_48, archive])], [1, 2])
+        earlier = dict(final, kickoff='2026-11-29T18:00:00Z')
+        self.assertEqual(len(bx.stat_rule_rows([earlier, dict(earlier, retrievedAt='2026-12-10T00:00:00Z')])), 2)
+        self.assertTrue(bx.stat_rule_open(kickoff, bx.instant('2026-12-16T21:00:00Z')))
+        self.assertFalse(bx.stat_rule_open(kickoff, bx.instant('2026-12-16T21:01:00Z')))
+
     def test_a_stat_correction_appends_a_revision_and_keeps_the_original_line(self):
         feed, status = FakeFeed(), {}
         self.go(feed, status, self.FIRST_READ)

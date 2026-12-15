@@ -515,7 +515,7 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
             continue
         kind, original = raw_first[key]
         league, reason, review_notes, review_sources, injury_players = pick.get('league'), None, [], [], []
-        gamelog_stats = None
+        gamelog_stats, reduced_terms = None, None
         if original.get('selectionMethod') == 'sourced-prop-ticket-v1':
             import prop_ticket_release
             revision, held = prop_ticket_release.settlement_revision(original, now, conf=CONF)
@@ -552,6 +552,15 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
                 graded, reason = ('loss', f"legs: {', '.join(r or 'unclear' for r in results)}", None), 'One leg lost; the ticket loses.'
             elif all(r == 'win' for r in results):
                 graded, reason = ('win', f"all {len(results)} legs won", None), 'Every leg won.'
+            elif results and None not in results:
+                # Book rules: a pushed (or void) leg comes off the ticket and the survivors pay at their own
+                # recorded prices; a ticket with nothing left is a push.
+                reduced = reduced_parlay(original, results)
+                if reduced is None:
+                    unclear.append({'id': key, 'why': 'a leg pushed and a surviving leg has no recorded price; '
+                                                      'a person decides'})
+                    continue
+                graded, reason, reduced_terms = reduced
             else:
                 graded = None
         elif kind == 'gamePicks':
@@ -592,6 +601,8 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
         if kind == 'parlays' and result == 'win':
             # The cashed post names what each leg finished with (owner, Dec 5: hype the parlay).
             revision['settlementLegActuals'] = leg_values
+        if reduced_terms:
+            revision.update(reduced_terms)
         if reason:
             revision['settlementReason'] = reason
         if review_sources:
@@ -602,9 +613,144 @@ def settle(ctx, raw_first, games, records, now, fetch=boxscores.fetch_game, inju
                  f"https://www.espn.com/{'nfl' if league == 'NFL' else 'college-football'}/player/gamelog/_/id/{original.get('athleteId')}"]))
         if injury_players:
             revision['injuryPlayers'] = list(dict.fromkeys(injury_players))
+        if reduced_terms and result == 'win':
+            # The posted odds stay as written; the units follow the reduced price the book pays.
+            import x_post
+            revision['units'] = round(x_post.units_for(dict(revision, odds=reduced_terms['settledOdds'],
+                                                            units=None)), 3)
         lock_units(revision)
         revisions.append((league, kind, revision))
     return revisions, unclear
+
+
+def reduced_parlay(original, results):
+    """((result, actual, value), reason, extra revision fields) for a ticket whose legs all graded with no loss
+    and at least one push or void, or None when a surviving leg has no recorded price.
+
+    Standard book rules: each pushed or void leg is removed and the ticket is repriced from the surviving legs'
+    own recorded prices (decimal odds multiplied); with every leg removed the ticket is a push. A Climb step
+    rides the reduced return, the same way the NBA ticket ledger settles one."""
+    legs = original.get('legs') or []
+    removed = [i for i, r in enumerate(results) if r in ('push', 'void')]
+    survivors = [legs[i] for i, r in enumerate(results) if r == 'win']
+    terms = {'settlementLegResults': list(results)}
+    if not survivors:
+        return ('push', f"all {len(results)} legs pushed or void", None), \
+            'Every leg pushed or was void; the ticket is a push and the stake comes back.', terms
+    if any(type(leg.get('odds')) not in (int, float) or abs(leg['odds']) < 100 for leg in survivors):
+        return None
+    value = 1.0
+    for leg in survivors:
+        value *= parlay.decimal(leg['odds'])
+    odds = parlay.american(value)
+    terms['settledOdds'] = odds
+    names = ', '.join(str(legs[i].get('title') or legs[i].get('player') or f'leg {i + 1}') for i in removed)
+    reason = (f"{names} {'pushed' if len(removed) == 1 else 'pushed or void'} and came off the ticket; "
+              f"the {len(survivors)} winning {'leg pays' if len(survivors) == 1 else 'legs pay'} at "
+              f"{odds:+d} from {'its' if len(survivors) == 1 else 'their'} recorded prices.")
+    info = original.get('ladder')
+    if original.get('parlayType') == 'ladder' and isinstance(info, dict) and info.get('stake') is not None:
+        import ladder
+        full = ladder.full_rollover(original)
+        returned = ladder.payout(info['stake'], odds, full)
+        cut, next_stake = ladder.split_return(returned, full)
+        banked = info.get('banked') or 0
+        terms['ladder'] = dict(info, payout=returned, bankThisWin=cut, bankedAfter=banked + cut,
+                               nextStake=next_stake, totalAfter=banked + returned)
+        if info.get('course') in ('Dessert', 'Nightcap', 'Done'):
+            # A milestone course is served only when the reduced return still reaches it.
+            served = ladder.course(info.get('run'), info.get('step'), banked + info['stake'], banked + returned)
+            if served != info['course']:
+                terms['ladder']['course'] = info.get('regularCourse') or served
+    return ('win', f"{len(survivors)} of {len(results)} legs won, {len(removed)} removed", None), reason, terms
+
+
+def stat_rule_records(records, root=None):
+    """Each game's record as it stood at its 48-hour read (owner, Dec 11): a read that came more than a day past
+    the cutoff (the four-day archive recheck) never grades a play under the rule. Other records pass through."""
+    def late(record):
+        try:
+            return (boxscores.stat_rule_applies(record['kickoff']) and boxscores.instant(record['retrievedAt'])
+                    > boxscores.stat_cutoff(record['kickoff']) + boxscores.STAT_RULE_GRACE)
+        except (KeyError, TypeError, ValueError):
+            return False
+    stale = [record for record in records if late(record)]
+    if not stale:
+        return records
+    root = root or boxscores.STORE
+    versions = defaultdict(list)
+    for league, season in {(r['league'], r['season']) for r in stale if r.get('league') and r.get('season')}:
+        for row in boxscores.read_store(boxscores.store_path(league, season, root)):
+            versions[(row.get('league'), str(row['eventId']))].append(row)
+    out = []
+    for record in records:
+        if late(record):
+            record = boxscores.stat_rule_version(versions.get((record.get('league'), str(record['eventId']))),
+                                                 record['kickoff']) or record
+        out.append(record)
+    return out
+
+
+def stat_rule_corrections(ctx, raw_first, games, records, now, box_status=None):
+    """Dated corrections for settled football plays whose 48-hour official stats tell a different outcome.
+
+    Owner, Dec 11: the official stats as they stand 48 hours after the game decide, both ways. The first grade at
+    the final stays in the record; a different outcome at the 48-hour read is appended as a new revision that keeps
+    the original settlement time and adds correctedAt and the earlier result. It runs from the game's 48-hour read
+    (or the stat recheck in data/boxscores/status.json) until a day past it, then the grade is final. Player legs
+    and props only move on box-score changes; a Climb step is reported for a person, never moved automatically.
+    Returns (revisions, notes)."""
+    rechecked = (box_status or {}).get('statRechecked') or {}
+    by_event = {f"{r['league']}-{r['eventId']}": r for r in records if r.get('league') and r.get('eventId')}
+    revisions, notes = [], []
+    for key, pick in ctx.first.items():
+        recent = ctx.latest.get(key, {})
+        if (pick.get('historicalImport') or recent.get('status') != 'settled'
+                or recent.get('result') not in ('win', 'loss', 'push') or key not in raw_first):
+            continue
+        kind, original = raw_first[key]
+        if kind not in ('props', 'riskyProps', 'parlays') or original.get('selectionMethod') == 'sourced-prop-ticket-v1':
+            continue
+        played = [games.get(g) for g in original.get('gameIds') or []]
+        if not played or not all(g and g.get('kickoff') for g in played):
+            continue
+        if not all(boxscores.stat_rule_applies(g['kickoff']) for g in played):
+            continue
+        last = max(played, key=lambda g: boxscores.instant(g['kickoff']))
+        if not boxscores.stat_rule_open(last['kickoff'], now):
+            continue
+        ready = all(now >= boxscores.stat_cutoff(g['kickoff'])
+                    and (str(g['id']).split('-', 1)[-1] in rechecked
+                         or now >= boxscores.stat_cutoff(g['kickoff']) + boxscores.STAT_RULE_GRACE - timedelta(hours=6))
+                    for g in played)
+        if not ready or not all(g['id'] in by_event for g in played if g):
+            continue
+        one = SimpleNamespace(first={key: dict(original)}, latest={}, names=getattr(ctx, 'names', {}))
+
+        def no_fetch(*args):
+            raise RuntimeError('the 48-hour regrade reads only stored box scores')
+        regraded, _ = settle(one, {key: (kind, dict(original))}, games, records, now, fetch=no_fetch,
+                             injury_check=lambda *a, **k: {'checked': True, 'facts': [], 'dropped': []},
+                             gamelog=lambda league, athlete: None)
+        if not regraded:
+            continue
+        league, _, revision = regraded[0]
+        legs_moved = (recent.get('settlementLegResults') is not None
+                      and revision.get('settlementLegResults') != recent.get('settlementLegResults'))
+        if revision['result'] == recent['result'] and not legs_moved:
+            continue
+        if original.get('parlayType') == 'ladder':
+            notes.append(f"{key}: the 48-hour official stats say {revision['result']}, recorded {recent['result']}; "
+                         'a Climb step is a person\'s call')
+            continue
+        revision.update(settledAt=recent.get('settledAt') or revision['settledAt'], correctedAt=stamp(now),
+                        settlementCorrection={'rule': 'Official stats as they stood 48 hours after the game '
+                                                      '(owner, Dec 11)',
+                                              'previousResult': recent.get('result'),
+                                              'previousActual': recent.get('actual'),
+                                              'previousUnits': recent.get('units')})
+        revisions.append((league, kind, revision))
+    return revisions, notes
 
 
 def football_leg_grader(ctx, games, records, now, **sources):
@@ -1065,6 +1211,25 @@ def choose_straight_tier(candidate, ctx):
     return regular
 
 
+def quote_time(candidate, ctx, game_id, now):
+    """When the priced quote was read: the board row's own time, else the player capture's read, else now.
+
+    A desk-reviewed prop has no board row; its quote time is the stored capture's retrievedAt, never this run's
+    clock (audit Dec 14: a 28-hour-old stored price was stamped as quoted now). None when that read is unreadable.
+    """
+    seen = (candidate.get('_row') or {}).get('observedAt')
+    if seen:
+        return seen
+    if candidate.get('athleteId'):
+        read = (ctx.prop_odds.get(game_id) or {}).get('retrievedAt')
+        if read:
+            try:
+                return stamp(gates.when(read))
+            except (TypeError, ValueError):
+                return None
+    return stamp(now)
+
+
 def price(candidate, ctx, now):
     """Take the quote with the best expected value; copy the desk's numbers verbatim."""
     game = ctx.games[candidate['gameIds'][0]]
@@ -1123,7 +1288,9 @@ def price(candidate, ctx, now):
     _, book, line, odds, p, selection = max(priced, key=lambda q: (q[0], q[1]))
     row = candidate.get('_row') or {}
     books = sorted({b for b, _, _ in available if gates.official_quote_book(b)})
-    seen = row.get('observedAt') or stamp(now)
+    seen = quote_time(candidate, ctx, game['id'], now)
+    if not seen:
+        return None
     note = f"{book}'s number and price from the {et(seen)} capture across {len(books)} book{'s' if len(books) != 1 else ''}"
     note += ', the best expected value on the board for this side.' if len(books) > 1 else f'; {book} is the only book with this market so far.'
     kickoff = gates.when(game['kickoff'])
@@ -3045,6 +3212,7 @@ def _run(args, now, slot, kinds, status):
         watched = live_watch.final_records(CONF / 'live-watch.json')
         live_watch.overlay_finals(games, watched)
         settlement_records = live_watch.settlement_records(records, watched)
+    settlement_records = stat_rule_records(settlement_records)
     now = current_run_time(args, now)
     status['selectionAsOf'] = stamp(now)
     stores = gates.Stores(records=records)
@@ -3067,6 +3235,12 @@ def _run(args, now, slot, kinds, status):
 
     if 'settle' in kinds:
         settled, unclear = settle(ctx, raw_first, games, settlement_records, now)
+        corrected, notes = stat_rule_corrections(ctx, raw_first, games, settlement_records, now,
+                                                 load_json(boxscores.STORE / 'status.json', {}))
+        settled += corrected
+        unclear += [{'id': note.split(':', 1)[0], 'why': note} for note in notes]
+        if corrected:
+            log(f'48-hour stat corrections: {len(corrected)}')
         for u in unclear:
             u['league'] = ctx.first[u['id']].get('league')
         log(f'settled {len(settled)}, unclear {len(unclear)}')
@@ -3314,8 +3488,10 @@ def _run(args, now, slot, kinds, status):
             coverage_priority.candidate_tier(item[1], ctx, item[0]), -item[1]['_kitchenScore']['total'], item[1]['id'])):
         duplicate = gates.not_duplicate(candidate, ctx)
         cap = gates.card_cap(candidate, ctx)
-        if not duplicate.ok or not cap.ok:
-            refusal = duplicate if not duplicate.ok else cap
+        # A player admitted earlier in this pass is in ctx.first now; his other markets stay off (audit Dec 14).
+        overlap = gates.player_overlap(candidate, ctx)
+        if not duplicate.ok or not cap.ok or not overlap.ok:
+            refusal = duplicate if not duplicate.ok else cap if not cap.ok else overlap
             screened.append({'league': league, 'gameId': candidate['gameIds'][0], 'title': candidate['title'],
                              'lineId': (candidate.get('_row') or {}).get('id'), 'line': candidate.get('line'), 'book': candidate.get('book'),
                              'rule': refusal.rule, 'reason': refusal.reason})
@@ -3368,8 +3544,10 @@ def _run(args, now, slot, kinds, status):
         if (need_prime or need_day) and not (league == 'CFB' and coverage_priority.candidate_tier(candidate, ctx, league)):
             duplicate = gates.not_duplicate(candidate, ctx)
             cap = gates.card_cap(candidate, ctx)
-            if not duplicate.ok or not cap.ok:
-                continue
+            mine = gates.player_exposure(candidate)
+            if not duplicate.ok or not cap.ok or not gates.player_overlap(candidate, ctx).ok \
+                    or (mine and any(gates.player_exposure(pick) == mine for _, pick, _ in selected_guts)):
+                continue          # one player once, also across this pass's own Gut calls (audit Dec 14)
             candidate['lane'] = 'gut_call'
             candidate['riskUnits'] = .5
             candidate['_kitchenScore'] = gates.kitchen_score(candidate, ctx, candidate['_selectionDecision'])
@@ -3808,6 +3986,13 @@ def buffer_posts(now, ctx, games, closed, status, deploying=False, sleep=time.sl
             log(f'discord: queued {queued_results} official result update(s)')
         discord_book = log_book if not basketball_only else {
             'posts': [e for e in log_book['posts'] if e.get('kind') in {'buffer:cbb-pick', 'buffer:nba-trial'}]}
+        # Audit Dec 14 #4: a play that closed this run never reaches Discord
+        # first; cancel_closed below takes back its X post.
+        closed_ids = {revision['id'] for _, _, revision in closed}
+        if closed_ids:
+            discord_book = {'posts': [e for e in discord_book['posts']
+                                      if not (e.get('id') in closed_ids
+                                              and (e.get('discord') or {}).get('state') == 'pending')]}
         for entry in discord_post.mirror_sent(
                 discord_book, now, log=log, hold_new_plays=results_first_hold):
             status['errors'].append(f"discord: {entry['id']} failed to mirror: {entry['error']}")
@@ -3817,7 +4002,6 @@ def buffer_posts(now, ctx, games, closed, status, deploying=False, sleep=time.sl
             alert('KeenRoudy post did not go out', f"{entry['id']}: {entry['error']}")
         if not basketball_only:
             fill_slip_links(ctx, games, log_book, now)
-        closed_ids = {revision['id'] for _, _, revision in closed}
         if closed_ids:
             buffer_post.cancel_closed(closed_ids, log_book, now, log=log)
         quotes = {} if basketball_only else now_quotes(ctx, games, now)
@@ -3895,6 +4079,10 @@ def buffer_posts(now, ctx, games, closed, status, deploying=False, sleep=time.sl
         if plans:
             buffer_post.schedule(plans, channel['id'], log_book, now, log=log, stats=schedule_stats,
                                  items=theme_items, clock=lambda: datetime.now(timezone.utc))
+        for key in schedule_stats.get('uncertain', []):
+            status['errors'].append(f'buffer: {key} outcome unknown; reconcile with the Buffer queue before any retry')
+            alert('KeenRoudy post needs a Buffer check',
+                  f'{key}: Buffer may have accepted it but the answer was lost. It will not be sent again until reconciled.')
         newly_scheduled = [e for e in log_book.get('posts', [])
                            if e.get('bufferPostId') and e['bufferPostId'] not in before]
         status['x']['posted'] = status['x'].get('posted', 0) + len(newly_scheduled)
@@ -4286,6 +4474,24 @@ def typefully_private_fallback_eligible(pick, log_book, now):
     return used < 4
 
 
+def site_live_since(pushed_at, published=None):
+    """Has a hosted deploy finished since this release's record was pushed?
+
+    Uses the checklist's existing site probe: today-hero.json is rewritten by
+    every publish, so a Last-Modified after the push means the release's build
+    reached keenkooks.com. Unknown either way holds X; the next pass retries.
+    """
+    if not pushed_at:
+        return False
+    if published is None:
+        import daily_checklist
+        published = daily_checklist.published_at(f"{daily_checklist.SITE}?live={int(time.time())}")
+    try:
+        return bool(published and published > gates.when(pushed_at))
+    except (TypeError, ValueError):
+        return False
+
+
 def remember_private_discord(row, text, log_book, now):
     """Restore the local post entry from its persisted Discord send receipt."""
     import buffer_post
@@ -4454,6 +4660,9 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
             blocked = buffer_post.rate_backoff(now) or buffer_post.quota.buffer_block_reason(now=now, essential=True)
             if blocked and not fallback:
                 log(f'buffer: {key} already released on Discord/site; X transport held: {blocked}')
+                continue
+            if not site_live_since(row.get('publicPushedAt')):
+                log(f'buffer: {key} released on Discord; X waits until the hosted site shows the release')
                 continue
         kickoff = starts[0]
         target = post_windows.private_play_target(row.get('league'), kickoff, pick) + post_windows.jitter(key)
@@ -4653,6 +4862,12 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
             row = release_queue.update(CONF, key, publicPath=str(target_path.relative_to(ROOT)),
                                        publicPushedAt=stamp(datetime.now(timezone.utc)))
 
+        if not row.get('bufferPostId') and not site_live_since(row.get('publicPushedAt')):
+            # Audit Dec 14 #6: a successful push is not a live site row. Hold X
+            # (Buffer or the backup) until a hosted deploy finished after it.
+            log(f'buffer: {key} released on Discord; X waits until the hosted site shows the release')
+            continue
+
         if fallback and not row.get('bufferPostId'):
             if due <= now + post_windows.SOON and typefully_backup.deliver(
                     entry, log_book, settings, now, x_post.save_log, text=text,
@@ -4743,6 +4958,15 @@ def release_private_isolated(now, log=log, runner=None, clock=time.monotonic):
                                  deliveryDelay=str(error))
             log(f'release: {key} waits for Buffer until {stamp(error.retry_at)}; not a validation failure')
             break
+        except buffer_post.BufferUncertain as error:
+            # Buffer may have the post: hold it, never retry blind (audit Dec 14).
+            try:
+                release_queue.update(CONF, key, held=True, heldAt=stamp(now), bufferUncertain=True,
+                                     holdReason='Buffer answer lost; check the Buffer queue before releasing again')
+            except KeyError:
+                pass
+            log(f'release: {key} held: Buffer answer lost ({error}); check the Buffer queue')
+            alert("Kook'n X post needs a check", f'{key}: Buffer did not confirm the post. Check the Buffer queue before any retry.')
         except ReleaseArtifactError as error:
             message = str(error)
             try:

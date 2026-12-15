@@ -282,13 +282,14 @@ class DiscordPostTests(unittest.TestCase):
         discord_post.mirror_sent(log_book, NOW, url='secret', send=send, fetch=fetch, log=lambda *_: None)
         self.assertEqual(len(sent), 1, 'a later desk run cannot duplicate it')
 
-    def test_a_card_download_failure_falls_back_to_the_public_embed(self):
+    def test_a_card_download_failure_holds_instead_of_sending_a_temporary_embed(self):
+        # Audit Dec 14 #8: a site embed is not a durable card; hold and retry on a later run.
         sent = []
         fail = lambda _: (_ for _ in ()).throw(discord_post.DiscordError('no card'))
         send = lambda url, body, headers: (sent.append((body, headers)) or (204, b''))
-        discord_post.send_message('secret', 'Still deliver it', 'https://example.com/card.png', send=send, fetch=fail)
-        self.assertEqual(sent[0][0]['embeds'][0]['image']['url'], 'https://example.com/card.png')
-        self.assertEqual(sent[0][1]['Content-Type'], 'application/json')
+        with self.assertRaisesRegex(discord_post.DiscordError, 'durable attachment'):
+            discord_post.send_message('secret', 'Hold it', 'https://example.com/card.png', send=send, fetch=fail)
+        self.assertEqual(sent, [])
 
     def test_a_waited_discord_upload_returns_its_durable_attachment(self):
         raw = b'{"id":"message-1","attachments":[{"url":"https://cdn.discord/card.png"}]}'
@@ -341,7 +342,7 @@ class DiscordPostTests(unittest.TestCase):
                               'text': 'Correction: Friday was 0-2, not 1-2.',
                               'image': 'https://keenroudy.com/corrected.png'}}}
         send = lambda url, body, headers: (sent.append(body) or (204, b''))
-        fetch = lambda _url: ('image/png', b'png')
+        fetch = lambda _url: (b'png', 'image/png', 'kookn-card.png')
         discord_post.mirror_sent({'posts': [entry]}, NOW, url='secret', send=send,
                                  fetch=fetch, log=lambda *_: None)
         discord_post.mirror_sent({'posts': [entry]}, NOW, url='secret', send=send,

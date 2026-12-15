@@ -197,7 +197,8 @@ class PostTests(unittest.TestCase):
     def test_scheduling_remembers_the_card_and_the_label(self):
         sent = []
         with mock.patch.object(buffer_post, 'create_post', side_effect=lambda *a, **k: sent.append(a) or 'post-1'), \
-                mock.patch.object(buffer_post, 'reachable', return_value=True):
+                mock.patch.object(buffer_post, 'reachable', return_value=True), \
+                mock.patch.object(buffer_post, 'discord_confirmed', return_value=True):
             log_book = buffer_post.schedule([('b', 'play', '🍳 PICK OF THE DAY · GAME TOTAL\nb', NOW, 'b-potd')], 'ch', {'posts': []}, NOW, log=lambda *_: None)
         entry = log_book['posts'][0]
         self.assertEqual((entry['cardKey'], entry['featured']), ('b-potd', True))

@@ -492,7 +492,46 @@ class SpacingTests(unittest.TestCase):
         self.assertEqual([p[0] for p in bp.fit_limit(tight, 1)], ['a'])
 
 
+DISCORD_CONFIRMED = bp.discord_confirmed
+
+
 class ScheduleTests(unittest.TestCase):
+    def setUp(self):
+        # Most schedule tests are about cards, copy and queue room, not the
+        # Discord-first gate; that gate has its own tests below.
+        patcher = mock.patch.object(bp, 'discord_confirmed', return_value=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_a_play_never_reaches_x_without_a_confirmed_discord_receipt(self):
+        # Audit Dec 14 #5: X was scheduled while Discord stayed pending; Buffer would post it regardless.
+        due = NOW + timedelta(hours=1)
+        fake, seen, stats = FakeBuffer(), [], {}
+        with mock.patch.object(bp, 'discord_confirmed', DISCORD_CONFIRMED):
+            result = bp.schedule([('a', 'play', 'text a', due, None)], 'ch-x', {'posts': []}, NOW,
+                                 key='t', send=fake, log=seen.append, stats=stats)
+        self.assertEqual(result['posts'], [])
+        self.assertFalse(any('createPost' in c['query'] for c in fake.calls))
+        self.assertTrue(any('no confirmed Discord receipt' in line for line in seen))
+        self.assertFalse(DISCORD_CONFIRMED({'discord': {'state': 'pending'}}))
+        self.assertFalse(DISCORD_CONFIRMED(None))
+        self.assertTrue(DISCORD_CONFIRMED({'discord': {'state': 'sent', 'messageId': '1'}}))
+
+    def test_a_play_with_a_carried_discord_receipt_is_scheduled_without_a_second_discord_send(self):
+        due = NOW + timedelta(hours=1)
+        prior = {'id': 'a', 'kind': 'buffer:play', 'bufferPostId': 'old', 'cancelledAt': '2026-09-26T12:00:00Z',
+                 'queuedText': 'text a',
+                 'socialStyleAudit': {'state': 'cancelled-private', 'needsRevision': True,
+                                      'checkedAt': '2026-09-26T12:00:00Z'},
+                 'discord': {'state': 'sent', 'messageId': 'm1', 'sentAt': '2026-09-26T11:50:00Z'}}
+        with mock.patch.object(bp, 'discord_confirmed', DISCORD_CONFIRMED):
+            rows = bp.schedule([('a', 'play', 'text a', due, None)], 'ch-x', {'posts': [prior]}, NOW,
+                               key='t', send=FakeBuffer(), log=lambda *_: None)['posts']
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(rows[1]['bufferPostId'])
+        self.assertEqual(rows[1]['discord']['messageId'], 'm1')
+        self.assertEqual(rows[1]['discord']['state'], 'sent')
+
     def test_final_copy_is_refused_before_buffer_accepts_it(self):
         fake = FakeBuffer()
         due = NOW + timedelta(hours=1)
@@ -624,6 +663,44 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(result['discord']['messageId'], 'discord-result-1')
         self.assertEqual(result['discord']['destination'], 'plays')
         self.assertTrue(result['discord']['reusedResultReceipt'])
+
+    def test_an_ambiguous_create_answer_leaves_a_row_that_blocks_a_second_submission(self):
+        # Audit Dec 14 #2: a lost createPost answer used to leave no row, so the next plan sent it again.
+        import urllib.error
+        due = NOW + timedelta(hours=1)
+        for failure in ((502, b'Bad Gateway'), urllib.error.URLError('timed out'), (200, b'{"data": {"createPo')):
+            fake = FakeBuffer()
+
+            def send(url, body, headers, failure=failure):
+                if 'createPost' in body['query']:
+                    fake.calls.append(body)
+                    if isinstance(failure, Exception):
+                        raise failure
+                    return failure
+                return fake(url, body, headers)
+
+            stats, seen = {}, []
+            log_book = bp.schedule([('a', 'play', 'text a', due, None)], 'ch-x', {'posts': []}, NOW,
+                                   key='t', send=send, log=seen.append, stats=stats)
+            rows = log_book['posts']
+            self.assertEqual([r['id'] for r in rows], ['a'], failure)
+            self.assertNotIn('bufferPostId', rows[0])
+            self.assertNotIn('discord', rows[0], 'no Discord release for a post in doubt')
+            self.assertIn('reconcile', rows[0]['bufferUncertain']['needs'])
+            self.assertEqual(stats['uncertain'], ['a'])
+            self.assertEqual(sum('createPost' in c['query'] for c in fake.calls), 1)
+            self.assertEqual(bp.pending_scheduled(log_book, NOW), 0)
+            fresh = bp.plan({'a': pick('a')}, {}, GAMES, NOW, {'posts': []}, log=lambda *_: None)
+            again = bp.plan({'a': pick('a')}, {}, GAMES, NOW, log_book, log=lambda *_: None)
+            self.assertIn('a', [row[0] for row in fresh])
+            self.assertNotIn('a', [row[0] for row in again], 'never resubmitted before reconciliation')
+
+    def test_a_definite_create_refusal_still_leaves_no_row(self):
+        stats = {}
+        rows = bp.schedule([('a', 'play', 'text a', NOW + timedelta(hours=1), None)], 'ch-x', {'posts': []}, NOW,
+                           key='t', send=FakeBuffer(fail_create=True), log=lambda *_: None, stats=stats)['posts']
+        self.assertEqual(rows, [])
+        self.assertNotIn('uncertain', stats)
 
     def test_official_schedule_uses_protected_delivery_lane_after_trial_end(self):
         now = bp.quota.BUFFER_TEMP_END + timedelta(days=1)

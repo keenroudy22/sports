@@ -60,6 +60,44 @@ class CommunityRecordTests(unittest.TestCase):
             self.assertEqual(six['riskUnits'], .25)
             self.assertEqual(old['legs'][0], {'title': leg['title']})
 
+    def test_an_older_receipt_never_undoes_a_newer_correction(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); (root/'data').mkdir()
+            ticket = {'id': 'ticket', 'title': 'Two-leg ticket', 'league': 'NFL', 'odds': 654,
+                      'kickoff': '2026-10-20T00:16:00Z', 'legs': ['A', 'B']}
+            (root/'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
+            post = {'id': 'ticket', 'sentAt': '2026-10-19T17:00:00Z', 'link': 'https://x.com/a/status/1'}
+            (root/'data/x-posted.json').write_text(json.dumps({'posts': [post]}))
+            journal = root/'data/community-results.jsonl'
+            win = {'id': 'ticket', 'result': 'win', 'settledAt': '2026-10-20T01:00:00Z', 'source': 'verified final'}
+            record.append(win, journal)
+            record.append(dict(win, result='loss', settledAt='2026-10-20T02:00:00Z'), journal)
+            with self.assertRaisesRegex(ValueError, 'newer than the standing settlement'):
+                record.append(dict(win, note='resubmitted receipt'), journal)
+            self.assertEqual(record.build(root)[0]['result'], 'loss')
+            # Even a stale row already in a journal cannot win the projection.
+            with journal.open('a') as stream:
+                stream.write(json.dumps(dict(win, note='stale')) + '\n')
+            self.assertEqual(record.build(root)[0]['result'], 'loss')
+            self.assertEqual(record.latest_results([dict(win, n=1), dict(win, n=2)])['ticket']['n'], 2)
+
+    def test_community_seasons_match_the_official_league_season(self):
+        from datetime import datetime, timezone
+        at = lambda text: datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+        self.assertEqual(record.league_season('NBA', at('2026-12-10T00:30:00')), 2027)
+        self.assertEqual(record.league_season('CBB', at('2027-02-10T00:30:00')), 2027)
+        self.assertEqual(record.league_season('NBA', at('2027-04-10T00:30:00')), 2027)
+        self.assertEqual(record.league_season('NFL', at('2027-01-17T18:00:00')), 2026)
+        self.assertEqual(record.league_season('CFB', at('2026-12-12T20:00:00')), 2026)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); (root/'data').mkdir()
+            ticket = {'id': 'nba', 'title': 'NBA ticket', 'league': 'NBA', 'odds': 300,
+                      'kickoff': '2026-12-10T00:30:00Z', 'legs': ['A', 'B']}
+            (root/'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
+            (root/'data/x-posted.json').write_text(json.dumps({'posts': [
+                {'id': 'nba', 'sentAt': '2026-12-09T20:00:00Z', 'link': 'https://x.com/a/status/1'}]}))
+            self.assertEqual(record.build(root)[0]['season'], 2027)
+
     def test_incomplete_settlement_rejected(self):
         with self.assertRaises(ValueError):
             record.append({'id': 'x', 'result': 'win'})

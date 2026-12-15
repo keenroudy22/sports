@@ -541,14 +541,17 @@ class PropLeanRuleTests(unittest.TestCase):
         ctx = context(first=picks, latest=picks, games={'NFL-1': GAME, 'NFL-2': night})
         self.assertTrue(gates.prop_window_cap(prop_lean(gameIds=['NFL-2']), ctx).ok, 'a different window')
 
-    def test_prop_one_per_player_and_only_released_straights_occupy_exposure(self):
+    def test_prop_one_per_player_and_ticket_legs_use_the_player(self):
         earlier = prop_lean(id='p0', market='rec', publishedAt='2026-09-27T12:00:00Z')
         self.assertFalse(gates.prop_one_per_player(prop_lean(), context(first={'p0': earlier}, latest={'p0': earlier})).ok)
         self.assertTrue(gates.prop_one_per_player(prop_lean(), context()).ok)
         ticket = {'id': 'ls', 'parlayType': 'longshot', 'publishedAt': '2026-09-27T12:00:00Z',
                   'legs': [{'id': 'prop-NFL-1-77-recYds', 'title': 'Player Seven over 49.5 receiving yards'}]}
-        self.assertTrue(gates.prop_not_in_longshot(prop_lean(), context(first={'ls': ticket}, latest={'ls': ticket})).ok)
+        # Rulebook (Dec 5): never the same player twice in a day, straights and ticket legs alike.
+        self.assertFalse(gates.prop_not_in_longshot(prop_lean(), context(first={'ls': ticket}, latest={'ls': ticket})).ok)
         self.assertTrue(gates.prop_not_in_longshot(prop_lean(athleteId='78'), context(first={'ls': ticket}, latest={'ls': ticket})).ok)
+        gone = dict(ticket, status='withdrawn')
+        self.assertTrue(gates.prop_not_in_longshot(prop_lean(), context(first={'ls': gone}, latest={'ls': gone})).ok)
 
     def test_prop_injury_clear(self):
         listed = context(injuries={'NFL-10': {'77': {'status': 'Questionable', 'position': 'WR'}}})
@@ -556,6 +559,33 @@ class PropLeanRuleTests(unittest.TestCase):
         active = context(injuries={'NFL-10': {'77': {'status': 'Active', 'position': 'WR'}}})
         self.assertTrue(gates.prop_injury_clear(prop_lean(), active).ok)
         self.assertTrue(gates.prop_injury_clear(prop_lean(), context()).ok)
+
+    def test_inactive_is_listed(self):
+        inactive = context(injuries={'NFL-10': {'77': {'status': 'Inactive', 'position': 'WR'}}})
+        self.assertFalse(gates.prop_injury_clear(prop_lean(), inactive).ok)
+
+    def test_prop_injury_clear_needs_a_current_successful_injury_read(self):
+        # Audit Dec 14: a failed refresh kept the old list and the player passed as unlisted.
+        def health(status, hours_ago, unidentified=()):
+            return {'NFL': {'status': status, 'checkedAt': gates.stamp(NOW - timedelta(hours=hours_ago)),
+                            'unidentified': set(unidentified)}}
+        self.assertTrue(gates.prop_injury_clear(prop_lean(), context(injury_health=health('ok', 1))).ok)
+        self.assertTrue(gates.prop_injury_clear(prop_lean(), context(injury_health=health('failed', 2))).ok,
+                        'one failed refresh right after a good read still counts')
+        for status, hours in (('failed', 7), ('ok', 13), (None, 7)):
+            with self.subTest(status=status, hours=hours):
+                held = gates.prop_injury_clear(prop_lean(), context(injury_health=health(status, hours)))
+                self.assertFalse(held.ok)
+                self.assertIn('no current NFL injury report', held.reason)
+        self.assertFalse(gates.prop_injury_clear(prop_lean(), context(injury_health={'NFL': {'status': 'failed'}})).ok)
+        self.assertFalse(gates.prop_injury_clear(prop_lean(), context(injury_health={})).ok)
+        # A team whose report printed a player it could not identify holds its own props, not other teams'.
+        self.assertFalse(gates.prop_injury_clear(prop_lean(), context(injury_health=health('ok', 1, ['10']))).ok)
+        self.assertTrue(gates.prop_injury_clear(prop_lean(), context(injury_health=health('ok', 1, ['11']))).ok)
+        stored = gates.injury_health({'leagues': {'NFL': {'status': 'ok', 'checkedAt': 'x', 'teams': {
+            '10': {'players': [], 'unidentified': [{'name': None, 'status': 'Out'}]}, '11': {'players': []}}}}})
+        self.assertEqual(stored['NFL']['unidentified'], {'10'})
+        self.assertEqual(stored['CFB'], {'status': None, 'checkedAt': None, 'unidentified': set()})
 
     def test_market_gate_reads_the_live_scoreboard_and_can_be_switched_off(self):
         ctx = context()

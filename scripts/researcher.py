@@ -296,19 +296,56 @@ STATUS_WORDS = ('out', 'doubtful', 'questionable', 'probable', 'injur', 'hurt', 
 NEAR = 300                  # characters either side of the name
 
 
+# A sentence ends at . ! ? or ; followed by space, but not after "jr", "sr", "st" or a lone initial.
+SENTENCE_END = re.compile(r'(?<!\bjr)(?<!\bsr)(?<!\bst)(?<!\b[a-z])[.!?;](?=\s)')
+PRONOUN = re.compile(r'\s*(?:he|she|they|his|her|their)\b')
+NEGATED = re.compile(r"(?:\bnot|n't|\bno longer|\bnever)\s+(?:\w+\s+){0,2}$")
+
+
+def negated(text, at):
+    """Whether the word at `at` is negated by a not/never/no longer just before it."""
+    return bool(NEGATED.search(text[max(0, at - 40):at]))
+
+
+def claim_scope(page, start, end):
+    """The text a name's claim may come from: its own sentence, plus the next one when it opens with a pronoun
+    ("Horvath was hurt Saturday. He is out."), never another player's sentence. At most NEAR characters each way."""
+    low, high = max(0, start - NEAR), min(len(page), end + NEAR)
+    before = [m.end() for m in SENTENCE_END.finditer(page, low, start)]
+    begin = before[-1] if before else low
+    after = SENTENCE_END.search(page, end, high)
+    finish = after.end() if after else high
+    if after and PRONOUN.match(page, finish):
+        following = SENTENCE_END.search(page, finish, high)
+        finish = following.end() if following else high
+    return begin, finish
+
+
 def status_near_name(fact, page):
-    """An injury or lineup claim counts only when a status word from the claim itself sits within a few hundred
-    characters of the person's surname on the page. A name somewhere on a long page is not enough."""
+    """An injury or lineup claim counts only when a status word from the claim itself sits in the same sentence as
+    the person's name on the page (audit Dec 14: "X is out. Y is active." verified "X is active"). The full name is
+    used when the page prints it, else the surname. A negated status ("is not active") does not confirm the plain
+    one, and the plain one does not confirm a negated claim."""
     claim = str(fact.get('claim') or '').lower()
-    words = [w for w in STATUS_WORDS if re.search(r'\b' + re.escape(w), claim)]
+    words = {}
+    for w in STATUS_WORDS:
+        found = re.search(r'\b' + re.escape(w), claim)
+        if found:
+            words[w] = negated(claim, found.start())
     if not words:
         return True         # the claim names no status to look for; the name check stands alone
     for name in fact.get('entities') or []:
-        surname = name.split()[-1].lower()
-        for match in re.finditer(re.escape(surname), page):
-            window = page[max(0, match.start() - NEAR):match.end() + NEAR]
-            if any(re.search(r'\b' + re.escape(w), window) for w in words):
-                return True
+        full = ' '.join(name.lower().split())
+        surname = full.split()[-1] if full else ''
+        if not surname:
+            continue
+        target = full if full in page else surname
+        for match in re.finditer(re.escape(target), page):
+            begin, finish = claim_scope(page, match.start(), match.end())
+            for w, negative in words.items():
+                for hit in re.finditer(r'\b' + re.escape(w), page[begin:finish]):
+                    if negated(page, begin + hit.start()) == negative:
+                        return True
     return False
 
 

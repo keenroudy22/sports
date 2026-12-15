@@ -31,13 +31,16 @@ def ticket(**extra):
 
 
 class TicketPolicyTests(unittest.TestCase):
-    def test_only_released_active_straights_occupy_player_exposure(self):
+    def test_queued_posted_and_closed_public_rows_occupy_player_exposure(self):
+        # Rulebook (Dec 5): never the same player twice in a day across straights and ticket legs; queued and
+        # closed-but-public rows count (audit Dec 14). Withdrawn or never-posted rows do not.
         self.assertFalse(gates.player_overlap(ticket(), context([straight()])).ok)
         self.assertFalse(gates.player_overlap(ticket(parlayType='ladder'), context([straight()])).ok)
-        self.assertTrue(gates.player_overlap(straight(), context([ticket()])).ok)
-        for closed in (straight(status='expired'), straight(status='withdrawn', posted=False),
-                       straight(_pendingRelease=True)):
-            self.assertTrue(gates.player_overlap(ticket(), context([closed])).ok)
+        self.assertFalse(gates.player_overlap(straight(), context([ticket()])).ok)
+        for used in (straight(status='expired'), straight(_pendingRelease=True)):
+            self.assertFalse(gates.player_overlap(ticket(), context([used])).ok)
+        for gone in (straight(status='withdrawn', posted=False), straight(posted=False)):
+            self.assertTrue(gates.player_overlap(ticket(), context([gone])).ok)
 
     def test_different_game_player_and_revisions_are_not_false_overlap(self):
         ctx = context([straight()])
@@ -52,7 +55,7 @@ class TicketPolicyTests(unittest.TestCase):
         old = {'id': 'prop-NFL-1-77-recYds', 'gameId': 'NFL-1'}
         other = {'id': 'prop-NFL-1-88-recYds', 'gameId': 'NFL-1'}
         self.assertEqual(gates.without_straight_players([old, other], context([straight()])), [other])
-        self.assertTrue(gates.player_overlap(straight(), context([dict(ticket(), legs=[old])])).ok)
+        self.assertFalse(gates.player_overlap(straight(), context([dict(ticket(), legs=[old])])).ok)
 
     def test_alternate_exception_is_league_scoped_and_ladder_exempt(self):
         ctx = context([ticket()])

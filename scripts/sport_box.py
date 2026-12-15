@@ -188,14 +188,40 @@ def refresh_events(events, root=None, fetch=None, now=None, league='NBA', limit=
     return result
 
 
-def nba_capture_order(final_ids, history, saved, plays):
-    """Spend the existing budget on missing finals before archive rechecks."""
+def nba_capture_order(final_ids, history, saved, plays, now=None):
+    """Spend the existing budget on missing finals for open plays, then the 48-hour reads that decide plays
+    (owner, Dec 11), then other missing finals, then archive rechecks."""
+    from datetime import datetime, timezone
     confirmed = list(dict.fromkeys([*final_ids, *(str(row['eventId']) for row in history)]))
     pending = {str(play.get('eventId')).removeprefix('NBA-') for play in plays if not play.get('result')}
-    return sorted(confirmed, key=lambda event: (
-        f'NBA-{event}' in saved,
-        event not in pending,
-    ))
+
+    def deciding(event):
+        row = saved.get(f'NBA-{event}') or {}
+        if now is None or row.get('rechecked') or not row.get('kickoff') or not row.get('retrievedAt'):
+            return False
+        try:
+            return (boxscores.stat_rule_open(row['kickoff'], now) and recheck_due(row, now))
+        except (TypeError, ValueError):
+            return False
+
+    def rank(event):
+        missing = f'NBA-{event}' not in saved
+        if missing and event in pending:
+            return 0
+        if not missing and deciding(event):
+            return 1
+        return 2 if missing else 3 + (event not in pending)
+    return sorted(confirmed, key=rank)
+
+
+def recheck_due(saved, now, league='NBA'):
+    """Is a stored final's single recheck due? NBA games under the 48-hour rule wait for the stat cutoff (and
+    need none when the first read already came after it); everything else keeps the 24-hour recheck."""
+    retrieved = boxscores.instant(saved['retrievedAt'])
+    if str(league).upper() == 'NBA' and boxscores.stat_rule_applies(saved['kickoff']):
+        cutoff = boxscores.stat_cutoff(saved['kickoff'])
+        return retrieved < cutoff <= now
+    return (now - retrieved).total_seconds() >= 86400
 
 
 def refresh(root=None, fetch=None, now=None, limit=20, league='NBA'):
@@ -228,14 +254,15 @@ def refresh(root=None, fetch=None, now=None, limit=20, league='NBA'):
         slate = nba_capture.STORE/'slate.json'
         games = json.loads(slate.read_text()).get('games',[]) if slate.exists() else []
         final_ids.extend(str(g['providerId']) for g in games if g['status'] == 'final')
-        final_ids = nba_capture_order(final_ids, history, old, nba_trial_runtime.pending_final_games(now))
+        final_ids = nba_capture_order(final_ids, history, old, nba_trial_runtime.pending_final_games(now), now)
     else:
         final_ids = cbb_capture_order(score_games, history, old, now) + final_ids + [r['eventId'] for r in history]
     result={'captured':0,'errors':0,'requests':0}
     for event in dict.fromkeys(final_ids):
         saved=old.get(f'{league}-{event}')
-        # One genuine post-final recheck, 24 hours later; immutable prefix remains intact.
-        if saved and (saved.get('rechecked') or (now-boxscores.instant(saved['retrievedAt'])).total_seconds()<86400):
+        # One genuine post-final recheck; immutable prefix remains intact. From the owner's 48-hour stat
+        # rule (Dec 11) an NBA game's recheck is the read that decides its plays, due 48 hours after the game.
+        if saved and (saved.get('rechecked') or not recheck_due(saved, now, league)):
             continue
         try:
             url=f"https://site.api.espn.com/apis/site/v2/sports/basketball/{spec['slug']}/summary?event={event}"

@@ -33,6 +33,20 @@ class InjuryTests(unittest.TestCase):
         self.assertEqual(limited, {'c': 'Questionable'}, 'questionable is not removed, it is cut back')
         self.assertEqual(forecast.injuries({}, 'CFB', NOW), {})
 
+    def test_a_current_successful_read_keeps_a_long_standing_out_listing(self):
+        # Audit Dec 14: a player still listed Out today vanished because he was first listed weeks ago.
+        def context(status, read_hours_ago):
+            return {'leagues': {'NFL': {'status': status, 'checkedAt': fakegames.stamp(NOW - timedelta(hours=read_hours_ago)),
+                                        'teams': {'1': {'players': [
+                {'id': 'old', 'status': 'Out', 'reportedAt': fakegames.stamp(NOW - timedelta(days=25))},
+                {'id': 'q', 'status': 'Questionable', 'reportedAt': fakegames.stamp(NOW - timedelta(days=25))},
+                {'id': 'gone', 'status': 'Inactive', 'reportedAt': fakegames.stamp(NOW - timedelta(days=1))}]}}}}}
+        ruled, limited = forecast.injuries(context('ok', 1), 'NFL', NOW)['1']
+        self.assertEqual(ruled, {'old': 'Out', 'gone': 'Inactive'})
+        self.assertEqual(limited, {}, 'an old questionable tag is not a current limit')
+        for stale in (context('failed', 1), context('ok', 30)):
+            self.assertEqual(forecast.injuries(stale, 'NFL', NOW)['1'][0], {'gone': 'Inactive'})
+
     def test_roster_reserve_status_fills_a_gap_in_the_injury_feed(self):
         depth = {'teams': {'1': {'positions': [{'key': 'rb', 'players': [
             {'id': 'price', 'name': 'Jadarian Price',

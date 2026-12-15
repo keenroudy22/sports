@@ -332,6 +332,26 @@ class SlotTests(unittest.TestCase):
             self.assertTrue(next(row for row in stored if row['id'] == 'bad')['held'])
             self.assertEqual(seen, ['bad', 'good'])
 
+    def test_a_lost_buffer_answer_holds_the_play_and_never_retries_it_blind(self):
+        import buffer_post
+        import release_queue
+        now = datetime(2026, 10, 13, 14, 40, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(run, 'CONF', Path(folder)), \
+                mock.patch.object(run, 'alert') as alert:
+            release_queue.save(Path(folder), {'plays': [{'id': 'lost'}, {'id': 'good'}]})
+
+            def runner(_now, log, only):
+                key = next(iter(only))
+                if key == 'lost':
+                    raise buffer_post.BufferUncertain('gateway 502')
+                return [key]
+
+            self.assertEqual(run.release_private_isolated(now, log=lambda *_: None, runner=runner), ['good'])
+            row = next(r for r in release_queue.load(Path(folder))['plays'] if r['id'] == 'lost')
+            self.assertTrue(row['held'] and row['bufferUncertain'])
+            self.assertIn('check the Buffer queue', row['holdReason'])
+            self.assertIn('Check the Buffer queue', alert.call_args[0][1])
+
     def test_artifact_failure_stays_retryable_while_the_next_row_releases(self):
         import release_queue
         now = datetime(2026, 10, 13, 14, 40, tzinfo=timezone.utc)
@@ -750,6 +770,119 @@ class GradingTests(unittest.TestCase):
         self.assertEqual(unclear, [])
         self.assertEqual(settled[0][2]['result'], 'win')
         self.assertEqual(settled[0][2]['actual'], 'all 2 legs won')
+
+    def test_a_pushed_leg_comes_off_a_football_ticket_and_the_survivors_pay(self):
+        games = {'NFL-1': self.GAME, 'NFL-2': dict(self.GAME, id='NFL-2')}
+        now = datetime(2026, 9, 28, 12, tzinfo=timezone.utc)
+        pushed = {'gameId': 'NFL-1', 'marketType': 'spread', 'direction': 'home', 'line': -3,
+                  'odds': -150, 'title': 'Lions -3'}
+        winner = {'gameId': 'NFL-2', 'marketType': 'moneyline', 'direction': 'home', 'line': 0,
+                  'odds': -200, 'title': 'Lions ML'}
+        double = {'id': 'NFL-dd', 'league': 'NFL', 'gameIds': ['NFL-1', 'NFL-2'], 'book': 'DraftKings',
+                  'odds': 122, 'riskUnits': 0.25, 'parlayStyle': 'daily-double', 'legs': [pushed, winner]}
+        ctx = SimpleNamespace(first={double['id']: dict(double)}, latest={})
+        settled, unclear = run.settle(ctx, {double['id']: ('parlays', dict(double))}, games, [], now)
+        self.assertEqual(unclear, [])
+        revision = settled[0][2]
+        self.assertEqual((revision['result'], revision['odds'], revision['settledOdds']), ('win', 122, -200))
+        self.assertEqual(revision['units'], 0.125)
+        self.assertEqual(revision['settlementLegResults'], ['push', 'win'])
+        self.assertIn('Lions -3 pushed', revision['settlementReason'])
+        # Every leg pushed: the ticket is a push, zero units.
+        both = dict(double, legs=[pushed, dict(pushed, gameId='NFL-2')])
+        ctx = SimpleNamespace(first={both['id']: dict(both)}, latest={})
+        revision = run.settle(ctx, {both['id']: ('parlays', dict(both))}, games, [], now)[0][0][2]
+        self.assertEqual((revision['result'], revision['units']), ('push', 0.0))
+        # A push with a losing leg still loses; a surviving leg without a price stays for a person.
+        lost = dict(double, legs=[pushed, dict(winner, direction='away')])
+        ctx = SimpleNamespace(first={lost['id']: dict(lost)}, latest={})
+        self.assertEqual(run.settle(ctx, {lost['id']: ('parlays', dict(lost))}, games, [], now)[0][0][2]['result'],
+                         'loss')
+        bare = dict(double, legs=[pushed, {k: v for k, v in winner.items() if k != 'odds'}])
+        ctx = SimpleNamespace(first={bare['id']: dict(bare)}, latest={})
+        settled, unclear = run.settle(ctx, {bare['id']: ('parlays', dict(bare))}, games, [], now)
+        self.assertEqual((settled, len(unclear)), ([], 1))
+
+    def test_a_climb_step_with_a_pushed_leg_rides_the_reduced_return(self):
+        import ladder
+        games = {'NFL-1': self.GAME, 'NFL-2': dict(self.GAME, id='NFL-2')}
+        now = datetime(2026, 12, 14, 12, tzinfo=timezone.utc)
+        step = {'id': 'NFL-climb', 'league': 'NFL', 'parlayType': 'ladder', 'book': 'DraftKings', 'odds': -210,
+                'gameIds': ['NFL-1', 'NFL-2'], 'publishedAt': '2026-12-14T15:00:00Z',
+                'legs': [{'gameId': 'NFL-1', 'marketType': 'spread', 'direction': 'home', 'line': -3,
+                          'odds': -150, 'title': 'Lions -3'},
+                         {'gameId': 'NFL-2', 'marketType': 'moneyline', 'direction': 'home', 'line': 0,
+                          'odds': -400, 'title': 'Lions ML'}],
+                'ladder': {'run': 6, 'step': 2, 'stake': 75.0, 'payout': 110.71, 'banked': 0, 'bankThisWin': 0,
+                           'bankedAfter': 0, 'nextStake': 110.71, 'totalAfter': 110.71, 'fullRollover': True,
+                           'course': 'Soup'}}
+        ctx = SimpleNamespace(first={step['id']: dict(step)}, latest={})
+        settled, unclear = run.settle(ctx, {step['id']: ('parlays', dict(step))}, games, [], now)
+        self.assertEqual(unclear, [])
+        revision = settled[0][2]
+        self.assertEqual((revision['result'], revision['settledOdds']), ('win', -400))
+        self.assertEqual((revision['ladder']['payout'], revision['ladder']['nextStake']), (93.75, 93.75))
+        self.assertEqual(revision['ladder']['course'], 'Soup')
+        where = ladder.state({step['id']: step}, {step['id']: revision}, now)
+        self.assertEqual((where['stake'], where['open'], where['history'][0]['result']), (93.75, None, 'win'))
+
+    def test_the_48_hour_stats_append_a_dated_correction_both_ways(self):
+        game = dict(self.GAME, kickoff='2026-12-13T18:00:00Z')
+        games = {'NFL-1': game}
+        pick = {'id': 'NFL-prop-77', 'league': 'NFL', 'gameIds': ['NFL-1'], 'athleteId': '77', 'title': 'P over',
+                'market': 'recYds', 'line': 49.5, 'direction': 'over', 'book': 'FanDuel', 'odds': -110}
+        raw = {pick['id']: ('props', dict(pick))}
+        at_final = {'league': 'NFL', 'eventId': '1', 'kickoff': game['kickoff'], 'retrievedAt': '2026-12-13T21:30:00Z',
+                    'players': [{'id': '77', 'name': 'Player Seven', 'recYds': 51, 'rec': 4}]}
+        first = datetime(2026, 12, 13, 22, tzinfo=timezone.utc)
+        ctx = SimpleNamespace(first={pick['id']: dict(pick)}, latest={}, names={})
+        graded = run.settle(ctx, raw, games, [at_final], first, injury_check=lambda *a, **k: None)[0][0][2]
+        self.assertEqual(graded['result'], 'win')
+        ctx.latest[pick['id']] = graded
+        corrected_box = dict(at_final, retrievedAt='2026-12-15T22:00:00Z',
+                             players=[{'id': '77', 'name': 'Player Seven', 'recYds': 48, 'rec': 4}])
+        checked = {'statRechecked': {'1': corrected_box['retrievedAt']}}
+        before = datetime(2026, 12, 15, 20, tzinfo=timezone.utc)
+        self.assertEqual(run.stat_rule_corrections(ctx, raw, games, [corrected_box], before, checked), ([], []),
+                         'nothing moves before the 48-hour read')
+        now = datetime(2026, 12, 15, 23, tzinfo=timezone.utc)
+        revisions, notes = run.stat_rule_corrections(ctx, raw, games, [corrected_box], now, checked)
+        self.assertEqual(notes, [])
+        revision = revisions[0][2]
+        self.assertEqual((revision['result'], revision['units'], revision['actualValue']), ('loss', -1, 48))
+        self.assertEqual(revision['settledAt'], graded['settledAt'], 'the first grade keeps its time')
+        self.assertEqual(revision['correctedAt'], '2026-12-15T23:00:00Z')
+        self.assertEqual(revision['settlementCorrection']['previousResult'], 'win')
+        # Applied, it stands; the same read never corrects twice.
+        ctx.latest[pick['id']] = dict(graded, **revision)
+        self.assertEqual(run.stat_rule_corrections(ctx, raw, games, [corrected_box], now, checked), ([], []))
+        # A day past the read the grade is final, and a play from before the rule never moves.
+        ctx.latest[pick['id']] = graded
+        late = datetime(2026, 12, 17, 0, tzinfo=timezone.utc)
+        self.assertEqual(run.stat_rule_corrections(ctx, raw, games, [corrected_box], late, checked), ([], []))
+        early = {'NFL-1': dict(game, kickoff='2026-12-06T18:00:00Z')}
+        self.assertEqual(run.stat_rule_corrections(ctx, raw, early, [corrected_box], now, checked), ([], []))
+        # A Climb step is reported for a person, never moved.
+        step = dict(pick, parlayType='ladder', legs=[dict(pick, gameId='NFL-1', side='over', id='prop-NFL-1-77-recYds')])
+        ctx = SimpleNamespace(first={pick['id']: step}, latest={pick['id']: dict(step, status='settled', result='win',
+                                                                                  settledAt=graded['settledAt'])}, names={})
+        revisions, notes = run.stat_rule_corrections(ctx, {pick['id']: ('parlays', dict(step))}, games,
+                                                     [corrected_box], now, checked)
+        self.assertEqual(revisions, [])
+        self.assertIn('a person', notes[0])
+
+    def test_a_record_read_after_the_48_hour_window_never_grades(self):
+        import boxscores
+        kickoff = '2026-12-13T18:00:00Z'
+        final = {'league': 'NFL', 'season': 2026, 'eventId': '1', 'kickoff': kickoff,
+                 'retrievedAt': '2026-12-13T21:30:00Z', 'v': 1}
+        archive = dict(final, retrievedAt='2026-12-17T19:00:00Z', v=2)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            boxscores.store_path('NFL', 2026, root).write_text(json.dumps(final) + '\n' + json.dumps(archive) + '\n')
+            self.assertEqual(run.stat_rule_records([archive], root)[0]['v'], 1)
+            untouched = dict(archive, kickoff='2026-12-06T18:00:00Z')
+            self.assertIs(run.stat_rule_records([untouched], root)[0], untouched)
 
     def test_a_losing_prop_waits_for_injury_review_and_never_assumes_a_push(self):
         now = datetime(2026, 9, 28, tzinfo=timezone.utc)
@@ -2114,6 +2247,44 @@ class BufferPostsTests(unittest.TestCase):
         news.assert_not_called()
         metrics.assert_not_called()
         self.assertTrue(all(call.kwargs['refresh'] is False for call in nba.call_args_list))
+
+    def test_a_play_closed_this_run_never_reaches_discord_before_its_cancel(self):
+        # Audit Dec 14 #4: mirror_sent ran before cancel_closed and published the closed play.
+        import discord_post
+        import nba_trial_runtime
+        import x_post
+
+        now = datetime(2026, 9, 27, 12, 40, tzinfo=timezone.utc)
+        ctx = SimpleNamespace(first={}, latest={}, player_team={})
+        book = {'posts': [
+            {'id': 'closed-play', 'kind': 'buffer:play', 'bufferPostId': 'b1', 'dueAt': '2026-09-27T14:00:00Z',
+             'discord': {'state': 'pending', 'text': 'x', 'readyAt': '2026-09-27T12:00:00Z'}},
+            {'id': 'open-play', 'kind': 'buffer:play', 'bufferPostId': 'b2', 'dueAt': '2026-09-27T14:00:00Z',
+             'discord': {'state': 'pending', 'text': 'y', 'readyAt': '2026-09-27T12:00:00Z'}}]}
+        mirrored, order = [], []
+
+        def mirror(log_book, *args, **kwargs):
+            mirrored.extend(entry['id'] for entry in log_book['posts'])
+            order.append('mirror')
+            return []
+
+        with mock.patch.dict(os.environ, {'BUFFER_TOKEN': 't'}), \
+                mock.patch.object(x_post, 'load_log', return_value=book), \
+                mock.patch.object(x_post, 'save_log'), \
+                mock.patch.object(discord_post, 'mirror_sent', side_effect=mirror), \
+                mock.patch.object(buffer_post, 'reconcile', return_value=[]), \
+                mock.patch.object(buffer_post, 'cancel_closed',
+                                  side_effect=lambda ids, *a, **k: order.append(('cancel', set(ids)))), \
+                mock.patch.object(buffer_post, 'plan', return_value=[]), \
+                mock.patch.object(buffer_post, 'schedule'), \
+                mock.patch.object(buffer_post, 'collect_metrics'), \
+                mock.patch.object(nba_trial_runtime, 'social_plans', return_value=[]):
+            run.buffer_posts(now, ctx, {}, [('NFL', 'props', {'id': 'closed-play', 'status': 'expired'})],
+                             {'errors': [], 'x': {}}, settlement_pass=True)
+
+        self.assertEqual(mirrored, ['open-play'])
+        self.assertEqual(order, ['mirror', ('cancel', {'closed-play'})])
+        self.assertEqual(book['posts'][0]['discord']['state'], 'pending')
 
     def test_game_day_delivers_waiting_basketball_before_capture(self):
         now = datetime(2026, 11, 25, 16, 45, tzinfo=timezone.utc)

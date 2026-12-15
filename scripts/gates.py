@@ -57,7 +57,9 @@ FLAGS = {'QB_GATE': True, 'MARKET_GATE': True}
 # publishes (https://www.covers.com/industry/indiana-college-player-prop-ban-rejected-sports-betting-regulators-ncaa-september-2026).
 INDIANA_BOOKS = {'DraftKings', 'FanDuel', 'BetMGM', 'Caesars', 'BetRivers', 'ESPN BET', 'Fanatics', 'bet365',
                  'Hard Rock Bet'}
-LISTED = {'questionable', 'doubtful', 'out', 'injured reserve', 'suspension', 'game-time decision'}
+LISTED = {'questionable', 'doubtful', 'out', 'injured reserve', 'suspension', 'game-time decision', 'inactive'}
+INJURY_STALE = timedelta(hours=12)       # an injury report older than this is not a current read
+INJURY_RETRY = timedelta(hours=6)        # after a failed read, the last good one counts until about one missed refresh
 QB_OUT = {'doubtful', 'out', 'injured reserve', 'suspension'}
 QUOTE_TYPES = {'capture', 'feed', 'page', 'sportsbook'}
 STARTED_MARGIN = timedelta(minutes=5)      # a game this close to kickoff cannot be published in time
@@ -105,6 +107,7 @@ class Context:
     prop_odds_history: dict = field(default_factory=dict)  # gameId -> captured player-price history
     snapshots: dict = field(default_factory=dict)      # gameId -> v2 snapshots, oldest first
     injuries: dict = field(default_factory=dict)       # teamId -> {athleteId: {'status', 'position', 'name'}}
+    injury_health: dict = None                         # league -> {'status', 'checkedAt', 'unidentified'}; None when not tracked
     scoreboard: dict = field(default_factory=dict)     # site/data/scoreboard.json
     first: dict = field(default_factory=dict)          # pick id -> first publication (published at or before now)
     latest: dict = field(default_factory=dict)         # pick id -> merged latest fields
@@ -1395,15 +1398,37 @@ def player_exposure(row):
     return (str(game), str(athlete)) if game and athlete else None
 
 
+def uses_player(key, first, latest, ctx):
+    """Whether a row still counts as the day's use of its players (rulebook: never the same player twice a day).
+
+    Queued, posted and closed-but-public straights and ticket legs all count, settled or not; a play pulled
+    before X still stands in the public record. A row withdrawn before release leaves the private queue and never
+    reaches ctx.first; a withdrawn record row, a never-posted row and a historical import do not count.
+    """
+    if not isinstance(first, dict):
+        return False
+    pick = dict(first, **(latest or {}))
+    if pick.get('historicalImport') or pick.get('posted') is False:
+        return False
+    if pick.get('withdrawn') or pick.get('status') == 'withdrawn':
+        return False
+    return when(pick.get('publishedAt') or '1970-01-01T00:00Z') <= ctx.now
+
+
 def player_overlap(candidate, ctx):
     exposures = {player_exposure(r) for r in candidate.get('legs') or [candidate]} - {None}
+    if not exposures:
+        return Decision(True, 'player_overlap', 'no player exposure')
     external = getattr(ctx, 'risk_external', {})
     for key, pick in {**external, **getattr(ctx, 'first', {})}.items():
+        if key == candidate.get('id') or not isinstance(pick, dict):
+            continue
         latest = getattr(ctx, 'latest', {}).get(key, {})
-        owner_ticket = (key in external and pick.get('personalTicket') is True
-                        and pick.get('status', 'active') == 'active'
-                        and not pick.get('result'))
-        if key == candidate.get('id') or not (owner_ticket or occupies_game(pick, latest, ctx.now)):
+        if key in external and pick.get('personalTicket') is True:
+            # The owner's own placed tickets count while they are live, as before.
+            if not (pick.get('status', 'active') == 'active' and not pick.get('result')):
+                continue
+        elif not uses_player(key, pick, latest, ctx):
             continue
         pick = dict(pick, **latest)
         existing = {player_exposure(r) for r in pick.get('legs') or [pick]} - {None}
@@ -1462,7 +1487,23 @@ def prop_injury_clear(candidate, ctx):
     athlete = candidate.get('athleteId')
     if not athlete:
         return Decision(True, 'prop_injury_clear', 'no player')
-    status = listed_status(athlete, team_of(candidate, ctx), ctx)
+    team = team_of(candidate, ctx)
+    league = candidate.get('league') or str(candidate.get('id', '')).split('-')[0]
+    if ctx.injury_health is not None and league in ('NFL', 'CFB'):
+        # Audit Dec 14: a failed or stale injury read kept yesterday's list and the player passed as unlisted.
+        # Only the leagues whose report is tracked here (NFL, CFB); NBA availability has its own official-report checks.
+        health = ctx.injury_health.get(league) or {}
+        try:
+            checked = when(health.get('checkedAt'))
+        except (TypeError, ValueError):
+            checked = None
+        allowed = INJURY_STALE if health.get('status') == 'ok' else INJURY_RETRY
+        if checked is None or ctx.now - checked > allowed:
+            return Decision(False, 'prop_injury_clear', f'no current {league} injury report'
+                                                        f"{' (last good read ' + stamp(checked) + ')' if checked else ''}")
+        if team is not None and str(team) in health.get('unidentified', ()):
+            return Decision(False, 'prop_injury_clear', "the team's injury report lists a player it could not identify")
+    status = listed_status(athlete, team, ctx)
     if status in LISTED:
         return Decision(False, 'prop_injury_clear', f'the injury report lists the player {status}')
     return Decision(True, 'prop_injury_clear', 'not listed questionable or worse' if not status else f'listed {status}')
@@ -1845,6 +1886,17 @@ def injuries_by_team(context_file):
     return out
 
 
+def injury_health(context_file):
+    """Whether each league's injury report read on its latest try, when it last did, and teams it could not fully read."""
+    out = {}
+    for league in ('NFL', 'CFB'):
+        block = (context_file.get('leagues') or {}).get(league) or {}
+        out[league] = {'status': block.get('status'), 'checkedAt': block.get('checkedAt'),
+                       'unidentified': {str(team) for team, data in (block.get('teams') or {}).items()
+                                        if data.get('unidentified')}}
+    return out
+
+
 def team_key(league, team):
     """A team as the desk keys it: ESPN numbers teams separately in each league (5 is Cleveland and UAB)."""
     return f"{league}-{team}"
@@ -1899,6 +1951,7 @@ def context(now, stores, flags=None):
                    prop_odds={g: r for g, rows in stores.prop_odds.items() if (r := latest_before(rows, now))},
                    prop_odds_history=stores.prop_odds,
                    snapshots=stores.snapshots, injuries=injuries_by_team(stores.context_file),
+                   injury_health=injury_health(stores.context_file),
                    scoreboard=stores.scoreboard, first=first, latest=latest, appearances=appearances,
                    established=established, names=names, player_team=player_team, starters=starters, passers=passers,
                    player_logs=features.player_logs(stores.records, before=now),

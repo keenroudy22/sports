@@ -20,13 +20,17 @@ def normalize(payload, league, now, previous=None):
     for team in payload['injuries']:
         if not team.get('id') or not isinstance(team.get('injuries'), list):
             raise ValueError('Invalid team injury response')
-        rows = []
+        rows, unidentified = [], []
         for injury in team['injuries']:
             athlete = injury.get('athlete', {})
             source = next((x['href'] for x in athlete.get('links', []) if x.get('href', '').startswith('https://') and 'playercard' in x.get('rel', [])), None)
             linked_id = re.search(r'/id/(\d+)', source or '')
             athlete_id = athlete.get('id') or (linked_id.group(1) if linked_id else None)
             if not athlete_id or not athlete.get('displayName'):
+                # Audit Dec 14: dropping this row let an Out player read as unlisted. Keep the team's
+                # report visibly incomplete instead, so every prop on the team holds until it reads.
+                unidentified.append({'name': athlete.get('displayName') or None,
+                                     'status': injury.get('status', 'Unknown')})
                 continue
             rows.append({'id': str(athlete_id), 'name': athlete['displayName'],
                          'position': athlete.get('position', {}).get('abbreviation', 'Unknown'),
@@ -34,9 +38,12 @@ def normalize(payload, league, now, previous=None):
                          'injury': injury.get('details', {}).get('type'),
                          'reportedAt': injury.get('date'),
                          'source': source})
-        if team['injuries'] and not rows:
-            raise ValueError('Injured player identities could not be normalized')
         teams[str(team['id'])] = {'name': team.get('displayName', ''), 'players': rows}
+        if unidentified:
+            teams[str(team['id'])]['unidentified'] = unidentified
+    listed = [t for t in payload['injuries'] if t['injuries']]
+    if listed and not any(data['players'] for data in teams.values()):
+        raise ValueError('Injured player identities could not be normalized')
     old = {(t, p['id']): p for t, d in (previous or {}).get('teams', {}).items() for p in d['players']}
     changes = list((previous or {}).get('changes', []))
     for team_id, data in teams.items():

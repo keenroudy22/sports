@@ -81,6 +81,32 @@ class CommunityUnitSettlementTests(unittest.TestCase):
             bad['legs'][2]['terms'] = identity(badticket['legs'][2])
             self.assertIsNone(unit.review(badticket, bad, posts, now)[0], change)
 
+    def test_an_accepted_moneyline_ticket_passes_public_validation(self):
+        ticket, evidence, posts, now = fixture()
+        ticket['league'] = 'CFB'
+        for leg, row in zip(ticket['legs'], evidence['legs']):
+            leg.update(period='full_game')
+            row.update(completedPeriod='full_game', terms=identity(leg))
+        leg = {'gameId': 'CFB-ml', 'market': 'moneyline', 'direction': 'away', 'title': 'Away ML',
+               'period': 'full_game', 'book': ticket['book'], 'kickoff': ticket['kickoff']}
+        ticket['legs'].append(leg)
+        row = copy.deepcopy(evidence['legs'][0])
+        row.update(terms=identity(leg), scores={'home': 10, 'away': 42}, actual=32, result='win')
+        evidence['legs'].append(row)
+        evidence['original']['ticket'] = copy.deepcopy(ticket)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)/'public'; private = Path(folder)/'private'
+            (root/'data').mkdir(parents=True)
+            (root/'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
+            (root/'data/x-posted.json').write_text(json.dumps({'posts': posts}))
+            result, _ = unit.append(ticket['id'], evidence, now, root=root, private=private)
+            self.assertEqual(result['settlementLegResults'], ['win', 'win', 'win'])
+            self.assertEqual(record.source_privacy_issues(root), [])
+            self.assertEqual(record.build(root)[0]['result'], 'win')
+        self.assertEqual(record.leg_mark(leg, -3), 'loss')
+        self.assertIsNone(record.leg_mark(leg, 0))
+        self.assertIsNone(record.leg_mark(dict(leg, line=0), 32))
+
     def test_exact_published_allocation_is_not_a_cash_receipt(self):
         ticket, evidence, posts, now = fixture()
         result, held = unit.review(ticket, evidence, posts, now)

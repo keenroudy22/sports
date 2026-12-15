@@ -56,8 +56,12 @@ def roster_availability(payload):
                 continue
             injuries = [str(row.get('status') or '').strip() for row in athlete.get('injuries') or []]
             hard = next((status for status in injuries if status.lower() in ROSTER_HARD), None)
+            # Audit Dec 14: the athlete's own status ("Out", "Doubtful") counts even outside the reserve groups.
+            own = str((athlete.get('status') or {}).get('name') or '').strip()
+            if not hard and own.lower() in ROSTER_HARD | {'inactive'}:
+                hard = own
             if not hard and group_name in {'injuredreserveorout', 'injured reserve', 'reserve'}:
-                hard = str((athlete.get('status') or {}).get('name') or 'Unavailable')
+                hard = own or 'Unavailable'
             statuses[str(athlete_id)] = {'status': hard or 'Active', 'unavailable': bool(hard)}
     return statuses
 
