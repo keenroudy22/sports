@@ -481,6 +481,15 @@ def game_offer_hold(index, market, offer, book, game, now):
     return None
 
 
+def roster_id(name, game, ctx):
+    """The one athlete ID with this exact name on either team in this game, or ''."""
+    teams = {str(team) for team in ((game.get(side) or {}).get('id') for side in ('home', 'away')) if team}
+    rosters = getattr(ctx, 'player_team', {}) or {}
+    found = {str(aid) for aid, known in (getattr(ctx, 'names', {}) or {}).items()
+             if name and known == name and rosters.get(str(aid)) is not None and str(rosters[str(aid)]) in teams}
+    return found.pop() if len(found) == 1 else ''
+
+
 def spot_leg(leg, ctx):
     """A college rushing or passing under: the one longer-priced leg that has made money this season."""
     return (leg.get('direction') == 'under' and leg.get('market') in SPOT_MARKETS
@@ -525,7 +534,11 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False):
             continue
         if game.get('league') not in LEAGUES:
             return None, f'Leg {index}: unknown NFL, CFB or NBA game'
-        athlete = str(leg.get('athleteId') or '')
+        athlete = str(leg.get('athleteId') or '') or roster_id(leg.get('player'), game, ctx)
+        if not athlete:
+            # Dec 13: a lotto saved with names only had no player IDs, so the news check read every
+            # leg as a team bet (any quarterback news held it) and the grader could not find the player.
+            return None, f"Leg {index}: give the athleteId; {leg.get('player') or 'the player'} is not one roster match in this game"
         name = ctx.names.get(athlete) or leg.get('player')
         if not name or (leg.get('player') and leg['player'] != name):
             return None, f'Leg {index}: player identity does not match the roster ({name or "unknown"})'

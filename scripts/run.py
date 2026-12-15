@@ -436,7 +436,7 @@ def leg_pick(leg):
         return {'marketType': market_type or ('spread' if market == 'point spread' else 'moneyline' if market == 'moneyline' else 'total'), 'line': leg.get('line'),
                 'direction': leg.get('side') or leg.get('direction')}
     athlete = leg.get('athleteId') or (re.match(r'prop-[A-Z]+-\d+-(\d+)-', str(leg.get('id') or '')) or [None, None])[1]
-    return {'athleteId': athlete, 'market': market, 'title': leg.get('title'), 'line': leg.get('line'),
+    return {'athleteId': athlete, 'player': leg.get('player'), 'market': market, 'title': leg.get('title'), 'line': leg.get('line'),
             'direction': leg.get('side') or leg.get('direction')}
 
 
@@ -5841,7 +5841,7 @@ def last_look(pick, game, ctx, context_file, use_llm, status, now):
     kept = []
     if researcher.enabled() and game:
         kept, dropped = researcher.research(game, gates.market_key(pick), gates.side_of(pick), now=now,
-                                            player=ctx.names.get(str(pick.get('athleteId') or '')),
+                                            player=ctx.names.get(str(pick.get('athleteId') or '')) or pick.get('player'),
                                             quarterbacks=quarterbacks(game, ctx))
         status['research']['asked'] += 1
         status['research']['verified'] += len(kept)
@@ -5852,11 +5852,9 @@ def last_look(pick, game, ctx, context_file, use_llm, status, now):
 def own_fact(pick, fact, ctx):
     """Whether a fact is about this pick's own player."""
     athlete = str(pick.get('athleteId') or '')
-    if not athlete:
-        return False
-    if str(fact.get('id') or '').rsplit('-', 1)[-1] == athlete:
+    if athlete and str(fact.get('id') or '').rsplit('-', 1)[-1] == athlete:
         return True
-    name = ctx.names.get(athlete)
+    name = ctx.names.get(athlete) if athlete else pick.get('player')
     return bool(name) and name in (fact.get('entities') or [])
 
 
@@ -5873,7 +5871,8 @@ def release_pull_reason(pick, facts):
         if researcher.from_web(fact) and fact.get('verified') is True:
             return f"verified availability report: {fact.get('claim')}"
         fact_player = str(fact.get('id') or '').rsplit('-', 1)[-1]
-        if fact.get('position') == 'QB' or (athlete and fact_player == athlete):
+        named = not athlete and pick.get('player') and pick['player'] in (fact.get('entities') or [])
+        if fact.get('position') == 'QB' or (athlete and fact_player == athlete) or named:
             return f"typed injury report: {fact.get('claim')}"
     return None
 
@@ -6008,7 +6007,8 @@ def stored_ticket_known_news(ticket, leg, fact):
     Dec 6: the Bengals -3.5 leg ("Cleveland turns to Shedeur Sanders with Deshaun Watson on IR") was held all
     morning on the report that Shedeur Sanders starts after Watson's injury. News published after the price was
     read, or about anyone the reason does not name, still holds the ticket."""
-    if ticket.get('selectionMethod') != 'stored-price-ticket-v1' or leg.get('athleteId') or fact.get('kind') == 'weather':
+    if (ticket.get('selectionMethod') != 'stored-price-ticket-v1' or leg.get('athleteId') or leg.get('player')
+            or fact.get('kind') == 'weather'):
         return False
     reason = str(leg.get('reason') or '')
     names = [name.strip() for name in fact.get('entities') or [] if isinstance(name, str) and name.strip()]
@@ -6028,12 +6028,24 @@ def stored_ticket_news(single, fact, game, ctx):
     a ticket already in Discord off X on Dec 3, with the leg's price unmoved)."""
     if fact.get('kind') == 'weather':
         return True
-    if single.get('athleteId'):
+    if single.get('athleteId') or single.get('player'):
+        # A player leg turns on that player, even an older leg saved without his ID (Dec 13 lotto).
         return own_fact(single, fact, ctx)
     if fact.get('position') == 'QB':
-        return True
+        return not old_qb_listing(fact, game, ctx)
     starters = {names[0] for names in quarterbacks(game, ctx).values() if names}
     return bool(starters & set(fact.get('entities') or []))
+
+
+def old_qb_listing(fact, game, ctx):
+    """A typed injury listing for a quarterback who started neither of his team's last two games: old news, in
+    the price (Dec 13: Tyler Shough, out for weeks behind Spencer Rattler, held a ticket). A starter back from a
+    one-game absence still holds. Web reports are never old news."""
+    if researcher.from_web(fact) or fact.get('kind') != 'injury' or not fact.get('team'):
+        return False
+    player = str(fact.get('id') or '').rsplit('-', 1)[-1]
+    seen = [str(pid) for pid in (getattr(ctx, 'passers', {}) or {}).get(gates.team_key(game.get('league'), fact['team'])) or []]
+    return len(seen) >= 2 and bool(player) and player not in seen[-2:]
 
 
 def parlay_last_look(pick, ctx, context_file, use_llm, status, now, closing=(), look=None):
