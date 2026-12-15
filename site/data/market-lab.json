@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 529,
-   "gamesQuoted": 542,
-   "moneylineSnapshots": 2405,
+   "gamesGraded": 531,
+   "gamesQuoted": 546,
+   "moneylineSnapshots": 2420,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 490,
-     "gamesQuoted": 501,
+     "gamesGraded": 492,
+     "gamesQuoted": 505,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2405,
+   "snapshots": 2420,
    "status": "capturing",
-   "totalSnapshots": 2405
+   "totalSnapshots": 2420
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "VAN",
+    "id": "22",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/van.png",
+    "name": "Vancouver Canucks",
+    "shortName": "Canucks"
+   },
+   "awayScore": 2,
+   "gameId": "NHL-401892930",
+   "gradedAt": "2026-12-15T16:49:27Z",
+   "home": {
+    "abbreviation": "SJ",
+    "id": "18",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/sj.png",
+    "name": "San Jose Sharks",
+    "shortName": "Sharks"
+   },
+   "homeScore": 5,
+   "kickoff": "2026-12-15T03:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "UTA",
+    "id": "129764",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/uta.png",
+    "name": "Utah Mammoth",
+    "shortName": "Mammoth"
+   },
+   "awayScore": 3,
+   "gameId": "NHL-401892929",
+   "gradedAt": "2026-12-15T16:49:27Z",
+   "home": {
+    "abbreviation": "COL",
+    "id": "17",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/col.png",
+    "name": "Colorado Avalanche",
+    "shortName": "Avalanche"
+   },
+   "homeScore": 2,
+   "kickoff": "2026-12-15T02:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final/OT",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "EDM",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "MTL",
-    "id": "10",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/mtl.png",
-    "name": "Montreal Canadiens",
-    "shortName": "Canadiens"
-   },
-   "awayScore": 0,
-   "gameId": "NHL-401892830",
-   "gradedAt": "2026-12-01T16:49:48Z",
-   "home": {
-    "abbreviation": "UTA",
-    "id": "129764",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/uta.png",
-    "name": "Utah Mammoth",
-    "shortName": "Mammoth"
-   },
-   "homeScore": 1,
-   "kickoff": "2026-12-01T02:30:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final/OT",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "PHI",
-    "id": "15",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/phi.png",
-    "name": "Philadelphia Flyers",
-    "shortName": "Flyers"
-   },
-   "awayScore": 2,
-   "gameId": "NHL-401892828",
-   "gradedAt": "2026-12-01T04:30:21Z",
-   "home": {
-    "abbreviation": "TOR",
-    "id": "21",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tor.png",
-    "name": "Toronto Maple Leafs",
-    "shortName": "Maple Leafs"
-   },
-   "homeScore": 3,
-   "kickoff": "2026-12-01T00:30:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-15T16:19:11Z"
+ "updatedAt": "2026-12-15T16:49:27Z"
 }
