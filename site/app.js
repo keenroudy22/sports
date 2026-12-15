@@ -113,7 +113,7 @@
   /* kit.team_panel (SPEC 5.4), ported exactly: banned gold/orange/brown primaries use the alternate, light ones the
      alternate or charcoal, reds darken x0.78, team greens darken until they can't pass for Kook'n green, and chalk
      text keeps 4.5:1. Returns [top, bottom, glow]. */
-  const CHALK = '#F2F7F4', CHARCOAL = '#2A2F33', HOUSE = ['#173A2A', '#0A1B13', CHALK];
+  const CHALK = '#F2F7F4', CHARCOAL = '#2A2F33', HOUSE = ['#22222B', '#101018', CHALK];
   const rgbOf = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const pyRound = x => { const f = Math.floor(x), d = x - f; return d > .5 ? f + 1 : d < .5 ? f : f % 2 ? f + 1 : f; };
   const shade = (c, f) => '#' + rgbOf(c).map(v => Math.max(0, Math.min(255, pyRound(f <= 1 ? v * f : v + (255 - v) * (f - 1)))).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -820,15 +820,15 @@
   };
   const teamMark = (team, size = '', league = null) => {
     if (!team) return '';
-    const color = /^#[0-9a-f]{6}$/i.test(team.color || '') ? team.color : '#3D5447';
-    const ink = luminance(color) > 0.179 ? '#07120D' : '#FFFFFF';
+    const color = /^#[0-9a-f]{6}$/i.test(team.color || '') ? team.color : '#4A4A58';
+    const ink = luminance(color) > 0.179 ? '#0B0B10' : '#FFFFFF';
     const abbr = String(team.abbr || team.abbreviation || team.short || team.name || '?').slice(0, 4);
     const logo = logoUrl(team, league);
     return `<span class="tm ${size}${logo ? ' has-logo' : ''}" style="--tc:${esc(color)};--tt:${ink}" aria-hidden="true">${logo ? `<img src="${esc(logo)}" alt="" loading="lazy">` : ''}<em>${esc(abbr)}</em></span>`;
   };
   const headshot = (league, athleteId, size = '', fallbackTeam = null, label = '') => {
     const src = athleteId && HEADSHOT[league] ? HEADSHOT[league](athleteId) : null;
-    const color = fallbackTeam && /^#[0-9a-f]{6}$/i.test(fallbackTeam.color || '') ? fallbackTeam.color : '#15301F';
+    const color = fallbackTeam && /^#[0-9a-f]{6}$/i.test(fallbackTeam.color || '') ? fallbackTeam.color : '#1D1D26';
     return `<span class="ava ${size}" style="--tc:${esc(color)}" aria-hidden="true">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}<em>${esc(label)}</em></span>`;
   };
   /* Who is hurt: the status, the player and the injury, starters first. */
@@ -862,11 +862,11 @@
   const ticketButton = (id, title, sideLabel = '') => `<button type="button" class="btn small" data-add-line="${esc(id)}" aria-pressed="${onTicket(id)}" aria-label="${onTicket(id) ? 'Remove from' : 'Add to'} my ticket: ${esc(title || 'line')}">${sideLabel ? esc(sideLabel) + ' · ' : ''}${onTicket(id) ? '✓ On ticket' : '+ Ticket'}</button>`;
 
   /* ---------- the Kitchen Ticket (design/site, NOTES.md section 4) ---------- */
-  const FLAME = '<svg viewBox="0 0 14 18" aria-hidden="true"><path fill="#F2F7F4" d="M7 0C8 4 13 6 13 11.5 13 15.5 10.3 18 7 18 3.7 18 1 15.5 1 12 1 9 3 7.5 4 6c.2 2 1 3 2.2 3.5C6 6 5 3 7 0z"/></svg>';
+  const FLAME = '<svg viewBox="0 0 14 18" aria-hidden="true"><path fill="#F5F5F7" d="M7 0C8 4 13 6 13 11.5 13 15.5 10.3 18 7 18 3.7 18 1 15.5 1 12 1 9 3 7.5 4 6c.2 2 1 3 2.2 3.5C6 6 5 3 7 0z"/></svg>';
   const CHEF = '<img class="kt-clip" src="kookn-chef-clip.png" alt="" width="54" height="54">';
-  const MARK = { hit: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.4 3.4L12 3.5" fill="none" stroke="#062B1C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    miss: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#07120D" stroke-width="3" stroke-linecap="round"/></svg>',
-    hold: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="#07120D" stroke-width="3" stroke-linecap="round"/></svg>' };
+  const MARK = { hit: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.4 3.4L12 3.5" fill="none" stroke="#1A1300" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    miss: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#0B0B10" stroke-width="3" stroke-linecap="round"/></svg>',
+    hold: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10" stroke="#0B0B10" stroke-width="3" stroke-linecap="round"/></svg>' };
   const stampFor = result => result === 'win' ? `<span class="kt-stamp hit" aria-hidden="true">${MARK.hit}HIT</span>`
     : result === 'loss' ? `<span class="kt-stamp miss" aria-hidden="true">${MARK.miss}MISS</span>`
       : result ? `<span class="kt-stamp hold" aria-hidden="true">${MARK.hold}${result === 'void' ? 'VOID' : 'PUSH'}</span>` : '';
@@ -2068,8 +2068,8 @@
     let bar = '';
     if (share != null) {
       let colors = [barColor(g.away), barColor(g.home)];
-      if (colors.some(c => !c) || colors[0] === colors[1]) colors = ['#A9C0B3', '#20C774'];
-      const ink = c => luminance(c) > 0.179 ? '#07120D' : '#FFFFFF', h = Math.round(100 * share);
+      if (colors.some(c => !c) || colors[0] === colors[1]) colors = ['#A8A8B8', '#FFC62F'];
+      const ink = c => luminance(c) > 0.179 ? '#0B0B10' : '#FFFFFF', h = Math.round(100 * share);
       bar = `<div class="pc-bar" role="img" aria-label="Win chance from the odds: ${esc(g.away.name)} ${100 - h}%, ${esc(g.home.name)} ${h}%"><span style="width:${100 - h}%;background:${esc(colors[0])};color:${ink(colors[0])}">${100 - h}%</span><span style="width:${h}%;background:${esc(colors[1])};color:${ink(colors[1])}">${h}%</span></div><div class="pc-bar-labels"><span>${esc(g.away.abbr)}</span><span>Win chance from the odds</span><span>${esc(g.home.abbr)}</span></div>`;
     }
     const move = opts.big && lines ? lineMove(g, m) : '', linked = opts.link !== false;
@@ -2214,12 +2214,12 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-32081540c5b4';
-  const PLAYER_ASSET = 'app-player.js?v=sha256-ed15d9fbf628';
-  const GAMES_ASSET = 'app-games.js?v=sha256-f18c80c10c83';
+  const MORE_ASSET = 'app-more.js?v=sha256-0da04cb9ae34';
+  const PLAYER_ASSET = 'app-player.js?v=sha256-2291c750f534';
+  const GAMES_ASSET = 'app-games.js?v=sha256-fb25e036e5d2';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-40b3979fb699';
-  const KVB_ASSET = 'app-kvb.js?v=sha256-cc4c1b9a0b5b';
-  const RESEARCH_CSS = 'research.css?v=sha256-1c657e39252f';
+  const KVB_ASSET = 'app-kvb.js?v=sha256-a4146b61db85';
+  const RESEARCH_CSS = 'research.css?v=sha256-82df5fafa3e2';
   let researchCssLoading = null;
   const ensureResearchCss = () => researchCssLoading || (researchCssLoading = new Promise((ok, fail) => {
       const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = RESEARCH_CSS; link.onload = ok;
@@ -2461,6 +2461,71 @@
   };
   const ticketLeg = row => ({ id: row.id, title: row.title, matchup: row.matchup, player: row.player || null, market: row.market || null, direction: row.direction || null, line: row.line,
     odds: row.odds, book: row.book, gameId: row.gameId, kickoff: row.kickoff, state: row.state, expiresAt: row.expiresAt, observedAt: row.observedAt });
+  /* ---------- The ticker: today's posted plays, live, with what each still needs (box scores from ESPN). ---------- */
+  const tick = { summaries: new Map(), html: '', start: 0, cooked: new Set(), busy: false };
+  const tickSummary = async id => {
+    const old = tick.summaries.get(id);
+    if (old && (old.game?.state === 'post' || Date.now() - old.at < 45000)) return;
+    const url = L.summaryUrl(id); if (!url) return;
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6500);
+    try {
+      const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+      if (!r.ok) throw new Error('unavailable');
+      const summary = await r.json();
+      tick.summaries.set(id, { summary, game: L.gameOf(summary), at: Date.now() });
+    } catch (_) { if (old) old.at = Date.now(); } finally { clearTimeout(timer); }
+  };
+  const tickerPicks = today => {
+    const day = etDay(), ladder = C.theLadder(today.picks || []);
+    const shown = p => p && p.status !== 'withdrawn' && !/santa/i.test(p.id || '') && !/^Pulled before posting:/.test(p.entryNote || '')
+      && (p.community ? p.posted === true && (p.legs || []).some(l => l && l.title) : C.countsPublic(p));
+    const rows = (today.picks || []).filter(p => shown(p) && C.dayOf(p.kickoff) === day);
+    if (ladder.open && shown(ladder.open) && !rows.includes(ladder.open)) rows.push(ladder.open);
+    return rows;
+  };
+  async function updateTicker() {
+    const bar = document.getElementById('ticker');
+    if (!bar || tick.busy || document.hidden) return;
+    tick.busy = true;
+    try {
+      const [today, hero] = await Promise.all([get('app/today.json'), maybe('app/today-hero.json')]);
+      const now = Date.now(), picks = tickerPicks(today || {});
+      const starts = picks.flatMap(p => (p.legs || []).length ? p.legs.filter(l => l && l.gameId).map(l => [l.gameId, l.kickoff || p.kickoff]) : [[p.gameId, p.kickoff]]);
+      const ids = new Set(starts.filter(([id, at]) => id && Date.parse(at) <= now + 600000).map(([id]) => String(id)));
+      await Promise.all([...ids].map(tickSummary));
+      const h = hero || {}, items = L.tickerItems(picks, { climb: h.climb, since: (h.since || {}).ALL, last: (h.last || {}).ALL }, tick.summaries);
+      if (!items.length) { bar.hidden = true; return; }
+      const fresh = items.filter(i => i.tone === 'win' && i.id && !tick.cooked.has(i.id));
+      const first = !tick.html;
+      fresh.forEach(i => tick.cooked.add(i.id));
+      const part = x => `<span class="tk-part tk-${esc(x.tone)}${x.ahead ? ' tk-ahead' : x.behind ? ' tk-behind' : ''}">${esc(x.text)}</span>`;
+      const one = items.map(i => `<a class="tk-item tk-${esc(i.tone)}" href="${i.id ? `#pick/${esc(encodeURIComponent(i.id))}` : '#record'}" tabindex="-1"><b class="tk-tag">${esc(i.tag)}</b>${esc(i.text)}${(i.parts || []).map(part).join('')}</a>`).join('<span class="tk-sep" aria-hidden="true"></span>');
+      if (one === tick.html) return;
+      tick.html = one;
+      const track = bar.querySelector('.tk-track'), list = bar.querySelector('.tk-list');
+      list.innerHTML = items.map(i => `<li>${esc([`${i.tag}:`, i.text, ...(i.parts || []).map(x => x.text)].join(' · '))}</li>`).join('');
+      track.innerHTML = `<div class="tk-run">${one}<span class="tk-sep" aria-hidden="true"></span></div><div class="tk-run" aria-hidden="true">${one}<span class="tk-sep"></span></div>`;
+      bar.hidden = false;
+      const width = track.firstElementChild.scrollWidth, secs = Math.max(20, width / 55);
+      if (!tick.start) tick.start = now;
+      track.style.setProperty('--tk-secs', `${secs}s`);
+      track.style.animationDelay = `-${((now - tick.start) / 1000) % secs}s`;
+      if (fresh.length && !first) { bar.classList.remove('tk-sizzle'); void bar.offsetWidth; bar.classList.add('tk-sizzle'); }
+    } catch (_) { /* the ticker is extra: a failed refresh keeps what is showing */ } finally { tick.busy = false; }
+  }
+  function mountTicker() {
+    const top = document.querySelector('.top');
+    if (!top || document.getElementById('ticker')) return;
+    const bar = document.createElement('section');
+    bar.id = 'ticker'; bar.className = 'ticker'; bar.hidden = true; bar.setAttribute('aria-label', 'Live: our plays right now');
+    bar.innerHTML = `<button class="tk-label" type="button" aria-pressed="false" title="Pause or play the ticker"><span class="tk-pulse" aria-hidden="true"></span>On the pass</button><div class="tk-window"><div class="tk-track"></div></div><ul class="sr tk-list"></ul>`;
+    bar.querySelector('.tk-label').addEventListener('click', e => { const on = bar.classList.toggle('tk-paused'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+    top.insertAdjacentElement('afterend', bar);
+    updateTicker();
+    setInterval(updateTicker, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateTicker(); });
+  }
+
   function boot() {
     document.addEventListener('error', event => {
       const img = event.target;
@@ -2606,6 +2671,7 @@
       if (el.dataset.select && SELECTS[el.dataset.select]) { SELECTS[el.dataset.select](el.value); if (['chartStat', 'trendStat'].includes(el.dataset.select)) savePrefs(); render(true); }
     });
     setInterval(refreshPage, 60000);
+    mountTicker();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPage(); });
     render();
   }

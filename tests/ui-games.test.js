@@ -339,15 +339,15 @@ test('the game board highlights the winner pick, upset alerts, leans with daylig
   assert.match(bama, /<b>55\.5<\/b><span>Kook'n 52\.0<\/span><em class="gb-lean">Lean Under<\/em>/);
   assert.doesNotMatch(bama, /Upset alert|On the card/, 'a friend slip is not our play');
   assert.match(card('CFB-2'), /PITT -4<\/b><span>Kook'n PITT -4\.6<\/span><em class="gb-lean none">Close to Vegas<\/em>/, 'six tenths of a point is no lean');
-  assert.match(card('CFB-2'), /gb-flag on">🍳 On the card[^]*🍳 PITT -4/);
+  assert.match(card('CFB-2'), /gb-flag on">On the card[^]*<b>On the card<\/b> · PITT -4/);
   assert.match(card('CFB-2'), /<small>To win<\/small><b>PITT -180<\/b><span>[A-Z]+ \+155<\/span><em class="gb-lean">Pick PITT<\/em>/, 'the third box says which team we pick and its price (owner, Dec 4: "what is this box for?")');
-  assert.match(card('CFB-3'), /🍳 Ohio State moneyline \(Daily Double\)/);
+  assert.match(card('CFB-3'), /Ohio State moneyline \(Daily Double\)/);
   assert.match(gamesSource, /\.gb-top::after \{ content:""; position:absolute; inset:0; z-index:1;/, 'the whole card opens the game page (owner, Dec 4)');
   const upset = card('CFB-4');
-  assert.match(upset, /class="gb-card is-up"[^]*🚨 Upset alert/, 'our winner is the book underdog');
+  assert.match(upset, /class="gb-card is-up"[^]*Upset alert/, 'our winner is the book underdog');
   assert.match(upset, /Florida<span class="gb-badge">PICK/);
   assert.match(upset, /Vegas favorite: <b>UK<\/b>/);
-  assert.match(html, /class="gb-spot"[^]*🚨 UF at UK<\/b><span>Upset alert: UF/);
+  assert.match(html, /class="gb-spot"[^]*UF at UK<\/b><span>Upset alert: UF/);
   assert.match(html, /<small>Winner picks<\/small><b>68%<\/b><i>301–142<\/i>/);
   assert.match(html, /<small>Upset alerts<\/small><b>44%<\/b><i>40–51<\/i>/);
   assert.match(html, /<small>Spread leans<\/small><b>49%<\/b>/);
@@ -370,7 +370,7 @@ test('board leans and upset alerts need a line checked within four hours; an old
   assert.doesNotMatch(html, /gb-lean">Lean|Upset alert|Vegas: /, 'no lean, upset call or fair chance from a five-hour-old line');
   assert.match(html, /class="gb-team pick"/, 'the projected winner still shows');
   assert.match(html, /DraftKings · 5 hours ago/);
-  assert.match(html, /📈 Opened: spread BAMA -27 → BAMA -28/, 'the move from the opening line is plain history');
+  assert.match(html, /Opened: spread BAMA -27 → BAMA -28/, 'the move from the opening line is plain history');
   ctx.state.league = 'NFL';
   const nfl = unesc(await factory(ctx).games({ tab: 'upcoming' }));
   assert.match(nfl, /<h2>NFL · 1<\/h2>/);
@@ -777,7 +777,7 @@ test('started games remain clickable on the board and the basketball scoreboard'
     ctx.state.league = league;
     const views = factory(ctx);
     const board = await views.games({tab: 'upcoming'});
-    assert.ok(board.includes('href="#game/' + g.id + '"') && board.includes('Pregame projection'));
+    assert.ok(board.includes('href="#game/' + g.id + '"') && board.includes('Our pregame projection'));
     assert.ok((await views.games({tab: 'live'})).includes('href="#game/' + g.id + '"'));
     g.status = 'final';
     assert.ok(!(await views.games({tab: 'upcoming'})).includes('href="#game/' + g.id + '"'));
