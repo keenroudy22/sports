@@ -2218,6 +2218,7 @@
   const PLAYER_ASSET = 'app-player.js?v=sha256-2291c750f534';
   const GAMES_ASSET = 'app-games.js?v=sha256-fb25e036e5d2';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-40b3979fb699';
+  const TICKER_ASSET = 'app-ticker.js?v=sha256-b22488d38ead';
   const KVB_ASSET = 'app-kvb.js?v=sha256-a4146b61db85';
   const RESEARCH_CSS = 'research.css?v=sha256-82df5fafa3e2';
   let researchCssLoading = null;
@@ -2236,6 +2237,7 @@
     player: { asset: PLAYER_ASSET, global: 'KRPlayer', context: moreContext, word: 'Player research' },
     games: { asset: GAMES_ASSET, global: 'KRGames', context: gamesContext, word: 'Games pages' },
     footballGame: { asset: FOOTBALL_GAME_ASSET, global: 'KRFootballGame', context: gamesContext, word: 'Football matchup' },
+    ticker: { asset: TICKER_ASSET, global: 'KRTicker', context: () => ({ C, L, esc, get, maybe, etDay }), word: 'Ticker' },
     kvb: { asset: KVB_ASSET, global: 'KRKvb', context: () => moreContext({ historyChart, pctText }), word: 'Kook vs. Book' } };
   const ensureBundle = key => {
     const b = BUNDLES[key];
@@ -2461,71 +2463,6 @@
   };
   const ticketLeg = row => ({ id: row.id, title: row.title, matchup: row.matchup, player: row.player || null, market: row.market || null, direction: row.direction || null, line: row.line,
     odds: row.odds, book: row.book, gameId: row.gameId, kickoff: row.kickoff, state: row.state, expiresAt: row.expiresAt, observedAt: row.observedAt });
-  /* ---------- The ticker: today's posted plays, live, with what each still needs (box scores from ESPN). ---------- */
-  const tick = { summaries: new Map(), html: '', start: 0, cooked: new Set(), busy: false };
-  const tickSummary = async id => {
-    const old = tick.summaries.get(id);
-    if (old && (old.game?.state === 'post' || Date.now() - old.at < 45000)) return;
-    const url = L.summaryUrl(id); if (!url) return;
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6500);
-    try {
-      const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
-      if (!r.ok) throw new Error('unavailable');
-      const summary = await r.json();
-      tick.summaries.set(id, { summary, game: L.gameOf(summary), at: Date.now() });
-    } catch (_) { if (old) old.at = Date.now(); } finally { clearTimeout(timer); }
-  };
-  const tickerPicks = today => {
-    const day = etDay(), ladder = C.theLadder(today.picks || []);
-    const shown = p => p && p.status !== 'withdrawn' && !/santa/i.test(p.id || '') && !/^Pulled before posting:/.test(p.entryNote || '')
-      && (p.community ? p.posted === true && (p.legs || []).some(l => l && l.title) : C.countsPublic(p));
-    const rows = (today.picks || []).filter(p => shown(p) && C.dayOf(p.kickoff) === day);
-    if (ladder.open && shown(ladder.open) && !rows.includes(ladder.open)) rows.push(ladder.open);
-    return rows;
-  };
-  async function updateTicker() {
-    const bar = document.getElementById('ticker');
-    if (!bar || tick.busy || document.hidden) return;
-    tick.busy = true;
-    try {
-      const [today, hero] = await Promise.all([get('app/today.json'), maybe('app/today-hero.json')]);
-      const now = Date.now(), picks = tickerPicks(today || {});
-      const starts = picks.flatMap(p => (p.legs || []).length ? p.legs.filter(l => l && l.gameId).map(l => [l.gameId, l.kickoff || p.kickoff]) : [[p.gameId, p.kickoff]]);
-      const ids = new Set(starts.filter(([id, at]) => id && Date.parse(at) <= now + 600000).map(([id]) => String(id)));
-      await Promise.all([...ids].map(tickSummary));
-      const h = hero || {}, items = L.tickerItems(picks, { climb: h.climb, since: (h.since || {}).ALL, last: (h.last || {}).ALL }, tick.summaries);
-      if (!items.length) { bar.hidden = true; return; }
-      const fresh = items.filter(i => i.tone === 'win' && i.id && !tick.cooked.has(i.id));
-      const first = !tick.html;
-      fresh.forEach(i => tick.cooked.add(i.id));
-      const part = x => `<span class="tk-part tk-${esc(x.tone)}${x.ahead ? ' tk-ahead' : x.behind ? ' tk-behind' : ''}">${esc(x.text)}</span>`;
-      const one = items.map(i => `<a class="tk-item tk-${esc(i.tone)}" href="${i.id ? `#pick/${esc(encodeURIComponent(i.id))}` : '#record'}" tabindex="-1"><b class="tk-tag">${esc(i.tag)}</b>${esc(i.text)}${(i.parts || []).map(part).join('')}</a>`).join('<span class="tk-sep" aria-hidden="true"></span>');
-      if (one === tick.html) return;
-      tick.html = one;
-      const track = bar.querySelector('.tk-track'), list = bar.querySelector('.tk-list');
-      list.innerHTML = items.map(i => `<li>${esc([`${i.tag}:`, i.text, ...(i.parts || []).map(x => x.text)].join(' · '))}</li>`).join('');
-      track.innerHTML = `<div class="tk-run">${one}<span class="tk-sep" aria-hidden="true"></span></div><div class="tk-run" aria-hidden="true">${one}<span class="tk-sep"></span></div>`;
-      bar.hidden = false;
-      const width = track.firstElementChild.scrollWidth, secs = Math.max(20, width / 55);
-      if (!tick.start) tick.start = now;
-      track.style.setProperty('--tk-secs', `${secs}s`);
-      track.style.animationDelay = `-${((now - tick.start) / 1000) % secs}s`;
-      if (fresh.length && !first) { bar.classList.remove('tk-sizzle'); void bar.offsetWidth; bar.classList.add('tk-sizzle'); }
-    } catch (_) { /* the ticker is extra: a failed refresh keeps what is showing */ } finally { tick.busy = false; }
-  }
-  function mountTicker() {
-    const top = document.querySelector('.top');
-    if (!top || document.getElementById('ticker')) return;
-    const bar = document.createElement('section');
-    bar.id = 'ticker'; bar.className = 'ticker'; bar.hidden = true; bar.setAttribute('aria-label', 'Live: our plays right now');
-    bar.innerHTML = `<button class="tk-label" type="button" aria-pressed="false" title="Pause or play the ticker"><span class="tk-pulse" aria-hidden="true"></span>On the pass</button><div class="tk-window"><div class="tk-track"></div></div><ul class="sr tk-list"></ul>`;
-    bar.querySelector('.tk-label').addEventListener('click', e => { const on = bar.classList.toggle('tk-paused'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
-    top.insertAdjacentElement('afterend', bar);
-    updateTicker();
-    setInterval(updateTicker, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateTicker(); });
-  }
-
   function boot() {
     document.addEventListener('error', event => {
       const img = event.target;
@@ -2671,7 +2608,8 @@
       if (el.dataset.select && SELECTS[el.dataset.select]) { SELECTS[el.dataset.select](el.value); if (['chartStat', 'trendStat'].includes(el.dataset.select)) savePrefs(); render(true); }
     });
     setInterval(refreshPage, 60000);
-    mountTicker();
+    /* The ticker loads after the page, in its own file, so it never slows the first paint. */
+    setTimeout(() => ensureBundle('ticker').then(v => v.mount()).catch(() => {}), 400);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPage(); });
     render();
   }
