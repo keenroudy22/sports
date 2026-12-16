@@ -112,7 +112,7 @@ test('the Climb page leads with the dated break note and keeps past runs and lif
   const paused = await factory(context(past, record)).climb({});
   assert.match(paused, /<h1>\$50 to \$1,000, one step at a time<\/h1>[\s\S]*The Climb is on break\. Back after Christmas\./);
   assert.doesNotMatch(paused, /Current climb<\/small>|not posted yet|being checked|hasn’t been posted|climb-route\.png/);
-  assert.match(paused, /🎄 <b>The Climb is on break\. Back after Christmas\.<\/b>[\s\S]*Climb #1 picks up at step 2 with \$81\./);
+  assert.match(paused, /<b>The Climb is on break\. Back after Christmas\.<\/b>[\s\S]*Climb #1 picks up at step 2 with \$81\./);
   assert.match(paused, /class="cl-fill" style="width:16\.1%"/, 'the best climb ($81) marked on the log road from $50 to $1,000');
   assert.match(paused, /Best climb so far: <b>\$81<\/b> · climb #1/);
   assert.match(paused, /Steps cashed<\/small><b class="num">1 of 1<\/b>[\s\S]*Longest run<\/small><b class="num">1 straight/);
