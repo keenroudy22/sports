@@ -118,7 +118,7 @@ def build(spec, ctx, now, swap=False, restart=False, cashout=False):
     for leg, quote in zip(legs, priced):
         team = secret_santa.team_leg(leg)
         mine = {'market': 'moneyline'} if team else {'athleteId': str(leg['athleteId'])}
-        shared = stored_ticket.overlap_refusal({'legs': [{'gameId': leg['gameId'], **mine}]}, ctx)
+        shared = stored_ticket.overlap_refusal({'legs': [{'gameId': leg['gameId'], **mine}]}, ctx, lines=True)
         if shared:
             return None, (f"{quote['title'] if team else quote['player']}: {shared.split(';')[0]}; "
                           f"pick a different {'game' if team else 'player'} for Secret Santa")

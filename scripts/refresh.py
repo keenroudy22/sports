@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'site' / 'data'
 MODEL = 'elo-total-v1'
 FBS_GROUPS = (80, 1, 4, 5, 8, 9, 12, 15, 17, 18, 37, 151)
+POSTSEASON_WEEKS = range(1, 6)      # ESPN seasontype=3: CFB bowls and playoff, NFL wild card to the Super Bowl
 
 def scoreboard_json(url):
     """Retry transient free-feed transport failures; never bypass TLS or validation."""
@@ -119,26 +120,32 @@ def fetch_by_week(league, season, games, now, end):
     recent = [g for g in games.values() if g['league'] == league and g['season'] == season and g.get('week')
               and g.get('seasonType', 2) == 2
               and datetime.fromisoformat(g['kickoff'].replace('Z', '+00:00')) <= now]
-    anchors = {g['week'] for g in saved if g.get('week')}
+    # Postseason weeks restart at 1, so only regular-season games anchor the regular weeks.
+    anchors = {g['week'] for g in saved if g.get('week') and g.get('seasonType', 2) == 2}
     if recent:
         anchors.add(max(recent, key=lambda g: datetime.fromisoformat(g['kickoff'].replace('Z', '+00:00')))['week'])
     if not anchors:
         raise ValueError(f'{league}: no saved weeks to verify fallback coverage')
     final_week = 18 if league == 'NFL' else 16
     first, last = min(anchors), min(final_week, max(anchors) + 3)
-    weeks = range(first, last + 1)
+    pages = [(2, week, group) for week in range(first, last + 1)
+             for group in (FBS_GROUPS if league == 'CFB' else (None,))]
+    # Dec 15: the fallback asked only for regular-season weeks, so no bowl game reached the slate, the odds or the
+    # prop captures. Once the window reaches the last regular week (or a postseason game is saved), the
+    # postseason weeks come too: FBS bowls and the playoff (groups=80) and the NFL playoffs, as prior_season reads them.
+    if max(anchors) + 3 >= final_week or any(g.get('seasonType') == 3 for g in saved):
+        pages += [(3, week, 80 if league == 'CFB' else None) for week in POSTSEASON_WEEKS]
     events, urls = {}, []
-    for week in weeks:
-        for group in (FBS_GROUPS if league == 'CFB' else (None,)):
-            url = f'https://site.api.espn.com/apis/site/v2/sports/football/{slug}/scoreboard?dates={season}&seasontype=2&week={week}&limit=1000'
-            if group is not None:
-                url += f'&groups={group}'
-            payload = scoreboard_json(url)
-            page = payload.get('events')
-            if not isinstance(page, list):
-                raise ValueError(f'{league}: invalid week {week} group {group} response')
-            events.update({event['id']: event for event in page})
-            urls.append(url)
+    for kind, week, group in pages:
+        url = f'https://site.api.espn.com/apis/site/v2/sports/football/{slug}/scoreboard?dates={season}&seasontype={kind}&week={week}&limit=1000'
+        if group is not None:
+            url += f'&groups={group}'
+        payload = scoreboard_json(url)
+        page = payload.get('events')
+        if not isinstance(page, list):
+            raise ValueError(f'{league}: invalid {"postseason " if kind == 3 else ""}week {week} group {group} response')
+        events.update({event['id']: event for event in page})
+        urls.append(url)
     saved_by_id = {g['id'].split('-', 1)[1]: g for g in saved}
     if league == 'CFB':
         # Previously listed FCS opponents and playoff placeholders can drop

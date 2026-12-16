@@ -92,12 +92,26 @@ class NBASpec(unittest.TestCase):
         self.assertEqual((play['book'], play['line'], play['odds'], play['oppositeOdds']), ('FanDuel', 19.5, -111, -118))
         self.assertTrue(play['id'].endswith('-over-fd'))
 
-    def test_a_worse_named_book_is_refused_with_the_better_offer(self):
-        with self.assertRaises(ValueError) as caught:
-            self.build(dict(self.spec, book='DraftKings'))
-        self.assertIn('FanDuel over 19.5 -111 beats DraftKings over 20.5 -111', str(caught.exception))
-        with self.assertRaises(ValueError):
-            self.build(dict(self.spec, line=20.5))
+    def test_a_worse_named_book_switches_to_the_better_offer(self):
+        # Owner, Dec 16: take the clearly better quote at the same or an easier number instead of refusing.
+        for spec in (dict(self.spec, book='DraftKings'), dict(self.spec, line=20.5)):
+            play = self.build(spec)
+            self.assertEqual((play['book'], play['line'], play['odds']), ('FanDuel', 19.5, -111))
+        # Never to plus money, and never to a harder number.
+        self.rows[1].update(line=19.5, over=105, under=-135)
+        self.assertEqual(self.build(dict(self.spec, book='DraftKings'))['book'], 'DraftKings')
+        self.rows[1].update(line=21.5, over=-105, under=-118)
+        self.assertEqual(self.build(dict(self.spec, book='DraftKings'))['line'], 20.5)
+
+    def test_the_switch_keeps_a_reason_that_names_its_number(self):
+        spec = copy.deepcopy(self.spec)
+        spec['review']['why'] = "I'm taking Dosunmu over 20.5 with Edwards out and 35-plus minutes."
+        self.rows[0]['over'] = -130          # FanDuel's easier 19.5 is better, but the reason names 20.5
+        play = self.build(dict(spec, book='DraftKings'))
+        self.assertEqual((play['book'], play['line']), ('DraftKings', 20.5))
+        self.rows[1].update(line=20.5, over=-111, under=-115)   # the same number at a better price: switch
+        play = self.build(dict(spec, book='DraftKings'))
+        self.assertEqual((play['book'], play['line'], play['odds']), ('FanDuel', 20.5, -111))
 
     def test_a_source_fact_in_desk_shorthand_is_refused_before_admission(self):
         spec = copy.deepcopy(self.spec)

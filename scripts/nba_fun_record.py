@@ -369,6 +369,61 @@ def settle_stored(root, posts, finals, now, grade=None, football=None):
 
 STAT_RULE = 'Official stats as they stood 48 hours after the game (owner, Dec 11)'
 
+# Owner-approved corrections for games before the 48-hour rule (boxscores.STAT_RULE_FROM), which settle_stored never
+# moves on its own. Each is appended once as a new dated settle row; the original grade stays in the ledger.
+# The leg actuals are ESPN's official box as checked on the date given, and the run's later rungs stand as posted.
+OWNER_CORRECTIONS = {
+    'NBA-2027-W0-ladder-1210-c6s1-dk': {
+        'approvedOn': '2026-12-16',
+        'checkedAt': '2026-12-16T14:50:00Z',
+        'legActuals': {'5174563': 3, '4277847': 11},
+        'sources': ['https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937109',
+                    'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937108'],
+        'note': ("ESPN's official box for event 401937109 now credits Kyshawn George with 3 assists (needed 3+); "
+                 'Wendell Carter Jr. had 11 rebounds (needed 6+). The first grade read 2 assists.'),
+        # The Christmas Tasting Menu was not continued after this course; Low & Slow (run 7) is the live challenge.
+        'closesRun': True,
+    },
+}
+
+
+def owner_corrections(root, posts, now, corrections=None):
+    """Append each owner-approved correction once, graded by the same leg-by-leg code as every ticket. Returns count."""
+    added = 0
+    for key, fix in (OWNER_CORRECTIONS if corrections is None else corrections).items():
+        ticket = rows(root, now).get(key)
+        if (not ticket or not ticket.get('result') or not delivery(ticket, posts, now)
+                or (ticket.get('settlementCorrection') or {}).get('approvedOn') == fix['approvedOn']):
+            continue
+        actuals = {str(k): v for k, v in fix['legActuals'].items()}
+        finals = {}
+        for leg in ticket['legs']:
+            if not team_leg(leg) and str(leg.get('athleteId')) in actuals:
+                event = str(leg['gameId']).removeprefix('NBA-')
+                source = next((url for url in fix['sources'] if url.endswith('event=' + event)), fix['sources'][0])
+                finals[event] = {'players': [{'id': str(leg['athleteId']), 'team': ''}], 'teams': {}, 'source': source}
+
+        def grade(play, final, _now):
+            value = actuals[str(play['athleteId'])]
+            won = value > play['line'] if play['direction'] == 'over' else value < play['line']
+            return {'result': 'win' if won else 'loss', 'actual': value, 'source': final['source']}
+
+        revision = stored_revision(ticket, finals, now, grade)
+        if revision is None or revision.get('result') == ticket.get('result'):
+            continue
+        revision['correctedAt'] = revision['settledAt']
+        revision['settlementReason'] = ' '.join([revision['settlementReason'], fix['note'],
+                                                 f"Owner-approved correction, {fix['approvedOn']}."])
+        revision['settlementCorrection'] = {
+            'rule': f"Owner-approved correction ({fix['approvedOn']}) for a game before the 48-hour stat rule",
+            'approvedBy': 'owner', 'approvedOn': fix['approvedOn'], 'checkedAt': fix['checkedAt'],
+            'sources': list(fix['sources']), 'closesRun': bool(fix.get('closesRun')),
+            'previousResult': ticket.get('result'), 'previousUnits': ticket.get('units'),
+            'previousSettledAt': ticket.get('settledAt')}
+        boxscores.append(Path(root) / PATH, [dict(revision, type='settle', id=key)])
+        added += 1
+    return added
+
 
 def stat_rule_recheck(ticket, now):
     """Is a settled ticket's last game past its 48-hour read and still inside the correction window? Every game

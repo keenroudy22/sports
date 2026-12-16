@@ -191,4 +191,30 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual({e['id'] for e in events},{'2'})
         self.assertTrue(any('week=5' in url for url in urls), 'college week 5 is discovered from the prior saved week')
 
+    def test_week_feed_reaches_bowl_games_after_the_regular_season(self):
+        # Dec 15: the fallback asked only for seasontype=2, so no bowl game reached the slate or the captures.
+        at = datetime(2026, 12, 16, 15, tzinfo=timezone.utc)
+        last = dict(self.game(), id='CFB-1', league='CFB', season=2026, week=16, seasonType=2,
+                    kickoff='2026-12-13T01:00Z', state='post', completed=True)
+        def scoreboard(url):
+            if 'seasontype=3&week=1&' in url:
+                return {'events': [{'id': 'bowl'}]}
+            return {'events': [{'id': '1'}] if 'week=16&' in url else []}
+        with patch('refresh.scoreboard_json', side_effect=scoreboard):
+            events, urls = fetch_by_week('CFB', 2026, {'a': last}, at, at + timedelta(days=14))
+            self.assertIn('bowl', {e['id'] for e in events})
+            post = [url for url in urls if 'seasontype=3' in url]
+            self.assertEqual(len(post), 5)
+            self.assertTrue(all('groups=80' in url for url in post))
+            # A saved bowl (postseason week 1) must not drag the regular weeks back to week 1.
+            bowl = dict(last, id='CFB-bowl', week=1, seasonType=3, kickoff='2026-12-20T01:00Z', state='pre', completed=False)
+            events, urls = fetch_by_week('CFB', 2026, {'a': last, 'b': bowl}, at, at + timedelta(days=14))
+            self.assertFalse(any('seasontype=2&week=1&' in url for url in urls))
+            self.assertIn('bowl', {e['id'] for e in events})
+        early = dict(last, week=6, kickoff='2026-10-04T01:00Z')
+        with patch('refresh.scoreboard_json', side_effect=lambda url: {'events': [{'id': '1'}] if 'week=6&' in url else []}):
+            _, urls = fetch_by_week('CFB', 2026, {'a': early}, datetime(2026, 10, 5, tzinfo=timezone.utc),
+                                    datetime(2026, 10, 19, tzinfo=timezone.utc))
+            self.assertFalse(any('seasontype=3' in url for url in urls), 'no postseason reads in October')
+
 if __name__ == '__main__': unittest.main()

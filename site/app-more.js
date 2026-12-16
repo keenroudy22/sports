@@ -409,8 +409,9 @@ button.cal-day { cursor: pointer; }
       const dots = list => list.map(p => `<span class="cl-dot ${p.result === 'win' ? 'hit' : p.result === 'loss' ? 'miss' : 'push'}" aria-hidden="true">${p.result === 'win' ? '✓' : p.result === 'loss' ? '✗' : '–'}</span>`).join('');
       const story = (run, list) => {
         const wins = list.filter(p => p.result === 'win').length, last = list[list.length - 1] || {}, peak = peakOf(list);
-        const finished = lad.climbs.some(c => c.run === run);
-        const end = finished ? `reached ${money(GOAL)} 🏁` : last.result === 'loss' ? `ended at step ${(last.ladder || {}).step || list.length}` : 'still climbing';
+        const done = lad.climbs.find(c => c.run === run);
+        const end = done ? (done.closed ? `closed at ${money(done.final)}` : `reached ${money(GOAL)} 🏁`)
+          : last.result === 'loss' ? `ended at step ${(last.ladder || {}).step || list.length}` : 'still climbing';
         if (!wins && last.result === 'loss') return 'missed step 1';
         return `${wins} cashed${wins > 1 ? ' in a row' : ''}${peak > START ? ` · peaked at ${money(peak)}` : ''} · ${end}`;
       };
@@ -420,7 +421,7 @@ button.cal-day { cursor: pointer; }
         : menu ? '<div class="card cl-how"><p>The menu starts with $50, and the whole winning return rides into the next course. One shot: a miss ends the menu, with no restart.</p></div>'
         : `<div class="card cl-how"><p>${lad.fullRollover ? 'Every climb starts with $50, and the whole winning return rolls into the next step.' : 'Every climb starts with $50. Each win banks 20% and rolls 80% into the next step.'} A miss ends that climb, and the next one starts fresh.</p></div>`;
       return `${menu || slow ? menuTop : top}${tabs}${hero}${onBreak ? '' : routeHtml}${tiles}${how}
-        ${section('Every climb', climbs || '<p class="muted">No settled steps yet.</p>', '', `Every step of every climb, win or lose, in dollars.${lad.climbs.length ? ` Climbs finished: ${lad.climbs.length}.` : ''} Tap a climb for its steps.`)}`;
+        ${section('Every climb', climbs || '<p class="muted">No settled steps yet.</p>', '', `Every step of every climb, win or lose, in dollars.${lad.climbs.filter(c => !c.closed).length ? ` Climbs finished: ${lad.climbs.filter(c => !c.closed).length}.` : ''} Tap a climb for its steps.`)}`;
     }
     if (tab === 'model') {
       if (!FOOTBALL.includes(state.league) && state.league !== 'ALL') return `${top}${tabs}${empty(`${LEAGUE_NAME[state.league]} is in research, not official picks yet`, `<a href="#record/trials">See its trial →</a> · <a href="#vegas/${esc(state.league)}">Vegas vs reality →</a>`, 'research')}`;

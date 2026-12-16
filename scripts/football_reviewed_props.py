@@ -29,9 +29,11 @@ LEAGUES = ('NFL', 'CFB')
 BOOKS = ('DraftKings', 'FanDuel')
 MARKETS = ('rec', 'recYds', 'rushYds', 'car', 'passYds', 'att', 'cmp')
 REVIEW_AGE = timedelta(hours=2)
-# A reviewed play keeps its captured number for two hours from that capture's own read (gates.expiry_ok), so a
-# capture older than that is no longer a current price (audit Dec 14: stale reads were stamped as fresh).
-QUOTE_HOLD = timedelta(hours=2)
+# A capture older than this is no longer a current price (audit Dec 14: stale reads were stamped as fresh). Owner,
+# Dec 16: six hours, the same as the stored-price tickets (stored_ticket.CAPTURE_AGE); the play still holds its
+# number for at most two hours from admission (gates.expiry_ok).
+QUOTE_HOLD = timedelta(hours=6)
+HOLD_AFTER_ADMISSION = timedelta(hours=2)
 SOURCE_AGE = timedelta(hours=48)
 RELEASE_MARGIN = timedelta(minutes=15)
 MIN_TEXT = 20
@@ -132,9 +134,8 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
 
 
 def stingy_refusal(pick, game, ctx, now):
-    """Rulebook: no over into a defense pick_check ranks among the 8 stingiest for that stat.
-
-    Unders pass. An unknown team or ranking does not block (pick_check prints the ranking for the desk).
+    """Rulebook: an over into a defense pick_check ranks among the 8 stingiest for that stat needs a written
+    stingyReason (owner, Dec 16), recorded on the play. Unders pass. An unknown team or ranking does not block.
     """
     if gates.side_of(pick) != 'over':
         return None
@@ -144,7 +145,8 @@ def stingy_refusal(pick, game, ctx, now):
     if not opponent:
         return None
     return pick_check.stingy_over_refusal(game.get('league'), opponent, pick.get('market'), 'over', now,
-                                          root=getattr(ctx, 'root', None) or pick_check.ROOT)
+                                          root=getattr(ctx, 'root', None) or pick_check.ROOT,
+                                          reason=pick.get('stingyReason'))
 
 
 def rule(candidate, ctx):
@@ -172,15 +174,29 @@ def _price_at(candidate, ctx, now, book):
 
 
 def shop_refusal(candidate, ctx, name):
-    """A clearly better captured number for this play at the other book, named (owner, Dec 1).
+    """A clearly better captured number for this play at the other book, named (owner, Dec 1), or None.
+
+    build() no longer refuses on this: it switches to the better quote itself (shop_better, owner Dec 16).
+    """
+    beat, chosen = shop_better(candidate, ctx, name)
+    if not beat:
+        return None
+    import line_shop
+    side = candidate['direction']
+    return (f"{line_shop.describe(beat, side)} beats {line_shop.describe(chosen, side)}. "
+            f'Use book "{beat["book"]}" and line {beat["line"]:g} (rewrite the reason for that number), or pick another play')
+
+
+def shop_better(candidate, ctx, name):
+    """(the clearly better captured offer, the chosen offer), or (None, chosen).
 
     Compares DraftKings and FanDuel main lines and their listed alternates for the same player,
-    stat and side with line_shop. None when the chosen number is the best or cannot be compared.
+    stat and side with line_shop.
     """
     import build_site
     import line_shop
     import role_sanity
-    record = ctx.prop_odds.get(candidate['gameIds'][0]) or {}
+    record = (getattr(ctx, 'prop_odds', None) or {}).get(candidate['gameIds'][0]) or {}
     side, want = candidate['direction'], build_site.person(name)
     offers, chosen = [], None
     for key, entry in (record.get('books') or {}).items():
@@ -199,10 +215,36 @@ def shop_refusal(candidate, ctx, name):
             if book == candidate.get('book') and row['line'] == candidate.get('line') and price == candidate.get('odds'):
                 chosen = chosen or row
     beat = line_shop.better(chosen, offers, side) if chosen else None
-    if not beat:
+    return beat, chosen
+
+
+def switch_to_better(candidate, ctx, now, name, why):
+    """The candidate repriced at a clearly better quote at the same or an easier number, or None (owner, Dec 16).
+
+    Never to a harder number, never to plus money, and not to a new number the reviewed reason does not name.
+    The switched quote must price exactly as captured at that book.
+    """
+    import line_shop
+    import re
+    beat, chosen = shop_better(candidate, ctx, name)
+    side = candidate['direction']
+    if not beat or line_shop.plus_money_refusal(beat.get(side)):
         return None
-    return (f"{line_shop.describe(beat, side)} beats {line_shop.describe(chosen, side)}. "
-            f'Use book "{beat["book"]}" and line {beat["line"]:g} (rewrite the reason for that number), or pick another play')
+    if not (beat['line'] <= chosen['line'] if side == 'over' else beat['line'] >= chosen['line']):
+        return None
+    named = set(re.findall(r'\b\d+\.5\b', why or ''))
+    if beat['line'] != chosen['line'] and named and f"{beat['line']:g}" not in named:
+        return None
+    keep = ('status', 'favorite', 'modelLean', 'position', 'athleteId', 'market', 'direction', 'gameIds', '_league',
+            '_player', '_row', 'stingyReason')
+    switched = {key: candidate[key] for key in keep if key in candidate}
+    switched['line'] = float(beat['line'])
+    if not _price_at(switched, ctx, now, beat['book']):
+        return None
+    if (switched.get('book') != beat['book'] or switched.get('line') != float(beat['line'])
+            or switched.get('odds') != beat[side]):
+        return None
+    return switched
 
 
 def _position(athlete, spec, records=()):
@@ -249,6 +291,8 @@ def build(spec, ctx, now, records, context_file):
                  'athleteId': athlete, 'market': spec['market'], 'line': float(spec['line']),
                  'direction': spec['direction'], 'gameIds': [game['id']], '_league': game['league'],
                  '_player': name, '_row': {'id': f"reviewed-{game['id']}-{athlete}-{spec['market']}"}}
+    if str(spec.get('stingyReason') or '').strip():
+        candidate['stingyReason'] = spec['stingyReason'].strip()
     if not _price_at(candidate, ctx, now, spec['book']):
         return None, f"No current two-sided {spec['book']} price for this line; re-rank at the current number"
     try:
@@ -256,24 +300,31 @@ def build(spec, ctx, now, records, context_file):
     except (TypeError, ValueError):
         return None, 'The stored price has no capture time'
     if not timedelta(minutes=-1) <= now - read <= QUOTE_HOLD:
-        return None, (f"The stored {spec['book']} price was read at {gates.stamp(read)}, more than two hours ago; "
-                      'wait for the next capture and re-rank at that number')
+        return None, (f"The stored {spec['book']} price was read at {gates.stamp(read)}, more than "
+                      f"{QUOTE_HOLD.total_seconds() / 3600:g} hours ago; wait for the next capture and re-rank at that number")
     if candidate.get('book') != spec['book'] or candidate.get('line') != float(spec['line']):
         return None, (f"Current {spec['book']} number is {candidate.get('line')}, not {spec['line']}; "
                       're-rank at the current number')
-    if spec.get('odds') is not None and int(spec['odds']) != candidate.get('odds'):
+    # Owner, Dec 16: a price at least as good as the one reviewed is taken; only a worse one sends it back.
+    if spec.get('odds') is not None and candidate.get('odds') < int(spec['odds']):
         return None, f"Price moved from {int(spec['odds']):+d} to {candidate.get('odds'):+d}; re-rank at the new price"
-    shopped = shop_refusal(candidate, ctx, name)
-    if shopped:
-        return None, shopped
+    # Owner, Dec 16: a clearly better quote at the other book (same or easier number) is taken instead of refused.
+    candidate = switch_to_better(candidate, ctx, now, name, review.get('why')) or candidate
+    try:
+        read = gates.when(candidate.get('quotedAt'))
+    except (TypeError, ValueError):
+        return None, 'The stored price has no capture time'
+    if not timedelta(minutes=-1) <= now - read <= QUOTE_HOLD:
+        return None, (f"The stored {candidate.get('book')} price was read at {gates.stamp(read)}, more than "
+                      f"{QUOTE_HOLD.total_seconds() / 3600:g} hours ago; wait for the next capture and re-rank at that number")
     import line_shop
     paused = line_shop.plus_money_refusal(candidate.get('odds'))
     if paused:
         return None, paused
     # run.price ends the quote at the next desk run; a reviewed play keeps its
-    # number for two hours or until 15 minutes before kickoff.
+    # number for two hours from admission or until 15 minutes before kickoff.
     kickoff = gates.when(game['kickoff'])
-    candidate['expiresAt'] = gates.stamp(min(gates.when(candidate['quotedAt']) + timedelta(hours=2),
+    candidate['expiresAt'] = gates.stamp(min(now + HOLD_AFTER_ADMISSION, gates.when(candidate['quotedAt']) + QUOTE_HOLD,
                                              kickoff - RELEASE_MARGIN))
     candidate['_team'] = ctx.player_team.get(athlete)
     candidate['_evidence'] = run.evidence(candidate, ctx, context_file)
@@ -323,14 +374,9 @@ def enqueue(candidate, ctx, now, conf):
     folder = Path(conf) / 'x-drafts'
     folder.mkdir(parents=True, exist_ok=True)
     reason = candidate['sourceReview']['why']
-    first = dict(ctx.first, **{candidate['id']: dict(candidate, league=league, publishedAt=gates.stamp(now))})
-    caption, pick, _ = x_post.do_draft(candidate['id'], now, first, ctx.latest, ctx.games, out=folder, reason=reason)
-    held = x_post.guard(caption, pick, x_post.reason_in(caption), now=now)
+    pick, held = draft_refusal(candidate, ctx, now, folder)
     if held:
-        return None, f'caption guard: {held}'
-    if candidate['sourceReview'].get('automated') is not True and reason not in caption:
-        return None, (f'The post has no room for this reason ({len(reason)} characters), so it would say something else. '
-                      'Shorten "why" and put the rest in "case"')
+        return None, held
     target = folder / f"{candidate['id']}.png"
     try:
         run.render_private_play_card(candidate['id'], pick, ctx.games[candidate['gameIds'][0]], ctx.games,
@@ -345,6 +391,24 @@ def enqueue(candidate, ctx, now, conf):
     if candidate.get('dailyChef'):
         name_chef(candidate, ctx, now, conf)
     return candidate, None
+
+
+def draft_refusal(candidate, ctx, now, folder):
+    """(drafted pick, None) when the X caption passes its guard and carries the reviewed reason, else (None, why).
+
+    The preview runs this too, in a scratch folder, so a play that previews clean is not refused at --queue."""
+    import x_post
+    league = ctx.games[candidate['gameIds'][0]]['league']
+    reason = candidate['sourceReview']['why']
+    first = dict(ctx.first, **{candidate['id']: dict(candidate, league=league, publishedAt=gates.stamp(now))})
+    caption, pick, _ = x_post.do_draft(candidate['id'], now, first, ctx.latest, ctx.games, out=folder, reason=reason)
+    held = x_post.guard(caption, pick, x_post.reason_in(caption), now=now)
+    if held:
+        return None, f'caption guard: {held}'
+    if candidate['sourceReview'].get('automated') is not True and reason not in caption:
+        return None, (f'The post has no room for this reason ({len(reason)} characters), so it would say something else. '
+                      'Shorten "why" and put the rest in "case"')
+    return pick, None
 
 
 def name_chef(candidate, ctx, now, conf):
@@ -386,6 +450,11 @@ def main():
             pick = None if held else pick
         if pick and args.queue:
             pick, held = enqueue(pick, ctx, now, run.CONF)
+        elif pick:
+            import tempfile
+            with tempfile.TemporaryDirectory() as scratch:
+                _, held = draft_refusal(pick, ctx, now, Path(scratch))
+            pick = None if held else pick
         return pick, held
 
     if args.queue:

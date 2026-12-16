@@ -44,10 +44,21 @@ class Case(unittest.TestCase):
         self.assertIn('not in any sourced fact', refused(case=[CASE[0], 'San Antonio has won its last 11 by 20 or more.']))
 
     def test_facts_stay_short_say_something_new_and_argue_for_our_side(self):
-        self.assertIn('90 characters', refused(case=[CASE[0], 'San Antonio has won its last four by 15 or more, and that has meant he '
-                                                     'sits most of the fourth quarter.']))
+        self.assertIn('130 characters', refused(case=[CASE[0], 'San Antonio has won its last four by 15 or more, and that has meant he '
+                                                      'sits most of the fourth quarter on the bench while the reserves play it out.']))
+        # Owner, Dec 16: 130 characters (was 90), so a fact this long now passes.
+        self.assertIsNone(refused(case=[CASE[0], 'San Antonio has won its last four by 15 or more, and that has meant he '
+                                                 'sits most of the fourth quarter.']))
         self.assertIn('same thing twice', refused(case=[CASE[0], CASE[0].replace('Nine', '9')]))
         self.assertIn('over 14.5', refused(case=[CASE[0], 'He went over 14.5 in 7 of 9.']))
+
+    def test_times_dates_ordinals_and_minutes_are_not_stats_and_median_is_allowed(self):
+        import play_case
+        self.assertEqual(play_case.stat_numbers('Tips at 7:30 pm on Dec 14 after his 3rd start; 25:30 a night, 12/14.'), [])
+        self.assertEqual(play_case.stat_numbers('Nine shots since Dec. 14th, 2026 and 11 rebounds'), ['11'])
+        self.assertIsNone(refused(case=[CASE[0], 'San Antonio has won four by 15 or more since Dec 1, his 3rd week back at 7:30 tips.']))
+        self.assertIn('not in any sourced fact', refused(case=[CASE[0], 'San Antonio won by 27 on Dec 1.']))
+        self.assertIsNone(refused(case=[CASE[0], 'His median is 15 or more in four straight Spurs wins.']))
 
     def test_from_december_5_his_recent_games_are_not_enough(self):
         counts = dict(why='He has stayed under 14.5 in 7 of his last 9.', case=['Under 14.5 in 7 of the 9.', 'Nine shots a night in 28 minutes.'],

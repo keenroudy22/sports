@@ -318,7 +318,7 @@ def build(now=None, root=nba_capture.STORE, boxes=None, model_factory=None, *, d
             history=[h for h in history if h['team']==current_team]
         selected_game=scheduled.get(row['eventId'],{})
         game_rows,team_holds=nba_capture.availability_for_game(injury_snapshot,selected_game,now)
-        holds={r['athleteId'] for r in game_rows if nba_capture.blocks_availability(r.get('status'))}
+        holds={r['athleteId'] for r in game_rows if nba_capture.player_hold(r.get('status'))}
         if (row['eventId'] not in scheduled or current_team in team_holds or row['athleteId'] in holds or not row.get('sideVerified')
                 or not fresh(row.get('retrievedAt'),now) or not fresh(injury_snapshot.get('retrievedAt'),now)
                 or len(history)<5 or row['stat'] not in FLOORS or math.floor(row['line'])+1<FLOORS[row['stat']]

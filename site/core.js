@@ -562,6 +562,13 @@
     const cents = n => Math.round(n * 100) / 100;
     for (const r of rungs) {
       const info = r.ladder || {};
+      /* A newer challenge number closes an older one that stood on a win, where it stood (Dec 16: the Tasting Menu's
+         course 1 was corrected to a win after Low & Slow had begun). The Python ledger reads it the same way. */
+      const later = Number(info.run);
+      if (Number.isInteger(later) && later > run) {
+        if (step > 1) climbs.push({ run, steps: step - 1, final: banked + stake, banked, closed: true });
+        run = later; step = 1; stake = LADDER.start; banked = 0;
+      }
       if (!r.result) { open = r; continue; }
       const rungStake = Number(info.stake) || stake;
       wagered = cents(wagered + rungStake);

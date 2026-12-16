@@ -184,17 +184,25 @@ def stingy_defense(league, opponent, stat, now, root=ROOT, games=None):
     return given if given['rank'] > given['of'] - STINGIEST else None
 
 
-def stingy_over_refusal(league, opponent, stat, direction, now, root=ROOT, games=None, label='An over'):
-    """The rulebook's hard hold: a player over into one of the 8 stingiest defenses for that stat. Unders pass."""
+def stingy_over_refusal(league, opponent, stat, direction, now, root=ROOT, games=None, label='An over', reason=None):
+    """A player over into one of the 8 stingiest defenses for that stat needs a written reason. Unders pass.
+
+    Owner, Dec 16: a warning that needs a reason, not a hard stop. With a non-empty ``reason`` (``stingyReason`` in
+    the spec: the cause the over still clears, like who is out) the play passes and the caller records the reason;
+    without one this returns the refusal, which says to add it.
+    """
     if direction != 'over':
         return None
     given = stingy_defense(league, opponent, stat, now, root, games)
     if not given:
         return None
+    if isinstance(reason, str) and reason.strip():
+        return None
     import why_facts
     return (f"{label} into a stingy defense: the opponent gives up {why_facts.number(given['average'])} "
             f"{why_facts.NAMES.get(stat, stat)} a game, {why_facts.ordinal(given['rank'])} most of {given['of']} "
-            f"(one of the {STINGIEST} stingiest); no over there")
+            f"(one of the {STINGIEST} stingiest). Add \"stingyReason\" to the spec with the cause the over still "
+            "clears (who is out, a new role), or pick another play")
 
 
 def opponent_of(game, team):
@@ -213,6 +221,16 @@ def hot_scorer(line):
     return line.get('stat') == 'pts' and len(five) == 5 and bool(line.get('line')) and sum(five) / 5 >= 1.15 * line['line']
 
 
+UNFILED = 'Official team report not submitted'
+UNFILED_WORDS = 'team not filed yet; not a hold unless the case depends on an unresolved teammate'
+
+
+def hold_words(hold):
+    """How a board hold reads here. A team that has not filed its report yet holds nobody by itself (owner, Dec 16):
+    only the player's own listing does, or a case that leans on a teammate whose status is still open."""
+    return UNFILED_WORDS if str(hold).startswith(UNFILED) else f'hold: {hold}'
+
+
 def text(report):
     tip = gates.when(report['tip']).astimezone(gates.EASTERN)
     out = [f"{report['player']} ({report['team']}) · tip {tip:%-I:%M %p} ET",
@@ -225,7 +243,7 @@ def text(report):
     for l in report['lines']:
         moved = f" (opened {l['openedAt']:g})" if isinstance(l['openedAt'], (int, float)) and l['openedAt'] != l['line'] else ''
         out.append(f"  {l['stat']} {l['book']}: {l['line']:g}{moved} o{l['over']} u{l['under']} · last 10 {l['last10']} · {l['cleared']}"
-                   + (f" · hold: {l['hold']}" if l['hold'] else ''))
+                   + (f" · {hold_words(l['hold'])}" if l['hold'] else ''))
         if hot_scorer(l):
             out.append(f'    HOT SCORER: his last five average {sum(l["last10"][-5:]) / 5:g} against {l["line"]:g}. This season the '
                        'under won 55% of 860 spots like this (61% at 18+ points) and the over lost 16% at real prices. '

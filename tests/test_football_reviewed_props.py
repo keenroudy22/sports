@@ -104,7 +104,12 @@ class ReviewedFootballProps(unittest.TestCase):
         ctx = SimpleNamespace(now=NOW, games={'NFL-1': self.game})
         pick = dict(self.pick, quotedAt=stamp(NOW), expiresAt=stamp(NOW + timedelta(hours=2)))
         self.assertTrue(gates.expiry_ok(pick, ctx).ok)
-        self.assertFalse(gates.expiry_ok(dict(pick, expiresAt=stamp(NOW + timedelta(hours=2, minutes=5))), ctx).ok)
+        self.assertFalse(gates.expiry_ok(dict(pick, expiresAt=stamp(NOW + timedelta(hours=2, minutes=50))), ctx).ok)
+        # Owner, Dec 16: the capture lives six hours (it was two), kickoff 15 minutes still caps it.
+        self.assertTrue(gates.expiry_ok(dict(pick, expiresAt=stamp(NOW + timedelta(hours=2, minutes=5))), ctx).ok)
+        old = dict(pick, quotedAt=stamp(NOW - timedelta(hours=5)), expiresAt=stamp(NOW + timedelta(hours=1)))
+        self.assertTrue(gates.expiry_ok(old, ctx).ok)
+        self.assertFalse(gates.expiry_ok(dict(old, expiresAt=stamp(NOW + timedelta(hours=1, minutes=5))), ctx).ok)
         ordinary = dict(pick, selectionMethod=None)
         self.assertFalse(gates.expiry_ok(ordinary, ctx).ok)
 

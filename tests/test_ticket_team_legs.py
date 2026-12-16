@@ -109,13 +109,14 @@ class NBATeamLegs(unittest.TestCase):
         self.assertEqual(price(line=-5.5)[0][0]['odds'], -190)
         self.assertIn('no stored FanDuel spread', price(gameId='NBA-401910001')[1])
 
-    def test_one_game_line_goes_in_one_place_a_day(self):
+    def test_a_game_line_may_repeat_but_a_player_goes_in_one_place_a_day(self):
         legs, _ = self.price()
         ticket = {'id': 'new', 'legs': legs}
         self.assertEqual(t.exposures(ticket), {('NBA-401910001', 'line'), ('NBA-401910002', 'line'), ('NBA-401910003', '9')})
         other = {'id': 'old', 'legs': [dict(legs[1])]}
         ctx = SimpleNamespace(first={'old': other}, latest={})
-        self.assertIn('this game line', t.overlap_refusal(ticket, ctx))
+        self.assertIsNone(t.overlap_refusal(ticket, ctx), 'owner, Dec 16: a game line may sit on two tickets')
+        self.assertIn('this game line', t.overlap_refusal(ticket, ctx, lines=True), 'Secret Santa keeps its games')
         player = SimpleNamespace(first={'p': {'legs': [dict(legs[2])]}}, latest={})
         self.assertIn('this player', t.overlap_refusal(ticket, player))
 

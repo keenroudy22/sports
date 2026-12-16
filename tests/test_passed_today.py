@@ -84,9 +84,10 @@ class PlainFacts(unittest.TestCase):
         self.assertEqual(play_case.spaced('2,4,5 rebounds in his last 3'), '2, 4, 5 rebounds in his last 3')
         self.assertEqual(play_case.spaced('1,200 yards, 24, 29 and 21'), '1,200 yards, 24, 29 and 21')
 
-    def test_median_is_refused(self):
+    def test_median_is_no_longer_refused(self):
+        # Owner, Dec 16: the "median" word ban is dropped; the numbers still have to come from the sources.
         review = {'why': 'A 24-minute median over his last 3.', 'case': ['2, 4 and 5 rebounds in his last 3.', '24 minutes last game.']}
-        self.assertIn('median', play_case.refusal({'line': 5.5}, review, NOW))
+        self.assertNotIn('median', play_case.refusal({'line': 5.5}, review, NOW) or '')
 
 
 if __name__ == '__main__':

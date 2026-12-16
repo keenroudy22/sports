@@ -321,6 +321,7 @@ def grade(now,root=nba_trial.STORE,boxroot=None,football=None):
   import nba_fun_record,x_post
   added+=nba_fun_record.settle_stored(Path(root).parent.parent,x_post.load_log().get('posts',[]),prop_finals,now,
                                          football=football)
+  added+=nba_fun_record.owner_corrections(Path(root).parent.parent,x_post.load_log().get('posts',[]),now)
  except (OSError,KeyError,TypeError,ValueError) as error:
   print(f'NBA fun ticket grading deferred: {type(error).__name__}: {error}')
  for play in public_rows(root):

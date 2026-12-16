@@ -679,6 +679,19 @@ test('the 80/20 Climb banks wins, protects the bank on a miss, finishes at $1,00
   assert.ok(C.isLadder(picks[0]) && !C.isLadder(fun));
 });
 
+test('a later run the owner started closes a run that stood on a win (Dec 16 Tasting Menu correction)', () => {
+  const rung = (id, published, run, step, stake, payout, result) => ({ id, kind: 'parlays', parlayType: 'ladder', publishedAt: published,
+    status: result ? 'settled' : 'active', result, odds: -200, riskUnits: 0.25, legs: [{ title: 'a' }],
+    ladder: { run, step, stake, payout, nextStake: payout, banked: 0, bankedAfter: 0, start: 50, goal: 1000, fullRollover: true } });
+  const L = C.theLadder([rung('m1', '2026-12-10T14:37:32Z', 6, 1, 50, 75, 'win'), rung('s1', '2026-12-12T14:00:00Z', 7, 1, 50, 64.29, 'win'),
+    rung('s2', '2026-12-13T14:00:00Z', 7, 2, 64.29, 80.86, null)]);
+  assert.deepEqual([L.run, L.step, L.stake, L.open.id], [7, 2, 64.29, 's2']);
+  assert.deepEqual(L.climbs, [{ run: 6, steps: 1, final: 75, banked: 0, closed: true }]);
+  assert.deepEqual([L.accounting.wins, L.accounting.losses, L.accounting.returned], [2, 0, 139.29]);
+  const lost = C.theLadder([rung('m1', '2026-12-10T14:37:32Z', 6, 1, 50, 75, 'loss'), rung('s1', '2026-12-12T14:00:00Z', 7, 1, 50, 64.29, 'win')]);
+  assert.deepEqual([lost.run, lost.climbs.length], [7, 0], 'a run that ended on a loss is not closed twice');
+});
+
 test('Chef records are separate subsets of official results with original stakes and no promo profit', () => {
   const base={posted:true,kickoff:'2026-10-28T00:00Z',kind:'props',lane:'chef_pick',odds:100,riskUnits:1};
   const rows=[{...base,id:'old',riskUnits:2,result:'win'},

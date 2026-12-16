@@ -64,7 +64,15 @@ class StoredQuoteTime(unittest.TestCase):
                 patch.object(reviewed, '_price_at', side_effect=priced(stamp(NOW - timedelta(hours=28)))):
             pick, held = reviewed.build(spec, ctx, NOW, [], {})
         self.assertIsNone(pick)
-        self.assertIn('more than two hours ago', held)
+        self.assertIn('more than 6 hours ago', held)          # owner, Dec 16: six hours, as stored tickets
+        def plus(candidate, ctx_, now, book):      # a later refusal shows the age check let it through
+            candidate.update(book=book, line=4.5, odds=120, quotedAt=stamp(NOW - timedelta(hours=5)))
+            return candidate
+        with patch.object(reviewed, '_position', return_value='WR'), \
+                patch.object(reviewed, '_price_at', side_effect=plus), \
+                patch.object(reviewed, 'switch_to_better', return_value=None):
+            _, held = reviewed.build(spec, ctx, NOW, [], {})
+        self.assertIn('Plus-money', held, 'a five-hour-old capture is still current')
 
 
 class PlayerUsedToday(unittest.TestCase):

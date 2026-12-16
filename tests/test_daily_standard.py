@@ -220,9 +220,11 @@ class WeekendSlateParlays(unittest.TestCase):
         player = dict(line, legs=[{'gameId': 'CFB-2', 'athleteId': '9', 'kickoff': kick}])
         self.assertIn('this player', stored_ticket.overlap_refusal(player, ctx))
         beside_straight = dict(line, legs=[{'gameId': 'CFB-3', 'marketType': 'spread', 'kickoff': kick}])
-        self.assertIn('this game line', stored_ticket.overlap_refusal(beside_straight, ctx))
+        # Owner, Dec 16: a game line beside a straight or on another ticket is allowed on any day.
+        self.assertIsNone(stored_ticket.overlap_refusal(beside_straight, ctx))
         later = dict(line, legs=[dict(line['legs'][0], kickoff=stamp(datetime(2026, 12, 12, 17, tzinfo=timezone.utc)))])
-        self.assertIn('this game line', stored_ticket.overlap_refusal(later, ctx))
+        self.assertIsNone(stored_ticket.overlap_refusal(later, ctx))
+        self.assertIn('this game line', stored_ticket.overlap_refusal(later, ctx, lines=True))
 
     def test_the_caption_names_the_slate(self):
         import x_post

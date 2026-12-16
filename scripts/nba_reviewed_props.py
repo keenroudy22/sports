@@ -95,7 +95,7 @@ def rulebook_refusal(play, now, root, current, send_recheck):
         rows, _ = nba_capture.availability_for_game(injury, g, now, max_hours=4)
     except (OSError, ValueError):
         rows = []
-    if any(nba_capture.blocks_availability(a.get('status')) for a in rows
+    if any(nba_capture.player_hold(a.get('status')) for a in rows
            if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
         return 'The player is listed out or doubtful'
     if not send_recheck:
@@ -326,7 +326,7 @@ def refusal(play, now, *, root=nba_capture.STORE, current=None, send_recheck=Fal
             return 'Finite terms required'
         injury = json.loads((Path(root)/'injuries-current.json').read_text())
         rows, holds = nba_capture.availability_for_game(injury, g, now, max_hours=1)
-        if holds or any(nba_capture.blocks_availability(a.get('status')) for a in rows if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
+        if holds or any(nba_capture.player_hold(a.get('status')) for a in rows if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
             return 'Official participation unresolved'
         reported = (injury.get('official') or {}).get('reportedAt')
         # Initial review follows its source report. A stored original may remain
@@ -489,11 +489,7 @@ def offer_from(spec, now, root=nba_capture.STORE):
         current = ', '.join(line_shop.describe(r, side) for r in offers)
         raise ValueError(f'No current offer at that book and line. Current numbers: {current}; re-rank at one of them')
     row = line_shop.best(wanted, side)
-    beat = line_shop.better(row, offers, side)
-    if beat:
-        raise ValueError(f'{line_shop.describe(beat, side)} beats {line_shop.describe(row, side)}. '
-                         f'Use book "{beat["book"]}" and line {beat["line"]:g} (rewrite the reason for that number), '
-                         'or pick another play')
+    row = shopped(row, offers, side, (spec.get('review') or {}).get('why'))
     turned = moved_against(row, side, root)
     if turned:
         raise ValueError(turned)
@@ -509,7 +505,32 @@ def offer_from(spec, now, root=nba_capture.STORE):
     review = dict(spec['review'], approved=True)
     review.setdefault('checkedAt', now.strftime('%Y-%m-%dT%H:%M:%SZ'))
     review['quote'] = dict(review.get('quote') or {}, direction=spec['direction'])
-    return proposal(row, game, review, now, chef=spec.get('chef') is True)
+    play = proposal(row, game, review, now, chef=spec.get('chef') is True)
+    if str(spec.get('stingyReason') or '').strip():
+        play['stingyReason'] = spec['stingyReason'].strip()    # recorded with the play (owner, Dec 16)
+    return play
+
+
+def easier_or_same(a, b, side):
+    """Is offer a's number the same as or easier than b's for this side?"""
+    return a['line'] <= b['line'] if side == 'over' else a['line'] >= b['line']
+
+
+def shopped(row, offers, side, why=None):
+    """The offer to post: a clearly better captured quote at the same or an easier number, else ``row`` (Dec 16).
+
+    The owner approved switching to the better book on its own instead of refusing the play. Never to a harder
+    number, never to plus money (a straight posts at -101 or shorter), and never to a number the reason does not
+    name when the reason names one.
+    """
+    import line_shop
+    beat = line_shop.better(row, offers, side)
+    if (not beat or not easier_or_same(beat, row, side) or line_shop.plus_money_refusal(beat.get(side))):
+        return row
+    named = set(re.findall(r'\b\d+\.5\b', why or ''))
+    if named and f"{beat['line']:g}" not in named and beat['line'] != row['line']:
+        return row
+    return beat
 
 
 def stingy_refusal(play, now, root=None):
@@ -522,7 +543,8 @@ def stingy_refusal(play, now, root=None):
     opponent = pick_check.opponent_of(game.get('teams') or game, play.get('team'))
     if not opponent:
         return None
-    return pick_check.stingy_over_refusal('NBA', opponent, play.get('stat'), 'over', now, root=root or pick_check.ROOT)
+    return pick_check.stingy_over_refusal('NBA', opponent, play.get('stat'), 'over', now, root=root or pick_check.ROOT,
+                                          reason=play.get('stingyReason'))
 
 
 def main():
@@ -561,8 +583,10 @@ def main():
             import daily_potd
             if daily_potd.play_day(offer) in daily_potd.entries(run.ROOT):
                 raise ValueError("Today already has its Chef's Pick")
+        # Preview runs the same admission checks with nothing written (Dec 16), so a play that previews clean
+        # is not refused by admission a minute later.
+        nba_trial.record_publish(offer, now, dry_run=not args.admit)
         if args.admit:
-            nba_trial.record_publish(offer, now)
             if offer.get('dailyChef'):
                 import daily_potd
                 daily_potd.reserve_play(offer, run.ROOT, now)

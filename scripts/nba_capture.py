@@ -29,6 +29,19 @@ def blocks_availability(status):
     return not (isinstance(status, str) and status.strip().casefold() in ('available', 'active'))
 
 
+# Owner, Dec 16: a player prop is held only by the player's own Out, Doubtful or Questionable listing (and any status
+# this reader does not recognise). Probable is a listing that expects him to play. Team models keep
+# blocks_availability, where any listing on the roster changes the forecast.
+PLAYS = ('available', 'active', 'probable')
+
+
+def player_hold(status):
+    """Whether a player's own listing holds a prop on him: Out, Doubtful, Questionable or unknown, not Probable."""
+    if status in (None, ''):
+        return False
+    return not (isinstance(status, str) and status.strip().casefold() in PLAYS)
+
+
 class Budget:
     def __init__(self, requests=40, seconds=150, fetch=None, sleep=time.sleep, clock=time.monotonic):
         self.limit, self.deadline = min(requests, 60), clock() + min(seconds, 150)

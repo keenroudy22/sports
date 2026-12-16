@@ -627,7 +627,7 @@ def build(now, root=STORE, boxes=None, limit=60, *, _forward_capture=False):
         if q['eventId'] not in games or not fresh(q.get('sourceAt'),now) or not fresh(q.get('retrievedAt'),now):continue
         g=games[q['eventId']];own=read(root/'rosters'/f"{q['team']}.json",{})
         game_rows,team_holds=nba_capture.availability_for_game(injury,g,now)
-        holds={r['athleteId']:r['status'] for r in game_rows if nba_capture.blocks_availability(r.get('status'))}
+        holds={r['athleteId']:r['status'] for r in game_rows if nba_capture.player_hold(r.get('status'))}
         p=[p for p in own.get('players',[]) if p['id']==q['athleteId']]
         reason=None
         if not fresh(slate.get('retrievedAt'),now,24):reason='Schedule update needed'

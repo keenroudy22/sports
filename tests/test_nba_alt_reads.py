@@ -379,7 +379,7 @@ class PickCheck(unittest.TestCase):
                   'alternates': [{'stat': 'pts', 'book': 'DraftKings', 'readAt': '2026-12-02T11:48:00Z',
                                   'rungs': [(24.5, -210)]}]}
         out = pick_check.text(report)
-        self.assertIn('last 10 [24, 27, 27, 24, 17, 22, 30, 14, 17, 29] · over 2 of 10, 3 of 11 season · hold:', out)
+        self.assertIn('last 10 [24, 27, 27, 24, 17, 22, 30, 14, 17, 29] · over 2 of 10, 3 of 11 season · team not filed yet; not a hold unless the case depends on an unresolved teammate', out)
         self.assertIn('o24.5 -210 (needs 68%: over 4 of 10, 5 of 11 season, line is 105% of his average)', out)
 
     def test_the_cushion_is_the_line_against_his_own_average(self):

@@ -101,7 +101,7 @@ def nba_participation(spec, games, root, now):
             name = leg['player']
             athlete = str(leg['athleteId'])
             if holds or any(str(row.get('athleteId') or row.get('id')) == athlete
-                            and nba_capture.blocks_availability(row.get('status')) for row in rows):
+                            and nba_capture.player_hold(row.get('status')) for row in rows):
                 return f'{name}: current official NBA participation is unresolved'
             if gates.when(leg['review']['availability']['checkedAt']) < report_time:
                 return f'{name}: attended participation review predates the latest official report'
@@ -116,7 +116,7 @@ def nba_participation(spec, games, root, now):
                     return f'{name}: current NBA roster evidence for both teams is required'
                 players.extend(p for p in roster['players'] if str(p['id']) == athlete)
             if (len(players) != 1 or players[0].get('active') is not True
-                    or nba_capture.blocks_availability(players[0].get('status'))
+                    or nba_capture.player_hold(players[0].get('status'))
                     or nba_player_props.normal(players[0]['name']) != nba_player_props.normal(name)):
                 return f'{name}: active player identity could not be confirmed on the current NBA roster'
     except (OSError, KeyError, ValueError, TypeError, AttributeError):

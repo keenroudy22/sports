@@ -18,7 +18,8 @@ def audit(payload,root=nba_trial.STORE, *, delivered):
   # The same owner-approved replacements admission allows (nba_pick_policy.REPLACED): a failed posted play stays
   # graded, and one replacement may share its game and sit over the ordinary daily cap.
   replaced=nba_trial.nba_pick_policy.REPLACED.get(day.isoformat(),frozenset())
-  if ordinary and any(other not in replaced for other in events.get((day,p.get('eventId')),[])):issues.append('more than one NBA pick per game')
+  shared=ordinary and not nba_trial.same_game_straights(p,published)
+  if shared and any(other not in replaced for other in events.get((day,p.get('eventId')),[])):issues.append('more than one NBA pick per game')
   if ordinary and p.get('series')!='NBA Picks':issues.append('new NBA pick category mismatch')
   if p.get('riskUnits')!=nba_trial.staking.expected(p) or p.get('league')!='NBA':issues.append('stake/league mismatch')
   if p.get('marketType')=='player':

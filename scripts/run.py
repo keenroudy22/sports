@@ -1720,7 +1720,14 @@ CFB_PLAYER_CHECK_START = datetime(2026, 11, 28, 12, 40, tzinfo=timezone.utc)
 
 
 def cfb_player_review_hold(pick, ctx, now, due=None):
-    """Bind a current participation review to the athlete and exact fixture."""
+    """Bind a current participation review to the athlete and exact fixture.
+
+    A desk-reviewed CFB prop (sourced-football-prop-v1) carries its own sourced role and availability review and the
+    player's own injury hold (gates.prop_injury_clear), so this model-lane research hold does not apply to it at
+    admission, release or the pre-post check (owner, Dec 16).
+    """
+    if pick.get('selectionMethod') == 'sourced-football-prop-v1':
+        return None
     if (now < CFB_PLAYER_CHECK_START or not needs_research(pick)
             or not pick.get('athleteId') or pick.get('parlayType')):
         return None
@@ -4404,7 +4411,11 @@ def private_release_refusal(row, ctx, now):
             fresh = gates.fresh_quote(pick, ctx)
             if not fresh.ok:
                 return fresh.reason
-            if not any(pair.get('book') == pick.get('book') and pair.get('side') == pick.get('odds')
+            # Owner, Dec 16: a desk-reviewed prop still goes out when the book now pays at least as well at the
+            # same line; it posts at its reviewed price. Only a worse price holds it.
+            better_ok = reviewed_prop and isinstance(pick.get('odds'), (int, float))
+            if not any(pair.get('book') == pick.get('book') and isinstance(pair.get('side'), (int, float))
+                       and (pair['side'] >= pick['odds'] if better_ok else pair['side'] == pick.get('odds'))
                        for pair in gates.exact_price_pairs(pick, ctx)):
                 return 'its exact book/line/price no longer matches the latest capture; fresh selection required'
     policy = gates.totals_policy(pick, ctx)

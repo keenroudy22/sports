@@ -220,7 +220,10 @@ Game Date    Game Time    Matchup   Team                       Player Name      
         self.assertEqual(set(merged['28']['teamHolds']),{'17','2'})   # tomorrow is still NOT YET SUBMITTED
         espn=[dict(team='2',athleteId='2',status='Out',date='2026-10-27T11:00:00Z')]
         held=official.merge(espn,report,games)['27']
-        self.assertIn('2',held['teamHolds'])                    # ESPN says Out and the league says nothing: hold
+        # ESPN says Out and the league says nothing: that player is held by his own listing, not his team (Dec 16)
+        self.assertFalse(held['teamHolds'])
+        self.assertIn(('2','Out'),{(r['athleteId'],r['status']) for r in held['rows']})
+        self.assertEqual(held['conflicts'][0]['athleteId'],'2')
         tomorrow=dict(report,reportedAt='2026-10-26T16:00:00Z')
         self.assertIn('2',official.merge([],tomorrow,games)['27']['teamHolds'])   # not a game-day report
 
@@ -229,9 +232,21 @@ Game Date    Game Time    Matchup   Team                       Player Name      
         old=dict(team='2',athleteId='2',status='Out',date='2026-10-27T10:00:00Z')
         self.assertFalse(official.merge([old],report,games)['27']['teamHolds'])
         for stamp in ('2026-10-27T12:15:00Z',None,'bad'):
-            self.assertTrue(official.merge([dict(old,date=stamp)],report,games)['27']['teamHolds'])
+            merged=official.merge([dict(old,date=stamp)],report,games)['27']
+            self.assertFalse(merged['teamHolds'])              # Dec 16: the player, not the team
+            held={r['athleteId'] for r in merged['rows'] if nba_capture.player_hold(r.get('status'))}
+            self.assertIn('2',held)
         missing=dict(old,athleteId='missing')
-        self.assertTrue(official.merge([missing],report,games)['27']['teamHolds'])
+        merged=official.merge([missing],report,games)['27']
+        self.assertFalse(merged['teamHolds'])
+        self.assertIn('missing',{r['athleteId'] for r in merged['rows'] if nba_capture.player_hold(r.get('status'))})
+
+    def test_probable_does_not_hold_a_player_prop_but_questionable_does(self):
+        for status in ('Available','Active','Probable',' probable ',None,''):
+            self.assertFalse(nba_capture.player_hold(status))
+        for status in ('Out','Doubtful','Questionable','Day-To-Day','Unknown','NOT YET SUBMITTED'):
+            self.assertTrue(nba_capture.player_hold(status))
+        self.assertTrue(nba_capture.blocks_availability('Probable'))   # team models still read any listing
 
     def test_clock_identity_future_stale_and_missing_columns_hold(self):
         games,rosters=fixtures()

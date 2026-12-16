@@ -18,6 +18,17 @@ STORE=Path(__file__).resolve().parents[1]/'data'/'nba-trial'
 OPENING=date(2026,10,20)
 EASTERN=ZoneInfo('America/New_York')
 ALIGNMENT_FROM=datetime(2026,10,28,14,20,tzinfo=timezone.utc)
+# Owner, Dec 16: "one NBA pick per game" is not a rulebook rule for player-prop straights. Two plays from one game
+# may post when each has its own case; gates.contradictory_plays still refuses a pair that cannot both win, and the
+# same player never posts twice in a day.
+SAME_GAME_FROM=datetime(2026,12,16,15,tzinfo=timezone.utc)
+# Owner, Dec 8: a straight posts at -101 or shorter, on every route (gates.straight_price_pause for football).
+PLUS_MONEY_FROM=datetime(2026,12,8,17,tzinfo=timezone.utc)
+
+
+def same_game_straights(offer,now):
+    """Whether this offer may share its game with another of the day's NBA straights."""
+    return now>=SAME_GAME_FROM and offer.get('marketType')=='player'
 
 
 def snapshot(rows):
@@ -101,8 +112,16 @@ def evaluate(offer, rows, now=None, preview_sent=None, calibration_verified=Fals
         replaced=nba_pick_policy.REPLACED.get(game_day.isoformat(),frozenset())
         if len(today)>=nba_pick_policy.daily_cap(now)+len(replaced):
             problems.append('NBA daily pick cap' if nba_pick_policy.active(now) else 'one play per day')
-        if nba_pick_policy.active(now) and any(row.get('eventId')==offer.get('eventId') and row.get('id') not in replaced for row in today):
+        if (nba_pick_policy.active(now) and not same_game_straights(offer,now)
+                and any(row.get('eventId')==offer.get('eventId') and row.get('id') not in replaced for row in today)):
             problems.append('one NBA pick per game')
+        if market=='player' and offer.get('athleteId') and any(
+                str(row.get('athleteId'))==str(offer['athleteId']) and row.get('id') not in replaced for row in today):
+            problems.append('one player once a day')
+        if now>=PLUS_MONEY_FROM:
+            import line_shop
+            paused=line_shop.plus_money_refusal(offer.get('odds'))
+            if paused:problems.append(paused)
         if snapshot(rows)['paused']:problems.append('30-graded loss pause')
         if not nba_pick_policy.active(now) and (not preview_sent or now-boxscores.instant(preview_sent)<timedelta(hours=2)):problems.append('first-card veto hold')
         if offer.get('ownerVeto'):problems.append('owner veto')
@@ -125,7 +144,9 @@ def model_agreement(offer):
             or (direction == 'away' and chance < .5 and margin < 0))
 
 
-def record_publish(offer,now,root=STORE,preview_sent=None,calibration_verified=False):
+def record_publish(offer,now,root=STORE,preview_sent=None,calibration_verified=False,dry_run=False):
+    """Admit and append one NBA play. With dry_run, every admission check runs and nothing is written, so a
+    preview refuses exactly what admission would (Dec 16: plays passed preview and then failed admission)."""
     rows=[r for p in root.glob('*.jsonl') for r in boxscores.read_store(p)]
     problems=evaluate(offer,rows,now,preview_sent,calibration_verified)
     if problems:raise ValueError('; '.join(problems))
@@ -141,9 +162,11 @@ def record_publish(offer,now,root=STORE,preview_sent=None,calibration_verified=F
     row={key:offer[key] for key in required}
     for key in ('eventId','game','reasons','projection','model','direction','stakingPolicy','modelSnapshot',
                 'athleteId','team','player','stat','period','chance','calibrated','propEvidence','roleReview','availabilitySource',
-                'selectionMethod','sourceReview','dailyChef'):
+                'selectionMethod','sourceReview','dailyChef','stingyReason'):
         if key in offer:row[key]=offer[key]
     row.update(type='publish',series=nba_pick_policy.label(now),publishedAt=boxscores.stamp(now))
+    if dry_run:
+        return 0
     return nba_capture.append_changed([row],root,lambda r:(r['type'],r['id']))
 
 

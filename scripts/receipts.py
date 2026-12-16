@@ -1277,6 +1277,12 @@ def ladder_result(pick):
     stake, won = money(info.get('stake')), money(returned)
     heading = f"{money(info['start'])} to {money(info['goal'])} Climb\n" if full else ''
     slow = social_units.low_slow(info)
+    if result == 'win' and (pick.get('settlementCorrection') or {}).get('closesRun'):
+        # Owner-approved correction to a win for a run the owner had already closed (Dec 16): say so, never "rides on".
+        what = (f"Christmas Tasting Menu course {info.get('step', 1)}" + (f" ({info['course']})" if info.get('course') else '')
+                if info.get('course') else f"Climb #{info.get('run', 1)} step {info.get('step', 1)}")
+        return (f"Correction: {what} won, {won} back, after the official stats were corrected.",
+                'That run stays closed where it stood; the live challenge carries on.')
     if slow and result == 'win':
         # Owner, Dec 11: Low & Slow, the Christmas roast. Each win is an oven hour; $1,000 is Done.
         if total >= (info.get('finish') or info.get('goal') or 1000):

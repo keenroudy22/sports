@@ -505,8 +505,9 @@ def spot_leg(leg, ctx):
             and (ctx.games.get(leg.get('gameId')) or {}).get('league') == 'CFB')
 
 
-def stingy_leg_refusal(index, game, team, market, direction, ctx, now):
-    """Rulebook: no player over into a defense pick_check ranks among the 8 stingiest for that stat.
+def stingy_leg_refusal(index, game, team, market, direction, ctx, now, reason=None):
+    """Rulebook: a player over into a defense pick_check ranks among the 8 stingiest for that stat needs the leg's
+    written stingyReason (owner, Dec 16), which the priced leg keeps.
 
     Unders and team legs pass; an unknown team or ranking does not block.
     """
@@ -517,7 +518,7 @@ def stingy_leg_refusal(index, game, team, market, direction, ctx, now):
     if not opponent:
         return None
     held = pick_check.stingy_over_refusal(game.get('league'), opponent, market, 'over', now,
-                                          root=getattr(ctx, 'root', None) or pick_check.ROOT)
+                                          root=getattr(ctx, 'root', None) or pick_check.ROOT, reason=reason)
     return f'Leg {index}: {held}' if held else None
 
 
@@ -536,7 +537,7 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False, sti
                 return None, held
             if not leg_range[0] <= quote['odds'] <= leg_range[1]:
                 return None, f"Leg {index}: {quote['odds']:+d} is outside the {leg_range[0]:+d} to {leg_range[1]:+d} leg range"
-            if leg.get('odds') is not None and int(leg['odds']) != quote['odds']:
+            if leg.get('odds') is not None and quote['odds'] < int(leg['odds']):     # a better price is taken (Dec 16)
                 return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {quote['odds']:+d}; re-rank"
             if not text(leg.get('reason')):
                 return None, f'Leg {index}: a specific reason (matchup, injuries or price) is required'
@@ -548,11 +549,12 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False, sti
                 return None, held
             if not leg_range[0] <= quote['odds'] <= leg_range[1]:
                 return None, f"Leg {index}: {quote['odds']:+d} is outside the leg range"
-            if leg.get('odds') is not None and int(leg['odds']) != quote['odds']:
+            if leg.get('odds') is not None and quote['odds'] < int(leg['odds']):     # a better price is taken (Dec 16)
                 return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {quote['odds']:+d}; re-rank"
             if not text(leg.get('reason')):
                 return None, f'Leg {index}: a specific reason (role, opponent or price) is required'
-            held = stingy and stingy_leg_refusal(index, game, quote.get('team'), leg['market'], leg['direction'], ctx, now)
+            held = stingy and stingy_leg_refusal(index, game, quote.get('team'), leg['market'], leg['direction'], ctx, now,
+                                                 leg.get('stingyReason'))
             if held:
                 return None, held
             line = quote['line']
@@ -562,7 +564,7 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False, sti
                            'market': leg['market'], 'direction': leg['direction'], 'line': line,
                            'odds': quote['odds'], 'book': book, 'kickoff': game['kickoff'],
                            'observedAt': quote['observedAt'], 'marketWindow': 'Full game', 'period': 'full_game',
-                           'alternate': quote['alternate'], 'reason': leg['reason'].strip()})
+                           'alternate': quote['alternate'], 'reason': leg['reason'].strip(), **stingy_note(leg)})
             continue
         if game.get('league') not in LEAGUES:
             return None, f'Leg {index}: unknown NFL, CFB or NBA game'
@@ -596,12 +598,12 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False, sti
         top = max(leg_range[1], SPOT_PRICE) if spots and spot_leg(leg, ctx) else leg_range[1]
         if not leg_range[0] <= odds <= top:
             return None, f'Leg {index}: {odds:+d} is outside the {leg_range[0]:+d} to {leg_range[1]:+d} leg range'
-        if leg.get('odds') is not None and int(leg['odds']) != odds:
+        if leg.get('odds') is not None and odds < int(leg['odds']):              # a better price is taken (Dec 16)
             return None, f"Leg {index}: price moved from {int(leg['odds']):+d} to {odds:+d}; re-rank"
         if not text(leg.get('reason')):
             return None, f'Leg {index}: a specific reason (role, opponent or price) is required'
         held = stingy and stingy_leg_refusal(index, game, (getattr(ctx, 'player_team', {}) or {}).get(athlete),
-                                             leg['market'], leg['direction'], ctx, now)
+                                             leg['market'], leg['direction'], ctx, now, leg.get('stingyReason'))
         if held:
             return None, held
         priced.append({'id': f"stored-{game['id']}-{athlete}-{leg['market']}-{line:g}-{leg['direction']}",
@@ -609,8 +611,15 @@ def price_legs(legs, book, ctx, now, leg_range=LEG_PRICE_RANGE, spots=False, sti
                        'gameId': game['id'], 'athleteId': athlete, 'player': name, 'market': leg['market'],
                        'direction': leg['direction'], 'line': line, 'odds': odds, 'book': book,
                        'kickoff': game['kickoff'], 'observedAt': gates.stamp(seen),
-                       'marketWindow': 'Full game', 'alternate': alternate, 'reason': leg['reason'].strip()})
+                       'marketWindow': 'Full game', 'alternate': alternate, 'reason': leg['reason'].strip(),
+                       **stingy_note(leg)})
     return priced, None
+
+
+def stingy_note(leg):
+    """{'stingyReason': text} when the leg carries the written reason for an over into a stingy defense."""
+    note = str(leg.get('stingyReason') or '').strip()
+    return {'stingyReason': note} if note else {}
 
 
 def exposures(row):
@@ -645,13 +654,17 @@ def redo_day(ticket):
     return first.date().isoformat() in REDO_DAYS
 
 
-def overlap_refusal(candidate, ctx):
+def overlap_refusal(candidate, ctx, lines=False):
     """One player, one place a day: never the same player on a straight and a ticket, or on two tickets.
 
     The owner found a parlay built from four of the day's straights confusing (Nov 30), and the
     October 4 rule already bars repeated player exposure. Pending and public rows both count.
+    A team's game line may sit on two tickets, or on a straight and a ticket (owner, Dec 16: not a
+    rulebook rule). Secret Santa passes lines=True: a Santa game never goes in a parlay.
     """
     mine = exposures(candidate)
+    if not lines:
+        mine = {pair for pair in mine if pair[1] != 'line'}
     if not mine:
         return None
     rows = {**getattr(ctx, 'risk_external', {}), **getattr(ctx, 'first', {})}

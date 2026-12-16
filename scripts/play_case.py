@@ -11,9 +11,25 @@ from datetime import datetime, timezone
 
 FROM = datetime(2026, 12, 3, 5, tzinfo=timezone.utc)      # the card of Dec 3 is the first that needs one
 FEWEST, MOST = 2, 3
-LENGTH = 90                  # two facts this long still fit on X with the link
+LENGTH = 130                 # owner, Dec 16 (was 90); the X reply keeps as many facts as fit (reply())
 LEAD = 'The case:'
 NUMBER = re.compile(r'\d+(?:\.\d+)?')
+# Owner, Dec 16: times, dates, ordinals and minutes are not stats, so the verbatim-number check skips them
+# ("tips at 7:30", "Dec 14", "his 3rd start", "25:30 a night"). Every other number must still be in a sourced fact.
+MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?'
+NOT_A_STAT = re.compile(
+    r'\b\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?'                          # 7:30, 25:30, 7:30 pm
+    r'|\b\d{1,2}\s*[ap]\.?m\.?(?![a-z])'                                    # 7 pm
+    r'|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b'                # 2026-12-14, 12/14
+    r'|\b' + MONTH + r'\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4}\b)?'         # Dec 14, Dec. 14th, 2026
+    r'|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?' + MONTH + r'(?![a-z])'         # 14 Dec
+    r'|\b\d+(?:st|nd|rd|th)\b',                                              # ordinals: 3rd, 21st
+    re.I)
+
+
+def stat_numbers(text):
+    """The numbers in a fact that read as stats: everything but times, dates, ordinals and minutes."""
+    return NUMBER.findall(NOT_A_STAT.sub(' ', str(text)))
 # Owner, Dec 4: "As long as the reasonings fit and actually are good reasons not just common sense". His last few box
 # scores are already in the line, so the card of Dec 5 is the first where something else has to be true as well.
 REAL_FROM = datetime(2026, 12, 5, 5, tzinfo=timezone.utc)
@@ -63,8 +79,6 @@ def refusal(play, review, at):
     if not isinstance(case, list) or not FEWEST <= len(case) <= MOST or len(facts({'sourceReview': review})) != len(case):
         return f'The case is {FEWEST} or {MOST} facts. Add {HELP}'
     why = str(review.get('why') or '')
-    if any(re.search(r'\bmedian\b', str(line), re.I) for line in (why, *case)):
-        return 'Readers do not say "median"; write what he usually plays, like "24, 29 and 21 minutes in his last three"'
     known = {float(n) for n in NUMBER.findall(' '.join(
         [why, *(str(review.get(key) or '') for key in ('role', 'matchup', 'risk', 'countercase')),
          *(str(row.get('fact') or '') for row in review.get('sources') or [] if isinstance(row, dict))]))}
@@ -74,7 +88,7 @@ def refusal(play, review, at):
             return f'Keep each fact in the case to {LENGTH} characters; "{fact}" is {len(fact.strip())}'
         if not nba_reviewed_props.COUNTED.search(fact.lower()):
             return f'Every fact in the case needs a number a reader can check; "{fact}" has none'
-        loose = [number for number in NUMBER.findall(fact) if float(number) not in known]
+        loose = [number for number in stat_numbers(fact) if float(number) not in known]
         if loose:
             return f'{", ".join(loose)} in "{fact}" is not in any sourced fact of this review; add the source or drop it'
         if any(difflib.SequenceMatcher(None, fact.lower(), other.lower()).ratio() > .8 for other in (why, *case[:n])):

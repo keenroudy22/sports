@@ -474,14 +474,24 @@ def state(first, latest, now=None):
     run, step, stake, banked, saved, open_rung = 1, 1, START, 0, 0, None
     history, climbs = [], []
     wagered = returned_total = wins = losses = pushes = voids = 0
+    last_id = None
     for rung in rungs(first, latest):
         if not played(rung):
             continue
         info = rung.get('ladder') or {}
         result = rung.get('result')
+        later = info.get('run')
+        if isinstance(later, int) and not isinstance(later, bool) and later > run:
+            # The owner started a later run while this one stood on a win: that closes it where it stood (Dec 16: the
+            # Tasting Menu's course 1 was corrected to a win after Low & Slow, run 7, had begun). Never a restart.
+            if step > 1:
+                climbs.append({'run': run, 'steps': step - 1, 'final': banked + stake, 'banked': banked,
+                               'id': last_id, 'closed': True})
+            run, step, stake, banked = later, 1, START, 0
         if not result:
             open_rung = rung
             continue
+        last_id = rung['id']
         money = cents if full_rollover(rung) else int
         rung_stake = money(info.get('stake') or stake)
         wagered += rung_stake

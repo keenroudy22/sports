@@ -323,16 +323,22 @@ def merge(provider_rows, report, games):
                 holds[team]='Official team report not submitted or not found';rows+=observed;continue
             if record['unmapped']:holds[team]='Official report player/roster identity needs verification'
             official={r['athleteId']:r for r in record['rows']}
+            disputed=[]
             for old in observed:
                 new=official.get(old['athleteId'])
                 if new is None and str(old['status']).casefold() not in ('active','available'):
-                    holds[team]='Availability sources disagree; ESPN designation missing from official report'
+                    # Owner, Dec 16: ESPN listing a player the league's report leaves off holds that player, by his
+                    # own ESPN designation, never his whole team (it held every teammate's prop all day).
+                    disputed.append(old)
                     conflicts.append(dict(team=team,athleteId=old['athleteId'],providerStatus=old['status'],officialStatus='not listed'))
                 elif new and str(old['status']).casefold() not in ('active','available') and new['status']=='Available':
                     try:newer=boxscores.instant(old['date'])>boxscores.instant(report['reportedAt'])
                     except (KeyError,TypeError,ValueError):newer=True
-                    if newer:holds[team]='Availability sources disagree after official report'
-            rows+=record['rows']
+                    if newer:
+                        # A newer ESPN designation than the league's "Available" holds that player too, not the team.
+                        disputed.append(old)
+                        conflicts.append(dict(team=team,athleteId=old['athleteId'],providerStatus=old['status'],officialStatus=new['status']))
+            rows+=record['rows']+disputed
         out[event]=dict(rows=rows,teamHolds=holds,conflicts=conflicts,kickoff=game['kickoff'])
     return out
 

@@ -464,7 +464,10 @@ def stingy_over(candidate, ctx):
     game = game_of(candidate, ctx) or {}
     opponent = pick_check.opponent_of(game, (getattr(ctx, 'player_team', None) or {}).get(athlete))
     held = opponent and pick_check.stingy_over_refusal(game.get('league'), opponent, market_key(candidate), 'over',
-                                                       ctx.now, root=getattr(ctx, 'root', None) or pick_check.ROOT)
+                                                       ctx.now, root=getattr(ctx, 'root', None) or pick_check.ROOT,
+                                                       reason=candidate.get('stingyReason'))
+    if not held and str(candidate.get('stingyReason') or '').strip():
+        return Decision(True, 'stingy_over', f"stingy defense, with the written reason: {candidate['stingyReason'].strip()}")
     return Decision(not held, 'stingy_over', held or 'the defense is not among the 8 stingiest for this stat')
 
 
@@ -635,9 +638,11 @@ def expiry_ok(candidate, ctx):
         limit = min([quoted+timedelta(hours=2)] +
                     [start-timedelta(minutes=15) for start in starts])
     if candidate.get('selectionMethod') == 'sourced-football-prop-v1':
-        # A desk-reviewed prop lasts two hours from admission or until 15
-        # minutes before kickoff; a desk run boundary must not expire it.
-        limit = min([quoted + timedelta(hours=2)] + [start - timedelta(minutes=15) for start in starts])
+        # A desk-reviewed prop lasts two hours from admission, inside its capture's six-hour life (owner, Dec 16,
+        # the same as the stored-price tickets), or until 15 minutes before kickoff; a desk run boundary must not
+        # expire it.
+        import football_reviewed_props
+        limit = min([quoted + football_reviewed_props.QUOTE_HOLD] + [start - timedelta(minutes=15) for start in starts])
     if candidate.get('selectionMethod') == 'stored-price-ticket-v1' and candidate.get('admittedAt'):
         # The fun ticket holds two hours from admission; every leg is repriced at release.
         limit = min([when(candidate['admittedAt']) + timedelta(hours=2)]
