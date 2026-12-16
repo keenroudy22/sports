@@ -51,10 +51,10 @@ def challenge_amounts(pick):
 
 
 # Rulebook (owner, Dec 5 page): a parlay card shows "$50 WINS $X" beside the combined odds, X the profit, marked EST.
-# when the price is estimated; an especially long lotto may use "$25 WINS $X". The COOKED card says it in the past
+# when the price is estimated; a lotto shows "$20 WINS $X" (owner, Dec 16). The COOKED card says it in the past
 # tense ("$50 WON $150"). Older cards said "$50 PAYS/PAID $X" (stake included). Those exact phrases are hypotheticals,
 # not anyone's stake; every other dollar amount is still refused.
-EXAMPLE_PAYOUT = re.compile(r'\$(?:50|25)\s+(?:PAYS|PAID|WINS|WON)\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])(?:\s+EST\.)?', re.I)
+EXAMPLE_PAYOUT = re.compile(r'\$(?:50|25|20)\s+(?:PAYS|PAID|WINS|WON)\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])(?:\s+EST\.)?', re.I)
 
 
 def privacy_issues(text, *, challenge=()):

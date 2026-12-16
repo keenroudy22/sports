@@ -490,6 +490,13 @@ def shows_example(p):
     return not (p.get('personal_no_stake') or (p.get('units') is None and p.get('social_units')))
 
 
+def example_stake(p):
+    """The example stake on a ticket card: $20 on a lotto (owner, Dec 16: "just do 20 pays x on the post"), else $50."""
+    if p.get('example_stake'):
+        return p['example_stake']
+    return 20 if p.get('parlayStyle') == 'stored-lotto' or p.get('lotto') else 50
+
+
 SERIES = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO',
           'cbb-four': 'FOUR ON THE FLOOR'}
 
@@ -543,7 +550,7 @@ def rail_card(p):
     sub = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS', p.get('date')) if x)
     # Rulebook: "$50 WINS $X" beside the combined odds, X the profit; EST. when the price is estimated.
     example = shows_example(p)
-    pay_lead, pay, est = (kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
+    pay_lead, pay, est = (kit.example_line(p['odds'], p.get('price_estimated'), example_stake(p))
                           if example else ('', '', ''))
 
     def payout(y, lead_size, pay_size, right=None):
@@ -673,7 +680,7 @@ def cooked_ticket_card(p):
     odds = kit.price(p['odds'])
     # The same example as the pre-game ticket, in the past tense: "$50 WON $X", X the profit.
     pills = [f'{n} FOR {n}'] + ([' '.join(x for x in kit.example_line(p['odds'], p.get('price_estimated'),
-                                                                     p.get('example_stake') or 50, past=True) if x)]
+                                                                     example_stake(p), past=True) if x)]
                                 if shows_example(p) else [])
     if two:
         # two rails need the height: the price joins the pills on one row
@@ -850,7 +857,7 @@ def ticket_card(p):
     if not shows_example(p):
         inner += card.text(X1, stub_y - 4, 'MY CARD', 44, INK_SOFT, tracking=1)
     else:
-        lead, pay, est = kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
+        lead, pay, est = kit.example_line(p['odds'], p.get('price_estimated'), example_stake(p))
         lw, pw = width(lead, 44, tracking=1), width(pay, 72)
         inner += card.text(X1, stub_y - 4, lead, 44, INK_SOFT, tracking=1)
         inner += card.text(X1 + lw + 20, stub_y, pay, 72, INK)

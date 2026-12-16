@@ -82,8 +82,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 
 ## 5. Voice, holidays and growth
 - First person, short, confident: Kook'n the chef. Name players and teams with a real number, because people search them.
-- On parlay graphics across sports, show "$50 WINS $X" beside the combined odds. An especially long-shot lotto may
-  use "$25 WINS $X". X is the potential profit on the example stake, marked estimated when the odds are estimated.
+- On parlay graphics across sports, show "$50 WINS $X" beside the combined odds. A lotto shows "$20 WINS $X"
+  (owner, Dec 16: "just do 20 pays x on the post"). X is the potential profit on the example stake, marked estimated when the odds are estimated.
 - Celebrate wins loudly; losses go in the morning recap, never hidden. A bad loss gets a short "Burnt Ends" note the
   next morning: exactly why it lost.
 - Every month gets a public scorecard on the 1st: record by type, how often we beat the closing price, what we
