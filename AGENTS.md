@@ -21,12 +21,21 @@ directions; when the owner changes a rule, edit this block in place. Below it, o
 3. Check it with `scripts/pick_check.py "Name"`: role and workload, earlier games against this opponent, what the
    opponent gives up, the last game date. Is his share of the work steady or rising? Does he clear this number in
    most games? Then the news and the injury report.
-   The game has to add up (owner, Dec 7: "You cant be over catches on ceedee and pickens"). No over into a defense
-   that pick_check ranks among the 8 stingiest for that stat (25th to 32nd most allowed), and no set of plays that
+   The game has to add up (owner, Dec 7: "You cant be over catches on ceedee and pickens"). An over into a defense
+   that pick_check ranks among the 8 stingiest for that stat (25th to 32nd most allowed) needs a written reason it
+   still clears (`"stingyReason"` in the spec, e.g. who is out); without one the tools refuse it (owner, Dec 16: it
+   cut 5 winners in 6). No set of plays that
    needs more from one offense than its opponent usually gives up (two receivers' catch overs need more completions
    than that defense allows). News that was public a day or more before the price is already in it, not a cause.
 4. Write it down: the why (the post, 150 characters, with a real number), two or three facts, the one way it loses.
 5. Once posted, stand behind it. Change course only for real news (out, benched, a role change) and say so.
+
+Build every parlay by elimination. Start with the eligible games in its window and rank the legs at their actual
+lines and prices. Compare available alternates, then cut legs with a weak matchup case, uncertain availability,
+poor value at the price, or a conflict with another leg. In the private ticket review, give the reason each leg
+survived and its strongest countercase. Name the first leg left off, its line and price, and why the last leg in
+beat it. If there was no other priced candidate, say so. Recheck the combined price at one book. Use the leg
+count and price range for that ticket type and pass when too few legs qualify.
 
 Mix it up on purpose: sports, overs and unders, players and teams, as the evidence allows. Five unders in one day or
 five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 plays, hot or cold, are mostly luck.
@@ -35,7 +44,12 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Straights:** up to five a day across NFL, CFB and NBA player props, 1u each, best first. Three good ones beat
   five forced ones. Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
   most of the card public by 10:30 AM Eastern; only an NBA play that depends on the 11:30 injury report waits for noon.
-- **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec).
+- **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec). It is the engine (12-2, +16.2u Nov 29
+  to Dec 15): one a day, only the best play, never forced. A player may repeat (Chef included) with a new reason.
+- **Where the card comes from (owner, Dec 16 audit):** tested spots first. A tested spot that passes pick_check posts
+  unless real news or a rule stops it (spots the operator cut on hit-rate judgment went 6-2; judgment-only passes
+  were a coin flip). A play waits for the 11:30 report only when its case depends on an unresolved player; a team
+  that has not filed or a Probable listing is no reason to wait. Decide every held play by 75 minutes before tip.
 - **Daily Double:** two solid legs from different games, each about -150 to -350, together -140 to +140, 0.25u. Never a near-lock padding a coin flip (owner, Dec 5).
 - **Parlays (owner, Dec 5):** 3 or 4 legs, +300 to +560, every leg about -115 to -275, one game per leg, 0.25u. Team
   moneylines and spreads lose the least per leg; a player leg needs its own reason. Saturday and Sunday: an early
@@ -43,13 +57,12 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   get the same care as the straights. One set of tickets per window: never add a second set on top of posted ones.
 - **Lotto:** +1000 to +3000, five or more legs, 0.25u. Every Saturday and Sunday, and a weeknight when five legs are good.
 - **Secret Santa:** private, its own task and prompt. Pick its games first each day so the parlays stay off them.
-- **Christmas Tasting Menu (owner, Dec 7: "another challenge but this time public"):** the Climb from $50 to $500 by
-  December 25, then on to $1,000 ("if we hit 500 we keep going to 1000"), public on X, Discord and the site, in
-  dollars. One step at a time, the full return rides, each step one or two alternate lines from different games at
-  -200 to -220 together, any sport the tools support ("I dont care what sport or what play"; NFL, CFB and stored NBA alternates), every leg with its own reason and never a player already used today. Each win is a course
-  (amuse-bouche to dessert at $500, after-dinner courses, the Nightcap at $1,000). One shot (owner, Dec 7: "A miss
-  doesnt start over. Its just done"): a loss ends the menu, posted the same day. Skip any day without a strong step.
-  Tell the owner the moment a course is picked.
+- **Low & Slow, the Christmas roast (Climb run 7, owner Dec 11: "Lets do it our own. Just run it"):** $50 to
+  $1,000 by December 25, public on X, Discord and the site, in dollars. One cook a day, one or two legs from
+  different games, -450 to -350 together, team moneylines and spreads first, the full return rides, one shot (a
+  loss ends it, posted the same day). A team-side cook posts in the morning when no key player in that game is
+  doubtful or questionable (owner, Dec 16); skip a day without a strong cook. Tell the owner the moment a cook is
+  picked. (The Tasting Menu, run 6, ended Dec 10; its Course 1 is corrected to a win by a dated note, Dec 16.)
 - **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays,
   and plus-money straights (owner, Dec 8: "Im more about winning the bet more often its for public... The goal is
   to beat vegas in public as much as possible." Plus money went 1-10 Nov 29 to Dec 7 and 25-43 all season; -101
@@ -69,14 +82,27 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 
 ## 5. Voice, holidays and growth
 - First person, short, confident: Kook'n the chef. Name players and teams with a real number, because people search them.
-- Celebrate wins loudly; losses go in the morning recap, never hidden.
+- On parlay graphics across sports, show "$50 WINS $X" beside the combined odds. An especially long-shot lotto may
+  use "$25 WINS $X". X is the potential profit on the example stake, marked estimated when the odds are estimated.
+- Celebrate wins loudly; losses go in the morning recap, never hidden. A bad loss gets a short "Burnt Ends" note the
+  next morning: exactly why it lost.
+- Every month gets a public scorecard on the 1st: record by type, how often we beat the closing price, what we
+  stopped and what we are testing next. The first one, for December, posts January 1.
+- Every month gets a public challenge with a story (Low & Slow now; New Year's, the playoffs and March next).
 - Every holiday and big day gets an original kitchen-themed idea, planned a week ahead from `docs/SEASONS.md`
   (12 Days of Christmas parlays, Christmas NBA, bowls, New Year's, playoffs, the Super Bowl, March Madness). Our own
   ideas, never another account's format.
 - Try one new post idea a week; judge it after a week by views, replies and follows.
 
-## 6. Learning (Tuesdays, private)
-- Grade by market, over or under, favorite or plus money, and against the close.
+## 6. Learning and the bankroll (owner, Dec 16: "lets do it")
+- Units: a 100u bankroll, 1u = 1%, fixed for the month; never raise stakes to chase. Straights 1u, the Chef 2u,
+  tickets 0.25u and never more than 10% of a day's risk, at most 7u at risk a day.
+- The early warning is the closing price: are we beating it? Results follow it; a hot or cold month alone is luck.
+- Tuesdays, private: grade by market, over or under, favorite or plus money, against the close, and grade the
+  passes too (what we cut and what it did), so every rule and habit has to earn its place.
+- Kill switch: after about 50 plays of one kind, cut it if it loses money AND does not beat the close; keep it if it
+  loses but beats the close (bad luck). Keep two or three new ideas running on paper, unposted, for two to three
+  weeks before any goes public.
 - Change one thing a week, only after about 50 plays of evidence, and write down why. One bad day is not evidence.
 
 ## 7. Tools (run through `~/.config/keenroudy/run.sh py`, from `~/Projects/sports`)
