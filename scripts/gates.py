@@ -463,12 +463,12 @@ def stingy_over(candidate, ctx):
     import pick_check
     game = game_of(candidate, ctx) or {}
     opponent = pick_check.opponent_of(game, (getattr(ctx, 'player_team', None) or {}).get(athlete))
-    held = opponent and pick_check.stingy_over_refusal(game.get('league'), opponent, market_key(candidate), 'over',
-                                                       ctx.now, root=getattr(ctx, 'root', None) or pick_check.ROOT,
-                                                       reason=candidate.get('stingyReason'))
-    if not held and str(candidate.get('stingyReason') or '').strip():
-        return Decision(True, 'stingy_over', f"stingy defense, with the written reason: {candidate['stingyReason'].strip()}")
-    return Decision(not held, 'stingy_over', held or 'the defense is not among the 8 stingiest for this stat')
+    note = str(candidate.get('stingyReason') or '').strip()
+    stingy = opponent and pick_check.stingy_over_refusal(game.get('league'), opponent, market_key(candidate), 'over',
+                                                         ctx.now, root=getattr(ctx, 'root', None) or pick_check.ROOT)
+    if stingy and note:
+        return Decision(True, 'stingy_over', f"stingy defense, with the written reason: {note}")
+    return Decision(not stingy, 'stingy_over', stingy or 'the defense is not among the 8 stingiest for this stat')
 
 
 def calibrated_desk(value, candidate, ctx):

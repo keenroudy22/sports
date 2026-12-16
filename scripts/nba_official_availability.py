@@ -304,6 +304,7 @@ def game_day_report(report, game):
 
 def merge(provider_rows, report, games):
     """Official submitted rows take precedence; disagreements stay explicit holds."""
+    import nba_capture
     records={(r['eventId'],r['team']):r for r in report['teams']}
     covered={r['eventId'] for r in report['teams'] if r['submitted'] is True}
     out={}
@@ -320,7 +321,7 @@ def merge(provider_rows, report, games):
                 # Only a report whose every page footer was read (pages) can say a team was left off.
                 record=dict(eventId=event,team=team,submitted=True,rows=[],unmapped=[],omitted=True)
             if not record or record['submitted'] is not True:
-                holds[team]='Official team report not submitted or not found';rows+=observed;continue
+                holds[team]=nba_capture.NOT_FILED;rows+=observed;continue
             if record['unmapped']:holds[team]='Official report player/roster identity needs verification'
             official={r['athleteId']:r for r in record['rows']}
             disputed=[]
@@ -338,7 +339,9 @@ def merge(provider_rows, report, games):
                         # A newer ESPN designation than the league's "Available" holds that player too, not the team.
                         disputed.append(old)
                         conflicts.append(dict(team=team,athleteId=old['athleteId'],providerStatus=old['status'],officialStatus=new['status']))
-            rows+=record['rows']+disputed
+            # The newer or extra ESPN designation replaces that player's league row, so one player has one status.
+            replaced={r['athleteId'] for r in disputed}
+            rows+=[r for r in record['rows'] if r['athleteId'] not in replaced]+disputed
         out[event]=dict(rows=rows,teamHolds=holds,conflicts=conflicts,kickoff=game['kickoff'])
     return out
 

@@ -326,7 +326,7 @@ def refusal(play, now, *, root=nba_capture.STORE, current=None, send_recheck=Fal
             return 'Finite terms required'
         injury = json.loads((Path(root)/'injuries-current.json').read_text())
         rows, holds = nba_capture.availability_for_game(injury, g, now, max_hours=1)
-        if holds or any(nba_capture.player_hold(a.get('status')) for a in rows if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
+        if nba_capture.player_team_holds(holds) or any(nba_capture.player_hold(a.get('status')) for a in rows if str(a.get('athleteId') or a.get('id')) == str(play['athleteId'])):
             return 'Official participation unresolved'
         reported = (injury.get('official') or {}).get('reportedAt')
         # Initial review follows its source report. A stored original may remain
@@ -506,8 +506,9 @@ def offer_from(spec, now, root=nba_capture.STORE):
     review.setdefault('checkedAt', now.strftime('%Y-%m-%dT%H:%M:%SZ'))
     review['quote'] = dict(review.get('quote') or {}, direction=spec['direction'])
     play = proposal(row, game, review, now, chef=spec.get('chef') is True)
-    if str(spec.get('stingyReason') or '').strip():
-        play['stingyReason'] = spec['stingyReason'].strip()    # recorded with the play (owner, Dec 16)
+    note = str(spec.get('stingyReason') or '').strip()
+    if note:
+        play['stingyReason'] = note    # recorded with the play (owner, Dec 16)
     return play
 
 

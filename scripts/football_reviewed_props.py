@@ -291,8 +291,9 @@ def build(spec, ctx, now, records, context_file):
                  'athleteId': athlete, 'market': spec['market'], 'line': float(spec['line']),
                  'direction': spec['direction'], 'gameIds': [game['id']], '_league': game['league'],
                  '_player': name, '_row': {'id': f"reviewed-{game['id']}-{athlete}-{spec['market']}"}}
-    if str(spec.get('stingyReason') or '').strip():
-        candidate['stingyReason'] = spec['stingyReason'].strip()
+    note = str(spec.get('stingyReason') or '').strip()
+    if note:
+        candidate['stingyReason'] = note
     if not _price_at(candidate, ctx, now, spec['book']):
         return None, f"No current two-sided {spec['book']} price for this line; re-rank at the current number"
     try:

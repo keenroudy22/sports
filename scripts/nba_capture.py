@@ -42,6 +42,17 @@ def player_hold(status):
     return not (isinstance(status, str) and status.strip().casefold() in PLAYS)
 
 
+# Owner, Dec 16: a team that has not filed its league report yet is a note for player props, not a hold. Its players'
+# own ESPN listings still hold through player_hold; any other team hold (a stale or missing report, an unmapped name)
+# still holds. Team models keep every team hold.
+NOT_FILED = 'Official team report not submitted or not found'
+
+
+def player_team_holds(holds):
+    """The team holds that still hold a player prop or leg: every one except a team that has not filed yet."""
+    return {team: reason for team, reason in (holds or {}).items() if reason != NOT_FILED}
+
+
 class Budget:
     def __init__(self, requests=40, seconds=150, fetch=None, sleep=time.sleep, clock=time.monotonic):
         self.limit, self.deadline = min(requests, 60), clock() + min(seconds, 150)

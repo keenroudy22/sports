@@ -18,8 +18,8 @@ def audit(payload,root=nba_trial.STORE, *, delivered):
   # The same owner-approved replacements admission allows (nba_pick_policy.REPLACED): a failed posted play stays
   # graded, and one replacement may share its game and sit over the ordinary daily cap.
   replaced=nba_trial.nba_pick_policy.REPLACED.get(day.isoformat(),frozenset())
-  shared=ordinary and not nba_trial.same_game_straights(p,published)
-  if shared and any(other not in replaced for other in events.get((day,p.get('eventId')),[])):issues.append('more than one NBA pick per game')
+  if ordinary and any(other['id'] not in replaced and not nba_trial.same_game_straights(p,published,other)
+                     for other in events.get((day,p.get('eventId')),[])):issues.append('more than one NBA pick per game')
   if ordinary and p.get('series')!='NBA Picks':issues.append('new NBA pick category mismatch')
   if p.get('riskUnits')!=nba_trial.staking.expected(p) or p.get('league')!='NBA':issues.append('stake/league mismatch')
   if p.get('marketType')=='player':
@@ -35,7 +35,7 @@ def audit(payload,root=nba_trial.STORE, *, delivered):
        or not nba_prop_probability.numeric(proof.get('bookReturnLower95')) or proof['bookReturnLower95']<=0
        or proof.get('evidenceHash')!=nba_prop_probability.digest({k:v for k,v in proof.items() if k!='evidenceHash'})):
     issues.append('NBA prop frozen admission evidence missing or invalid')
-  ids.add(p['id']);events.setdefault((day,p.get('eventId')),[]).append(p['id'])
+  ids.add(p['id']);events.setdefault((day,p.get('eventId')),[]).append(p)
  for day,plays in days.items():
   limit=max(nba_trial.nba_pick_policy.daily_cap(boxscores.instant(p['publishedAt'])) for p in plays)
   limit+=len(nba_trial.nba_pick_policy.REPLACED.get(day.isoformat(),frozenset()))

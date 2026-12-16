@@ -100,7 +100,7 @@ def nba_participation(spec, games, root, now):
             rows, holds = reports[game['id']]
             name = leg['player']
             athlete = str(leg['athleteId'])
-            if holds or any(str(row.get('athleteId') or row.get('id')) == athlete
+            if nba_capture.player_team_holds(holds) or any(str(row.get('athleteId') or row.get('id')) == athlete
                             and nba_capture.player_hold(row.get('status')) for row in rows):
                 return f'{name}: current official NBA participation is unresolved'
             if gates.when(leg['review']['availability']['checkedAt']) < report_time:

@@ -16,13 +16,16 @@ LEAD = 'The case:'
 NUMBER = re.compile(r'\d+(?:\.\d+)?')
 # Owner, Dec 16: times, dates, ordinals and minutes are not stats, so the verbatim-number check skips them
 # ("tips at 7:30", "Dec 14", "his 3rd start", "25:30 a night"). Every other number must still be in a sourced fact.
-MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?'
+# Explicit month spellings, whole words only, so margin, mark, market, decent or junior never read as dates;
+# "May" counts only capitalised, so "he may 12" stays a number to check.
+MONTH = (r'(?:January|February|March|April|June|July|August|September|October|November|December'
+         r'|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec|(?-i:May))(?:\.|\b)')
 NOT_A_STAT = re.compile(
     r'\b\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?'                          # 7:30, 25:30, 7:30 pm
     r'|\b\d{1,2}\s*[ap]\.?m\.?(?![a-z])'                                    # 7 pm
-    r'|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}(?:/\d{2,4})?\b'                # 2026-12-14, 12/14
+    r'|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b'                    # 2026-12-14, 12/14/2026 (8/12 is a stat)
     r'|\b' + MONTH + r'\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4}\b)?'         # Dec 14, Dec. 14th, 2026
-    r'|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?' + MONTH + r'(?![a-z])'         # 14 Dec
+    r'|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?' + MONTH +        # 14 Dec
     r'|\b\d+(?:st|nd|rd|th)\b',                                              # ordinals: 3rd, 21st
     re.I)
 

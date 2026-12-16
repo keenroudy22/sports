@@ -220,6 +220,44 @@ class OwnerCorrection(unittest.TestCase):
         self.assertEqual(nba_fun_record.owner_corrections(self.root, [], NOW + timedelta(hours=2)), 0,
                          'an undelivered ticket is never corrected')
 
+    def rewrite_legs(self, change):
+        """A copy of the stored ticket with its legs changed, in this temporary store only."""
+        path = self.root / nba_fun_record.PATH
+        out = []
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            if row.get('legs'):
+                row['legs'] = [dict(leg, **change.get(i, {})) for i, leg in enumerate(row['legs'])]
+            out.append(json.dumps(row))
+        path.write_text('\n'.join(out) + '\n')
+
+    def fix(self, **change):
+        return {CORRECTED: dict(nba_fun_record.OWNER_CORRECTIONS[CORRECTED], **change)}
+
+    def test_two_legs_in_one_game_are_both_graded(self):
+        # Gemini review: a second leg in the same game must not overwrite the first leg's player in the final.
+        self.rewrite_legs({1: {'gameId': 'NBA-401937109'}})
+        self.assertEqual(nba_fun_record.owner_corrections(self.root, self.posts, NOW, self.fix()), 1)
+        latest = nba_fun_record.rows(self.root, NOW)[CORRECTED]
+        self.assertEqual((latest['result'], latest['settlementLegActuals']), ('win', [3, 11]))
+
+    def test_an_actual_on_the_line_is_a_push_and_a_missing_actual_appends_nothing(self):
+        self.rewrite_legs({0: {'line': 3.0}})
+        self.assertEqual(nba_fun_record.owner_corrections(
+            self.root, self.posts, NOW, self.fix(legActuals={'4277847': 11})), 0, 'a leg with no actual stays open')
+        self.assertEqual(nba_fun_record.owner_corrections(self.root, self.posts, NOW, self.fix(sources=None)), 1)
+        latest = nba_fun_record.rows(self.root, NOW)[CORRECTED]
+        self.assertEqual(latest['settlementLegResults'][0], 'push')
+        self.assertEqual(latest['result'], 'win')
+        self.assertEqual(latest['settlementCorrection']['sources'], [])
+
+    def test_a_ticket_without_legs_is_skipped(self):
+        self.rewrite_legs({})
+        path = self.root / nba_fun_record.PATH
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        path.write_text('\n'.join(json.dumps({k: v for k, v in r.items() if k != 'legs'}) for r in rows) + '\n')
+        self.assertEqual(nba_fun_record.owner_corrections(self.root, self.posts, NOW), 0)
+
     def test_the_tasting_menu_closes_and_low_and_slow_carries_on(self):
         nba_fun_record.owner_corrections(self.root, self.posts, NOW)
         course = dict(nba_fun_record.rows(self.root, NOW)[CORRECTED], parlayType='ladder')
@@ -240,3 +278,49 @@ class OwnerCorrection(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReviewFixes(unittest.TestCase):
+    """Gemini's review of the Dec 16 change."""
+
+    def evaluate(self, offer, rows):
+        with patch.object(nba_reviewed_props, 'refusal', return_value=None):
+            return nba_trial.evaluate(offer, rows, NOW)
+
+    def test_a_player_prop_shares_a_game_with_a_team_pick_either_order_and_two_team_picks_do_not(self):
+        player = nba_play()
+        team = nba_play(id='NBA-team-1-spread', marketType='spread', athleteId=None, stat=None)
+        self.assertTrue(nba_trial.same_game_straights(team, NOW, player))
+        self.assertTrue(nba_trial.same_game_straights(player, NOW, team))
+        self.assertFalse(nba_trial.same_game_straights(team, NOW, dict(team, id='other')))
+        self.assertFalse(nba_trial.same_game_straights(player, datetime(2026, 12, 10, tzinfo=timezone.utc), team))
+        self.assertNotIn('one NBA pick per game', self.evaluate(player, [dict(team, type='publish')]))
+        self.assertNotIn('one NBA pick per game', self.evaluate(team, [dict(player, type='publish')]))
+
+    def test_slash_splits_are_still_checked_and_words_are_not_months(self):
+        import play_case
+        self.assertEqual(play_case.stat_numbers('went 8/12 from deep, 7/10 at the line'), ['8', '12', '7', '10'])
+        self.assertEqual(play_case.stat_numbers('a margin 12.5 and the market 9, a junior 5'), ['12.5', '9', '5'])
+        self.assertEqual(play_case.stat_numbers('he may 12'), ['12'])
+        self.assertEqual(play_case.stat_numbers('Dec 14, 12/14/2026, 2026-12-14, May 3, 14 December'), [])
+
+    def test_an_unfiled_team_is_a_note_for_player_props_and_other_team_holds_still_hold(self):
+        import nba_capture
+        holds = {'1': nba_capture.NOT_FILED, '2': 'Official report player/roster identity needs verification'}
+        self.assertEqual(nba_capture.player_team_holds(holds), {'2': holds['2']})
+        self.assertEqual(nba_capture.player_team_holds({'1': nba_capture.NOT_FILED}), {})
+        self.assertEqual(nba_capture.player_team_holds(None), {})
+
+    def test_the_gate_names_the_written_reason_only_for_a_stingy_defense(self):
+        game = {'id': 'NFL-1', 'league': 'NFL', 'home': {'id': '1'}, 'away': {'id': '2'}}
+        ctx = SimpleNamespace(now=NOW, first={}, games={'NFL-1': game}, player_team={'7': '1'}, root=ROOT)
+        pick = {'id': 'p', 'athleteId': '7', 'gameIds': ['NFL-1'], 'market': 'rec', 'direction': 'over',
+                'stingyReason': '  Their top corner is out. '}
+        with patch.object(pick_check, 'stingy_defense', return_value=None):
+            decision = gates.stingy_over(pick, ctx)
+        self.assertTrue(decision.ok)
+        self.assertNotIn('written reason', decision.reason)
+        with patch.object(pick_check, 'stingy_defense', return_value={'average': 4.1, 'rank': 30, 'of': 32}):
+            decision = gates.stingy_over(pick, ctx)
+        self.assertTrue(decision.ok)
+        self.assertTrue(decision.reason.endswith(': Their top corner is out.'))

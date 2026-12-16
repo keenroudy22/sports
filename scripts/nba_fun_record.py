@@ -395,18 +395,31 @@ def owner_corrections(root, posts, now, corrections=None):
         if (not ticket or not ticket.get('result') or not delivery(ticket, posts, now)
                 or (ticket.get('settlementCorrection') or {}).get('approvedOn') == fix['approvedOn']):
             continue
-        actuals = {str(k): v for k, v in fix['legActuals'].items()}
+        legs = ticket.get('legs') or []
+        sources = fix.get('sources') or ['']
+        actuals = {str(k): v for k, v in (fix.get('legActuals') or {}).items()}
+        if not legs or not actuals:
+            continue
         finals = {}
-        for leg in ticket['legs']:
+        for leg in legs:
             if not team_leg(leg) and str(leg.get('athleteId')) in actuals:
                 event = str(leg['gameId']).removeprefix('NBA-')
-                source = next((url for url in fix['sources'] if url.endswith('event=' + event)), fix['sources'][0])
-                finals[event] = {'players': [{'id': str(leg['athleteId']), 'team': ''}], 'teams': {}, 'source': source}
+                source = next((url for url in sources if url.endswith('event=' + event)), sources[0])
+                # Two legs in one game share one final; each player is added, never overwritten.
+                finals.setdefault(event, {'players': [], 'teams': {}, 'source': source})['players'].append(
+                    {'id': str(leg['athleteId']), 'team': ''})
 
         def grade(play, final, _now):
-            value = actuals[str(play['athleteId'])]
-            won = value > play['line'] if play['direction'] == 'over' else value < play['line']
-            return {'result': 'win' if won else 'loss', 'actual': value, 'source': final['source']}
+            value = actuals.get(str(play['athleteId']))
+            if value is None:
+                return None                     # no corrected actual for this leg: it stays open, nothing appends
+            if value == play['line']:
+                result = 'push'
+            elif play['direction'] == 'over':
+                result = 'win' if value > play['line'] else 'loss'
+            else:
+                result = 'win' if value < play['line'] else 'loss'
+            return {'result': result, 'actual': value, 'source': final['source']}
 
         revision = stored_revision(ticket, finals, now, grade)
         if revision is None or revision.get('result') == ticket.get('result'):
@@ -417,7 +430,7 @@ def owner_corrections(root, posts, now, corrections=None):
         revision['settlementCorrection'] = {
             'rule': f"Owner-approved correction ({fix['approvedOn']}) for a game before the 48-hour stat rule",
             'approvedBy': 'owner', 'approvedOn': fix['approvedOn'], 'checkedAt': fix['checkedAt'],
-            'sources': list(fix['sources']), 'closesRun': bool(fix.get('closesRun')),
+            'sources': [u for u in sources if u], 'closesRun': bool(fix.get('closesRun')),
             'previousResult': ticket.get('result'), 'previousUnits': ticket.get('units'),
             'previousSettledAt': ticket.get('settledAt')}
         boxscores.append(Path(root) / PATH, [dict(revision, type='settle', id=key)])

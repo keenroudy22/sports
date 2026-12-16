@@ -236,6 +236,8 @@ Game Date    Game Time    Matchup   Team                       Player Name      
             self.assertFalse(merged['teamHolds'])              # Dec 16: the player, not the team
             held={r['athleteId'] for r in merged['rows'] if nba_capture.player_hold(r.get('status'))}
             self.assertIn('2',held)
+            # The newer ESPN row replaces the league's "Available" row: one status per player (Gemini review)
+            self.assertEqual([r['status'] for r in merged['rows'] if r['athleteId']=='2'],['Out'])
         missing=dict(old,athleteId='missing')
         merged=official.merge([missing],report,games)['27']
         self.assertFalse(merged['teamHolds'])

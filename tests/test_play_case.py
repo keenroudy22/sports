@@ -54,7 +54,8 @@ class Case(unittest.TestCase):
 
     def test_times_dates_ordinals_and_minutes_are_not_stats_and_median_is_allowed(self):
         import play_case
-        self.assertEqual(play_case.stat_numbers('Tips at 7:30 pm on Dec 14 after his 3rd start; 25:30 a night, 12/14.'), [])
+        self.assertEqual(play_case.stat_numbers('Tips at 7:30 pm on Dec 14 after his 3rd start; 25:30 a night, 12/14/2026.'), [])
+        self.assertEqual(play_case.stat_numbers('He went 12/14 from the line.'), ['12', '14'])   # a split, not a date
         self.assertEqual(play_case.stat_numbers('Nine shots since Dec. 14th, 2026 and 11 rebounds'), ['11'])
         self.assertIsNone(refused(case=[CASE[0], 'San Antonio has won four by 15 or more since Dec 1, his 3rd week back at 7:30 tips.']))
         self.assertIn('not in any sourced fact', refused(case=[CASE[0], 'San Antonio won by 27 on Dec 1.']))

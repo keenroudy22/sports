@@ -26,9 +26,13 @@ SAME_GAME_FROM=datetime(2026,12,16,15,tzinfo=timezone.utc)
 PLUS_MONEY_FROM=datetime(2026,12,8,17,tzinfo=timezone.utc)
 
 
-def same_game_straights(offer,now):
-    """Whether this offer may share its game with another of the day's NBA straights."""
-    return now>=SAME_GAME_FROM and offer.get('marketType')=='player'
+def same_game_straights(offer,now,other=None):
+    """Whether two of the day's NBA straights may share a game.
+
+    From SAME_GAME_FROM a player prop may share its game with any pick, either order; two team picks still may not.
+    Without `other`, answers for the offer alone (a player prop shares with anything)."""
+    if now<SAME_GAME_FROM:return False
+    return offer.get('marketType')=='player' or (other is not None and other.get('marketType')=='player')
 
 
 def snapshot(rows):
@@ -112,8 +116,9 @@ def evaluate(offer, rows, now=None, preview_sent=None, calibration_verified=Fals
         replaced=nba_pick_policy.REPLACED.get(game_day.isoformat(),frozenset())
         if len(today)>=nba_pick_policy.daily_cap(now)+len(replaced):
             problems.append('NBA daily pick cap' if nba_pick_policy.active(now) else 'one play per day')
-        if (nba_pick_policy.active(now) and not same_game_straights(offer,now)
-                and any(row.get('eventId')==offer.get('eventId') and row.get('id') not in replaced for row in today)):
+        if (nba_pick_policy.active(now)
+                and any(row.get('eventId')==offer.get('eventId') and row.get('id') not in replaced
+                        and not same_game_straights(offer,now,row) for row in today)):
             problems.append('one NBA pick per game')
         if market=='player' and offer.get('athleteId') and any(
                 str(row.get('athleteId'))==str(offer['athleteId']) and row.get('id') not in replaced for row in today):
