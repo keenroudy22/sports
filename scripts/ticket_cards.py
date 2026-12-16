@@ -382,6 +382,19 @@ def _context_lines(context, room, size=40):
     return [x for x in parts if width(x, size) <= room]
 
 
+def _rail_leg(leg, room):
+    """(title, context lines) as a hanging ticket prints them. The short title (no 'at Monmouth') is used only when
+    the opponent line actually fits under the bet; otherwise the full title stays, so the opponent is never lost."""
+    context = tuple(leg.get('context') or ())
+    lines = _context_lines(context, room)
+    opponent = context[0] if context else None
+    if leg.get('short_title'):
+        if opponent and any(opponent in line for line in lines):
+            return leg['short_title'], lines
+        return leg['title'], _context_lines((None, *context[1:]), room)
+    return leg['title'], lines
+
+
 def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     """One leg as its own order ticket clipped to the rail: the player up top like a trading card, the name,
     the bet in big type, and the leg's price on the stub below the perforation. Compact tickets (two rails)
@@ -393,7 +406,8 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     s = (f'<g transform="translate(8 14)"><path d="{path}" fill="#000" opacity="0.5" filter="url(#soft)"/></g>'
          f'<path d="{path}" fill="url(#paper)"/>')
     # the words first: their sizes decide how tall the photo window can be
-    subj, sel = kit.leg_parts(leg['title'])
+    title, context = _rail_leg(leg, room)
+    subj, sel = kit.leg_parts(title)
     name_lines = [subj]
     if width(subj, 40) > room:
         parts = subj.split()
@@ -409,7 +423,6 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
         lines = [(big, fit(big, 104 if w > 300 else 92, room, floor=40), 0)]
         if stat:
             lines.append((stat, fit(stat, 46, room, floor=40, tracking=1), 1))
-    context = _context_lines(leg.get('context'), room)
     words_h = (len(name_lines) * (18 + round(name_size * CAP)) + sum(18 + round(size * CAP) for _, size, _ in lines)
                + len(context) * (14 + round(40 * CAP)) + 22)
     # the photo window
@@ -472,7 +485,9 @@ def shows_example(p):
     """Every ticket card prints the $50 example except an owner's personal ticket with no published stake (it shows
     MY CARD, so no dollar figure can read as their stake). Four on the Floor is personal but carries the example by
     the owner's direction for that series ("$50 WINS $X", estimated when the price is)."""
-    return not (p.get('units') is None and p.get('social_units')) or p.get('parlayStyle') == 'cbb-four'
+    if p.get('parlayStyle') == 'cbb-four':
+        return True
+    return not (p.get('personal_no_stake') or (p.get('units') is None and p.get('social_units')))
 
 
 SERIES = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO',
@@ -495,7 +510,7 @@ def rail_fits(legs):
     w = (W - 2 * 100 - 20 * (per_row - 1)) / per_row
     room = w - 2 * TICKET_PAD
     for leg in legs:
-        subj, sel = kit.leg_parts(leg['title'])
+        subj, sel = kit.leg_parts(_rail_leg(leg, room)[0])
         big, stat = _split_bet(sel)
         bet = f"{big} {STAT_SHORT.get(stat, stat)}".strip() if n > 3 else big
         if width(_display_name(subj, room), 40) > room or width(bet, 40) > room or (n <= 3 and stat and width(stat, 40, tracking=1) > room):
@@ -527,10 +542,12 @@ def rail_card(p):
     odds = kit.price(p['odds'])
     sub = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS', p.get('date')) if x)
     # Rulebook: "$50 WINS $X" beside the combined odds, X the profit; EST. when the price is estimated.
-    pay_lead, pay, est = kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
+    example = shows_example(p)
+    pay_lead, pay, est = (kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
+                          if example else ('', '', ''))
 
     def payout(y, lead_size, pay_size, right=None):
-        if not shows_example(p):
+        if not example:
             card.add(card.text(right if right else W / 2, y, 'MY CARD', lead_size + 8, CHALK,
                                anchor='end' if right else 'middle', tracking=2))
             return
@@ -830,11 +847,11 @@ def ticket_card(p):
     # The stub: what an example $50 wins at the posted price (rulebook: "$50 WINS $X", X the profit; EST. when the
     # price is estimated).
     stub_y = perf + 66 if not compact else perf + 60
-    lead, pay, est = kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
-    lw, pw = width(lead, 44, tracking=1), width(pay, 72)
     if not shows_example(p):
         inner += card.text(X1, stub_y - 4, 'MY CARD', 44, INK_SOFT, tracking=1)
     else:
+        lead, pay, est = kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
+        lw, pw = width(lead, 44, tracking=1), width(pay, 72)
         inner += card.text(X1, stub_y - 4, lead, 44, INK_SOFT, tracking=1)
         inner += card.text(X1 + lw + 20, stub_y, pay, 72, INK)
         if est:

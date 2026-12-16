@@ -81,7 +81,7 @@ NBA_CODES = {'SA': 'SAS', 'GS': 'GSW', 'NY': 'NYK', 'NO': 'NOP', 'UTAH': 'UTA', 
 
 def team_code(team, league, fallback):
     code = str((team or {}).get('abbreviation') or fallback)
-    return NBA_CODES.get(code, code) if league == 'NBA' else code
+    return NBA_CODES.get(code, code) if str(league or '').upper() == 'NBA' else code
 
 
 def straight_data(pick, game, *, featured=False, player_side=None, art=None, fetch=None, reason=None):
@@ -216,16 +216,22 @@ def fun_data(pick, games, player_team=None, *, fetch=None, art=None):
                   ('logo', uris[0]) if uris else None)
         legs.append({'title': leg['title'], 'odds': int(leg['odds']), 'art': visual})
     # Each leg's opponent and tip time, when the record has them (the order rail prints them under the bet).
+    # The full title stays the leg's title (every list renderer prints it whole); the order rail prints short_title
+    # plus the context only when the opponent actually fits on the ticket, so the opponent is never lost.
     tip_days = set()
     for leg in normalized['legs']:
         try:
-            tip_days.add(datetime.fromisoformat(str(leg['kickoff']).replace('Z', '+00:00')).astimezone(ZoneInfo('America/New_York')).date())
+            when = datetime.fromisoformat(str(leg['kickoff']).replace('Z', '+00:00'))
         except (KeyError, TypeError, ValueError):
-            pass
+            continue
+        if when.tzinfo is not None:                  # a zoneless kickoff is skipped, as leg_context skips it
+            tip_days.add(when.astimezone(ZoneInfo('America/New_York')).date())
     for out, leg in zip(legs, normalized['legs']):
-        out['title'], context = leg_context(leg, games, player_team, pick.get('league'), with_day=len(tip_days) > 1)
+        short, context = leg_context(leg, games, player_team, pick.get('league'), with_day=len(tip_days) > 1)
         if any(context):
             out['context'] = context
+            if short != out['title']:
+                out['short_title'] = short
     if len(legs) != len(normalized['legs']):
         raise ValueError('fun ticket art/leg count mismatch')
     starts = [str(leg.get('kickoff')) for leg in normalized['legs'] if leg.get('kickoff')]
@@ -255,8 +261,10 @@ def fun_data(pick, games, player_team=None, *, fetch=None, art=None):
             'social_units': social_units.active(pick),
             'parlayStyle': pick.get('parlayStyle') or ('cbb-four' if 'four-on-the-floor' in str(pick.get('id') or '') else None),
             'units': (None if pick.get('personalTicket') and pick.get('riskUnits') is None else float(pick.get('riskUnits', .25))), 'price_estimated': bool(pick.get('priceEstimated')),
+            # an owner's personal ticket with no published stake never prints a dollar example (but Four on the Floor)
+            'personal_no_stake': bool(pick.get('personalTicket') and pick.get('riskUnits') is None),
             'photo': hero_photo, 'hero_logo': hero_logo, 'hero_team': _colors(hero_team or {}),
-            'hero_team_name': (hero_team or {}).get('abbreviation') or 'K', 'legs': legs, 'faces': faces,
+            'hero_team_name': team_code(hero_team, pick.get('league') or str(pick.get('id') or '').split('-')[0], 'K') if hero_team else 'K', 'legs': legs, 'faces': faces,
             'published': pick.get('publishedAt') or pick.get('admittedAt')}
 
 

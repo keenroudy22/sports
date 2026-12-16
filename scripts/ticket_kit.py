@@ -232,12 +232,20 @@ def decimal(odds):
 
 
 def example_win(odds, stake=50):
-    """Whole-dollar profit on an example stake at these odds, the stake itself excluded (rulebook: "$50 WINS $X")."""
-    return int(round(stake * (decimal(odds) - 1)))
+    """Whole-dollar profit on an example stake at these odds, the stake itself excluded (rulebook: "$50 WINS $X").
+    Exact arithmetic, half rounds up: +103 on $50 is $51.50, printed $52."""
+    from fractions import Fraction
+    import math
+    n = int(odds)
+    if n == 0:
+        raise ValueError('American odds cannot be 0')
+    profit = Fraction(int(stake) * n, 100) if n > 0 else Fraction(int(stake) * 100, abs(n))
+    return math.floor(profit + Fraction(1, 2))
 
 
 def example_line(odds, estimated=False, stake=50, past=False):
     """('$50 WINS', '$184', 'EST.' or '') for a ticket card. past=True for a cashed ticket ('$50 WON')."""
+    stake = int(stake)
     return f"${stake} {'WON' if past else 'WINS'}", money(example_win(odds, stake)), 'EST.' if estimated else ''
 
 

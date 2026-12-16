@@ -1,6 +1,7 @@
 """Card polish, Dec 16 (owner: graphics are slacking): the $50 WINS example, no PRICE FROM LEGS jargon, singular
 counts, fuller light-day receipts, consistent NBA codes, and the holiday skin on every ticket family."""
 import base64
+import unittest.mock
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -99,8 +100,9 @@ class ExampleWinTests(unittest.TestCase):
 class OrderRailContextTests(unittest.TestCase):
     def test_four_on_the_floor_legs_print_opponent_and_tip_from_the_record(self):
         data = ticket_card.fun_data(FOUR, {}, art=[None] * 4)
-        self.assertEqual([leg['title'] for leg in data['legs']],
+        self.assertEqual([leg['short_title'] for leg in data['legs']],
                          ['Siena -3.5', 'Delaware +10.5', 'St. Thomas -4.5', 'Pacific +4.5'])
+        self.assertEqual(data['legs'][0]['title'], 'Siena -3.5 at Monmouth')      # the full title is kept
         self.assertEqual(data['legs'][0]['context'], ('at Monmouth', '5:00 PM ET'))
         self.assertEqual(data['legs'][2]['context'][0], 'vs. UC San Diego')
         text = ' '.join(words(ticket_cards.rail_card(data).svg()))
@@ -132,6 +134,78 @@ class OrderRailContextTests(unittest.TestCase):
             data = ticket_card.fun_data(dict(FOUR, legs=legs), {}, art=[None] * count)
             card = ticket_cards.rail_card(data)
             self.assertEqual(ticket_kit.qa(card, str(count)), [])
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Gemini review of fe3bb47ab."""
+
+    def test_personal_ticket_without_stake_never_prints_dollars_even_without_social_units(self):
+        pick = dict(three_leg(), personalTicket=True, riskUnits=None, publishedAt='2026-10-01T15:00:00Z')
+        data = ticket_card.fun_data(pick, {}, art=[None] * 3)
+        self.assertTrue(data['personal_no_stake'])
+        for social in (True, False):
+            for card in (ticket_cards.rail_card(dict(data, social_units=social)),
+                         ticket_cards.ticket_card(dict(data, social_units=social, legs=data['legs'] * 3))):
+                text = words(card.svg())
+                self.assertIn('MY CARD', text)
+                self.assertFalse([w for w in text if '$' in w], social)
+        # Four on the Floor keeps its example by the owner's direction
+        four = ticket_card.fun_data(FOUR, {}, art=[None] * 4)
+        self.assertTrue(four['personal_no_stake'])
+        self.assertIn('$50 WINS', words(ticket_cards.rail_card(dict(four, social_units=False)).svg()))
+
+    def test_a_hidden_example_never_prices_bad_odds(self):
+        data = ticket_card.fun_data(dict(three_leg(), personalTicket=True, riskUnits=None), {}, art=[None] * 3)
+        ticket_cards.rail_card(dict(data, odds=0, social_units=False)).svg()             # 0 would raise if priced
+        ticket_cards.ticket_card(dict(data, odds=0, legs=data['legs'] * 3)).svg()
+        with unittest.mock.patch.object(ticket_kit, 'example_line', side_effect=AssertionError('priced')):
+            ticket_cards.rail_card(data).svg()
+            ticket_cards.ticket_card(dict(data, legs=data['legs'] * 3)).svg()
+
+    def test_list_renderers_keep_the_opponent_in_the_title(self):
+        legs = [dict(leg, odds=-150) for leg in FOUR['legs']] * 2           # eight legs: the slip list
+        data = ticket_card.fun_data(dict(FOUR, legs=legs), {}, art=[None] * 8)
+        text = ' '.join(words(ticket_cards.ticket_card(data).svg()))
+        self.assertIn('Monmouth', text)
+        self.assertIn('New Mexico State', text)
+
+    def test_an_opponent_that_cannot_fit_stays_in_the_title(self):
+        leg = {'title': 'Siena -3.5 at A Very Long Opponent Name Indeed University Of Somewhere',
+               'short_title': 'Siena -3.5',
+               'context': ('at A Very Long Opponent Name Indeed University Of Somewhere', '5:00 PM ET')}
+        title, lines = ticket_cards._rail_leg(leg, 370)
+        self.assertEqual(title, leg['title'])
+        self.assertEqual(lines, ['5:00 PM ET'])
+        ok = dict(leg, title='Siena -3.5 at Monmouth', context=('at Monmouth', '5:00 PM ET'))
+        self.assertEqual(ticket_cards._rail_leg(ok, 370), ('Siena -3.5', ['at Monmouth · 5:00 PM ET']))
+
+    def test_team_codes_ignore_league_case_and_reach_the_hero_badge(self):
+        self.assertEqual(ticket_card.team_code({'abbreviation': 'UTAH'}, 'nba', 'X'), 'UTA')
+        self.assertEqual(ticket_card.team_code({'abbreviation': 'UTAH'}, None, 'X'), 'UTAH')
+        games = {'G': {'league': 'NBA', 'away': {'id': '26', 'abbreviation': 'UTAH'}, 'home': {'id': '4', 'abbreviation': 'CHI'}}}
+        pick = {'id': 'nba-fun-x', 'odds': 150, 'book': 'DraftKings', 'riskUnits': .25,
+                'legs': [{'title': 'Lauri Markkanen 8+ rebounds', 'odds': -150, 'gameId': 'G', 'athleteId': '7'}]}
+        data = ticket_card.fun_data(pick, games, {'7': '26'}, art=[{'kind': 'photo', 'uri': IMAGE}])
+        self.assertEqual(data['hero_team_name'], 'UTA')
+
+    def test_example_profit_is_exact_and_rounds_half_up(self):
+        self.assertEqual(ticket_kit.example_win(103), 52)                  # $51.50 exactly
+        self.assertEqual(ticket_kit.example_win(-200), 25)
+        self.assertEqual(ticket_kit.example_win(-400), 13)                 # $12.50
+        self.assertEqual(ticket_kit.example_line(150, stake=50.0)[0], '$50 WINS')
+        with self.assertRaises(ValueError):
+            ticket_kit.example_win(0)
+
+    def test_naive_kickoffs_are_skipped_not_converted(self):
+        pick = dict(three_leg(), legs=[dict(leg, kickoff='2026-12-17T00:00:00') for leg in three_leg()['legs']])
+        data = ticket_card.fun_data(pick, {}, art=[None] * 3)
+        self.assertFalse([leg for leg in data['legs'] if 'context' in leg])
+
+    def test_result_stamp_takes_the_light_day_size(self):
+        card = ticket_kit.Card()
+        svg = ticket_kit.result_stamp(card, 968, 500, 'hit', w=200, h=76, size=46)
+        self.assertIn('width="200"', svg)
+        self.assertIn('height="76"', svg)
 
 
 class HolidaySkinTests(unittest.TestCase):
