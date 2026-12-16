@@ -74,14 +74,24 @@ def supporting_reason(pick):
     return None
 
 
+# ESPN's NBA codes mix lengths ("UTAH at CHI" read like a name beside a code). Cards print the familiar three-letter
+# scoreboard codes instead, the same aliases the availability feed uses.
+NBA_CODES = {'SA': 'SAS', 'GS': 'GSW', 'NY': 'NYK', 'NO': 'NOP', 'UTAH': 'UTA', 'PHO': 'PHX', 'WSH': 'WAS'}
+
+
+def team_code(team, league, fallback):
+    code = str((team or {}).get('abbreviation') or fallback)
+    return NBA_CODES.get(code, code) if league == 'NBA' else code
+
+
 def straight_data(pick, game, *, featured=False, player_side=None, art=None, fetch=None, reason=None):
     """Only source numbers from the posted pick; missing calibration stays absent."""
     import daily_potd
     fetch = fetch or pick_card.fetch_data_uri
     league = game.get('league') or str(pick.get('id') or '').split('-')[0]
     away, home = game.get('away') or {}, game.get('home') or {}
-    away_code = away.get('abbreviation') or 'AWAY'
-    home_code = home.get('abbreviation') or 'HOME'
+    away_code = team_code(away, league, 'AWAY')
+    home_code = team_code(home, league, 'HOME')
     logos = (_logo(away, league, fetch), _logo(home, league, fetch))
     prop = pick_card.play_kind(pick) == 'player'
     if prop:
@@ -89,7 +99,7 @@ def straight_data(pick, game, *, featured=False, player_side=None, art=None, fet
     art = art if art is not None else pick_card.artwork(pick, game, player_side=player_side)
     side = pick_card.side_for(pick, game, player_side)
     team = game.get(side) or home
-    team_code = team.get('abbreviation') or home_code
+    team_abbr = team_code(team, league, home_code)
     chance_row = pick.get('probabilityAtPublication') or {}
     calibrated = bool(chance_row.get('calibrated') and isinstance(chance_row.get('chance'), (int, float))
                       and isinstance(chance_row.get('breakEven'), (int, float))
@@ -103,7 +113,7 @@ def straight_data(pick, game, *, featured=False, player_side=None, art=None, fet
         'kind': 'player' if prop else 'game', 'featured': bool(featured),
         'seriesLabel': daily_potd.LABEL.upper() if daily_potd.designation(dict(pick, game=game)) else {'gut_call': 'FULL SEND', 'upset': 'UPSET PICK', 'chef_pick': "CHEF'S PICK"}.get(pick.get('lane'))
                        or ('BEST BET' if pick.get('selectionPolicy') == '2026-10-19-1u-2u' else None),
-        'player': _name(pick) if prop else '', 'team': team_code,
+        'player': _name(pick) if prop else '', 'team': team_abbr,
         'away': away_code, 'home': home_code,
         'away_name': pick_card.team_label(away, league),
         'home_name': pick_card.team_label(home, league),
@@ -118,7 +128,7 @@ def straight_data(pick, game, *, featured=False, player_side=None, art=None, fet
         'published': pick.get('publishedAt') or pick.get('admittedAt') or datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'units': float(units), 'photo': (art or {}).get('uri') if (art or {}).get('kind') == 'photo' else None,
         'team_logo': (art or {}).get('uris', [None])[0] if prop and (art or {}).get('kind') == 'logos' else _logo(team, league, fetch),
-        'team_colors': {away_code: _colors(away), home_code: _colors(home), team_code: _colors(team)},
+        'team_colors': {away_code: _colors(away), home_code: _colors(home), team_abbr: _colors(team)},
     }
     direction = str(pick.get('direction') or '').lower()
     if direction in ('over', 'under'):
@@ -126,12 +136,12 @@ def straight_data(pick, game, *, featured=False, player_side=None, art=None, fet
     elif pick.get('marketType') == 'spread':
         number = float(pick['line'])
         output['side'] = f'{pick_card.team_label(team, league).upper()} {number:+g}'
-        output['side_short'] = f'{team_code} {number:+g}'
+        output['side_short'] = f'{team_abbr} {number:+g}'
     elif pick.get('marketType') == 'moneyline':
         # A full team name plus MONEYLINE can overflow the printed ticket.
         # The matchup directly above supplies the full names, so use the
         # familiar scoreboard code for the compact wager line.
-        output['side'] = f'{team_code} TO WIN'
+        output['side'] = f'{team_abbr} TO WIN'
     else:
         output['side'] = str(pick.get('title') or '').upper()
     return output
@@ -144,6 +154,51 @@ def straight_svg(pick, game, **kwargs):
     if problems:
         raise ValueError('; '.join(problems))
     return card.svg()
+
+
+# "Siena -3.5 at Monmouth": a stored side with its opponent written after it (community tickets).
+MATCHUP_SUFFIX = re.compile(r'^(?P<bet>.+?(?:[+\-−]\d+(?:\.\d+)?|\s(?:moneyline|to win)))\s+(?P<where>at|vs\.?|@)\s+(?P<opp>\S.*)$', re.I)
+
+
+def _team_names(team):
+    return {str(team.get(key) or '').strip().lower() for key in
+            ('school', 'short', 'name', 'shortName', 'displayName', 'location', 'abbreviation')} - {''}
+
+
+def leg_context(leg, games=None, player_team=None, league=None, with_day=False):
+    """(title without an opponent suffix, (opponent, tip time)) for a ticket leg. Only stored facts: the opponent from
+    the leg's own title or its stored game, the tip from its kickoff; either part is None when the record lacks it."""
+    title = str(leg.get('title') or '')
+    opponent = None
+    match = MATCHUP_SUFFIX.match(title)
+    if match:
+        title = match.group('bet').strip()
+        opponent = f"{'vs.' if match.group('where').lower().startswith('vs') else 'at'} {match.group('opp').strip()}"
+    else:
+        game = (games or {}).get(leg.get('gameId')) or {}
+        away, home = game.get('away') or {}, game.get('home') or {}
+        side = None
+        athlete_team = str((player_team or {}).get(pick_card.leg_athlete_id(leg)) or '')
+        if athlete_team:
+            side = 'away' if str(away.get('id')) == athlete_team else 'home' if str(home.get('id')) == athlete_team else None
+        elif away and home:
+            subject = ticket_kit.leg_parts(title)[0].strip().lower()
+            side = 'away' if subject in _team_names(away) else 'home' if subject in _team_names(home) else None
+        if side:
+            other = home if side == 'away' else away
+            name = pick_card.team_label(other, league or game.get('league'))
+            neutral = game.get('neutralSite') or game.get('neutral')
+            opponent = f"{'at' if side == 'away' and not neutral else 'vs.'} {name}" if name else None
+    tip = None
+    if leg.get('kickoff'):
+        try:
+            when = datetime.fromisoformat(str(leg['kickoff']).replace('Z', '+00:00'))
+            if when.tzinfo is not None:
+                when = when.astimezone(ZoneInfo('America/New_York'))
+                tip = when.strftime('%a %-I:%M %p ET' if with_day else '%-I:%M %p ET')
+        except ValueError:
+            tip = None
+    return title, (opponent, tip)
 
 
 def fun_data(pick, games, player_team=None, *, fetch=None, art=None):
@@ -160,6 +215,17 @@ def fun_data(pick, games, player_team=None, *, fetch=None, art=None):
                   ('logos', *uris[:2]) if len(uris) >= 2 else
                   ('logo', uris[0]) if uris else None)
         legs.append({'title': leg['title'], 'odds': int(leg['odds']), 'art': visual})
+    # Each leg's opponent and tip time, when the record has them (the order rail prints them under the bet).
+    tip_days = set()
+    for leg in normalized['legs']:
+        try:
+            tip_days.add(datetime.fromisoformat(str(leg['kickoff']).replace('Z', '+00:00')).astimezone(ZoneInfo('America/New_York')).date())
+        except (KeyError, TypeError, ValueError):
+            pass
+    for out, leg in zip(legs, normalized['legs']):
+        out['title'], context = leg_context(leg, games, player_team, pick.get('league'), with_day=len(tip_days) > 1)
+        if any(context):
+            out['context'] = context
     if len(legs) != len(normalized['legs']):
         raise ValueError('fun ticket art/leg count mismatch')
     starts = [str(leg.get('kickoff')) for leg in normalized['legs'] if leg.get('kickoff')]
@@ -186,7 +252,8 @@ def fun_data(pick, games, player_team=None, *, fetch=None, art=None):
     if len(legs) > 1:
         hero_photo, hero_logo, hero_team = (None if faces else _chef_profile()), None, None
     return {'odds': int(pick['odds']), 'book': pick['book'], 'date': date, 'stake': 10,
-            'social_units': social_units.active(pick), 'parlayStyle': pick.get('parlayStyle'),
+            'social_units': social_units.active(pick),
+            'parlayStyle': pick.get('parlayStyle') or ('cbb-four' if 'four-on-the-floor' in str(pick.get('id') or '') else None),
             'units': (None if pick.get('personalTicket') and pick.get('riskUnits') is None else float(pick.get('riskUnits', .25))), 'price_estimated': bool(pick.get('priceEstimated')),
             'photo': hero_photo, 'hero_logo': hero_logo, 'hero_team': _colors(hero_team or {}),
             'hero_team_name': (hero_team or {}).get('abbreviation') or 'K', 'legs': legs, 'faces': faces,
@@ -429,8 +496,8 @@ def daily_result_svg(rows, day, running=None):
             if unit_rows and all(value is not None for value in unit_rows):
                 totals.append(f"{label} {math.fsum(unit_rows):+.2f}u")
     card = ticket_cards.final_card({
-        'headline': 'DAILY FINAL', 'row_label': 'PLAYS',
-        'subheading': (f'{len(rows)} PLAYS TOTAL · {receipts.record_text(x_post.summarize(rows))}'
+        'headline': 'DAILY FINAL', 'row_label': 'PLAYS', 'day': day,
+        'subheading': (f'{ticket_cards.count_label(len(rows), "PLAYS")} TOTAL · {receipts.record_text(x_post.summarize(rows))}'
                        if len(shown) < len(rows) else None),
         'net_units': (math.fsum(public_values) if public_values and all(value is not None for value in public_values) else None),
         'net_label': 'STRAIGHTS + PARLAYS NET' if any(private) else 'NET',

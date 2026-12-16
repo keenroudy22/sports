@@ -50,10 +50,11 @@ def challenge_amounts(pick):
     return tuple(sorted({'$0', *(money(value) for value in values if type(value) in (int, float))}))
 
 
-# Owner, Nov 30: a parlay card shows what an example $50 pays at the posted price ("just put like 50 pays x").
-# That exact phrase is a hypothetical, not anyone's stake; every other dollar amount is still refused. The COOKED
-# card says the same thing in the past tense ("$50 PAID $200").
-EXAMPLE_PAYOUT = re.compile(r'\$50\s+(?:PAYS|PAID)\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])', re.I)
+# Rulebook (owner, Dec 5 page): a parlay card shows "$50 WINS $X" beside the combined odds, X the profit, marked EST.
+# when the price is estimated; an especially long lotto may use "$25 WINS $X". The COOKED card says it in the past
+# tense ("$50 WON $150"). Older cards said "$50 PAYS/PAID $X" (stake included). Those exact phrases are hypotheticals,
+# not anyone's stake; every other dollar amount is still refused.
+EXAMPLE_PAYOUT = re.compile(r'\$(?:50|25)\s+(?:PAYS|PAID|WINS|WON)\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])(?:\s+EST\.)?', re.I)
 
 
 def privacy_issues(text, *, challenge=()):

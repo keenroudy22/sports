@@ -47,7 +47,7 @@ class CookedTicketTests(unittest.TestCase):
         self.assertTrue(receipts.has_fun_final(pick))
         self.assertEqual(receipts.result_card_key(pick), 'cooked-NBA-2026-12-02-fun-test-ticket')
         text = words(self.draw(pick))
-        for word in ('COOKED', '+300 PARLAY', '4 FOR 4', '$50 PAID $200', 'HAD 10', 'HAD 4', 'Franz Wagner', '20+ PTS'):
+        for word in ('COOKED', '+300 PARLAY', '4 FOR 4', '$50 WON $150', 'HAD 10', 'HAD 4', 'Franz Wagner', '20+ PTS'):
             self.assertIn(word, text)
         self.assertEqual(text.count('HAD 26'), 2)
         self.assertEqual(social_style.privacy_issues('\n'.join(text)), [])

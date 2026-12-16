@@ -372,6 +372,16 @@ def _display_name(subj, room, size=40):
     return words[-1] if words else subj
 
 
+def _context_lines(context, room, size=40):
+    """A leg's opponent and tip time ('at Monmouth', '5:00 PM') as one line when it fits, else one line each.
+    A part that cannot fit at the 40 px floor is left off rather than shrunk."""
+    parts = [str(x) for x in (context or ()) if x]
+    joined = ' · '.join(parts)
+    if parts and width(joined, size) <= room:
+        return [joined]
+    return [x for x in parts if width(x, size) <= room]
+
+
 def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     """One leg as its own order ticket clipped to the rail: the player up top like a trading card, the name,
     the bet in big type, and the leg's price on the stub below the perforation. Compact tickets (two rails)
@@ -399,8 +409,9 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
         lines = [(big, fit(big, 104 if w > 300 else 92, room, floor=40), 0)]
         if stat:
             lines.append((stat, fit(stat, 46, room, floor=40, tracking=1), 1))
+    context = _context_lines(leg.get('context'), room)
     words_h = (len(name_lines) * (18 + round(name_size * CAP)) + sum(18 + round(size * CAP) for _, size, _ in lines)
-               + 22)
+               + len(context) * (14 + round(40 * CAP)) + 22)
     # the photo window
     px1, px2, ptop = x1 + 12, x2 - 12, top + 14
     tallest = 300 if not compact else 240
@@ -432,6 +443,9 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     for text, size, tracked in lines:
         y += 18 + round(size * CAP)
         s += card.text(cx, y, text, size, INK, anchor='middle', tracking=1 if tracked else 0)
+    for text in context:
+        y += 14 + round(40 * CAP)
+        s += card.text(cx, y, text, 40, INK_SOFT, anchor='middle')
     # stub: the leg's own price
     s += f'<line x1="{x1 + 18}" y1="{perf}" x2="{x2 - 18}" y2="{perf}" stroke="{INK_SOFT}" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>'
     ps = 50 if not compact else 42
@@ -454,7 +468,15 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     return f'<g transform="rotate({angle} {cx} {top - 4})">{s}</g>'
 
 
-SERIES = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO'}
+def shows_example(p):
+    """Every ticket card prints the $50 example except an owner's personal ticket with no published stake (it shows
+    MY CARD, so no dollar figure can read as their stake). Four on the Floor is personal but carries the example by
+    the owner's direction for that series ("$50 WINS $X", estimated when the price is)."""
+    return not (p.get('units') is None and p.get('social_units')) or p.get('parlayStyle') == 'cbb-four'
+
+
+SERIES = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO',
+          'cbb-four': 'FOUR ON THE FLOOR'}
 
 
 def rail_rows(n):
@@ -483,8 +505,9 @@ def rail_fits(legs):
 
 def rail_card(p):
     """Chef's Special as the kitchen's order rail (owner, Nov 30: "get creative"): the ticket price on top,
-    each leg its own order ticket hanging from a steel rail with its player, bet and price, and what $50 pays.
-    Props and prices only: no units. Four to six legs hang on two rails."""
+    each leg its own order ticket hanging from a steel rail with its player, bet and price, and what an example
+    $50 wins (profit, stake excluded; EST. when the price is estimated). Props and prices only: no units. Four to
+    six legs hang on two rails. A leg may carry 'context' (its opponent and tip time) printed under the bet."""
     legs, n = p['legs'], len(p['legs'])
     rows = rail_rows(n)
     two = len(rows) == 2
@@ -502,19 +525,21 @@ def rail_card(p):
     chip, _ = kit.series_chip(card, round(X2 - chip_w) if two else round(W / 2 - chip_w / 2), 30 if two else 186, series)
     card.add(chip)
     odds = kit.price(p['odds'])
-    sub = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS', p.get('date'),
-                                 'PRICE FROM LEGS' if p.get('price_estimated') else None) if x)
-    personal = p.get('units') is None and p.get('social_units')
-    pay_lead, pay = '$50 PAYS', kit.money(round(50 * kit.decimal(p['odds'])))
+    sub = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS', p.get('date')) if x)
+    # Rulebook: "$50 WINS $X" beside the combined odds, X the profit; EST. when the price is estimated.
+    pay_lead, pay, est = kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
 
     def payout(y, lead_size, pay_size, right=None):
-        lw, pw = width(pay_lead, lead_size, tracking=1), width(pay, pay_size)
-        if personal:
+        if not shows_example(p):
             card.add(card.text(right if right else W / 2, y, 'MY CARD', lead_size + 8, CHALK,
                                anchor='end' if right else 'middle', tracking=2))
             return
-        x = (right - lw - 20 - pw) if right else W / 2 - (lw + 20 + pw) / 2
+        lw, pw = width(pay_lead, lead_size, tracking=1), width(pay, pay_size)
+        ew = width(est, lead_size, tracking=1) + 16 if est else 0
+        x = (right - lw - 20 - pw - ew) if right else W / 2 - (lw + 20 + pw + ew) / 2
         card.add(card.text(x, y - 4, pay_lead, lead_size, DIM, tracking=1), card.text(x + lw + 20, y, pay, pay_size, CHALK))
+        if est:
+            card.add(card.text(x + lw + 20 + pw + 16, y - 4, est, lead_size, DIM, tracking=1))
 
     margin, gap = 100, 20
     if not two:
@@ -529,7 +554,7 @@ def rail_card(p):
         # the book, legs and date sit under the wordmark, left of the price
         room = X2 - width(odds, odds_size) - 40 - 218
         book_line = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS') if x)
-        for i, line in enumerate([book_line] + [x for x in (p.get('date'), 'PRICE FROM LEGS' if p.get('price_estimated') else None) if x]):
+        for i, line in enumerate([book_line] + [x for x in (p.get('date'),) if x]):
             card.add(card.text(218, 168 + 48 * i, line, fit(line, 40, room, tracking=1), DIM, tracking=1))
         rails = [(292, 330, 766), (792, 830, 1244)]
     start = 0
@@ -629,8 +654,10 @@ def cooked_ticket_card(p):
                f'letter-spacing="4" fill="{COOKED_SHADE}" aria-hidden="true">{head}</text>'
              + card.text(hx, head_base, head, head_size, GREEN_INK, tracking=4) + '</g>')
     odds = kit.price(p['odds'])
-    personal = p.get('units') is None and p.get('social_units')
-    pills = [f'{n} FOR {n}'] + ([] if personal else [f"$50 PAID {kit.money(round(50 * kit.decimal(p['odds'])))}"])
+    # The same example as the pre-game ticket, in the past tense: "$50 WON $X", X the profit.
+    pills = [f'{n} FOR {n}'] + ([' '.join(x for x in kit.example_line(p['odds'], p.get('price_estimated'),
+                                                                     p.get('example_stake') or 50, past=True) if x)]
+                                if shows_example(p) else [])
     if two:
         # two rails need the height: the price joins the pills on one row
         pills, pill_size, pill_y = [f'{odds} {series}', *pills], 48, head_base + 66
@@ -758,8 +785,6 @@ def ticket_card(p):
     # of every word and the odds (owner: "don't block out the verbiage or odds").
     book_line = f"{p['book'].upper()} · {n} LEGS"
     sub_lines = [book_line, p['date']] if group and p.get('date') else [f"{book_line} · {p['date']}" if p.get('date') else book_line]
-    if p.get('price_estimated'):
-        sub_lines.append('PRICE FROM LEGS')
     sub_gap = sub_size + 10
     panel_bottom = sub_base + sub_gap * (len(sub_lines) - 1) + (22 if compact else 26)
     inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(790, 300))
@@ -802,16 +827,18 @@ def ticket_card(p):
         legs_top += max(0, (room - row * n) / 2)      # a short ticket sits in the middle of the slip
         rows, _ = leg_rows(card, p['legs'], legs_top, row, compact)
         inner += rows
-    # The stub: what an example $50 pays at the posted price (owner: "just put like 50 pays x").
+    # The stub: what an example $50 wins at the posted price (rulebook: "$50 WINS $X", X the profit; EST. when the
+    # price is estimated).
     stub_y = perf + 66 if not compact else perf + 60
-    personal = p.get('units') is None and p.get('social_units')
-    if personal:
+    lead, pay, est = kit.example_line(p['odds'], p.get('price_estimated'), p.get('example_stake') or 50)
+    lw, pw = width(lead, 44, tracking=1), width(pay, 72)
+    if not shows_example(p):
         inner += card.text(X1, stub_y - 4, 'MY CARD', 44, INK_SOFT, tracking=1)
     else:
-        lead = '$50 PAYS'
-        lw = width(lead, 44, tracking=1)
         inner += card.text(X1, stub_y - 4, lead, 44, INK_SOFT, tracking=1)
-        inner += card.text(X1 + lw + 20, stub_y, kit.money(round(50 * kit.decimal(p['odds']))), 72, INK)
+        inner += card.text(X1 + lw + 20, stub_y, pay, 72, INK)
+        if est:
+            inner += card.text(X1 + lw + 20 + pw + 16, stub_y - 4, est, 44, INK_SOFT, tracking=1)
     if ORDER_UP:
         inner += kit.order_up(card, X2, perf + 48)
     frame(card, (top, bottom), glow, perf, 1196 + extra, inner, breakout, season=kit.holiday(p.get('published')))
@@ -1244,7 +1271,7 @@ def climb_card(p):
     if p.get('combined'):
         push_count = sum(r['result'] == 'push' for r in p['rows'])
         void_count = sum(r['result'] == 'void' for r in p['rows'])
-        sub = f"{len(p['rows'])} BEST BETS · {wins}W/{misses}L/{push_count}P/{void_count}V"
+        sub = f"{count_label(len(p['rows']), 'BEST BETS')} · {wins}W/{misses}L/{push_count}P/{void_count}V"
     inner += card.text(COL_X, panel_bottom - 30, sub, 46, CHALK, tracking=1)
     # legs
     top = panel_bottom + 24
@@ -1376,38 +1403,56 @@ def burnt_card(p):
 
 
 # ---------------------------------------------------------------------------- Final receipt
-def final_detail_lines(detail, room):
+def final_detail_lines(detail, room, size=40):
     """Fit a factual result without letting one verbose box-score line block the card."""
     text = str(detail or '')
-    if width(text, 40, 'd', 500) > room:
+    if width(text, size, 'd', 500) > room:
         text = re.sub(r'^(\d+) catches on \d+ targets(?= ·|$)', r'\1 catches', text)
         text = re.sub(r'^(\d+) targets, (\d+) catches, (\d+) yards(?= ·|$)', r'\2 catches, \3 yards', text)
-    if width(text, 40, 'd', 500) <= room:
-        return [text], 40
-    lines = kit.wrap(text, 40, room, family='d', weight=500, max_lines=3)
+    if width(text, size, 'd', 500) <= room:
+        return [text], size
+    lines = kit.wrap(text, size, room, family='d', weight=500, max_lines=3)
     if lines:
-        return lines, 40
+        return lines, size
     without_margin = re.sub(r' · (?:cleared|missed) by \d+(?:\.\d+)?$', '', text)
-    if width(without_margin, 40, 'd', 500) <= room:
-        return [without_margin], 40
-    lines = kit.wrap(without_margin, 40, room, family='d', weight=500, max_lines=3)
+    if width(without_margin, size, 'd', 500) <= room:
+        return [without_margin], size
+    lines = kit.wrap(without_margin, size, room, family='d', weight=500, max_lines=3)
     if lines:
-        return lines, 40
+        return lines, size
     # Stored result prose is sentence text, so word wrapping should always win.
     # Keep a final small-text fallback instead of refusing the entire Results post.
-    return kit.wrap(without_margin, 40, room, family='d', weight=500) or [without_margin], 40
+    return kit.wrap(without_margin, size, room, family='d', weight=500) or [without_margin], size
+
+
+def count_label(n, label):
+    """'1 BEST BET', '2 BEST BETS', '1 PLAY': the label is written plural and loses its S for one."""
+    label = str(label)
+    return f"{n} {label[:-1] if n == 1 and label.endswith('S') else label}"
+
+
+# A light day (one to three plays) prints bigger rows on a shorter receipt, so the paper is not left mostly blank
+# (owner, Dec 16: "graphics are slacking"). The card never drops below a 1080 px square.
+LIGHT_ROWS = 3
+LIGHT_PERF = 830
 
 
 def final_card(p):
     panel_bottom = 474
+    light = len(p['rows']) <= LIGHT_ROWS
     # Keep a real gutter before the right-aligned units and result stamp. The
     # embedded-font advance table is a little tighter than Chrome's painted ink.
-    detail_room = 520
+    # A light row: the stamp beside the title, the result line underneath with the units at its right end.
+    detail_room = 520 if not light else X2 - X1 - 180
+    title_size, detail_size, unit_size = (46, 40, 40) if not light else (60, 46, 46)
+    stamp = {} if not light else {'w': 200, 'h': 76, 'size': 46}
+    base_h, line_h = (112, 38) if not light else (168, 52)
     layouts = []
     for result in p['rows']:
-        lines, detail_size = final_detail_lines(result['detail'], detail_room)
-        layouts.append((result, lines, detail_size, 112 + max(0, len(lines) - 1) * 38))
-    perf = max(1100, panel_bottom + 20 + sum(layout[3] for layout in layouts) + 34)
+        lines, size = final_detail_lines(result['detail'], detail_room, detail_size)
+        layouts.append((result, lines, size, base_h + max(0, len(lines) - 1) * line_h))
+    rows_h = sum(layout[3] for layout in layouts)
+    perf = max(LIGHT_PERF if light else 1100, panel_bottom + 20 + rows_h + 34)
     footer = 146 if p.get('category_units') else 96
     card = kit.Card(perf + footer + 154)
     inner = kit.panel_rect(card, PANEL_TOP, panel_bottom, hot=(760, 300))
@@ -1432,32 +1477,36 @@ def final_card(p):
     wins = sum(r['result'] == 'hit' for r in p['rows'])
     misses = sum(r['result'] == 'miss' for r in p['rows'])
     pushes = sum(r['result'] in ('push', 'void') for r in p['rows'])
-    sub = f"{len(p['rows'])} {p.get('row_label') or 'BEST BETS'} · {wins} HIT · {misses} MISSED" + (f" · {pushes} PUSH" if pushes else '')
+    sub = f"{count_label(len(p['rows']), p.get('row_label') or 'BEST BETS')} · {wins} HIT · {misses} MISSED" + (f" · {pushes} PUSH" if pushes else '')
     if p.get('combined'):
         push_count = sum(r['result'] == 'push' for r in p['rows'])
         void_count = sum(r['result'] == 'void' for r in p['rows'])
-        sub = f"{len(p['rows'])} BEST BETS · {wins}W/{misses}L/{push_count}P/{void_count}V"
+        sub = f"{count_label(len(p['rows']), 'BEST BETS')} · {wins}W/{misses}L/{push_count}P/{void_count}V"
     sub = p.get('subheading') or sub
     sub_size = fit(sub, 46, PANEL_X2 - 24 - COL_X, floor=30)
     inner += card.text(COL_X, panel_bottom - 30, sub, sub_size, CHALK, tracking=1)
     top = panel_bottom + 20
-    y = top
+    # a light day's rows sit in the middle of the paper above the perforation
+    y = top + (max(0, (perf - 34 - top - rows_h) / 2) if light else 0)
+    stamp_w = stamp.get('w', 176)
     for i, (r, detail_lines, detail_size, row_height) in enumerate(layouts):
         if i:
             inner += f'<line x1="{X1}" y1="{y}" x2="{X2}" y2="{y}" stroke="{RULE}" stroke-width="2"/>'
         subj, sel = kit.leg_parts(r['title'])
-        tw = X2 - 176 - 24 - X1
-        size_r = 46
+        tw = X2 - stamp_w - 24 - X1
+        size_r = title_size
         while size_r > 40 and width(f'{subj} {sel}', size_r) > tw:
             size_r -= 2
-        inner += card.text(X1, y + 50, subj, size_r, INK_SOFT) + card.text(X1 + width(subj + ' ', size_r), y + 50, sel, size_r, INK)
+        title_y = y + (50 if not light else 68)
+        inner += card.text(X1, title_y, subj, size_r, INK_SOFT) + card.text(X1 + width(subj + ' ', size_r), title_y, sel, size_r, INK)
         unit_text = str(r.get('unit_text') or '—')
-        unit_x = X2 - 194
+        unit_x = X2 - stamp_w - 18 if not light else X2
+        detail_y = y + (96 if not light else 132)
         for line_index, detail in enumerate(detail_lines):
-            inner += card.text(X1, y + 96 + line_index * 38, detail, detail_size, INK_SOFT, 'd', 500)
+            inner += card.text(X1, detail_y + line_index * line_h, detail, detail_size, INK_SOFT, 'd', 500)
         if not r.get('hide_units'):
-            inner += card.text(unit_x, y + 99, unit_text, 40, INK if unit_text.startswith('+') else RED if unit_text.startswith('-') else INK_SOFT, anchor='end')
-        inner += kit.result_stamp(card, X2, y + row_height / 2, r['result'])
+            inner += card.text(unit_x, detail_y + 3, unit_text, unit_size, INK if unit_text.startswith('+') else RED if unit_text.startswith('-') else INK_SOFT, anchor='end')
+        inner += kit.result_stamp(card, X2, y + (row_height / 2 if not light else 50), r['result'], **stamp)
         y += row_height
     net_units = p.get('net_units', 0)
     if net_units is not None:
@@ -1465,7 +1514,7 @@ def final_card(p):
         inner += card.text(X1, perf + 64, net_line, fit(net_line, 62, X2 - X1), INK)
     if category_units := p.get('category_units'):
         inner += card.text(X1, perf + 115, category_units, fit(category_units, 42, X2 - X1), INK_SOFT)
-    frame(card, HOUSE, CHALK, perf, perf + footer, inner)
+    frame(card, HOUSE, CHALK, perf, perf + footer, inner, season=kit.holiday(p.get('published') or p.get('day')))
     return card
 
 

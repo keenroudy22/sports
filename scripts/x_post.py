@@ -416,7 +416,8 @@ def save_reasons(reasons, path=None):
     target.write_text(json.dumps(dict(sorted(reasons.items())), indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
 
 
-# Tickets published from here show "$50 PAYS $X" on the card (Nov 30), so the caption drops its units line.
+# Tickets published from here show the $50 example on the card ("$50 PAYS $X" from Nov 30, "$50 WINS $X" profit
+# from Dec 16), so the caption drops its units line.
 PAYOUT_CARD_FROM = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)
 
 
@@ -719,7 +720,8 @@ def draft(pick, game=None, weights=None, reason=None, now_quote=None, featured=F
         stake = (social_units.label(pick['riskUnits']) if pick.get('riskUnits') is not None else '') if social_units.active(pick) else f"$10 → {pick_card.dollars(payout)}"
         if card_shows_payout(pick):
             # Owner, Dec 1: "We dont need to put .25u and then put 50 in the pic." The card's
-            # "$50 PAYS" line is the stake example; the caption carries no second one.
+            # "$50 WINS $X" line (EST. on an estimated price) is the stake example; the caption carries
+            # no second one, so the two can never disagree.
             stake = ''
         if len(legs) >= 6 and pick.get('selectionMethod') == 'sourced-prop-ticket-v1':
             compact = [parlay_caption.compact_prop(leg) for leg in pick['legs']]

@@ -231,6 +231,16 @@ def decimal(odds):
     return 1 + (n / 100 if n > 0 else 100 / abs(n))
 
 
+def example_win(odds, stake=50):
+    """Whole-dollar profit on an example stake at these odds, the stake itself excluded (rulebook: "$50 WINS $X")."""
+    return int(round(stake * (decimal(odds) - 1)))
+
+
+def example_line(odds, estimated=False, stake=50, past=False):
+    """('$50 WINS', '$184', 'EST.' or '') for a ticket card. past=True for a cashed ticket ('$50 WON')."""
+    return f"${stake} {'WON' if past else 'WINS'}", money(example_win(odds, stake)), 'EST.' if estimated else ''
+
+
 def american(dec):
     return round((dec - 1) * 100) if dec >= 2 else -round(100 / (dec - 1))
 
@@ -328,11 +338,18 @@ def brand(card, x=218, y=34):
 
 def holiday(stamp):
     """The seasonal look for a card, from its own publish time (owner, Nov 30: a creative theme for every holiday).
-    December is the holiday kitchen. Without a publish time a card stays plain, so old art never changes."""
+    December is the holiday kitchen. A bare YYYY-MM-DD is a slate day in Eastern time. Without a publish time (or a
+    timestamp without a zone) a card stays plain, so old art never changes."""
     if not stamp:
         return None
-    from datetime import datetime
+    from datetime import date, datetime
     from zoneinfo import ZoneInfo
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(stamp)):
+        # A bare calendar date (a slate day) is already Eastern: no zone to convert.
+        try:
+            return 'christmas' if date.fromisoformat(str(stamp)).month == 12 else None
+        except ValueError:
+            return None
     try:
         when = datetime.fromisoformat(str(stamp).replace('Z', '+00:00'))
     except ValueError:

@@ -59,7 +59,7 @@ class TicketCardTests(unittest.TestCase):
         self.assertIn('4 catches · cleared by 0.5', svg)
         self.assertIn('deliberately', svg)
         self.assertIn('deliberately verbose factual', svg)
-        self.assertIn('note · missed by 145.5', svg)
+        self.assertIn('missed by 145.5', svg)          # wrapped, never cut (a light day wraps at a bigger size)
         self.assertNotIn('4 catches on 8 targets', svg)
 
     def test_tnf_end_zone_research_uses_kitchen_ticket_without_a_bet_claim(self):
@@ -224,7 +224,7 @@ class TicketCardTests(unittest.TestCase):
         self.assertEqual(bare['faces'], [])
 
     def test_parlay_cards_show_props_and_prices_and_an_example_payout_not_units(self):
-        """Owner, Nov 30: "We dont need to put units... Just props odds etc." and "maybe just put like 50 pays x"."""
+        """Owner, Nov 30: "We dont need to put units... Just props odds etc." and "maybe just put like 50 pays x". Rulebook: "$50 WINS $X", X the profit."""
         ticket = {'id': 'NBA-fun-test', 'odds': 402, 'book': 'DraftKings', 'riskUnits': .25, 'legs': [
             {'title': 'Anthony Davis 10+ rebounds', 'odds': -124, 'kickoff': '2026-12-01T00:00:00Z'},
             {'title': 'Isaiah Hartenstein 4+ assists', 'odds': -166, 'kickoff': '2026-12-01T00:30:00Z'},
@@ -232,7 +232,7 @@ class TicketCardTests(unittest.TestCase):
         art = [{'kind': 'photo', 'uri': self.image}] * 3
         svg = ticket_card.fun_svg(ticket, {}, art=art)
         texts = ' '.join(''.join(node.itertext()) for node in ET.fromstring(svg).iter('{http://www.w3.org/2000/svg}text'))
-        for word in ('+402', '$50 PAYS', '$251', '10+', 'REBOUNDS', 'ASSISTS', '−124', '−166', '−136'):
+        for word in ('+402', '$50 WINS', '$201', '10+', 'REBOUNDS', 'ASSISTS', '−124', '−166', '−136'):
             self.assertIn(word, texts)
         self.assertNotIn('0.25u', texts)
         self.assertNotIn('pays 0.25u', texts)

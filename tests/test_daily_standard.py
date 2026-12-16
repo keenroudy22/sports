@@ -324,7 +324,8 @@ class LottoCard(unittest.TestCase):
             self.assertEqual(ticket_kit.qa(card, str(count)), [])
             words = card.svg()
             self.assertIn('LOTTO', words)
-            self.assertIn('PRICE FROM LEGS', words)
+            self.assertNotIn('PRICE FROM LEGS', words)       # reader-facing jargon; EST. marks the estimate
+            self.assertIn('EST.', words)
             self.assertNotIn('CHEF’S SPECIAL', words)
 
 
