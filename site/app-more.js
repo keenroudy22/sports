@@ -387,17 +387,17 @@ button.cal-day { cursor: pointer; }
       const lastRung = lad.history[lad.history.length - 1] || {};
       const burnt = slow && !lad.open && lastRung.result === 'loss' && Number((lastRung.ladder || {}).run) >= 7;
       const doneClimb = slow && !lad.open && lad.climbs.find(c => Number(c.run) >= 7);
-      const status = burnt ? `<p class="cl-status">🔥 <b>Low &amp; Slow burnt at hour ${esc((lastRung.ladder || {}).step || 1)}</b>.</p><p class="cl-sub">One shot, and it is over. Every hour stays below.</p>`
-        : doneClimb ? `<p class="cl-status">🔥 <b>Low &amp; Slow is done</b>: ${esc(money(doneClimb.final))}.</p><p class="cl-sub">The Christmas roast came out of the oven. Every hour stays below.</p>`
+      const status = burnt ? `<p class="cl-status"><b>Low &amp; Slow burnt at hour ${esc((lastRung.ladder || {}).step || 1)}</b>.</p><p class="cl-sub">One shot, and it is over. Every hour stays below.</p>`
+        : doneClimb ? `<p class="cl-status"><b>Low &amp; Slow is done</b>: ${esc(money(doneClimb.final))}.</p><p class="cl-sub">The Christmas roast came out of the oven. Every hour stays below.</p>`
         : slow && !onBreak
-        ? (lad.open ? `<p class="cl-status">🔥 <b>Low &amp; Slow · hour ${esc(lad.step)} is in the oven</b>: ${esc(money(live))} riding.</p><p class="cl-sub">Tonight's cook is on the table. <a href="#today">See Today</a>.</p>`
-          : `<p class="cl-status">🔥 <b>Hour ${esc(lad.step)} is next</b>: ${esc(money(riding))} rides.</p><p class="cl-sub">One cook a day through Christmas Day. Every past climb stays below.</p>`)
+        ? (lad.open ? `<p class="cl-status"><b>Low &amp; Slow · hour ${esc(lad.step)} is in the oven</b>: ${esc(money(live))} riding.</p><p class="cl-sub">Tonight's cook is on the table. <a href="#today">See Today</a>.</p>`
+          : `<p class="cl-status"><b>Hour ${esc(lad.step)} is next</b>: ${esc(money(riding))} rides.</p><p class="cl-sub">One cook a day through Christmas Day. Every past climb stays below.</p>`)
         : menu && !onBreak
-        ? (lad.open ? `<p class="cl-status">🔥 <b>Tasting Menu · course ${esc(lad.step)} is live</b>: ${esc(money(live))} riding.</p><p class="cl-sub">A course is on the table now. <a href="#today">See Today</a>.</p>`
-          : `<p class="cl-status">🎄 <b>Course ${esc(lad.step)}${courseName ? ` (${esc(courseName)})` : ''} is next</b>: ${esc(money(riding))} rides.</p><p class="cl-sub">It goes out when a great one shows up. Every past climb stays below.</p>`)
+        ? (lad.open ? `<p class="cl-status"><b>Tasting Menu · course ${esc(lad.step)} is live</b>: ${esc(money(live))} riding.</p><p class="cl-sub">A course is on the table now. <a href="#today">See Today</a>.</p>`
+          : `<p class="cl-status"><b>Course ${esc(lad.step)}${courseName ? ` (${esc(courseName)})` : ''} is next</b>: ${esc(money(riding))} rides.</p><p class="cl-sub">It goes out when a great one shows up. Every past climb stays below.</p>`)
         : onBreak
-        ? `<p class="cl-status">🎄 <b>${esc(recordData.climbBreak.note)}</b></p><p class="cl-sub">${lad.step > 1 ? `Climb #${esc(lad.run)} picks up at step ${esc(lad.step)} with ${esc(money(lad.banked + lad.stake))}.` : `Climb #${esc(lad.run)} starts with a fresh ${esc(money(START))}.`} Every past climb stays below.</p>`
-        : lad.open ? `<p class="cl-status">🔥 <b>Climb #${esc(lad.run)} · step ${esc(lad.step)} is live</b>: ${esc(money(live))} riding.</p><p class="cl-sub">A step is open now. <a href="#today">See Today</a>.</p>`
+        ? `<p class="cl-status"><b>${esc(recordData.climbBreak.note)}</b></p><p class="cl-sub">${lad.step > 1 ? `Climb #${esc(lad.run)} picks up at step ${esc(lad.step)} with ${esc(money(lad.banked + lad.stake))}.` : `Climb #${esc(lad.run)} starts with a fresh ${esc(money(START))}.`} Every past climb stays below.</p>`
+        : lad.open ? `<p class="cl-status"><b>Climb #${esc(lad.run)} · step ${esc(lad.step)} is live</b>: ${esc(money(live))} riding.</p><p class="cl-sub">A step is open now. <a href="#today">See Today</a>.</p>`
           : `<p class="cl-status"><b>Current climb #${esc(lad.run)} · step ${esc(lad.step)}</b>: ${esc(money(lad.banked + lad.stake))} of ${esc(money(GOAL))}.</p><p class="cl-sub">The next step posts when a great one shows up.</p>`;
       const hero = `<section class="cl-hero" aria-label="The road to $1,000">${status}${track}<p class="cl-best">Best climb so far: <b>${esc(money(lad.best))}</b>${bestRun && peakOf(bestRun[1]) > START ? ` · climb #${esc(bestRun[0])}` : ''}</p></section>`;
       const steps = acc.wins + acc.losses;

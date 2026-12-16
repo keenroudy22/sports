@@ -327,9 +327,9 @@ def climb_route(state, now, games, fixture=False):
             if nxt and nxt[0] not in ('next', 'open'):
                 inner += f'<line x1="{X1}" y1="{y}" x2="{X2}" y2="{y}" stroke="{RULE}" stroke-width="2"/>'
 
-    flag_x, fy = X1 + 14, max(y + 170, 900)
+    flag_x, fy = X1 + 14, max(y + 190, card.h - 342)  # the paper reaches the footer: no empty plate below
     if not state.get('open'):
-        inner += card.text(X1, fy - 124, 'NEXT STEP: NOT SELECTED', 44, INK, tracking=1)
+        inner += card.text(X1, y + 66, 'NEXT STEP: NOT SELECTED', 44, INK, tracking=1)
     inner += (f'<path d="M{flag_x} {fy + 6} V{fy - 50}" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>'
               f'<path d="M{flag_x + 3} {fy - 50} h44 l-12 15 l12 15 h-44 z" fill="{INK}"/>')
     goal_label = f"GOAL {kit.money(state.get('goal', GOAL))}"
@@ -340,11 +340,12 @@ def climb_route(state, now, games, fixture=False):
     summary = f'{kit.money(state["stake"])} {stake_label}'
     if not full:
         summary = f'{kit.money(state["banked"])} BANKED · {summary}'
-    room = X2 - (flag_x + 66 + width(goal_label, 48) + 20)
-    inner += card.text(X2, fy, summary, fit(summary, 40, room, 'd', 600),
-                       INK_SOFT, 'd', 600, anchor='end')
-    perf = fy + 30
-    ticket_cards.frame(card, HOUSE, CHALK, perf, perf + 124, inner)
+    # The money gets its own line under the goal, so the two never run into each other.
+    inner += card.text(flag_x + 66, fy + 62, summary, fit(summary, 44, X2 - (flag_x + 66), 'd', 700),
+                       INK_SOFT, 'd', 700)
+    perf = fy + 92
+    card.h = max(card.h, perf + 96 + 154)
+    ticket_cards.frame(card, HOUSE, CHALK, perf, perf + 124, inner, season=kit.holiday(now.isoformat()) if now else None)
     if fixture:
         badge = card.text(540, 820, 'FIXTURE', 220, INK, anchor='middle', tracking=8, role='badge')
         card.add(f'<g transform="rotate(-24 540 760)" opacity="0.07" pointer-events="none">{badge}</g>')

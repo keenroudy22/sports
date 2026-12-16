@@ -192,7 +192,7 @@ class OwnerCorrection(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         rows = [line for line in (ROOT / nba_fun_record.PATH).read_text().splitlines()
-                if json.loads(line)['id'] == CORRECTED]
+                if json.loads(line)['id'] == CORRECTED and 'correctedAt' not in json.loads(line)]  # the pre-correction history
         self.original = json.loads(rows[0])
         path = self.root / nba_fun_record.PATH
         path.parent.mkdir(parents=True)
