@@ -410,7 +410,7 @@ def owner_corrections(root, posts, now, corrections=None):
                     {'id': str(leg['athleteId']), 'team': ''})
 
         def grade(play, final, _now):
-            value = actuals.get(str(play['athleteId']))
+            value = actuals.get(str(play.get('athleteId')))
             if value is None:
                 return None                     # no corrected actual for this leg: it stays open, nothing appends
             if value == play['line']:
