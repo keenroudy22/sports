@@ -13,11 +13,14 @@ import stored_ticket  # noqa: E402
 NOW = datetime(2026, 12, 17, 3, 0, tzinfo=timezone.utc)
 
 
-def summary(state, home=('2', 60), away=('30', 50), players=()):
+def summary(state, home=('2', 60), away=('30', 50), players=(), period=4, clock='5:00', names=('Home', 'Away')):
     return {'header': {'competitions': [{
-        'status': {'type': {'state': state, 'completed': state == 'post', 'shortDetail': 'Q4'}},
-        'competitors': [{'homeAway': 'home', 'score': str(home[1]), 'team': {'id': home[0]}},
-                        {'homeAway': 'away', 'score': str(away[1]), 'team': {'id': away[0]}}]}]},
+        'status': {'period': period, 'displayClock': clock,
+                   'type': {'state': state, 'completed': state == 'post', 'shortDetail': 'Q4'}},
+        'competitors': [{'homeAway': 'home', 'score': str(home[1]),
+                         'team': {'id': home[0], 'location': names[0]}},
+                        {'homeAway': 'away', 'score': str(away[1]),
+                         'team': {'id': away[0], 'location': names[1]}}]}]},
         'boxscore': {'players': [{'statistics': [{'keys': ['points', 'rebounds', 'assists'],
                                                   'athletes': [{'athlete': {'id': pid}, 'stats': stats}
                                                                for pid, stats in players]}]}]}}
@@ -45,9 +48,11 @@ class HedgeAlertTest(unittest.TestCase):
             fetch = lambda url: games[url.rsplit('=', 1)[1]]  # noqa: E731
             state = root / 'state.json'
             keys = h.run(now=NOW, root=root, state_path=state, fetch=fetch, log=lambda *_: None,
-                         notify=lambda t, m: sent.append((t, m)), watch_path=root / 'none.json')
+                         notify=lambda t, m: sent.append((t, m)), watch_path=root / 'none.json',
+                         owner_path=root / 'owner.json')
             again = h.run(now=NOW, root=root, state_path=state, fetch=fetch, log=lambda *_: None,
-                          notify=lambda t, m: sent.append((t, m)), watch_path=root / 'none.json')
+                          notify=lambda t, m: sent.append((t, m)), watch_path=root / 'none.json',
+                         owner_path=root / 'owner.json')
             return keys, again, sent
 
     def test_pings_once_when_one_leg_is_left(self):
@@ -60,7 +65,7 @@ class HedgeAlertTest(unittest.TestCase):
         self.assertEqual(len(sent), 1)
         self.assertIn('2 of 3 legs in', sent[0][1])
         self.assertIn('Randle 18+ points', sent[0][1])
-        self.assertIn('$20 returns $260.00', sent[0][1])
+        self.assertIn('$20.00 returns $260.00', sent[0][1])
 
     def test_silent_when_a_leg_lost_or_two_are_open(self):
         lost = {'1': summary('post', home=('2', 101), away=('30', 100)),
@@ -79,6 +84,9 @@ class HedgeAlertTest(unittest.TestCase):
         self.assertEqual(self.run_with(games, rows)[0], [])
         single = dict(ticket(LEGS[:1]), id='T2')
         self.assertEqual(self.run_with(games, [single])[0], [])
+
+    def test_text_legs_are_skipped_not_fatal(self):
+        self.assertEqual(h.open_tickets([dict(ticket(LEGS), legs=['Celtics -4.5', 'Towns 9+'])], NOW), [])
 
     def test_under_leg(self):
         leg = {'gameId': 'NBA-3', 'market': 'pts', 'athleteId': '7', 'line': 17.5, 'direction': 'under'}
@@ -104,6 +112,58 @@ class HedgeAlertTest(unittest.TestCase):
         watch = {'picks': {'a': {'pickId': 'P', 'state': 'final-win'}, 'b': {'pickId': 'P', 'state': 'live'},
                            'c': {'pickId': 'Q', 'state': 'final-loss'}, 'd': {'pickId': 'Q', 'state': 'live'}}}
         self.assertEqual([p for p, _, _ in h.football_candidates(watch)], ['P'])
+
+
+FOUR = {'id': 'community:four-on-the-floor', 'title': 'Four on the Floor', 'odds': 451, 'status': 'active',
+        'kickoff': '2026-12-17T00:00:00Z',
+        'legs': [{'gameId': 'CBB-1', 'title': 'Columbia -8.5 vs. Norfolk State', 'line': -8.5, 'market': 'spread',
+                  'kickoff': '2026-12-17T00:00:00Z'},
+                 {'gameId': 'CBB-2', 'title': 'Bellarmine +2.5 at Southern Indiana', 'line': 2.5, 'market': 'spread',
+                  'kickoff': '2026-12-17T01:00:00Z'}]}
+
+
+class CommunityAndOwnerTicketTest(unittest.TestCase):
+    def run_four(self, bellarmine, owner=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'data').mkdir()
+            (root / 'data' / 'community.json').write_text(json.dumps({'tickets': [FOUR]}))
+            if owner:
+                (root / 'owner.json').write_text(json.dumps({'tickets': [owner]}))
+            games = {'1': summary('post', home=('5', 89), away=('6', 77), names=('Columbia', 'Norfolk State')),
+                     '2': bellarmine}
+            sent = []
+            keys = h.run(now=NOW, root=root, state_path=root / 's.json', log=lambda *_: None,
+                         fetch=lambda url: games[url.rsplit('=', 1)[1]], notify=lambda t, m: sent.append((t, m)),
+                         watch_path=root / 'none.json', owner_path=root / 'owner.json')
+            return keys, sent
+
+    def test_big_second_half_lead_on_the_last_leg_says_lock(self):
+        game = summary('in', home=('7', 39), away=('8', 48), period=2, clock='11:58',
+                       names=('Southern Indiana', 'Bellarmine'))
+        keys, sent = self.run_four(game)
+        self.assertEqual(keys, ['community:four-on-the-floor', 'community:four-on-the-floor:lock'])
+        self.assertIn('covering by 11.5', sent[1][1])
+
+    def test_late_slip_says_take_the_cash_out(self):
+        game = summary('in', home=('7', 60), away=('8', 56), period=2, clock='4:10',
+                       names=('Southern Indiana', 'Bellarmine'))
+        keys, sent = self.run_four(game)
+        self.assertEqual(keys, ['community:four-on-the-floor', 'community:four-on-the-floor:slip'])
+
+    def test_first_half_lead_is_not_a_lock_yet(self):
+        game = summary('in', home=('7', 20), away=('8', 35), period=1, clock='3:00',
+                       names=('Southern Indiana', 'Bellarmine'))
+        self.assertEqual(self.run_four(game)[0], ['community:four-on-the-floor'])
+
+    def test_owner_ticket_uses_real_stake_and_payout(self):
+        owner = dict(FOUR, stake=50, toPay=291.67)      # the same bet as the community ticket: one ping, real money
+        game = summary('in', home=('7', 39), away=('8', 48), period=2, clock='11:58',
+                       names=('Southern Indiana', 'Bellarmine'))
+        keys, sent = self.run_four(game, owner=owner)
+        self.assertEqual(keys, ['community:four-on-the-floor', 'community:four-on-the-floor:lock'])
+        self.assertIn('$50.00 returns $291.67', sent[0][1])
+        self.assertIn('It pays $291.67', sent[1][1])
 
 
 class OwnerDec16Test(unittest.TestCase):

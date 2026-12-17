@@ -140,7 +140,10 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   UNSURE or gap from a primary source (official injury report, ESPN log, stored price), and posts only with two
   working checkers. A flag is a question to answer, not an automatic cut.
 - **Phone pings (owner, Dec 16):** a posted ticket down to its last leg (hedge or cash-out spot, `hedge_alert.py`)
-  and a DraftKings/FanDuel arb (`arbs.fd_dk`) ping the owner's phone from the five-minute job.
+  and a DraftKings/FanDuel arb (`arbs.fd_dk`) ping the owner's phone from the five-minute job. It also watches the
+  community tickets the owner bets (Four on the Floor) and their own tickets from screenshots
+  (`~/.config/keenroudy/owner-tickets.json`, private; reuse the community id for the same bet), and pings LOCK when
+  the last leg covers by 8+ in the second half and SLIPPING when it stops covering late (Bellarmine blew 9, Dec 16).
 - **The owner:** money, how the record counts, legal questions and any change to this page. How the owner talks to
   each of us: `docs/OWNER-GUIDE.md`.
 
