@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "selectedAt": "2026-12-17T02:03:50Z",
+  "selectedAt": "2026-12-17T04:30:24Z",
   "mode": "local",
   "rows": [
     {
@@ -11,16 +11,49 @@
       "href": "#game/NFL-401873124",
       "kind": "trend",
       "label": "Season trend",
-      "player": "Brock Purdy",
+      "player": "Justin Herbert",
       "stat": "att",
-      "title": "Brock Purdy \u00b7 Under 30.5 pass attempts",
-      "text": "8/10 recorded games this season. DraftKings -127 captured; history, not a prediction.",
-      "observedAt": "2026-12-16T22:31:11Z",
-      "expiresAt": "2026-12-17T02:31:11Z",
+      "title": "Justin Herbert \u00b7 Under 32.5 pass attempts",
+      "text": "8/10 recorded games this season. DraftKings -120 captured; history, not a prediction.",
+      "observedAt": "2026-12-17T03:59:35Z",
+      "expiresAt": "2026-12-17T07:59:35Z",
       "rate": 0.8,
       "sample": 10,
-      "price": -127,
+      "price": -120,
       "id": "E0"
+    },
+    {
+      "gameId": "CFB-401874405",
+      "league": "CFB",
+      "kickoff": "2026-12-18T16:00:00Z",
+      "matchup": "CONN at FAU",
+      "href": "#game/CFB-401874405",
+      "kind": "trend",
+      "label": "Season trend",
+      "player": "Shamar Porter",
+      "stat": "recYds",
+      "title": "Shamar Porter \u00b7 Over 37.5 receiving yards",
+      "text": "7/10 recorded games this season. FanDuel -114 captured; history, not a prediction.",
+      "observedAt": "2026-12-17T04:01:22Z",
+      "expiresAt": "2026-12-17T08:01:22Z",
+      "rate": 0.7,
+      "sample": 10,
+      "price": -114,
+      "id": "E2"
+    },
+    {
+      "gameId": "NBA-401910130",
+      "league": "NBA",
+      "kind": "schedule",
+      "label": "Next up",
+      "kickoff": "2026-12-18T00:00:00Z",
+      "matchup": "POR at IND",
+      "title": "POR at IND",
+      "text": "Thu 7:00 PM ET \u00b7 Scores and schedule.",
+      "observedAt": "2026-12-17T03:56:28Z",
+      "expiresAt": "2026-12-17T07:56:28Z",
+      "href": "#scores/NBA",
+      "id": "E3"
     }
   ]
 }
