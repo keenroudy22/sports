@@ -64,10 +64,13 @@ AFTER_DINNER = ('Coffee', 'Petit fours', 'Digestif', 'Cordial')                 
 # Owner, Dec 11: "Lets do it our own. Just run it. Make a plan. We go. Fun graphics fun plays fun money." Run 7 is
 # Low & Slow, the Christmas roast: $50 cooks into $1,000 by Christmas Day, one cook a day from Saturday Dec 12
 # through Friday Dec 25 (14 cooks). Each cook is a heavy favorite, one or two legs from different games (main lines
-# or alternates, team sides welcome) at -450 to -350 combined, and the full return rides. Step N is "Hour N"; the win
+# or alternates, team sides welcome) at -450 to -350 combined (-450 to -250 from Dec 17), and the full return rides. Step N is "Hour N"; the win
 # that reaches $1,000 is "Done". One shot: a loss ("Burnt") ends it, and no weekly cap applies (a daily challenge).
 LOW_SLOW_RUN, LOW_SLOW_GOAL, LOW_SLOW_NAME = 7, 1000, 'Low & Slow'
-LOW_SLOW_TARGET = (-450, -350)
+# Owner, Dec 17: "Christmas for sure do what you gotta do. If you need to shift rules you can." At $103.32 with nine
+# days left, nine straight -350 wins reach only $991.94, so the band widens to -250: about seven cooks at -250 to -300
+# still reach $1,000 by Christmas with a day or two of rest.
+LOW_SLOW_TARGET = (-450, -250)
 LOW_SLOW_LEGS = (1, 2)
 LOW_SLOW_FROM, LOW_SLOW_UNTIL = date(2026, 12, 12), date(2026, 12, 25)
 LOW_SLOW_HOURS = 14

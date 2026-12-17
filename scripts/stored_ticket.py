@@ -30,7 +30,7 @@ A Climb step uses the same spec: one or two NFL/CFB alternate-line legs (more
 while the 80/20 format is active), priced in the Climb's current band. The
 Climb's dollars, step and format come from its own ledger. Low & Slow (run 7,
 owner Dec 11) takes one or two legs from different games, main lines or
-alternates (team moneylines and spreads welcome), -450 to -350 combined.
+alternates (team moneylines and spreads welcome), -450 to -250 combined.
 
 Spec JSON ("book": "DraftKings", "FanDuel" or "best"):
     {"book": "best",

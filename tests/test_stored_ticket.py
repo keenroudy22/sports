@@ -660,7 +660,7 @@ class LowAndSlowStoredClimb(unittest.TestCase):
                                                          'reason': 'Detroit is healthy and Chicago lost both tackles.'}])
         pick, held = self.build(two)      # -420 and -200 multiply to about -142
         self.assertIsNone(pick)
-        self.assertIn('Low & Slow cook must be priced -450 to -350', held)
+        self.assertIn('Low & Slow cook must be priced -450 to -250', held)
 
 
 class StoredTicketStatRule(unittest.TestCase):

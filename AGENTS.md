@@ -69,7 +69,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Secret Santa:** private, its own task and prompt. Pick its games first each day so the parlays stay off them.
 - **Low & Slow, the Christmas roast (Climb run 7, owner Dec 11: "Lets do it our own. Just run it"):** $50 to
   $1,000 by December 25, public on X, Discord and the site, in dollars. One cook a day, one or two legs from
-  different games, -450 to -350 together, team moneylines and spreads first, the full return rides, one shot (a
+  different games, -450 to -250 together (owner, Dec 17: "Christmas for sure do what you gotta do"; widened from
+  -350 so $1,000 is still reachable by the 25th; never skip two days running), team moneylines and spreads first, the full return rides, one shot (a
   loss ends it, posted the same day). A team-side cook posts in the morning when no key player in that game is
   doubtful or questionable (owner, Dec 16); skip a day without a strong cook, but post a resting note that day
   (`event_post.py --low-slow-board "RESTING TONIGHT"`; owner, Dec 16: "You cant just go stale"). Tell the owner the

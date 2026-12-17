@@ -58,7 +58,7 @@ def source_review_options(legs, now, limit=8, full=False, run=None):
         if leg.get('book') not in ladder.SLUGS or not ladder.LEG_PRICES[0]<=leg['odds']<=ladder.LEG_PRICES[1]:continue
         grouped.setdefault((leg['league'],leg['book'],leg['gameId'],leg['team']),[]).append(leg)
     pool=[]
-    target = ladder.rollover_target(run) if full else ladder.TARGET   # Low & Slow (run 7): -450 to -350
+    target = ladder.rollover_target(run) if full else ladder.TARGET   # Low & Slow (run 7): -450 to -250
     preferred_leg = parlay.american(parlay.decimal(sum(target) / 2) ** .5) if full else -400
     for rows in grouped.values():
         # Two quoted rungs per team near the preferred two-leg price shape.

@@ -654,8 +654,9 @@ class LowAndSlowTests(unittest.TestCase):
         self.assertIsNone(ladder.shape_refusal(ticket(-420)))                      # a main-line favorite alone
         self.assertIsNone(ladder.shape_refusal(ticket(-350, legs=2, alternate=True)))
         self.assertIsNone(ladder.shape_refusal(ticket(-450, legs=2)))
-        for held in (ladder.shape_refusal(ticket(-340)), ladder.shape_refusal(ticket(-460))):
-            self.assertEqual(held, 'A Low & Slow cook must be priced -450 to -350')
+        self.assertIsNone(ladder.shape_refusal(ticket(-260)))                      # Dec 17: the band widened to -250
+        for held in (ladder.shape_refusal(ticket(-240)), ladder.shape_refusal(ticket(-460))):
+            self.assertEqual(held, 'A Low & Slow cook must be priced -450 to -250')
         self.assertIn('one or two', ladder.shape_refusal(ticket(-420, legs=3)))
         # The published ladder terms decide the run as well.
         self.assertIsNone(ladder.shape_refusal({'legs': [{}], 'odds': -400, 'ladder': {'run': 7, 'fullRollover': True}}))
@@ -663,7 +664,7 @@ class LowAndSlowTests(unittest.TestCase):
         self.assertIn('alternate', ladder.shape_refusal(ticket(-210, run=6)))
         self.assertIsNone(ladder.shape_refusal(ticket(-210, alternate=True, run=6)))
         self.assertIn('-220 to -200', ladder.shape_refusal(ticket(-420, alternate=True, run=6)))
-        self.assertEqual((ladder.rollover_target(6), ladder.rollover_target(7)), ((-220, -200), (-450, -350)))
+        self.assertEqual((ladder.rollover_target(6), ladder.rollover_target(7)), ((-220, -200), (-450, -250)))
         self.assertEqual(ladder.LEG_PRICES[0] <= -420 <= ladder.LEG_PRICES[1], True)
 
     def test_hours_and_done(self):
