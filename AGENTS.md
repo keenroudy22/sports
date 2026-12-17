@@ -134,6 +134,11 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Gemini:** researcher for the desk and reviewer of every code change before it ships (`GEMINI.md`). Read-only.
   Gemini may go away (owner, Dec 16): Codex (`codex exec`, gpt-6-sol) fact-checks every play and reviews code
   whenever Gemini is missing, and a missing Gemini never blocks a play.
+- **Spot checks (owner, Dec 16: "leverage all the models... in case one misses anything"):** before a play posts,
+  `scripts/panel_check.py --legs FILE [--facts FILE]` sends the same legs to Codex (web), Gemini (when signed in)
+  and the local model (the gathered facts only). The agent running it is the fourth check: it settles every CUT,
+  UNSURE or gap from a primary source (official injury report, ESPN log, stored price), and posts only with two
+  working checkers. A flag is a question to answer, not an automatic cut.
 - **Phone pings (owner, Dec 16):** a posted ticket down to its last leg (hedge or cash-out spot, `hedge_alert.py`)
   and a DraftKings/FanDuel arb (`arbs.fd_dk`) ping the owner's phone from the five-minute job.
 - **The owner:** money, how the record counts, legal questions and any change to this page. How the owner talks to

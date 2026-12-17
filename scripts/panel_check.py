@@ -1,0 +1,147 @@
+"""Spot-check a play with every model we have, so one miss is caught by another (owner, Dec 16).
+
+Owner: "leverage all the models claude, codex, and Im gonna get gemeni on another account and local models to make
+sure you have spot checks in case one misses anything."
+
+The same numbered legs (and optional gathered facts) go to:
+  - Codex (`codex exec`, gpt-6-sol, live web): injuries, availability, rest, line moves.
+  - Gemini (`~/.local/bin/agy`, read-only), when it is installed and signed in; skipped quietly otherwise.
+  - The local model (Ollama, llm.draft_json): reads only the facts supplied and flags contradictions, impossible
+    combinations (two catch overs one defense cannot feed) and claims the facts do not support.
+The agent running it (Claude or the Codex operator) is the fourth check and settles every flag from a primary
+source (the official injury report, ESPN game logs, the stored price) before anything posts.
+
+Usage:
+  run.sh py scripts/panel_check.py --legs FILE [--facts FILE] [--skip codex,gemini,local]
+FILE: one leg per line, e.g. "Karl-Anthony Towns over 8.5 rebounds, DraftKings -630, NY at NO Dec 16".
+Prints each checker's verdict per leg, then CLEAR (exit 0) when nobody flagged anything, or VERIFY (exit 3) with
+every flag to settle. A checker that fails or times out is reported as missing and never counts as clear by itself;
+fewer than two working checkers also means VERIFY.
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+VERDICTS = ('OK', 'CUT', 'UNSURE')
+LINE = re.compile(r'LEG\s*(\d+)\s*[:\-.)]\s*(OK|CUT|UNSURE)\b\s*[-:,]?\s*(.*)', re.I)
+AGY = Path.home() / '.local' / 'bin' / 'agy'
+TIMEOUT = 420
+
+
+def prompt(legs, facts, web):
+    numbered = '\n'.join(f'LEG {i}: {leg}' for i, leg in enumerate(legs, 1))
+    how = ('Use current web sources: official injury reports, team news, rest, line moves.' if web else
+           'Use ONLY the facts below. Do not use outside knowledge. Flag a claim the facts contradict or do not '
+           'support, and any set of legs that cannot all happen together.')
+    return (f'You are a skeptical fact-checker for sports bets that will be posted publicly. {how}\n'
+            'For every leg answer exactly one line: "LEG n: OK - <fact>", "LEG n: CUT - <the specific wrong fact, '
+            'injury or line move>", or "LEG n: UNSURE - <what could not be confirmed>". Cut only for facts, '
+            'never for taste. Do not read or change any files.\n\n'
+            f'{numbered}\n' + (f'\nFACTS:\n{facts}\n' if facts else ''))
+
+
+def parse(text, count):
+    """{leg number: (verdict, note)} from a checker's free text; the last line for a leg wins."""
+    out = {}
+    for raw in str(text or '').splitlines():
+        found = LINE.search(raw.strip().strip('*').replace('**', ''))
+        if found and 1 <= int(found.group(1)) <= count:
+            out[int(found.group(1))] = (found.group(2).upper(), found.group(3).strip()[:240])
+    return out
+
+
+def run_codex(text, runner=subprocess.run):
+    done = runner(['codex', 'exec', '--skip-git-repo-check', '-m', 'gpt-6-sol', '-c',
+                   'model_reasoning_effort=medium', text], capture_output=True, text=True,
+                  timeout=TIMEOUT, stdin=subprocess.DEVNULL)
+    return done.stdout
+
+
+def run_gemini(text, runner=subprocess.run):
+    if not AGY.exists():
+        raise FileNotFoundError('agy not installed')
+    done = runner([str(AGY), '-p', text, '--mode', 'plan', '--model', 'gemini-4-neon-medium',
+                   '--print-timeout', '280s'], capture_output=True, text=True, timeout=TIMEOUT,
+                  stdin=subprocess.DEVNULL)
+    return done.stdout
+
+
+def run_local(text, legs, choose=None):
+    if choose is None:
+        import llm
+        choose = llm.draft_json
+    schema = {'type': 'object', 'properties': {'legs': {'type': 'array', 'items': {
+        'type': 'object', 'properties': {'leg': {'type': 'integer'}, 'verdict': {'type': 'string', 'enum': list(VERDICTS)},
+                                         'note': {'type': 'string'}},
+        'required': ['leg', 'verdict', 'note']}}}, 'required': ['legs']}
+    result = choose('Answer as JSON.', text, schema, max_tokens=900, temperature=0, timeout=240,
+                    kind='panel-check') or {}
+    return '\n'.join(f"LEG {row.get('leg')}: {row.get('verdict')} - {row.get('note', '')}"
+                     for row in result.get('legs') or [])
+
+
+def summarize(legs, results):
+    """(clear, report lines). results: {checker: parsed dict or None when it failed}."""
+    working = {name: got for name, got in results.items() if got}
+    lines, flags = [], []
+    for i, leg in enumerate(legs, 1):
+        lines.append(f'LEG {i}: {leg}')
+        for name in results:
+            got = (results[name] or {}).get(i)
+            if results[name] is None:
+                lines.append(f'  {name}: missing (failed or not installed)')
+            elif got is None:
+                lines.append(f'  {name}: no answer for this leg')
+                flags.append(f'LEG {i}: {name} gave no answer')
+            else:
+                lines.append(f'  {name}: {got[0]} - {got[1]}')
+                if got[0] != 'OK':
+                    flags.append(f'LEG {i}: {name} says {got[0]} - {got[1]}')
+    if len(working) < 2:
+        flags.append(f'only {len(working)} checker(s) answered; get a second check before posting')
+    return not flags, lines, flags
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--legs', required=True)
+    parser.add_argument('--facts')
+    parser.add_argument('--skip', default='')
+    args = parser.parse_args(argv)
+    legs = [line.strip() for line in Path(args.legs).read_text(encoding='utf-8').splitlines() if line.strip()]
+    facts = Path(args.facts).read_text(encoding='utf-8')[:12000] if args.facts else ''
+    if not legs:
+        print('no legs', file=sys.stderr)
+        return 2
+    skip = {s.strip() for s in args.skip.split(',') if s.strip()}
+    jobs = {'codex': lambda: run_codex(prompt(legs, facts, True)),
+            'gemini': lambda: run_gemini(prompt(legs, facts, True)),
+            'local': lambda: run_local(prompt(legs, facts, False), legs)}
+    jobs = {k: v for k, v in jobs.items() if k not in skip}
+    results = {}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {name: pool.submit(job) for name, job in jobs.items()}
+        for name, future in futures.items():
+            try:
+                parsed = parse(future.result(), len(legs))
+                results[name] = parsed or None
+            except Exception as error:   # a missing checker is reported, never fatal
+                print(f'{name}: unavailable ({type(error).__name__})', file=sys.stderr)
+                results[name] = None
+    if shutil.which('codex') is None and 'codex' in results:
+        print('codex: not on PATH', file=sys.stderr)
+    clear, lines, flags = summarize(legs, results)
+    print('\n'.join(lines))
+    print()
+    print('CLEAR: no checker flagged anything.' if clear else 'VERIFY before posting:\n- ' + '\n- '.join(flags))
+    print(json.dumps({'clear': clear, 'checkers': {k: v is not None for k, v in results.items()}}))
+    return 0 if clear else 3
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
