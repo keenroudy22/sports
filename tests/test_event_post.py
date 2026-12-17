@@ -99,6 +99,33 @@ class EventTextTests(unittest.TestCase):
                 event_post.main(['--key', 'soup:2026-12-18', '--text-file', str(text), '--image', str(png)])
             publish.assert_not_called()
 
+    def test_publish_records_the_discord_attachment_receipt(self):
+        import contextlib
+        import buffer_post
+        import discord_post
+        import run
+        import x_post
+        saved = {}
+        with TemporaryDirectory() as folder:
+            png = Path(folder) / 'card.png'
+            png.write_bytes(b'\x89PNG\r\n\x1a\n' + b'0' * 32)
+            with patch.object(run, 'Lock', lambda *a, **k: contextlib.nullcontext()), \
+                    patch.object(x_post, 'load_log', return_value={'posts': []}), \
+                    patch.object(x_post, 'save_log', side_effect=lambda log: saved.update(log)), \
+                    patch.object(run, 'commit_log', return_value={}), \
+                    patch.object(discord_post, 'wins_webhook', return_value='hook'), \
+                    patch.object(discord_post, 'send_message',
+                                 return_value={'id': '42', 'image': 'https://cdn.discordapp.com/x.png'}), \
+                    patch.object(buffer_post, 'free_slot', side_effect=lambda due, taken: due), \
+                    patch.object(buffer_post, 'taken', return_value=[]), \
+                    patch.object(buffer_post, 'x_channel', return_value={'id': 'c'}), \
+                    patch.object(buffer_post, 'create_post', return_value='b1'), patch('builtins.print'):
+                entry = event_post.publish('soup:2026-12-18', 'Soup Bowls start Friday.', png, ())
+        mirror = entry['discord']
+        self.assertEqual((mirror['messageId'], mirror['attachmentReceipt'], mirror['attachmentState']),
+                         ('42', 'https://cdn.discordapp.com/x.png', 'attached'))
+        self.assertEqual(saved['posts'][0]['id'], 'soup:2026-12-18')
+
 
 if __name__ == '__main__':
     unittest.main()

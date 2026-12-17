@@ -113,7 +113,9 @@ def publish(key, text, image_path, amounts, now=None):
                  'bufferPostId': post_id, 'textHash': x_post.text_hash(text), 'queuedText': text, 'card': True,
                  'cardTheme': 'event', 'image': image_url,
                  'discord': {'state': 'sent', 'sentAt': stamp, 'channel': 'wins',
-                             'messageId': (receipt or {}).get('id'), 'image': image_url}}
+                             'messageId': (receipt or {}).get('id'), 'image': image_url,
+                             # The uploaded attachment's own URL is the receipt (desk_health checks for it).
+                             'attachmentReceipt': image_url, 'attachmentState': 'attached'}}
         if amounts:
             entry['climbAmounts'] = list(amounts)
         log['posts'].append(entry)

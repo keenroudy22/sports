@@ -6,6 +6,7 @@ sure you have spot checks in case one misses anything."
 The same numbered legs (and optional gathered facts) go to:
   - Codex (`codex exec`, gpt-6-sol, live web): injuries, availability, rest, line moves.
   - Gemini (`~/.local/bin/agy`, read-only), when it is installed and signed in; skipped quietly otherwise.
+  - Gemma (Ollama `gemma4:26b`, when installed): the same facts-only read from a second model family.
   - The local model (Ollama, llm.draft_json): reads only the facts supplied and flags contradictions, impossible
     combinations (two catch overs one defense cannot feed) and claims the facts do not support.
 The agent running it (Claude or the Codex operator) is the fourth check and settles every flag from a primary
@@ -20,6 +21,7 @@ fewer than two working checkers also means VERIFY.
 """
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -30,6 +32,10 @@ from pathlib import Path
 VERDICTS = ('OK', 'CUT', 'UNSURE')
 LINE = re.compile(r'LEG\s*(\d+)\s*[:\-.)]\s*(OK|CUT|UNSURE)\b\s*[-:,]?\s*(.*)', re.I)
 AGY = Path.home() / '.local' / 'bin' / 'agy'
+# Owner, Dec 17: Gemini runs on the owner's new account inside its own Antigravity project.
+GEMINI_PROJECT = os.environ.get('KEENROUDY_GEMINI_PROJECT', 'Kinnon - Testing')
+# A second local checker from a different model family (Google's Gemma), so the two local reads do not share blind spots.
+SECOND_LOCAL = os.environ.get('KEENROUDY_PANEL_SECOND_LOCAL', 'gemma4:26b')
 TIMEOUT = 420
 
 
@@ -66,12 +72,25 @@ def run_gemini(text, runner=subprocess.run):
     if not AGY.exists():
         raise FileNotFoundError('agy not installed')
     done = runner([str(AGY), '-p', text, '--mode', 'plan', '--model', 'gemini-4-neon-medium',
+                   *(['--project', GEMINI_PROJECT] if GEMINI_PROJECT else []),
                    '--print-timeout', '280s'], capture_output=True, text=True, timeout=TIMEOUT,
                   stdin=subprocess.DEVNULL)
     return done.stdout
 
 
-def run_local(text, legs, choose=None):
+def second_local_installed(model=None, base=None):
+    """True when Ollama lists the second local model; a missing model is skipped quietly, like agy."""
+    import urllib.request
+    import llm
+    try:
+        with urllib.request.urlopen(f"{base or llm.base_url()}/api/tags", timeout=3) as response:
+            names = {m.get('name') for m in json.load(response).get('models') or []}
+    except (OSError, ValueError):
+        return False
+    return (model or SECOND_LOCAL) in names
+
+
+def run_local(text, legs, choose=None, model=None):
     if choose is None:
         import llm
         choose = llm.draft_json
@@ -79,8 +98,17 @@ def run_local(text, legs, choose=None):
         'type': 'object', 'properties': {'leg': {'type': 'integer'}, 'verdict': {'type': 'string', 'enum': list(VERDICTS)},
                                          'note': {'type': 'string'}},
         'required': ['leg', 'verdict', 'note']}}}, 'required': ['legs']}
-    result = choose('Answer as JSON.', text, schema, max_tokens=900, temperature=0, timeout=240,
-                    kind='panel-check') or {}
+    extra = {'model': model} if model else {}
+    result = None
+    for attempt in range(2):          # one retry: a cold 17-27B model load can miss the first window
+        try:
+            result = choose('Answer as JSON.', text, schema, max_tokens=900, temperature=0, timeout=240,
+                            kind='panel-check', **extra)
+            break
+        except Exception:
+            if attempt:
+                raise
+    result = result or {}
     return '\n'.join(f"LEG {row.get('leg')}: {row.get('verdict')} - {row.get('note', '')}"
                      for row in result.get('legs') or [])
 
@@ -122,9 +150,11 @@ def main(argv=None):
     jobs = {'codex': lambda: run_codex(prompt(legs, facts, True)),
             'gemini': lambda: run_gemini(prompt(legs, facts, True)),
             'local': lambda: run_local(prompt(legs, facts, False), legs)}
+    if SECOND_LOCAL and 'gemma' not in skip and second_local_installed():
+        jobs['gemma'] = lambda: run_local(prompt(legs, facts, False), legs, model=SECOND_LOCAL)
     jobs = {k: v for k, v in jobs.items() if k not in skip}
     results = {}
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         futures = {name: pool.submit(job) for name, job in jobs.items()}
         for name, future in futures.items():
             try:

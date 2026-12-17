@@ -1233,6 +1233,24 @@ def low_slow_card(p):
     return card
 
 
+def roast_pace(stake, today=None, done=ROAST_DONE):
+    """(American price each remaining cook needs, 'N DAYS') to reach $1,000 by Christmas Day, one cook a day from
+    today. Owner, Dec 17: Christmas stays the finish; the board shows the pace so followers see the race each day.
+    None outside the roast's dates or once the money is already there."""
+    from datetime import date, datetime, timezone
+    from zoneinfo import ZoneInfo
+    if today is None:
+        today = datetime.now(timezone.utc).astimezone(ZoneInfo('America/New_York')).date()
+    elif isinstance(today, str):
+        today = date.fromisoformat(today[:10])
+    days = (date(today.year, 12, 25) - today).days + 1
+    if not 1 <= days <= 14 or not stake or stake >= done:
+        return None
+    multiple = (done / float(stake)) ** (1 / days) - 1
+    price = round(-100 / multiple) if multiple < 1 else round(100 * multiple)
+    return price, f"{days} DAY{'S' if days != 1 else ''}"
+
+
 def low_slow_board_card(p):
     """Low & Slow between cooks (the launch, teasers, milestones): where the roast stands, no legs.
     p: step (the next hour), stake (riding into it), kicker (one line, e.g. 'FIRST COOK SATURDAY')."""
@@ -1248,7 +1266,9 @@ def low_slow_board_card(p):
     pips = head + 96
     inner += hour_pips(card, step, None, pips)
     y = pips + 170
-    lines = [('RIDING NEXT', kit.money(stake)), ('ONE COOK A DAY', 'DEC 12 TO 25'),
+    pace = roast_pace(stake, p.get('today'))
+    lines = [('RIDING NEXT', kit.money(stake)),
+             ('PACE TO DONE', f"{kit.price(pace[0])} A DAY, {pace[1]} LEFT") if pace else ('ONE COOK A DAY', 'DEC 12 TO 25'),
              ('DONE AT', kit.money(ROAST_DONE))]
     for label, value in lines:
         inner += kit.leader(card, y, label, value, lsize=42, rsize=52)
