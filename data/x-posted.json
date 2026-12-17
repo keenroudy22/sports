@@ -36740,7 +36740,7 @@
    "tweetId": "2133166626807697735",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-16T12:01:02Z",
+    "checkedAt": "2026-12-17T11:59:52Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b223d212c00c2c842295316",
     "postUrl": "https://x.com/1753110091912413184/status/2133166626807697735",
@@ -36750,7 +36750,36 @@
       "mimeType": "image/png"
      }
     ]
-   }
+   },
+   "metricsAttemptAt": "2026-12-17T11:59:52Z",
+   "metricsAttempts": [
+    "2026-12-17T11:59:52Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-17T11:59:52Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0,
+      "reposts": 0,
+      "impressions": 39,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-17T02:38:42.508Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0,
+    "reposts": 0,
+    "impressions": 39,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-17T11:59:52Z"
   },
   {
    "id": "NBA-reviewed-401910124-4871145-ast-under-dk",
@@ -37253,7 +37282,11 @@
     "image": "https://keenkooks.com/data/cards/receipt-day-2026-12-16-all-sports.png"
    },
    "fullDailyRecap": true,
-   "cardKey": "receipt-day-2026-12-16-all-sports"
+   "cardKey": "receipt-day-2026-12-16-all-sports",
+   "socialStyleAudit": {
+    "checkedAt": "2026-12-17T11:59:52Z",
+    "state": "clear"
+   }
   }
  ]
 }
