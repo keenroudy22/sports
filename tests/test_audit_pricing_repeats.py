@@ -183,10 +183,10 @@ class StingyDefenseOvers(unittest.TestCase):
             self.assertFalse(held.ok)
             self.assertIn('stingiest', held.reason)
             self.assertTrue(gates.stingy_over(dict(over, direction='under'), ctx).ok)
-            self.assertTrue(gates.stingy_over(over, SimpleNamespace(ctx.__dict__, player_team={'7': '15'})).ok)
-            self.assertTrue(gates.stingy_over(over, SimpleNamespace(ctx.__dict__, player_team={})).ok,
+            self.assertTrue(gates.stingy_over(over, SimpleNamespace(**{**ctx.__dict__, 'player_team': {'7': '15'}})).ok)
+            self.assertTrue(gates.stingy_over(over, SimpleNamespace(**{**ctx.__dict__, 'player_team': {}})).ok,
                             'unknown team: not blocked')
-            posted = SimpleNamespace(ctx.__dict__, first={'auto-over': {'publishedAt': stamp(NOW - timedelta(hours=1))}})
+            posted = SimpleNamespace(**{**ctx.__dict__, 'first': {'auto-over': {'publishedAt': stamp(NOW - timedelta(hours=1))}}})
             self.assertTrue(gates.stingy_over(over, posted).ok, 'a posted play stands')
             self.assertTrue(gates.stingy_over({'id': 'ml', 'marketType': 'moneyline', 'direction': 'over',
                                                'gameIds': ['NFL-1']}, ctx).ok)
