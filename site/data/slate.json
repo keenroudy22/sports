@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T14:44:35Z",
+  "updatedAt": "2026-12-17T16:43:30Z",
   "sources": [
     {
       "league": "NFL",
@@ -16,7 +16,7 @@
         "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=3&week=4&limit=1000",
         "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=3&week=5&limit=1000"
       ],
-      "retrievedAt": "2026-12-17T14:44:35Z",
+      "retrievedAt": "2026-12-17T16:43:30Z",
       "trainingCoverage": "season feed",
       "fetchStatus": "ok",
       "fetchMethod": "verified season-week union"
@@ -55,7 +55,7 @@
         "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&seasontype=3&week=4&limit=1000&groups=80",
         "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&seasontype=3&week=5&limit=1000&groups=80"
       ],
-      "retrievedAt": "2026-12-17T14:44:35Z",
+      "retrievedAt": "2026-12-17T16:43:30Z",
       "trainingCoverage": "limited weekly provider sample",
       "fetchStatus": "ok",
       "fetchMethod": "verified season-week union"
@@ -468329,7 +468329,7 @@
         "totalOpen": "o47.5",
         "overOdds": "-114",
         "underOdds": "-106",
-        "homeML": "+457",
+        "homeML": "+458",
         "awayML": "-620",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118234"
       },
@@ -468897,9 +468897,21 @@
           "awayML": "-620",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "+10.5",
+          "spreadOdds": "-114",
+          "total": 50.5,
+          "overOdds": "-114",
+          "underOdds": "-106",
+          "homeML": "+458",
+          "awayML": "-620",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874405",
@@ -469003,7 +469015,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874406",
@@ -469045,9 +469057,9 @@
       },
       "market": {
         "provider": "DraftKings",
-        "spread": "-15.5",
-        "spreadOdds": "-112",
-        "awaySpreadOdds": "-108",
+        "spread": "-16.5",
+        "spreadOdds": "-108",
+        "awaySpreadOdds": "-112",
         "spreadOpen": "-11.5",
         "total": 54.5,
         "totalOpen": "o54.5",
@@ -469105,9 +469117,21 @@
           "awayML": "+470",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-16.5",
+          "spreadOdds": "-108",
+          "total": 54.5,
+          "overOdds": "-110",
+          "underOdds": "-110",
+          "homeML": "-650",
+          "awayML": "+470",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874295",
@@ -469211,7 +469235,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874296",
@@ -469315,7 +469339,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874297",
@@ -469419,7 +469443,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873125",
@@ -470027,7 +470051,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874298",
@@ -470131,7 +470155,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873126",
@@ -470174,15 +470198,15 @@
       "market": {
         "provider": "DraftKings",
         "spread": "-3",
-        "spreadOdds": "-108",
-        "awaySpreadOdds": "-111",
+        "spreadOdds": "-110",
+        "awaySpreadOdds": "-109",
         "spreadOpen": "-3.5",
         "total": 56.5,
         "totalOpen": "o51.5",
         "overOdds": "-114",
         "underOdds": "-105",
-        "homeML": "-160",
-        "awayML": "+135",
+        "homeML": "-163",
+        "awayML": "+137",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118217"
       },
       "marketHistory": [
@@ -470665,9 +470689,21 @@
           "awayML": "+135",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-3",
+          "spreadOdds": "-110",
+          "total": 56.5,
+          "overOdds": "-114",
+          "underOdds": "-105",
+          "homeML": "-163",
+          "awayML": "+137",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873133",
@@ -471191,7 +471227,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873131",
@@ -471727,7 +471763,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873130",
@@ -472275,7 +472311,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873128",
@@ -472799,7 +472835,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873134",
@@ -472849,8 +472885,8 @@
         "totalOpen": "o45.5",
         "overOdds": "-114",
         "underOdds": "-105",
-        "homeML": "-332",
-        "awayML": "+268",
+        "homeML": "-334",
+        "awayML": "+269",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118138"
       },
       "marketHistory": [
@@ -473333,9 +473369,21 @@
           "awayML": "+268",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-6.5",
+          "spreadOdds": "-113",
+          "total": 42.5,
+          "overOdds": "-114",
+          "underOdds": "-105",
+          "homeML": "-334",
+          "awayML": "+269",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873127",
@@ -473386,7 +473434,7 @@
         "overOdds": "-107",
         "underOdds": "-112",
         "homeML": "-254",
-        "awayML": "+210",
+        "awayML": "+209",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118056"
       },
       "marketHistory": [
@@ -473833,9 +473881,21 @@
           "awayML": "+210",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-5.5",
+          "spreadOdds": "-108",
+          "total": 41.5,
+          "overOdds": "-107",
+          "underOdds": "-112",
+          "homeML": "-254",
+          "awayML": "+209",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873129",
@@ -473885,8 +473945,8 @@
         "totalOpen": "o47.5",
         "overOdds": "-118",
         "underOdds": "-101",
-        "homeML": "+162",
-        "awayML": "-194",
+        "homeML": "+164",
+        "awayML": "-196",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118044"
       },
       "marketHistory": [
@@ -474381,9 +474441,21 @@
           "awayML": "-194",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "+3.5",
+          "spreadOdds": "-110",
+          "total": 55.5,
+          "overOdds": "-118",
+          "underOdds": "-101",
+          "homeML": "+164",
+          "awayML": "-196",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873132",
@@ -474919,7 +474991,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873135",
@@ -475419,7 +475491,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873137",
@@ -475469,8 +475541,8 @@
         "totalOpen": "o41.5",
         "overOdds": "-106",
         "underOdds": "-113",
-        "homeML": "+251",
-        "awayML": "-309",
+        "homeML": "+252",
+        "awayML": "-310",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118240"
       },
       "marketHistory": [
@@ -475905,9 +475977,21 @@
           "awayML": "-309",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "+7",
+          "spreadOdds": "-120",
+          "total": 45.5,
+          "overOdds": "-106",
+          "underOdds": "-113",
+          "homeML": "+252",
+          "awayML": "-310",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873136",
@@ -476467,7 +476551,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873138",
@@ -476517,8 +476601,8 @@
         "totalOpen": "o46.5",
         "overOdds": "-114",
         "underOdds": "-105",
-        "homeML": "-223",
-        "awayML": "+185",
+        "homeML": "-215",
+        "awayML": "+179",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118146"
       },
       "marketHistory": [
@@ -477001,9 +477085,21 @@
           "awayML": "+185",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-4.5",
+          "spreadOdds": "-102",
+          "total": 44.5,
+          "overOdds": "-114",
+          "underOdds": "-105",
+          "homeML": "-215",
+          "awayML": "+179",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874407",
@@ -477107,7 +477203,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874408",
@@ -477211,7 +477307,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873139",
@@ -477262,7 +477358,7 @@
         "overOdds": "-110",
         "underOdds": "-110",
         "homeML": "-620",
-        "awayML": "+459",
+        "awayML": "+458",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118257"
       },
       "marketHistory": [
@@ -477781,9 +477877,21 @@
           "awayML": "+459",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-10.5",
+          "spreadOdds": "-110",
+          "total": 37.5,
+          "overOdds": "-110",
+          "underOdds": "-110",
+          "homeML": "-620",
+          "awayML": "+458",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874409",
@@ -477887,7 +477995,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874410",
@@ -477991,7 +478099,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874411",
@@ -478041,8 +478149,8 @@
         "totalOpen": "o49.5",
         "overOdds": "-105",
         "underOdds": "-115",
-        "homeML": "-230",
-        "awayML": "+190",
+        "homeML": "-238",
+        "awayML": "+195",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35157456"
       },
       "marketHistory": [
@@ -478093,9 +478201,21 @@
           "awayML": "+190",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-6",
+          "spreadOdds": "-112",
+          "total": 50.5,
+          "overOdds": "-105",
+          "underOdds": "-115",
+          "homeML": "-238",
+          "awayML": "+195",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874412",
@@ -478145,8 +478265,8 @@
         "totalOpen": "o51.5",
         "overOdds": "-108",
         "underOdds": "-112",
-        "homeML": "+120",
-        "awayML": "-142",
+        "homeML": "+124",
+        "awayML": "-148",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F35159064"
       },
       "marketHistory": [
@@ -478197,9 +478317,21 @@
           "awayML": "-142",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "+3",
+          "spreadOdds": "-115",
+          "total": 50.5,
+          "overOdds": "-108",
+          "underOdds": "-112",
+          "homeML": "+124",
+          "awayML": "-148",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874413",
@@ -478303,7 +478435,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401915245",
@@ -478407,7 +478539,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874414",
@@ -478511,7 +478643,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874415",
@@ -478615,7 +478747,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874416",
@@ -478719,7 +478851,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873140",
@@ -478823,7 +478955,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873141",
@@ -478927,7 +479059,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873142",
@@ -479031,7 +479163,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873143",
@@ -479135,7 +479267,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874417",
@@ -479239,7 +479371,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874418",
@@ -479343,7 +479475,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874419",
@@ -479447,7 +479579,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873145",
@@ -479551,7 +479683,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874420",
@@ -479655,7 +479787,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "CFB-401874422",
@@ -479759,7 +479891,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873147",
@@ -479863,7 +479995,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873146",
@@ -479967,7 +480099,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873144",
@@ -480010,7 +480142,7 @@
       "market": {
         "provider": "DraftKings",
         "spread": "-2.5",
-        "spreadOdds": "-104",
+        "spreadOdds": "-105",
         "awaySpreadOdds": "-115",
         "spreadOpen": "-3.5",
         "total": 43.5,
@@ -480069,9 +480201,21 @@
           "awayML": "+111",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-2.5",
+          "spreadOdds": "-105",
+          "total": 43.5,
+          "overOdds": "-105",
+          "underOdds": "-114",
+          "homeML": "-131",
+          "awayML": "+111",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873150",
@@ -480122,7 +480266,7 @@
         "overOdds": "-110",
         "underOdds": "-109",
         "homeML": "+150",
-        "awayML": "-179",
+        "awayML": "-178",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118192"
       },
       "marketHistory": [
@@ -480173,9 +480317,21 @@
           "awayML": "-179",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "+3.5",
+          "spreadOdds": "-115",
+          "total": 41.5,
+          "overOdds": "-110",
+          "underOdds": "-109",
+          "homeML": "+150",
+          "awayML": "-178",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873148",
@@ -480279,7 +480435,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873151",
@@ -480383,7 +480539,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873149",
@@ -480487,7 +480643,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873152",
@@ -480591,7 +480747,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873153",
@@ -480641,7 +480797,7 @@
         "totalOpen": "o46.5",
         "overOdds": "-110",
         "underOdds": "-110",
-        "homeML": "+118",
+        "homeML": "+117",
         "awayML": "-139",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118262"
       },
@@ -480693,9 +480849,21 @@
           "awayML": "-139",
           "retrievedAt": "2026-12-17T14:44:35Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "+2.5",
+          "spreadOdds": "-110",
+          "total": 48.5,
+          "overOdds": "-110",
+          "underOdds": "-110",
+          "homeML": "+117",
+          "awayML": "-139",
+          "retrievedAt": "2026-12-17T16:43:30Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873154",
@@ -480799,7 +480967,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873155",
@@ -480903,7 +481071,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-17T14:44:35Z"
+      "marketRetrievedAt": "2026-12-17T16:43:30Z"
     },
     {
       "id": "NFL-401873156",

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T14:48:58Z",
+  "updatedAt": "2026-12-17T16:47:38Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -3917,6 +3917,15 @@
           "name": "Los Angeles Chargers",
           "players": [
             {
+              "id": "3691739",
+              "name": "Derwin James Jr.",
+              "position": "S",
+              "status": "Injured Reserve",
+              "injury": "Hamstring",
+              "reportedAt": "2026-12-17T15:12Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3691739/derwin-james-jr"
+            },
+            {
               "id": "4431442",
               "name": "Tuli Tuipulotu",
               "position": "LB",
@@ -4014,15 +4023,6 @@
               "injury": "Ankle",
               "reportedAt": "2026-12-16T01:48Z",
               "source": "https://www.espn.com/nfl/player/_/id/4242283/rashawn-slater"
-            },
-            {
-              "id": "3691739",
-              "name": "Derwin James Jr.",
-              "position": "S",
-              "status": "Injured Reserve",
-              "injury": "Hamstring",
-              "reportedAt": "2026-12-16T01:25Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3691739/derwin-james-jr"
             },
             {
               "id": "4362477",
@@ -5072,7 +5072,7 @@
               "position": "WR",
               "status": "Questionable",
               "injury": "Concussion",
-              "reportedAt": "2026-12-17T14:01Z",
+              "reportedAt": "2026-12-17T16:32Z",
               "source": "https://www.espn.com/nfl/player/_/id/4426990/jalen-moreno-cropper"
             },
             {
@@ -5987,6 +5987,15 @@
           "name": "Pittsburgh Steelers",
           "players": [
             {
+              "id": "4429775",
+              "name": "Zach Frazier",
+              "position": "C",
+              "status": "Questionable",
+              "injury": "Knee",
+              "reportedAt": "2026-12-17T16:24Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4429775/zach-frazier"
+            },
+            {
               "id": "4368304",
               "name": "Mason McCormick",
               "position": "G",
@@ -6003,15 +6012,6 @@
               "injury": "Back",
               "reportedAt": "2026-12-16T22:36Z",
               "source": "https://www.espn.com/nfl/player/_/id/17372/chris-boswell"
-            },
-            {
-              "id": "4429775",
-              "name": "Zach Frazier",
-              "position": "C",
-              "status": "Doubtful",
-              "injury": "Knee",
-              "reportedAt": "2026-12-16T21:58Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4429775/zach-frazier"
             },
             {
               "id": "3116689",
@@ -7366,14 +7366,6 @@
       },
       "changes": [
         {
-          "teamId": "24",
-          "name": "Kimani Vidal",
-          "from": "Doubtful",
-          "to": "Out",
-          "observedAt": "2026-12-17T03:57:51Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4430968/kimani-vidal"
-        },
-        {
           "teamId": "14",
           "name": "Warren McClendon Jr.",
           "from": "Out",
@@ -7764,11 +7756,19 @@
           "to": "Questionable",
           "observedAt": "2026-12-17T03:57:51Z",
           "source": "https://www.espn.com/nfl/player/_/id/4697815/rachaad-white"
+        },
+        {
+          "teamId": "23",
+          "name": "Zach Frazier",
+          "from": "Doubtful",
+          "to": "Questionable",
+          "observedAt": "2026-12-17T16:47:38Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4429775/zach-frazier"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-17T14:48:58Z",
-      "lastAttemptAt": "2026-12-17T14:48:58Z",
+      "checkedAt": "2026-12-17T16:47:38Z",
+      "lastAttemptAt": "2026-12-17T16:47:38Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-17T14:48:58Z",
-      "lastAttemptAt": "2026-12-17T14:48:58Z",
+      "checkedAt": "2026-12-17T16:47:38Z",
+      "lastAttemptAt": "2026-12-17T16:47:38Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
