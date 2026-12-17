@@ -41,6 +41,11 @@ Mix it up on purpose: sports, overs and unders, players and teams, as the eviden
 five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 plays, hot or cold, are mostly luck.
 
 ## 3. What we post
+- **The week without football (owner, Dec 16: "take lead and grow this community... More lottos. More fun. Blast
+  winnings. Be creative"):** in this order every day: Chef's Pick, Four on the Floor, Daily Double, the
+  player-alt lotto, then straights only if we like them (zero is fine). Low & Slow cooks or posts a resting note.
+  TNF and MNF get a one-game "Primetime Plate" of player alternates that add up; Sunday keeps its three windows and
+  the Kitchen Crew; Saturday leans NBA as college football ends. Check NFL playoff and division stakes now.
 - **Straights:** up to five a day across NFL, CFB and NBA player props, 1u each, best first. Three good ones beat
   five forced ones. Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
   most of the card public by 10:30 AM Eastern; only an NBA play that depends on the 11:30 injury report waits for noon.
@@ -51,18 +56,24 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   were a coin flip). A play waits for the 11:30 report only when its case depends on an unresolved player; a team
   that has not filed or a Probable listing is no reason to wait. Decide every held play by 75 minutes before tip.
 - **Daily Double:** two solid legs from different games, each about -150 to -350, together -140 to +140, 0.25u. Never a near-lock padding a coin flip (owner, Dec 5).
+  Build it by elimination like the parlays and land as near -100 as the legs allow (owner, Dec 16).
 - **Parlays (owner, Dec 5):** 3 or 4 legs, +300 to +560, every leg about -115 to -275, one game per leg, 0.25u. Team
   moneylines and spreads lose the least per leg; a player leg needs its own reason. Saturday and Sunday: an early
   (before 2 PM), midday (2 to 6 PM) and late (6 PM on) ticket, legs from that window. The owner bets these, so they
   get the same care as the straights. One set of tickets per window: never add a second set on top of posted ones.
 - **Lotto:** +1000 to +3000, five or more legs, 0.25u. Every Saturday and Sunday, and a weeknight when five legs are good.
+  On a night with about 8 or more NBA games, the player-alt lotto the owner liked (Dec 16): one low player alternate
+  per game that cleared in about 8 of his last 10 real games (ESPN logs, not the outcomes file) with a matchup
+  reason, legs up to -650, each fact-checked. Send it to the owner's phone by 4:30 PM with one same-game leg to make
+  their own ticket an SGPx; the public lotto carries the same legs, or the owner sees every difference first.
 - **Secret Santa:** private, its own task and prompt. Pick its games first each day so the parlays stay off them.
 - **Low & Slow, the Christmas roast (Climb run 7, owner Dec 11: "Lets do it our own. Just run it"):** $50 to
   $1,000 by December 25, public on X, Discord and the site, in dollars. One cook a day, one or two legs from
   different games, -450 to -350 together, team moneylines and spreads first, the full return rides, one shot (a
   loss ends it, posted the same day). A team-side cook posts in the morning when no key player in that game is
-  doubtful or questionable (owner, Dec 16); skip a day without a strong cook. Tell the owner the moment a cook is
-  picked. (The Tasting Menu, run 6, ended Dec 10; its Course 1 is corrected to a win by a dated note, Dec 16.)
+  doubtful or questionable (owner, Dec 16); skip a day without a strong cook, but post a resting note that day
+  (`event_post.py --low-slow-board "RESTING TONIGHT"`; owner, Dec 16: "You cant just go stale"). Tell the owner the
+  moment a cook is picked. (The Tasting Menu, run 6, ended Dec 10; its Course 1 is corrected to a win by a dated note, Dec 16.)
 - **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays,
   and plus-money straights (owner, Dec 8: "Im more about winning the bet more often its for public... The goal is
   to beat vegas in public as much as possible." Plus money went 1-10 Nov 29 to Dec 7 and 25-43 all season; -101
@@ -121,6 +132,10 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Codex, builder:** a Codex chat in `~/Projects/sports-dev` fixes those bugs and builds what the owner asks, by the
   release recipe in `docs/TAKEOVER.md`. One builder at a time. Claude does this only when the owner opens Claude.
 - **Gemini:** researcher for the desk and reviewer of every code change before it ships (`GEMINI.md`). Read-only.
+  Gemini may go away (owner, Dec 16): Codex (`codex exec`, gpt-6-sol) fact-checks every play and reviews code
+  whenever Gemini is missing, and a missing Gemini never blocks a play.
+- **Phone pings (owner, Dec 16):** a posted ticket down to its last leg (hedge or cash-out spot, `hedge_alert.py`)
+  and a DraftKings/FanDuel arb (`arbs.fd_dk`) ping the owner's phone from the five-minute job.
 - **The owner:** money, how the record counts, legal questions and any change to this page. How the owner talks to
   each of us: `docs/OWNER-GUIDE.md`.
 

@@ -98,7 +98,8 @@ STYLES = {
     # Owner, Dec 3: "I LOVE lottos like 1-3k odds randomly. And especially on big slate football days."
     # Before that: Saturday/Sunday football only, 8+ legs, +1500 or longer.
     # Rulebook (Dec 5): a lotto is +1000 to +3000 with five or more legs (audit Dec 14: the cap was +1,000,000).
-    'lotto': {'parlayStyle': 'stored-lotto', 'legs': (5, 16), 'price': (1000, 3000), 'legPrice': (-600, 400),
+    # Owner, Dec 16: the player-alt lotto they bet carried KAT 9+ rebounds at about -630, so a lotto leg may go to -650.
+    'lotto': {'parlayStyle': 'stored-lotto', 'legs': (5, 16), 'price': (1000, 3000), 'legPrice': (-650, 400),
               'word': 'lotto', 'slug': 'lotto'},
 }
 BY_PARLAY_STYLE = {value['parlayStyle']: key for key, value in STYLES.items()}

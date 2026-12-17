@@ -5415,6 +5415,23 @@ def mirror(args):
         except Exception as error:
             # Shadow evidence can never interrupt official delivery.
             log(f'live shadow unavailable ({type(error).__name__})')
+    if not args.dry_run:
+        try:
+            # Owner, Dec 16: ping the phone when a posted ticket is down to its last leg (hedge or cash-out spot).
+            import hedge_alert
+            hedge_alert.run(now=now, log=log, notify=lambda title, text: alert(
+                title, text, click='https://keenkooks.com/', topic_env=POSTED_PLAY_TOPIC))
+        except Exception as error:  # an optional phone ping can never interrupt official delivery
+            log(f'hedge alert unavailable ({type(error).__name__})')
+        try:
+            # Owner, Dec 16: "if you see any arb bets between FD and DK to ping me immediately." The scan reads
+            # only stored captures (no request), so it runs every five minutes; alert() drops a repeat for six hours.
+            for hit in arbs.scan(ROOT, now):
+                if arbs.fd_dk(hit):
+                    alert(f"Arb: {hit['label']} {hit['roi']:.1f}%", arbs.message(hit),
+                          click='https://keenkooks.com/#arbs', topic_env=POSTED_PLAY_TOPIC)
+        except Exception as error:
+            log(f'arb phone ping unavailable ({type(error).__name__})')
     pending_finals = shadow_result.get('pendingFinals') or []
     if pending_finals and not args.dry_run:
         # A verified final should not wait for a scheduled full desk run.  The

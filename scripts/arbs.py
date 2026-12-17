@@ -204,6 +204,13 @@ def alert_id(hit):
     return '|'.join(map(str, (hit['gameId'], hit['kind'], hit['label'], hit['line'], sides)))
 
 
+def fd_dk(hit):
+    """True when the two sides sit at DraftKings and FanDuel, the owner's two books (owner, Dec 16)."""
+    books = {str((hit.get(side) or {}).get('bookKey') or (hit.get(side) or {}).get('book') or '').lower().replace(' ', '')
+             for side in ('first', 'second')}
+    return books == {'draftkings', 'fanduel'}
+
+
 def message(hit):
     return (f"⚡ KOOK'N ARB RADAR — MOVE FAST\n{hit['label']}\n"
             f"{hit['first']['side']} {hit['first']['price']:+d} at {hit['first']['book']} · ${hit['firstStake']:.2f}\n"
