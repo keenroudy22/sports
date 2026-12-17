@@ -51,6 +51,23 @@ class PanelCheckTest(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             p.run_local('q', LEGS, choose=dead)
 
+    def test_local_waits_while_the_desk_model_is_busy(self):
+        import llm
+        tries, naps = [], []
+        def busy_twice(*a, **k):
+            tries.append(1)
+            if len(tries) < 3:
+                raise llm.LLMUnavailable('sports local model is busy; no queued retry')
+            return {'legs': [{'leg': 1, 'verdict': 'OK', 'note': 'x'}]}
+        out = p.run_local('q', LEGS, choose=busy_twice, sleep=naps.append)
+        self.assertEqual((p.parse(out, 2), len(naps)), ({1: ('OK', 'x')}, 2))
+        def always_busy(*a, **k):
+            raise llm.LLMUnavailable('sports local model is busy; no queued retry')
+        naps.clear()
+        with self.assertRaises(llm.LLMUnavailable):
+            p.run_local('q', LEGS, choose=always_busy, sleep=naps.append)
+        self.assertEqual(sum(naps), p.BUSY_WAIT)
+
     def test_gemini_runs_in_the_owner_project(self):
         seen = {}
         def runner(cmd, **k):

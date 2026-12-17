@@ -6,7 +6,7 @@ sure you have spot checks in case one misses anything."
 The same numbered legs (and optional gathered facts) go to:
   - Codex (`codex exec`, gpt-6-sol, live web): injuries, availability, rest, line moves.
   - Gemini (`~/.local/bin/agy`, read-only), when it is installed and signed in; skipped quietly otherwise.
-  - Gemma (Ollama `gemma4:26b`, when installed): the same facts-only read from a second model family.
+  - Gemma (Ollama, when KEENROUDY_PANEL_SECOND_LOCAL names it): the same facts-only read from a second model family.
   - The local model (Ollama, llm.draft_json): reads only the facts supplied and flags contradictions, impossible
     combinations (two catch overs one defense cannot feed) and claims the facts do not support.
 The agent running it (Claude or the Codex operator) is the fourth check and settles every flag from a primary
@@ -26,16 +26,19 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 VERDICTS = ('OK', 'CUT', 'UNSURE')
+BUSY_WAIT, BUSY_STEP = 540, 15        # seconds a local check waits for the desk's one-at-a-time local model
 LINE = re.compile(r'LEG\s*(\d+)\s*[:\-.)]\s*(OK|CUT|UNSURE)\b\s*[-:,]?\s*(.*)', re.I)
 AGY = Path.home() / '.local' / 'bin' / 'agy'
 # Owner, Dec 17: Gemini runs on the owner's new account inside its own Antigravity project.
 GEMINI_PROJECT = os.environ.get('KEENROUDY_GEMINI_PROJECT', 'Kinnon - Testing')
 # A second local checker from a different model family (Google's Gemma), so the two local reads do not share blind spots.
-SECOND_LOCAL = os.environ.get('KEENROUDY_PANEL_SECOND_LOCAL', 'gemma4:26b')
+# Off by default: Ollama 0.35 times out loading gemma4:26b (Dec 17). Set the variable once Ollama is upgraded.
+SECOND_LOCAL = os.environ.get('KEENROUDY_PANEL_SECOND_LOCAL', '')
 TIMEOUT = 420
 
 
@@ -90,7 +93,7 @@ def second_local_installed(model=None, base=None):
     return (model or SECOND_LOCAL) in names
 
 
-def run_local(text, legs, choose=None, model=None):
+def run_local(text, legs, choose=None, model=None, sleep=time.sleep):
     if choose is None:
         import llm
         choose = llm.draft_json
@@ -100,13 +103,21 @@ def run_local(text, legs, choose=None, model=None):
         'required': ['leg', 'verdict', 'note']}}}, 'required': ['legs']}
     extra = {'model': model} if model else {}
     result = None
-    for attempt in range(2):          # one retry: a cold 17-27B model load can miss the first window
+    waited, timeouts = 0, 0
+    while True:
         try:
             result = choose('Answer as JSON.', text, schema, max_tokens=900, temperature=0, timeout=240,
                             kind='panel-check', **extra)
             break
-        except Exception:
-            if attempt:
+        except Exception as error:
+            # The desk lets one local call run at a time and answers "busy" instead of queueing. A spot check can
+            # wait its turn (up to BUSY_WAIT); a timeout gets one retry, since a cold 17-27B load can miss a window.
+            if 'busy' in str(error) and waited < BUSY_WAIT:
+                sleep(BUSY_STEP)
+                waited += BUSY_STEP
+                continue
+            timeouts += 1
+            if timeouts > 1 or 'busy' in str(error):
                 raise
     result = result or {}
     return '\n'.join(f"LEG {row.get('leg')}: {row.get('verdict')} - {row.get('note', '')}"
