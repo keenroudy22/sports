@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Private NHL and Premier League paper trial (owner, Dec 18). Publishes nothing: prices and picks stay in
+  ~/.config/keenroudy/trials/. Four price captures a day, at most 40 SharpAPI requests each, at minutes no other desk
+  job uses (6:20 before the early Premier League kickoffs, 9:40, 12:20, 18:40 before NHL puck drop), and one grade
+  pass at 3:20 AM from ESPN's free finals. scripts/trial_odds.py - -cron chooses grade in the 2-5 AM slot.
+  Separate from every com.mygolflinks.* job.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.keenroudy.sports.trial</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/keen/.config/keenroudy/run.sh</string>
+    <string>py</string>
+    <string>scripts/trial_odds.py</string>
+    <string>--cron</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>TZ</key><string>America/New_York</string></dict>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>40</integer></dict>
+    <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>40</integer></dict>
+  </array>
+  <key>RunAtLoad</key><false/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>/Users/keen/Library/Logs/KeenRoudy/launchd.trial.log</string>
+  <key>StandardErrorPath</key><string>/Users/keen/Library/Logs/KeenRoudy/launchd.trial.log</string>
+</dict>
+</plist>

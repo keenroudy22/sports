@@ -1,0 +1,512 @@
+"""Private paper trial picks for the NHL and the Premier League: add, grade, report. Publishes nothing.
+
+Picks live in the private trial folder (scripts/trial_odds.py: ~/.config/keenroudy/trials, or KEENROUDY_TRIALS_DIR),
+never in the repository. Both files are append-only: picks.jsonl holds each pick as made, grades.jsonl one grade per
+pick, written once.
+
+  add     a pick only when its line and price are the latest stored capture of that quote at that book, read
+          within 8 hours and before the start, with a short reason (150 characters at most) and at least one fact.
+  grade   from ESPN's public finals: team markets once final, player props once 48 hours have passed (owner, Dec 11:
+          official stats as of 48 hours after the game decide). The closing price is the last capture of the same
+          quote at the same book before the start; the grade says whether our price beat it.
+  report  record, units at 1u a pick, and closing-line results by league and market.
+  quotes  the stored current quotes for a game, to copy from when adding a pick.
+
+Examples:
+  python scripts/trial_picks.py quotes --league nhl --game nhl_blackhawks_senators_2026-12-18_b2
+  python scripts/trial_picks.py add --league nhl --game nhl_blackhawks_senators_2026-12-18_b2 --market total_goals \
+      --side under --line 5.5 --odds -115 --book fanduel --reason "Both starters top-10 in save rate" \
+      --fact "Ottawa allows 2.6 goals a game" --fact "Chicago 28th in shots"
+Stdlib only.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import unicodedata
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import trial_odds
+from trial_odds import parse_time, stamp
+
+ESPN = 'https://site.api.espn.com/apis/site/v2/sports'
+PROP_WAIT = timedelta(hours=48)
+REASON_MAX = 150
+FRESH = timedelta(hours=8)         # a stored quote older than this must be read again before a pick
+
+# market -> how it settles. 'prop' markets name the ESPN stat (NHL boxscore keys, soccer roster stat names).
+MARKETS = {
+    'nhl': {'moneyline': 'winner', 'moneyline_3-way': 'regulation', 'puck_line': 'handicap', 'total_goals': 'total',
+            'player_shots_on_goal': ('shotsTotal',), 'player_points': ('goals', 'assists'),
+            'player_goals': ('goals',), 'player_assists': ('assists',), 'player_saves': ('saves',)},
+    'epl': {'moneyline': 'result', 'total_goals': 'total', 'asian_handicap': 'handicap', 'both_teams_to_score': 'btts',
+            'draw_no_bet': 'dnb', 'double_chance': 'double', 'player_shots': ('totalShots',),
+            'player_shots_on_target': ('shotsOnTarget',), 'player_goals': ('totalGoals',), 'player_assists': ('goalAssists',)},
+}
+SIDES = {'winner': {'home', 'away'}, 'regulation': {'home', 'away', 'draw'}, 'result': {'home', 'away', 'draw'},
+         'handicap': {'home', 'away'}, 'total': {'over', 'under'}, 'btts': {'yes', 'no'}, 'dnb': {'home', 'away'},
+         'double': {'home_draw', 'away_draw', 'home_away'}}
+
+
+def picks_path(root):
+    return Path(root) / 'picks.jsonl'
+
+
+def grades_path(root):
+    return Path(root) / 'grades.jsonl'
+
+
+def read_jsonl(path):
+    path = Path(path)
+    if not path.exists():
+        return []
+    return [json.loads(t) for t in path.read_text(encoding='utf-8').splitlines() if t.strip()]
+
+
+def append_jsonl(path, row):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a', encoding='utf-8') as handle:
+        handle.write(json.dumps(row, sort_keys=True) + '\n')
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def profit(odds):
+    return odds / 100 if odds > 0 else 100 / -odds
+
+
+def implied(odds):
+    return -odds / (100 - odds) if odds < 0 else 100 / (100 + odds)
+
+
+# ---- add ------------------------------------------------------------------------------------------------------
+
+class Refused(Exception):
+    pass
+
+
+def add(root, now, league, game, market, side, odds, book, reason, facts, line=None, player=None):
+    league, book, side = league.lower(), book.lower(), side.lower()
+    if league not in MARKETS:
+        raise Refused(f'unknown league {league}')
+    kind = MARKETS[league].get(market)
+    if kind is None:
+        raise Refused(f'{market} is not a trial market for {league}')
+    if book not in trial_odds.BOOKS:
+        raise Refused('book must be draftkings or fanduel')
+    if isinstance(kind, tuple):
+        if side not in ('over', 'under') or not player:
+            raise Refused('a player prop needs --player and an over or under side')
+    elif side not in SIDES[kind]:
+        raise Refused(f'{market} sides are {", ".join(sorted(SIDES[kind]))}')
+    reason = (reason or '').strip()
+    facts = [f.strip() for f in facts or [] if f and f.strip()]
+    if not reason or len(reason) > REASON_MAX:
+        raise Refused(f'the reason must be 1 to {REASON_MAX} characters')
+    if not facts:
+        raise Refused('give at least one fact')
+    rows = trial_odds.read_rows(Path(root) / league)
+    key = (game, book, market, side, player or '')
+    current = trial_odds.latest_quotes(rows, before=now).get(key)
+    if current is None:
+        raise Refused('no stored capture of that quote; run trial_odds.py first')
+    # The store grows only when a number moves, so the quote counts as current while the game was read recently.
+    reads = ((trial_odds.load_status(Path(root) / league).get('reads') or {}).get(game) or {}).get('props' if player else 'lines') or []
+    confirmed = max([parse_time(r) for r in reads if parse_time(r) <= now] + [parse_time(current['retrievedAt'])])
+    if now - confirmed > FRESH:
+        raise Refused(f'the last read of that quote was {stamp(confirmed)}; capture again first')
+    if current.get('line') != line or current.get('odds') != odds:
+        raise Refused(f"the stored price is {current.get('line')} at {current.get('odds')}, not {line} at {odds}")
+    if now >= parse_time(current['start']):
+        raise Refused('the game has started')
+    for pick in read_jsonl(picks_path(root)):
+        if (pick['gameId'], pick['market'], pick['side'], pick.get('player') or '') == (game, market, side, player or ''):
+            raise Refused(f"already picked as {pick['id']}")
+    made = stamp(now)
+    pick = {'id': 'trial-' + hashlib.sha1(f'{league}|{game}|{market}|{side}|{player}|{made}'.encode()).hexdigest()[:10],
+            'addedAt': made, 'league': league, 'gameId': game, 'start': current['start'], 'home': current['home'],
+            'away': current['away'], 'market': market, 'side': side, 'selection': current.get('selection'),
+            'player': player, 'line': line, 'odds': odds, 'book': book, 'stake': 1,
+            'quoteRetrievedAt': current['retrievedAt'], 'reason': reason, 'facts': facts}
+    append_jsonl(picks_path(root), pick)
+    return pick
+
+
+# ---- results ---------------------------------------------------------------------------------------------------
+
+COMMON = {'fc', 'afc', 'cf', 'the', 'and', 'of', 'united', 'city', 'town', 'hotspur', 'albion', 'wanderers', 'athletic',
+          'hove', 'manchester', 'county', 'rovers', 'st', 'new', 'york', 'los', 'angeles', 'san', 'la', 'ny'}
+ALIASES = {'wolves': 'wolverhampton wanderers', 'spurs': 'tottenham hotspur', 'man city': 'manchester city',
+           'man utd': 'manchester united', 'man united': 'manchester united', 'nottm forest': 'nottingham forest',
+           'brighton': 'brighton and hove albion', 'newcastle': 'newcastle united', 'west ham': 'west ham united'}
+
+
+def flat(text):
+    text = unicodedata.normalize('NFKD', str(text or '')).encode('ascii', 'ignore').decode().lower().replace('&', ' and ')
+    text = re.sub(r'[^a-z0-9]+', ' ', text).strip()
+    return ALIASES.get(text, text)
+
+
+def team_score(a, b):
+    """2 when two team names are the same, 1 when they share a distinctive word or one contains the other, else 0."""
+    x, y = flat(a), flat(b)
+    if not x or not y:
+        return 0
+    if x == y:
+        return 2
+    if f' {x} ' in f' {y} ' or f' {y} ' in f' {x} ':
+        return 1
+    return 1 if (set(x.split()) - COMMON) & (set(y.split()) - COMMON) else 0
+
+
+def match_event(pick, events):
+    """The ESPN event for a pick's game: both teams named alike and a start within twelve hours.
+
+    Returns (event, swapped) where swapped means ESPN lists the feed's home team as away."""
+    start = parse_time(pick['start'])
+    best = None
+    for event in events:
+        try:
+            when = parse_time(event.get('date'))
+        except (TypeError, ValueError):
+            continue
+        if abs(when - start) > timedelta(hours=12):
+            continue
+        teams = {c.get('homeAway'): (c.get('team') or {}).get('displayName') for c in competitors(event)}
+        for swapped, (h, a) in ((False, ('home', 'away')), (True, ('away', 'home'))):
+            hs, as_ = team_score(pick['home'], teams.get(h)), team_score(pick['away'], teams.get(a))
+            if hs and as_:
+                rank = (hs + as_, -abs((when - start).total_seconds()))
+                if best is None or rank > best[0]:
+                    best = (rank, event, swapped)
+    return (best[1], best[2]) if best else (None, False)
+
+
+def competitors(event):
+    return ((event.get('competitions') or [{}])[0]).get('competitors') or []
+
+
+def final_score(event, swapped):
+    """{'state', 'home', 'away', 'regHome', 'regAway', 'espnId', 'espnStart'} with home as the feed names it."""
+    status = ((event.get('status') or {}).get('type') or {})
+    by = {c.get('homeAway'): c for c in competitors(event)}
+    home, away = (by.get('away'), by.get('home')) if swapped else (by.get('home'), by.get('away'))
+    out = {'espnId': event.get('id'), 'espnStart': event.get('date'), 'state': status.get('name'),
+           'completed': bool(status.get('completed'))}
+    if not out['completed'] or home is None or away is None:
+        return out
+    out['home'], out['away'] = int(float(home.get('score'))), int(float(away.get('score')))
+    periods = lambda c: [float(x.get('value') or 0) for x in c.get('linescores') or []]
+    hp, ap = periods(home), periods(away)
+    if len(hp) >= 3 and len(ap) >= 3:
+        out['regHome'], out['regAway'] = int(sum(hp[:3])), int(sum(ap[:3]))
+    return out
+
+
+def settle(margin):
+    return 'win' if margin > 0 else 'loss' if margin < 0 else 'push'
+
+
+def line_result(line, margin_of):
+    """margin_of(line) gives the selection's margin at a line; quarter lines settle half at each neighbour."""
+    if line is not None and abs((line * 4) % 2 - 1) < 1e-9:        # x.25 or x.75
+        a, b = settle(margin_of(line - 0.25)), settle(margin_of(line + 0.25))
+        pair = tuple(sorted((a, b)))
+        return {('win', 'win'): 'win', ('push', 'win'): 'half_win', ('loss', 'push'): 'half_loss',
+                ('loss', 'loss'): 'loss'}.get(pair, 'push')
+    return settle(margin_of(line or 0))
+
+
+def team_result(pick, kind, score):
+    side, line = pick['side'], pick.get('line')
+    home, away = score['home'], score['away']
+    own, opp = (home, away) if side == 'home' else (away, home)
+    if kind == 'winner':
+        return settle(own - opp)
+    if kind in ('regulation', 'result'):
+        h, a = (score.get('regHome'), score.get('regAway')) if kind == 'regulation' else (home, away)
+        if h is None:
+            return None
+        outcome = 'home' if h > a else 'away' if a > h else 'draw'
+        return 'win' if outcome == side else 'loss'
+    if kind == 'handicap':
+        return line_result(line, lambda ln: own + ln - opp)
+    if kind == 'total':
+        total = home + away
+        return line_result(line, lambda ln: (total - ln) if side == 'over' else (ln - total))
+    if kind == 'btts':
+        both = home > 0 and away > 0
+        return 'win' if both == (side == 'yes') else 'loss'
+    if kind == 'dnb':
+        return settle(own - opp)
+    if kind == 'double':
+        ok = {'home_draw': home >= away, 'away_draw': away >= home, 'home_away': home != away}[side]
+        return 'win' if ok else 'loss'
+    return None
+
+
+def person(name):
+    words = [w for w in flat(name).split() if w not in ('jr', 'sr', 'ii', 'iii', 'iv')]
+    return ' '.join(words)
+
+
+def find_player(name, players):
+    """players: {display name: stats}. Exact, then first initial and last name when only one fits."""
+    want = person(name)
+    flat_players = {person(k): v for k, v in players.items()}
+    if want in flat_players:
+        return flat_players[want]
+    words = want.split()
+    if len(words) >= 2:
+        hits = [v for k, v in flat_players.items() if k.split() and k.split()[-1] == words[-1] and k[0] == want[0]]
+        if len(hits) == 1:
+            return hits[0]
+    return None
+
+
+def nhl_players(summary):
+    """{name: {stat key: number}} from ESPN's NHL boxscore; everyone listed dressed."""
+    out = {}
+    for team in (summary.get('boxscore') or {}).get('players') or []:
+        for group in team.get('statistics') or []:
+            keys = group.get('keys') or []
+            for athlete in group.get('athletes') or []:
+                name = (athlete.get('athlete') or {}).get('displayName')
+                if not name:
+                    continue
+                stats = {}
+                for k, v in zip(keys, athlete.get('stats') or []):
+                    try:
+                        stats[k] = float(v)
+                    except (TypeError, ValueError):
+                        pass
+                out.setdefault(name, {}).update(stats)
+    return out
+
+
+def soccer_players(summary):
+    """{name: stats} for players who appeared (started or came on); others are absent and their props void."""
+    out = {}
+    for team in summary.get('rosters') or []:
+        for entry in team.get('roster') or []:
+            if not (entry.get('starter') or entry.get('subbedIn')):
+                continue
+            name = (entry.get('athlete') or {}).get('displayName')
+            if name:
+                out[name] = {s.get('name'): float(s.get('value') or 0) for s in entry.get('stats') or [] if s.get('name')}
+    return out
+
+
+def prop_result(pick, keys, players):
+    stats = find_player(pick['player'], players)
+    if stats is None:
+        return 'void', None
+    if any(k not in stats for k in keys):
+        return None, None
+    value = sum(stats[k] for k in keys)
+    margin = (value - pick['line']) if pick['side'] == 'over' else (pick['line'] - value)
+    return settle(margin), value
+
+
+UNITS = {'win': lambda o: profit(o), 'half_win': lambda o: profit(o) / 2, 'push': lambda o: 0.0, 'void': lambda o: 0.0,
+         'half_loss': lambda o: -0.5, 'loss': lambda o: -1.0}
+
+
+# ---- closing price ---------------------------------------------------------------------------------------------
+
+def closing(root, pick, start):
+    """The last stored capture of the pick's quote at its book before the start, and how it compares."""
+    rows = trial_odds.read_rows(Path(root) / pick['league'])
+    key = (pick['gameId'], pick['book'], pick['market'], pick['side'], pick.get('player') or '')
+    close = trial_odds.latest_quotes(rows, before=start).get(key)
+    if close is None:
+        return {'clv': 'none'}
+    status = trial_odds.load_status(Path(root) / pick['league'])
+    reads = ((status.get('reads') or {}).get(pick['gameId']) or {}).get('props' if pick.get('player') else 'lines') or []
+    confirmed = max([r for r in reads if parse_time(r) <= start] + [close['retrievedAt']], key=parse_time)
+    out = {'closeLine': close.get('line'), 'closeOdds': close['odds'], 'closeRetrievedAt': close['retrievedAt'],
+           'closeConfirmedAt': confirmed, 'clv': clv(pick, close)}
+    if close.get('line') == pick.get('line'):
+        out['clvPoints'] = round((implied(close['odds']) - implied(pick['odds'])) * 100, 2)
+    return out
+
+
+def clv(pick, close):
+    """beat when our number or price was better than the close, lost when worse, even when the same."""
+    ours, theirs = pick.get('line'), close.get('line')
+    if ours != theirs and ours is not None and theirs is not None:
+        side = pick['side']
+        if side == 'over':
+            better = theirs > ours
+        elif side == 'under':
+            better = theirs < ours
+        else:                                         # a handicap: more points for our side is better
+            better = ours > theirs
+        return 'beat' if better else 'lost'
+    a, b = implied(pick['odds']), implied(close['odds'])
+    return 'beat' if a < b - 1e-9 else 'lost' if a > b + 1e-9 else 'even'
+
+
+# ---- grade -----------------------------------------------------------------------------------------------------
+
+def get_json(url, opener=urllib.request.urlopen):
+    request = urllib.request.Request(url, headers={'User-Agent': 'keenroudy-sports'})
+    with opener(request, timeout=30) as response:
+        return json.load(response)
+
+
+def grade(root, now, get=get_json, log=print):
+    picks = read_jsonl(picks_path(root))
+    done = {g['pickId'] for g in read_jsonl(grades_path(root))}
+    boards, summaries, written = {}, {}, []
+    for pick in picks:
+        if pick['id'] in done or now < parse_time(pick['start']) + timedelta(hours=3):
+            continue
+        sport = trial_odds.LEAGUES[pick['league']]['espn']
+        start = parse_time(pick['start'])
+        events = []
+        for day in sorted({(start + timedelta(hours=h)).strftime('%Y%m%d') for h in (-12, 0, 12)}):
+            key = (sport, day)
+            if key not in boards:
+                try:
+                    boards[key] = get(f'{ESPN}/{sport}/scoreboard?dates={day}').get('events') or []
+                except Exception as error:
+                    log(f'grade: scoreboard {sport} {day} failed ({type(error).__name__})')
+                    boards[key] = []
+            events.extend(boards[key])
+        event, swapped = match_event(pick, {e.get('id'): e for e in events}.values())
+        if event is None:
+            log(f"grade: {pick['id']} no ESPN game found yet")
+            continue
+        score = final_score(event, swapped)
+        kind = MARKETS[pick['league']][pick['market']]
+        value = None
+        if not score['completed']:
+            if 'CANCEL' not in str(score.get('state') or '').upper():
+                continue                                  # not final yet, or postponed: stays pending
+            result = 'void'
+        elif isinstance(kind, tuple):
+            if now < start + PROP_WAIT:
+                continue
+            if event['id'] not in summaries:
+                try:
+                    summaries[event['id']] = get(f"{ESPN}/{sport}/summary?event={event['id']}")
+                except Exception as error:
+                    log(f"grade: summary {event['id']} failed ({type(error).__name__})")
+                    continue
+            players = (nhl_players if pick['league'] == 'nhl' else soccer_players)(summaries[event['id']])
+            if not players:
+                continue
+            result, value = prop_result(pick, kind, players)
+        else:
+            result = team_result(pick, kind, score)
+        if result is None:
+            continue
+        actual_start = parse_time(score['espnStart']) if score.get('espnStart') else start
+        row = {'pickId': pick['id'], 'gradedAt': stamp(now), 'league': pick['league'], 'market': pick['market'],
+               'result': result, 'units': round(UNITS[result](pick['odds']), 4), 'espnEventId': event.get('id'),
+               'final': {k: score[k] for k in ('home', 'away', 'regHome', 'regAway') if k in score}}
+        if value is not None:
+            row['statValue'] = value
+        row.update(closing(root, pick, min(actual_start, start)))
+        append_jsonl(grades_path(root), row)
+        written.append(row)
+        log(f"grade: {pick['id']} {pick['market']} {pick['side']} {pick.get('player') or ''} -> {result}, close {row['clv']}")
+    return written
+
+
+# ---- report ----------------------------------------------------------------------------------------------------
+
+def report(root):
+    picks = {p['id']: p for p in read_jsonl(picks_path(root))}
+    grades = read_jsonl(grades_path(root))
+    table = {}
+    for g in grades:
+        pick = picks.get(g['pickId'])
+        if pick is None:
+            continue
+        for key in ((pick['league'], 'all'), (pick['league'], pick['market'])):
+            t = table.setdefault(key, {'win': 0, 'loss': 0, 'push': 0, 'units': 0.0, 'beat': 0, 'lost': 0, 'even': 0,
+                                       'none': 0, 'n': 0})
+            r = g['result']
+            t['win' if r in ('win', 'half_win') else 'loss' if r in ('loss', 'half_loss') else 'push'] += 1
+            t['units'] += g['units']
+            t[g.get('clv', 'none')] += 1
+            t['n'] += 1
+    pending = sum(1 for p in picks if p not in {g['pickId'] for g in grades})
+    return {'rows': table, 'pending': pending}
+
+
+def format_report(data):
+    lines = ['Private NHL / Premier League paper trial (not public). 1u a pick.']
+    for (league, market), t in sorted(data['rows'].items(), key=lambda kv: (kv[0][0], kv[0][1] != 'all', kv[0][1])):
+        label = f'{league.upper()} all' if market == 'all' else f'  {market}'
+        roi = t['units'] / t['n'] * 100 if t['n'] else 0
+        lines.append(f"{label}: {t['win']}-{t['loss']}-{t['push']}, {t['units']:+.2f}u ({roi:+.1f}%), "
+                     f"close beat {t['beat']} lost {t['lost']} even {t['even']} unknown {t['none']}"
+                     + (f"  [{t['n']} of 50 graded]" if market == 'all' else ''))
+    lines.append(f"pending: {data['pending']}")
+    return '\n'.join(lines)
+
+
+def show_quotes(root, league, game, market=None):
+    rows = trial_odds.read_rows(Path(root) / league)
+    current = trial_odds.latest_quotes(rows)
+    out = [q for k, q in sorted(current.items()) if (game is None or k[0] == game) and (market is None or k[2] == market)]
+    return out
+
+
+def main(argv=None, now=None):
+    parser = argparse.ArgumentParser(description='Private NHL/EPL paper trial picks')
+    sub = parser.add_subparsers(dest='command', required=True)
+    a = sub.add_parser('add')
+    a.add_argument('--league', required=True)
+    a.add_argument('--game', required=True)
+    a.add_argument('--market', required=True)
+    a.add_argument('--side', required=True)
+    a.add_argument('--line', type=float)
+    a.add_argument('--odds', type=int, required=True)
+    a.add_argument('--book', required=True)
+    a.add_argument('--player')
+    a.add_argument('--reason', required=True)
+    a.add_argument('--fact', action='append', default=[])
+    sub.add_parser('grade')
+    sub.add_parser('report')
+    q = sub.add_parser('quotes')
+    q.add_argument('--league', required=True)
+    q.add_argument('--game')
+    q.add_argument('--market')
+    args = parser.parse_args(argv)
+    root = trial_odds.trials_dir()
+    now = now or datetime.now(timezone.utc)
+    if args.command == 'add':
+        line = args.line
+        try:
+            pick = add(root, now, args.league, args.game, args.market, args.side, args.odds, args.book, args.reason,
+                       args.fact, line=line, player=args.player)
+        except Refused as error:
+            print(f'refused: {error}')
+            return 1
+        print(f"added {pick['id']}: {pick['market']} {pick['side']} {pick.get('player') or ''} {pick.get('line')} "
+              f"{pick['odds']} at {pick['book']}")
+        return 0
+    if args.command == 'grade':
+        grade(root, now)
+        return 0
+    if args.command == 'report':
+        print(format_report(report(root)))
+        return 0
+    for row in show_quotes(root, args.league.lower(), args.game, args.market):
+        print(f"{row['gameId']}  {row['book']:10} {row['market']:24} {row['side']:9} {row.get('player') or '':24} "
+              f"{'' if row.get('line') is None else row['line']:>6} {row['odds']:>6}  {row['retrievedAt']}")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
