@@ -31,10 +31,11 @@ def feed_row(event, market, side, odds, line=None, book='draftkings', player=Non
 class FakeFeed:
     """Answers /events and /odds like SharpAPI; counts every request."""
 
-    def __init__(self, prices=None, pages_per_lines=1):
+    def __init__(self, prices=None, pages_per_lines=1, drop=()):
         self.calls = []
         self.prices = prices or {}
         self.pages_per_lines = pages_per_lines
+        self.drop = set(drop)
 
     def __call__(self, path, key, **params):
         self.calls.append((path, params))
@@ -63,6 +64,7 @@ class FakeFeed:
                     feed_row(NHL_GAME, 'moneyline', 'home', -150, book='caesars')]
         else:
             rows = [feed_row(EPL_GAME, 'moneyline', 'draw', 260), feed_row(EPL_GAME, 'asian_handicap', 'home', -105, -0.25)]
+        rows = [r for r in rows if (r['market_type'], r['selection_type'], r['sportsbook']) not in self.drop]
         cursor = params.get('cursor') or 0
         more = cursor + 1 < self.pages_per_lines
         return {'data': rows if not cursor else [], 'pagination': {'has_more': more, 'next_cursor': cursor + 1 if more else None}}
@@ -77,9 +79,9 @@ class TrialCaptureTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_capture(self, feed, now=NOW, requests=40):
+    def run_capture(self, feed, now=NOW, requests=40, clock=None):
         return trial_odds.capture(now, 'secret-key', feed, sleep=self.slept.append, root=self.root, log=lambda m: None,
-                                  requests=requests)
+                                  requests=requests, clock=clock or (lambda: now))
 
     def stored(self, league):
         return trial_odds.read_rows(self.root / league)
@@ -99,7 +101,52 @@ class TrialCaptureTests(unittest.TestCase):
         self.assertEqual(len(self.stored('epl')), 3)
         self.assertNotIn('secret-key', json.dumps(nhl))
         status = json.loads((self.root / 'nhl' / 'status.json').read_text())
-        self.assertEqual(status['reads'][NHL_GAME]['lines'], [z(NOW)])
+        key = trial_odds.quote_key({'gameId': NHL_GAME, 'book': 'fanduel', 'market': 'total_goals', 'side': 'under'})
+        self.assertEqual(status['quotes'][key], {'start': z(START), 'line': 5.5, 'odds': -110, 'confirmedAt': z(NOW)})
+
+    def test_a_quote_the_books_stop_listing_is_no_longer_current(self):
+        """Fix 1: only quotes in a complete read are confirmed; a quote a complete read leaves out is marked missing."""
+        self.run_capture(FakeFeed())
+        later = NOW + timedelta(hours=1)
+        self.run_capture(FakeFeed(drop={('moneyline', 'home', 'draftkings')}), now=later)
+        status = trial_odds.load_status(self.root / 'nhl')
+        gone = status['quotes'][trial_odds.quote_key({'gameId': NHL_GAME, 'book': 'draftkings', 'market': 'moneyline',
+                                                       'side': 'home'})]
+        self.assertEqual((gone['confirmedAt'], gone['missingAt']), (z(NOW), z(later)))
+        kept = status['quotes'][trial_odds.quote_key({'gameId': NHL_GAME, 'book': 'draftkings', 'market': 'moneyline',
+                                                       'side': 'away'})]
+        self.assertEqual(kept['confirmedAt'], z(later))
+        args = dict(league='nhl', game=NHL_GAME, market='moneyline', side='home', odds=-150, book='draftkings',
+                    reason='Ottawa at home', facts=['f'])
+        with self.assertRaises(trial_picks.Refused) as caught:
+            trial_picks.add(self.root, later + timedelta(minutes=5), **args)
+        self.assertIn('stopped listing', str(caught.exception))
+        # A partial read (pages cut short) confirms nothing and marks nothing missing.
+        partial = NOW + timedelta(hours=2)
+        self.run_capture(FakeFeed(pages_per_lines=10), now=partial, requests=3)
+        again = trial_odds.load_status(self.root / 'nhl')['quotes']
+        self.assertEqual(again[trial_odds.quote_key({'gameId': NHL_GAME, 'book': 'draftkings', 'market': 'moneyline',
+                                                      'side': 'away'})]['confirmedAt'], z(later))
+        # Listed again in a complete read: current again.
+        back = NOW + timedelta(hours=3)
+        self.run_capture(FakeFeed(), now=back)
+        pick = trial_picks.add(self.root, back + timedelta(minutes=5), **args)
+        self.assertEqual(pick['odds'], -150)
+
+    def test_each_response_is_stamped_when_it_arrives_and_post_start_reads_are_dropped(self):
+        """Fix 2: a page fetched at or after a game's start is never stored as a pre-match price."""
+        ticks = iter([NOW, NOW + timedelta(minutes=1), NOW + timedelta(minutes=2),
+                      START, START + timedelta(minutes=1), START + timedelta(minutes=2)])
+        clock = lambda: next(ticks)
+        self.run_capture(FakeFeed(), clock=clock)
+        nhl = self.stored('nhl')
+        self.assertTrue(nhl)
+        self.assertEqual({r['retrievedAt'] for r in nhl}, {z(NOW + timedelta(minutes=1))})   # the line page's arrival
+        self.assertFalse(any(r.get('player') for r in nhl), 'props read at the start are not pre-match')
+        epl = self.stored('epl')
+        self.assertEqual({r['retrievedAt'] for r in epl if r.get('player')}, {z(START + timedelta(minutes=2))})
+        status = trial_odds.load_status(self.root / 'nhl')
+        self.assertFalse(any('player_shots_on_goal' in k for k in status['quotes']))
 
     def test_capture_appends_only_when_a_number_changes(self):
         self.run_capture(FakeFeed())
@@ -137,6 +184,13 @@ class TrialCaptureTests(unittest.TestCase):
     def test_feed_timestamps_without_seconds_parse(self):
         self.assertEqual(trial_odds.parse_time('2026-12-18T18:00Z'), datetime(2026, 12, 18, 18, tzinfo=timezone.utc))
         self.assertEqual(trial_odds.parse_time('2026-12-18T16:34:01.988129702Z').second, 1)
+
+    def test_fractional_seconds_keep_a_non_utc_offset(self):
+        """Fix 5: the fraction is cut to microseconds without eating the offset after it."""
+        moment = trial_odds.parse_time('2026-12-18T19:00:00.123456789+01:00')
+        self.assertEqual(moment, datetime(2026, 12, 18, 18, 0, 0, 123456, tzinfo=timezone.utc))
+        self.assertEqual(trial_odds.parse_time('2026-12-18T13:00:00.5-05:00'),
+                         datetime(2026, 12, 18, 18, 0, 0, 500000, tzinfo=timezone.utc))
 
     def test_launchd_job_runs_through_the_wrapper_at_free_minutes(self):
         with (ROOT / 'deployment/mac/com.keenroudy.sports.trial.plist').open('rb') as handle:
@@ -194,9 +248,22 @@ class TrialPicksTests(unittest.TestCase):
             self.quote(EPL_GAME, 'draftkings', 'player_shots_on_target', 'over', 0.5, 130, self.start - timedelta(hours=10),
                        player='Igor Thiago', home='Brentford', away='Newcastle United'),
         ], 'epl')
+        for league in ('nhl', 'epl'):
+            self.confirm_from_rows(league)
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def confirm_from_rows(self, league, **overrides):
+        """status.json as complete reads before the start would leave it: each quote's last pre-start row confirmed."""
+        rows = trial_odds.read_rows(self.root / league)
+        latest = trial_odds.latest_quotes(rows, before=self.start - timedelta(seconds=1))
+        status = trial_odds.load_status(self.root / league)
+        book = status.setdefault('quotes', {})
+        for row in latest.values():
+            book[trial_odds.quote_key(row)] = {'start': row['start'], 'line': row.get('line'), 'odds': row['odds'],
+                                               'confirmedAt': overrides.get(row['market'], row['retrievedAt'])}
+        trial_odds.save_status(self.root / league, status)
 
     def quote(self, game, book, market, side, line, odds, at, player=None, home='Ottawa Senators', away='Chicago Blackhawks'):
         return {'retrievedAt': z(at), 'league': 'epl' if game == EPL_GAME else 'nhl', 'gameId': game, 'start': z(self.start),
@@ -248,8 +315,7 @@ class TrialPicksTests(unittest.TestCase):
             self.add(self.start - timedelta(minutes=5), market='moneyline', side='home', line=None, odds=-150,
                      book='draftkings')                        # read ten hours before the start, never again
         self.assertIn('capture again', str(caught.exception))
-        status = {'reads': {NHL_GAME: {'start': z(self.start), 'lines': [z(self.start - timedelta(hours=1))]}}}
-        (self.root / 'nhl' / 'status.json').write_text(json.dumps(status))
+        self.confirm_from_rows('nhl', moneyline=z(self.start - timedelta(hours=1)))
         pick = self.add(self.start - timedelta(minutes=5), market='moneyline', side='home', line=None, odds=-150,
                         book='draftkings')
         self.assertEqual(pick['odds'], -150)
@@ -331,9 +397,15 @@ class TrialPicksTests(unittest.TestCase):
         self.assertEqual(trial_picks.grade(self.root, NOW, get=self.espn(nhl, epl, summaries), log=lambda m: None), [])
         report = trial_picks.report(self.root)
         nhl_all = report['rows'][('nhl', 'all')]
-        self.assertEqual((nhl_all['win'], nhl_all['loss'], nhl_all['push']), (3, 2, 1))
+        # Fix 4: the did-not-play void is no action: not a push, not in the 50-play count or the ROI.
+        self.assertEqual((nhl_all['win'], nhl_all['loss'], nhl_all['push'], nhl_all['void']), (3, 2, 0, 1))
+        self.assertEqual(nhl_all['n'], 5)
         self.assertEqual(report['pending'], 0)
-        self.assertIn('NHL all: 3-2-1', trial_picks.format_report(report))
+        text = trial_picks.format_report(report)
+        self.assertIn('NHL all: 3-2-0', text)
+        self.assertIn('void 1  [5 of 50 graded]', text)
+        roi = round(nhl_all['units'] / 5 * 100, 1)
+        self.assertIn(f'({roi:+.1f}%)', text)
 
     def test_props_wait_48_hours_and_unfinished_games_stay_pending(self):
         self.picks_written_directly([
@@ -342,11 +414,44 @@ class TrialPicksTests(unittest.TestCase):
             {'id': 'p-ml', 'market': 'moneyline', 'side': 'home', 'odds': -150, 'book': 'draftkings'}])
         live = espn_event('401', self.start, 'Ottawa Senators', 'Chicago Blackhawks', 1, 0, state='STATUS_IN_PROGRESS', done=False)
         get = self.espn(live, live, {})
-        self.assertEqual(trial_picks.grade(self.root, NOW, get=get, log=lambda m: None), [])
+        self.assertEqual(trial_picks.grade(self.root, self.start + timedelta(hours=4), get=get, log=lambda m: None), [])
         final = espn_event('401', self.start, 'Ottawa Senators', 'Chicago Blackhawks', 2, 1, ([1, 1, 0], [0, 0, 1]))
         early = self.start + timedelta(hours=10)
         graded = trial_picks.grade(self.root, early, get=self.espn(final, final, {}), log=lambda m: None)
         self.assertEqual([g['pickId'] for g in graded], ['p-ml'])
+
+    def test_postponed_game_voids_after_48_hours_and_a_reschedule_is_found_by_teams(self):
+        """Fix 3: postponed and not played within 48 hours is void; played later inside the window is graded."""
+        self.picks_written_directly([
+            {'id': 'p-ml', 'market': 'moneyline', 'side': 'home', 'odds': -150, 'book': 'draftkings'}])
+        postponed = espn_event('401', self.start, 'Ottawa Senators', 'Chicago Blackhawks', 0, 0,
+                               state='STATUS_POSTPONED', done=False)
+        replay = espn_event('402', self.start + timedelta(hours=30), 'Ottawa Senators', 'Chicago Blackhawks', 4, 2)
+
+        def board(*events):
+            return lambda url: {'events': list(events)}
+        # Still inside the window with no replay yet: pending.
+        self.assertEqual(trial_picks.grade(self.root, self.start + timedelta(hours=20), get=board(postponed),
+                                           log=lambda m: None), [])
+        # Replayed 30 hours later, a new ESPN event: graded from the replay.
+        graded = trial_picks.grade(self.root, self.start + timedelta(hours=40), get=board(postponed, replay),
+                                   log=lambda m: None)
+        self.assertEqual([(g['result'], g['espnEventId']) for g in graded], [('win', '402')])
+
+    def test_postponed_game_not_replayed_in_48_hours_is_void(self):
+        self.picks_written_directly([
+            {'id': 'p-ml', 'market': 'moneyline', 'side': 'home', 'odds': -150, 'book': 'draftkings'},
+            {'id': 'p-tot', 'market': 'total_goals', 'side': 'under', 'line': 5.5, 'odds': -110, 'book': 'fanduel'}])
+        postponed = espn_event('401', self.start, 'Ottawa Senators', 'Chicago Blackhawks', 0, 0,
+                               state='STATUS_POSTPONED', done=False)
+        too_late = espn_event('403', self.start + timedelta(hours=55), 'Ottawa Senators', 'Chicago Blackhawks', 4, 2)
+        get = lambda url: {'events': [postponed, too_late]}
+        self.assertEqual(trial_picks.grade(self.root, self.start + timedelta(hours=47), get=get, log=lambda m: None), [])
+        graded = trial_picks.grade(self.root, self.start + timedelta(hours=60), get=get, log=lambda m: None)
+        self.assertEqual({g['result'] for g in graded}, {'void'})
+        self.assertTrue(all(g['units'] == 0 and 'postponed' in g['note'] for g in graded))
+        report = trial_picks.report(self.root)['rows'][('nhl', 'all')]
+        self.assertEqual((report['n'], report['void'], report['push']), (0, 2, 0))
 
     def test_quarter_and_whole_lines(self):
         margin = lambda m: (lambda ln: m + ln)

@@ -7,7 +7,8 @@ Everything this writes lives OUTSIDE the repository, in ~/.config/keenroudy/tria
 KEENROUDY_TRIALS_DIR), so nothing reaches site/, data/ or the hosted build. Each league keeps one append-only
 JSONL file per UTC day of capture. A quote is one book's main number for one selection; a row is appended only
 when that quote is new or its line or price changed, with the retrieval time. status.json beside the files keeps
-when each game was last read, so a closing price can say how fresh it was.
+the line and price each quote last had in a COMPLETE read (and when a complete read no longer listed it), so a
+pick or a closing price can say whether the quote was still current.
 
 Requests (SharpAPI free tier, the same feed as scripts/sharp_odds.py): per league one event list and the main
 game lines for the whole league (a few pages), then one page of main-line player props per game, soonest start
@@ -21,6 +22,7 @@ Usage:
 Stdlib only.
 """
 import argparse
+import itertools
 import json
 import os
 import sys
@@ -40,7 +42,6 @@ GAP = 5.2                    # seconds between requests: under twelve a minute
 PAGE = 200
 LINE_PAGES = 4               # pages of league-wide game lines per league
 PROP_PAGES = 2               # pages of main-line props per game
-READS_KEPT = 16
 
 # Market types the probe of 2026-12-18 found at both books (full game only; period markets are left out).
 LEAGUES = {
@@ -73,7 +74,7 @@ def parse_time(value):
         text = text[:16] + ':00' + text[16:]          # "2026-12-18T18:00Z" has no seconds
     if '.' in text:                                    # nine fractional digits are more than Python reads
         head, _, rest = text.partition('.')
-        digits = ''.join(ch for ch in rest if ch.isdigit())
+        digits = ''.join(itertools.takewhile(str.isdigit, rest))   # the fraction only, never the offset after it
         text = head + '.' + digits[:6] + rest[len(digits):]
     moment = datetime.fromisoformat(text)
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
@@ -86,6 +87,10 @@ def stamp(moment):
 def identity(row):
     """One quote: a game, a book, a market, a side and, for a prop, the player. The line is part of the price."""
     return row['gameId'], row['book'], row['market'], row['side'], row.get('player') or ''
+
+
+def quote_key(row):
+    return json.dumps(list(identity(row)))
 
 
 def read_rows(league_dir):
@@ -149,8 +154,11 @@ def quotes_from(feed_rows, games, wanted, league, now):
             continue
         if not isinstance(odds, (int, float)) or isinstance(odds, bool) or not side:
             continue
+        fetched = r.get('_fetchedAt') or now
+        if fetched >= parse_time(game['start']):
+            continue                                   # read at or after the start: not a pre-match price
         line = r.get('line')
-        row = {'retrievedAt': stamp(now), 'league': league, 'gameId': game['id'], 'start': game['start'],
+        row = {'retrievedAt': stamp(fetched), 'league': league, 'gameId': game['id'], 'start': game['start'],
                'home': game['home'], 'away': game['away'], 'book': book, 'market': market, 'side': side,
                'selection': r.get('selection'), 'player': r.get('player_name') or None,
                'line': line if isinstance(line, (int, float)) and not isinstance(line, bool) else None,
@@ -164,9 +172,11 @@ def quotes_from(feed_rows, games, wanted, league, now):
 class Budget:
     """Every request goes through here: at most `left` of them, GAP seconds apart."""
 
-    def __init__(self, fetch, key, left, sleep=time.sleep, gap=GAP):
+    def __init__(self, fetch, key, left, sleep=time.sleep, gap=GAP, clock=None):
         self.fetch, self.key, self.left, self.sleep, self.gap = fetch, key, left, sleep, gap
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.sent = 0
+        self.last_at = None
 
     def get(self, path, **params):
         if self.left <= 0:
@@ -175,16 +185,18 @@ class Budget:
             self.sleep(self.gap)
         self.left -= 1
         self.sent += 1
-        return self.fetch(path, self.key, **params)
+        payload = self.fetch(path, self.key, **params)
+        self.last_at = self.clock()                    # when this response arrived
+        return payload
 
 
 def paged(budget, max_pages, **params):
-    """Rows from /odds; returns (rows, complete)."""
+    """Rows from /odds, each carrying the time its page arrived; returns (rows, complete)."""
     rows, cursor = [], None
     for _ in range(max_pages):
         payload = budget.get('/odds', sportsbook=','.join(BOOKS), is_live='false', is_main_line='true',
                              limit=PAGE, cursor=cursor, **params)
-        rows.extend(payload.get('data') or [])
+        rows.extend(dict(r, _fetchedAt=budget.last_at) for r in payload.get('data') or [])
         page = payload.get('pagination') or {}
         cursor = page.get('next_cursor')
         if not page.get('has_more') or not cursor:
@@ -222,18 +234,29 @@ def save_status(league_dir, status):
     tmp.replace(league_dir / 'status.json')
 
 
-def note_read(status, game_id, group, now, start):
-    reads = status.setdefault('reads', {}).setdefault(game_id, {'start': start})
-    reads['start'] = start
-    times = reads.setdefault(group, [])
-    times.append(stamp(now))
-    del times[:-READS_KEPT]
+def confirm(status, quotes, in_scope, at):
+    """After a COMPLETE read: each quote seen is confirmed at its line and price as of its fetch; a stored quote in
+    the read's scope that did not appear is marked missing, so it is no longer current. Partial reads confirm nothing."""
+    book = status.setdefault('quotes', {})
+    seen = set()
+    for q in quotes:
+        key = quote_key(q)
+        seen.add(key)
+        book[key] = {'start': q['start'], 'line': q.get('line'), 'odds': q['odds'], 'confirmedAt': q['retrievedAt']}
+    for key, entry in book.items():
+        if key not in seen and 'missingAt' not in entry and in_scope(json.loads(key)):
+            entry['missingAt'] = stamp(at)
 
 
-def capture(now, key, fetch, sleep=time.sleep, root=None, log=print, requests=RUN_REQUESTS, leagues=LEAGUES):
-    """One run over both leagues. Returns the number of rows appended."""
+def confirmation(status, row):
+    """The stored confirmation of one quote, or None."""
+    return (status.get('quotes') or {}).get(quote_key(row))
+
+
+def capture(now, key, fetch, sleep=time.sleep, root=None, log=print, requests=RUN_REQUESTS, leagues=LEAGUES, clock=None):
+    """One run over both leagues. Returns the number of rows appended. clock() stamps each response (default: now)."""
     root = trials_dir() if root is None else Path(root)
-    budget = Budget(fetch, key, requests, sleep=sleep)
+    budget = Budget(fetch, key, requests, sleep=sleep, clock=clock)
     plans, written = [], 0
     try:
         for league, spec in leagues.items():
@@ -241,9 +264,10 @@ def capture(now, key, fetch, sleep=time.sleep, root=None, log=print, requests=RU
             payload = budget.get('/events', league=spec['code'], sportsbook=','.join(BOOKS), status='upcoming', limit=PAGE)
             games = window_games(payload.get('data') or [], now)
             status = load_status(league_dir)
-            # Keep read times for three days after a start: grading needs them for the closing price.
-            status['reads'] = {g: r for g, r in (status.get('reads') or {}).items()
-                               if parse_time(r.get('start') or stamp(now)) > now - timedelta(days=3)}
+            # Keep confirmations for three days after a start: grading reads them for the closing price.
+            status.pop('reads', None)
+            status['quotes'] = {k: v for k, v in (status.get('quotes') or {}).items()
+                                if parse_time(v.get('start') or stamp(now)) > now - timedelta(days=3)}
             known = latest_quotes(read_rows(league_dir))
             plans.append((league, spec, league_dir, games, status, known))
             if not games:
@@ -255,9 +279,10 @@ def capture(now, key, fetch, sleep=time.sleep, root=None, log=print, requests=RU
             fresh = changed(quotes, known)
             append_rows(league_dir, fresh, now)
             written += len(fresh)
-            seen = {q['gameId'] for q in quotes}
-            for gid in seen:
-                note_read(status, gid, 'lines', now, games[gid]['start'])
+            if complete:
+                lines = set(spec['lines'])
+                confirm(status, quotes, lambda k: k[0] in games and k[2] in lines
+                        and budget.last_at < parse_time(games[k[0]]['start']), budget.last_at)
             save_status(league_dir, status)
             log(f'trial {league}: {len(games)} games, {len(quotes)} game-line quotes, {len(fresh)} new or moved'
                 + ('' if complete else ' (line pages cut short)'))
@@ -273,8 +298,9 @@ def capture(now, key, fetch, sleep=time.sleep, root=None, log=print, requests=RU
             fresh = changed(quotes, known)
             append_rows(league_dir, fresh, now)
             written += len(fresh)
-            if quotes:
-                note_read(status, gid, 'props', now, games[gid]['start'])
+            if complete and budget.last_at < parse_time(games[gid]['start']):
+                props = set(spec['props'])
+                confirm(status, quotes, lambda k: k[0] == gid and k[2] in props, budget.last_at)
             save_status(league_dir, status)
     except OutOfRequests:
         log(f'trial: request budget of {requests} used; the rest waits for the next run')

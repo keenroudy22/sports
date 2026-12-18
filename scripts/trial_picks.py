@@ -37,6 +37,8 @@ from trial_odds import parse_time, stamp
 ESPN = 'https://site.api.espn.com/apis/site/v2/sports'
 PROP_WAIT = timedelta(hours=48)
 REASON_MAX = 150
+POSTPONE_WAIT = timedelta(hours=48)   # a game not played within 48 hours of its scheduled start is void
+MATCH_NEAR = timedelta(hours=12)
 FRESH = timedelta(hours=8)         # a stored quote older than this must be read again before a pick
 
 # market -> how it settles. 'prop' markets name the ESPN stat (NHL boxscore keys, soccer roster stat names).
@@ -116,9 +118,15 @@ def add(root, now, league, game, market, side, odds, book, reason, facts, line=N
     current = trial_odds.latest_quotes(rows, before=now).get(key)
     if current is None:
         raise Refused('no stored capture of that quote; run trial_odds.py first')
-    # The store grows only when a number moves, so the quote counts as current while the game was read recently.
-    reads = ((trial_odds.load_status(Path(root) / league).get('reads') or {}).get(game) or {}).get('props' if player else 'lines') or []
-    confirmed = max([parse_time(r) for r in reads if parse_time(r) <= now] + [parse_time(current['retrievedAt'])])
+    # The store grows only when a number moves, so a quote is current only while a COMPLETE read listed it, at this
+    # line and price, recently, and no later complete read left it out.
+    conf = trial_odds.confirmation(trial_odds.load_status(Path(root) / league), current)
+    if conf is None or (conf.get('line'), conf.get('odds')) != (current.get('line'), current.get('odds')) \
+            or parse_time(conf['confirmedAt']) > now:
+        raise Refused('no complete read has confirmed that quote; capture again first')
+    if conf.get('missingAt') and parse_time(conf['missingAt']) <= now:
+        raise Refused(f"the books stopped listing that quote at {conf['missingAt']}")
+    confirmed = parse_time(conf['confirmedAt'])
     if now - confirmed > FRESH:
         raise Refused(f'the last read of that quote was {stamp(confirmed)}; capture again first')
     if current.get('line') != line or current.get('odds') != odds:
@@ -165,27 +173,51 @@ def team_score(a, b):
     return 1 if (set(x.split()) - COMMON) & (set(y.split()) - COMMON) else 0
 
 
-def match_event(pick, events):
-    """The ESPN event for a pick's game: both teams named alike and a start within twelve hours.
-
-    Returns (event, swapped) where swapped means ESPN lists the feed's home team as away."""
+def candidates(pick, events, window=MATCH_NEAR):
+    """ESPN events with both teams named alike, starting within `window` of the pick's start: best names first,
+    then nearest start. Each is (event, swapped, start) where swapped means ESPN lists the feed's home team as away."""
     start = parse_time(pick['start'])
-    best = None
+    found = {}
     for event in events:
         try:
             when = parse_time(event.get('date'))
         except (TypeError, ValueError):
             continue
-        if abs(when - start) > timedelta(hours=12):
+        if abs(when - start) > window:
             continue
         teams = {c.get('homeAway'): (c.get('team') or {}).get('displayName') for c in competitors(event)}
         for swapped, (h, a) in ((False, ('home', 'away')), (True, ('away', 'home'))):
             hs, as_ = team_score(pick['home'], teams.get(h)), team_score(pick['away'], teams.get(a))
             if hs and as_:
                 rank = (hs + as_, -abs((when - start).total_seconds()))
-                if best is None or rank > best[0]:
-                    best = (rank, event, swapped)
-    return (best[1], best[2]) if best else (None, False)
+                if event.get('id') not in found or rank > found[event.get('id')][0]:
+                    found[event.get('id')] = (rank, event, swapped, when)
+    return [(e, sw, when) for _, e, sw, when in sorted(found.values(), key=lambda c: c[0], reverse=True)]
+
+
+def match_event(pick, events):
+    """The ESPN event for a pick's game: both teams named alike and a start within twelve hours."""
+    best = candidates(pick, events)
+    return (best[0][0], best[0][1]) if best else (None, False)
+
+
+def is_final(event):
+    return bool(((event.get('status') or {}).get('type') or {}).get('completed'))
+
+
+def choose_event(pick, events):
+    """The scheduled game, or when it was not played, the same teams' game played later inside the postponement
+    window (a reschedule gets a new date, and often a new ESPN event)."""
+    start = parse_time(pick['start'])
+    events = list(events)
+    near = candidates(pick, events)
+    if near and is_final(near[0][0]):
+        return near[0][0], near[0][1]
+    later = sorted((c for c in candidates(pick, events, POSTPONE_WAIT + MATCH_NEAR)
+                    if c[2] > start + MATCH_NEAR and is_final(c[0])), key=lambda c: c[2])
+    if later:
+        return later[0][0], later[0][1]
+    return (near[0][0], near[0][1]) if near else (None, False)
 
 
 def competitors(event):
@@ -327,9 +359,11 @@ def closing(root, pick, start):
     close = trial_odds.latest_quotes(rows, before=start).get(key)
     if close is None:
         return {'clv': 'none'}
-    status = trial_odds.load_status(Path(root) / pick['league'])
-    reads = ((status.get('reads') or {}).get(pick['gameId']) or {}).get('props' if pick.get('player') else 'lines') or []
-    confirmed = max([r for r in reads if parse_time(r) <= start] + [close['retrievedAt']], key=parse_time)
+    conf = trial_odds.confirmation(trial_odds.load_status(Path(root) / pick['league']), close) or {}
+    confirmed = close['retrievedAt']
+    if (conf.get('line'), conf.get('odds')) == (close.get('line'), close.get('odds')) and conf.get('confirmedAt') \
+            and parse_time(close['retrievedAt']) <= parse_time(conf['confirmedAt']) <= start:
+        confirmed = conf['confirmedAt']
     out = {'closeLine': close.get('line'), 'closeOdds': close['odds'], 'closeRetrievedAt': close['retrievedAt'],
            'closeConfirmedAt': confirmed, 'clv': clv(pick, close)}
     if close.get('line') == pick.get('line'):
@@ -370,27 +404,36 @@ def grade(root, now, get=get_json, log=print):
             continue
         sport = trial_odds.LEAGUES[pick['league']]['espn']
         start = parse_time(pick['start'])
-        events = []
-        for day in sorted({(start + timedelta(hours=h)).strftime('%Y%m%d') for h in (-12, 0, 12)}):
+        events, failed = [], False
+        hours = range(-12, int((POSTPONE_WAIT + MATCH_NEAR).total_seconds() // 3600) + 1, 12)
+        for day in sorted({(start + timedelta(hours=h)).strftime('%Y%m%d') for h in hours}):
             key = (sport, day)
             if key not in boards:
                 try:
                     boards[key] = get(f'{ESPN}/{sport}/scoreboard?dates={day}').get('events') or []
                 except Exception as error:
                     log(f'grade: scoreboard {sport} {day} failed ({type(error).__name__})')
-                    boards[key] = []
-            events.extend(boards[key])
-        event, swapped = match_event(pick, {e.get('id'): e for e in events}.values())
-        if event is None:
-            log(f"grade: {pick['id']} no ESPN game found yet")
-            continue
-        score = final_score(event, swapped)
+                    boards[key] = None
+            failed = failed or boards[key] is None
+            events.extend(boards[key] or [])
+        event, swapped = choose_event(pick, {e.get('id'): e for e in events}.values())
+        expired = now >= start + POSTPONE_WAIT
         kind = MARKETS[pick['league']][pick['market']]
-        value = None
-        if not score['completed']:
-            if 'CANCEL' not in str(score.get('state') or '').upper():
-                continue                                  # not final yet, or postponed: stays pending
-            result = 'void'
+        value, note = None, None
+        score = final_score(event, swapped) if event is not None else {'completed': False}
+        late = event is not None and parse_time(event.get('date')) > start + POSTPONE_WAIT
+        if event is None:
+            # Every scoreboard through the window answered and none lists these teams: not played inside 48 hours.
+            if failed or now < start + POSTPONE_WAIT + MATCH_NEAR:
+                log(f"grade: {pick['id']} no ESPN game found yet")
+                continue
+            result, note = 'void', 'no game between these teams within 48 hours of the scheduled start'
+        elif 'CANCEL' in str(score.get('state') or '').upper():
+            result, note = 'void', 'canceled'
+        elif not score['completed'] or late:
+            if not expired:
+                continue                                  # not final yet, or postponed and still inside the window
+            result, note = 'void', 'postponed and not played within 48 hours of the scheduled start'
         elif isinstance(kind, tuple):
             if now < start + PROP_WAIT:
                 continue
@@ -410,10 +453,13 @@ def grade(root, now, get=get_json, log=print):
             continue
         actual_start = parse_time(score['espnStart']) if score.get('espnStart') else start
         row = {'pickId': pick['id'], 'gradedAt': stamp(now), 'league': pick['league'], 'market': pick['market'],
-               'result': result, 'units': round(UNITS[result](pick['odds']), 4), 'espnEventId': event.get('id'),
+               'result': result, 'units': round(UNITS[result](pick['odds']), 4),
+               'espnEventId': event.get('id') if event is not None else None,
                'final': {k: score[k] for k in ('home', 'away', 'regHome', 'regAway') if k in score}}
         if value is not None:
             row['statValue'] = value
+        if note:
+            row['note'] = note
         row.update(closing(root, pick, min(actual_start, start)))
         append_jsonl(grades_path(root), row)
         written.append(row)
@@ -432,9 +478,12 @@ def report(root):
         if pick is None:
             continue
         for key in ((pick['league'], 'all'), (pick['league'], pick['market'])):
-            t = table.setdefault(key, {'win': 0, 'loss': 0, 'push': 0, 'units': 0.0, 'beat': 0, 'lost': 0, 'even': 0,
-                                       'none': 0, 'n': 0})
+            t = table.setdefault(key, {'win': 0, 'loss': 0, 'push': 0, 'void': 0, 'units': 0.0, 'beat': 0, 'lost': 0,
+                                       'even': 0, 'none': 0, 'n': 0})
             r = g['result']
+            if r == 'void':                       # no action: outside the record, the ROI and the 50-play count
+                t['void'] += 1
+                continue
             t['win' if r in ('win', 'half_win') else 'loss' if r in ('loss', 'half_loss') else 'push'] += 1
             t['units'] += g['units']
             t[g.get('clv', 'none')] += 1
@@ -450,6 +499,7 @@ def format_report(data):
         roi = t['units'] / t['n'] * 100 if t['n'] else 0
         lines.append(f"{label}: {t['win']}-{t['loss']}-{t['push']}, {t['units']:+.2f}u ({roi:+.1f}%), "
                      f"close beat {t['beat']} lost {t['lost']} even {t['even']} unknown {t['none']}"
+                     + (f", void {t['void']}" if t['void'] else '')
                      + (f"  [{t['n']} of 50 graded]" if market == 'all' else ''))
     lines.append(f"pending: {data['pending']}")
     return '\n'.join(lines)
