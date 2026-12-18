@@ -99501,5 +99501,143 @@
     "publishedAt": "2026-12-17T16:32:09Z",
     "summary": "Correction to today's Low & Slow Hour 4 write-up (49ers -3.5 at DraftKings -312, released at 10:44 AM ET). It said San Francisco won four of its last five by 10 or more. It is three of five: 35-10 over Minnesota, 33-23 at the Giants and 27-12 over the Rams. The other two were 46-40 at Dallas and 20-17 over Seattle. The play, price and stake are unchanged.",
     "takeaways": []
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-18T04:27:48Z",
+    "targetWeek": 1,
+    "summary": "Research update for Dec 17: Settled 1: Low & Slow, hour 4 win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+    "takeaways": [],
+    "parlays": [
+      {
+        "id": "NFL-2026-W15-ladder-1217-c7s4-dk",
+        "title": "Low & Slow, hour 4",
+        "status": "settled",
+        "favorite": false,
+        "parlayType": "ladder",
+        "riskUnits": 0.25,
+        "ladder": {
+          "run": 7,
+          "step": 4,
+          "stake": 103.32,
+          "payout": 136.44,
+          "banked": 0,
+          "bankThisWin": 0,
+          "bankedAfter": 0,
+          "nextStake": 136.44,
+          "totalAfter": 136.44,
+          "bankPercent": 0,
+          "ridePercent": 100,
+          "start": 50,
+          "goal": 1000,
+          "fullRollover": true,
+          "course": "Hour 4",
+          "finish": 1000
+        },
+        "legs": [
+          {
+            "id": "stored-NFL-401873124-spread-away--3.5",
+            "title": "49ers -3.5",
+            "gameId": "NFL-401873124",
+            "team": "25",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "away",
+            "line": -3.5,
+            "odds": -312,
+            "book": "DraftKings",
+            "kickoff": "2026-12-18T01:15Z",
+            "observedAt": "2026-12-17T14:50:28Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "San Francisco beat Minnesota 35-10 and the Rams 27-12 at home; the Chargers lost 35-10 to New England two weeks ago."
+          }
+        ],
+        "correlation": "One leg per game, so the book prices the ticket as the legs multiplied.",
+        "gameIds": [
+          "NFL-401873124"
+        ],
+        "book": "DraftKings",
+        "odds": -312,
+        "quotedAt": "2026-12-17T14:50:28Z",
+        "priceEstimated": true,
+        "expiresAt": "2026-12-17T17:39:19Z",
+        "quoteType": "capture",
+        "confidence": 1,
+        "edge": "Low & Slow hour 4: 1 leg at DraftKings, priced from the stored leg prices at -312. $103.32 rides; a win returns $136.44.",
+        "cutoff": "A Climb step is not re-entered. It stands or falls as posted.",
+        "sources": [
+          "https://sharpapi.io/",
+          "https://www.espn.com/nfl/game/_/gameId/401873124"
+        ],
+        "selectionMethod": "stored-price-ticket-v1",
+        "admittedAt": "2026-12-17T15:39:19Z",
+        "why": "The 49ers are 12-1 and won four of their last five by 10 or more. The Chargers are 2-11. I only need San Francisco by 4.",
+        "risk": "A short-week road game with Deebo Samuel, Mike Evans and Dre Greenlaw questionable. A late Chargers cover inside four would burn it.",
+        "jurisdictionVerified": false,
+        "dossier": {
+          "reasons": [
+            {
+              "text": "The 49ers are 12-1 and won four of their last five by 10 or more. The Chargers are 2-11. I only need San Francisco by 4.",
+              "numbers": {},
+              "source": "Published ticket detail",
+              "time": "2026-12-17T15:39:19Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "A short-week road game with Deebo Samuel, Mike Evans and Dre Greenlaw questionable. A late Chargers cover inside four would burn it.",
+              "numbers": {},
+              "source": "Published ticket risk",
+              "time": "2026-12-17T15:39:19Z"
+            }
+          ],
+          "reports": [],
+          "weather": null,
+          "line": {
+            "legs": [
+              {
+                "gameId": "NFL-401873124",
+                "title": "49ers -3.5",
+                "line": -3.5,
+                "price": -312,
+                "book": "DraftKings"
+              }
+            ],
+            "best": {
+              "book": "DraftKings",
+              "price": -312,
+              "time": "2026-12-17T14:50:28Z"
+            }
+          },
+          "ours": null,
+          "history": null,
+          "sources": [
+            {
+              "label": "Published source",
+              "url": "https://sharpapi.io/",
+              "time": "2026-12-17T15:39:19Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873124",
+              "time": "2026-12-17T15:39:19Z"
+            }
+          ],
+          "partial": true
+        },
+        "publishedAt": "2026-12-17T15:44:45Z",
+        "result": "win",
+        "actual": "all 1 legs won",
+        "settledAt": "2026-12-18T04:27:48Z",
+        "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873124",
+        "settlementLegActuals": [
+          10
+        ],
+        "settlementReason": "Every leg won.",
+        "units": 0.08
+      }
+    ]
   }
 ]
