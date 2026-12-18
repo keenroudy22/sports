@@ -1274,9 +1274,7 @@
     const cells = [cell(ago === 1 ? 'Last night' : C.dayLabel(day).replace(/^\w+, /, ''), last && last.straights), cell('Since Nov 29', since), cell('Season', season)].filter(Boolean);
     return cells.length ? `<a class="rec-strip" href="#record" aria-label="Our straights: see every result">${cells.join('')}</a>` : '';
   };
-  /* Today's card, in this order (owner, Nov 30): straights with the Chef's Pick first, the Daily Double, parlays, then
-     the Climb. Every play uses the same card and says what it is, so the list needs no headings between them. The first
-     paint and the full card share this top. */
+  /* Today's card (owner, Nov 30): straights, Chef's Pick first, the Daily Double, parlays, then the Climb. */
   const todayTop = ({ plays = [], tickets = [], done = [], later = [], last, since, season, lines, postedToday = false, empty: none = 'Plays post here as soon as they qualify.' }) => {
     const rank = p => C.isLadder(p) ? 4 : C.isParlay(p) ? p.parlayStyle === 'daily-double' ? 2 : 3 : isChefPick(p) ? 0 : 1;
     const cards = [...plays, ...tickets].map((p, i) => [p, i]).sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([p]) => p);
@@ -1896,9 +1894,7 @@
       const tone = window.pct == null ? 'neutral' : window.pct >= 70 ? 'hot' : window.pct <= 40 ? 'cold' : 'neutral';
       return `<span class="prop-rate ${tone}"><small>${esc(label)}</small><b>${window.pct == null ? '–' : `${window.pct}%`}</b><em>${window.hits == null ? `${window.games} games` : `${window.hits}/${window.games}`}</em>${window.pct == null ? '' : `<i class="prop-rate-bar" style="--rate:${esc(window.pct)}%" aria-hidden="true"></i>`}</span>`;
     };
-    /* Players (owner, Nov 30: real, accurate data). The market leads: the book's line with both prices and its fair
-       (no-vig) chance, then the player's own record at that number. Rows run by role (this season's average), never
-       by our projection's gap: the book's line has been the better forecast. Our number is a reference in the fold. */
+    /* Players (owner, Nov 30): the book's line and prices lead; rows run by season average, never by our gap. */
     const seasonAvg = pl => avg(C.chartHistory(pl.rows, key, { chartWindow: 'season' }).map(r => r.stats[key]).filter(isNum));
     const boardFor = g => {
       const list = (data.players || []).filter(pl => pl.gameId === g.id && chartHas(pl, key) && inPos(pl) && nameMatch(pl));
@@ -2093,7 +2089,7 @@
     const v = (x.values || []).filter(isNum), over = v.filter(n => n > x.line).length;
     const price = [isNum(x.over) ? `O ${odd(x.over)}` : '', isNum(x.under) ? `U ${odd(x.under)}` : ''].filter(Boolean).join(' · ') || 'No price';
     return `<a class="pr-line${x.mine ? ' is-mine' : ''}" href="${esc(x.href)}"><span class="pr-m"><b class="num">${esc(x.line)}</b> ${esc(x.word)}</span><span class="pr-o num">${esc(price)}</span>
-      <span class="pr-v" aria-label="Last ${Math.min(5, v.length)} games: ${esc(v.slice(-5).join(', ') || 'none')}">${v.slice(-5).map(n => `<i class="num${n > x.line ? ' hit' : ''}">${esc(n)}</i>`).join('')}</span><span class="pr-h">${v.length ? `Over in ${over} of ${v.length}` : 'No games yet'}</span>${x.mine ? `<span class="pr-mine">My play: ${esc(x.mine)}</span>` : ''}</a>`;
+      <span class="pr-v" aria-label="Last ${Math.min(5, v.length)} games: ${esc(v.slice(-5).join(', ') || 'none')}">${v.slice(-5).map(n => `<i class="num${n > x.line ? ' hit' : ''}">${esc(n)}</i>`).join('')}</span><span class="pr-h">${v.length ? `Over in ${over} of ${v.length}` : 'No games yet'}</span>${x.mine ? `<span class="pr-mine">My play: ${esc(x.mine)}</span>` : ''}</a>${x.model || ''}`;
   };
   const propWho = (league, p, tag) => `<${tag}${tag === 'a' ? ` href="#player/${esc(league)}/${esc(p.id)}"` : ''} class="pr-who">${headshot(league, p.id, 'sm')}<span><b>${esc(p.name)}</b><small>${esc([p.pos, p.sub].filter(Boolean).join(' · '))}</small></span></${tag}>${p.status ? `<span class="badge warn">${esc(p.status)}</span>` : ''}`;
   const propBody = p => `${p.ticket ? `<a class="pr-mine" href="${esc(p.ticket.href)}">${esc(p.ticket.text)} ›</a>` : ''}${p.note ? `<p class="pr-note">${esc(p.note)}</p>` : ''}${p.lines.slice(0, 3).map(propLine).join('')}${p.lines.length > 3 ? `<details class="pr-more" data-box="pr:${esc(p.id)}"><summary>${p.lines.length - 3} more line${p.lines.length === 4 ? '' : 's'}</summary>${p.lines.slice(3).map(propLine).join('')}</details>` : ''}${(p.alts || []).length ? `<details class="pr-more" data-box="alt:${esc(p.id)}"><summary>Alternate lines · ${p.alts.length}</summary>${p.alts.map(propLine).join('')}</details>` : ''}`;
@@ -2108,9 +2104,11 @@
   const ticketPlayers = (gameId, picks) => {
     const out = new Map();
     for (const p of picks) if (p && p.posted !== false && p.status !== 'withdrawn' && !p.result) for (const leg of p.legs || []) {
-      if (String(leg.gameId) !== String(gameId) || !leg.athleteId || out.has(String(leg.athleteId))) continue;
+      const id = String(leg.athleteId), keys = [leg.stat, leg.market, C.marketKey(leg)].filter(Boolean);
+      if (String(leg.gameId) !== String(gameId) || !leg.athleteId) continue;
+      if (out.has(id)) { out.get(id).stats.push(...keys); continue; }
       const vm = pickVM(p), label = String(leg.title || '').replace(leg.player || '', '').trim();
-      out.set(String(leg.athleteId), { href: vm.href, text: `On my ${tierOf(p, vm)}${label ? `: ${label}` : ''}` });
+      out.set(id, { href: vm.href, text: `On my ${tierOf(p, vm)}${label ? `: ${label}` : ''}`, stats: keys });
     }
     return out;
   };
@@ -2216,8 +2214,8 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-17f4dd32a90d';
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
-  const GAMES_ASSET = 'app-games.js?v=sha256-294b1dca9823';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-8cf8edefab78';
+  const GAMES_ASSET = 'app-games.js?v=sha256-a7e3c0e09dd9';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-553b0a213296';
   const TICKER_ASSET = 'app-ticker.js?v=sha256-e123fafca9de';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';

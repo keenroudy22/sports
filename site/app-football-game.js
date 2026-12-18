@@ -195,6 +195,7 @@
       <span class="k">Favorite</span><span class="num">${esc(fav2)}</span><span class="num">${esc(mFav)}</span>
       <span class="k">Spread</span><span class="num">${esc(C.modelSpread(g.home.abbr, g.away.abbr, model.margin))}</span><span class="num">${esc(favSpread(g.home.abbr, g.away.abbr, m.spread))}${isNum(m.spreadOdds) ? ` <span class="muted small">(${esc(g.home.abbr)} ${esc(oddsText(m.spreadOdds))})</span>` : ''}${m.spreadOpen != null && m.spreadOpen !== m.spread ? ` <span class="muted small">(opened ${esc(favSpread(g.home.abbr, g.away.abbr, m.spreadOpen))})</span>` : ''}</span>
       <span class="k">Total</span><span class="num">${esc(C.fixed(model.total))}</span><span class="num">${esc(C.fixed(m.total))}${isNum(m.overOdds) && isNum(m.underOdds) ? ` <span class="muted small">(O ${esc(oddsText(m.overOdds))} / U ${esc(oddsText(m.underOdds))})</span>` : ''}${m.totalOpen != null && m.totalOpen !== m.total ? ` <span class="muted small">(opened ${esc(m.totalOpen)})</span>` : ''}</span></div>
+      ${pregame && !g.fcs ? C.teamLeanHtml(g.home.abbr, g.away.abbr, model.margin, m.spread, model.total, m.total) : ''}
       ${range ? `<p class="chart-cap">${esc(rangeWords(g, range))}</p>` : ''}
       ${gapWords(gap.margin) || gapWords(gap.total) ? `<p class="chart-cap">In past-season backtests, ${gapWords(gap.margin) ? `spread gaps at least this large went ${gapWords(gap.margin)} against the closing line` : ''}${gapWords(gap.margin) && gapWords(gap.total) ? ', and ' : ''}${gapWords(gap.total) ? `total gaps went ${gapWords(gap.total)}` : ''}. Not a live record, and a gap is not a bet. <a href="#record/model">Model record →</a></p>` : ''}
       ${caution ? `<p class="caution" style="margin-top:6px">${esc(caution)}</p>` : ''}${why && !final ? `<p class="small" style="margin-top:8px"><a href="#game/${esc(g.id)}#why">Why my number differs ›</a></p>` : ''}</div>`;
@@ -259,12 +260,20 @@
       if (who && isNum(row.line) && isNum(row.odds) && row.odds >= -600 && STAT_WORD[stat] && C.quoteStatus({ ...row, state: 'open' }, g.kickoff, now).current) who.alts.push(row);
     }
     const valuesOf = (who, stat) => (recent[who.id] || {})[stat] || [];
+    /* My number beside the book's main line (owner, Dec 18), never beside a play, an Out player or an unchecked bowl. */
+    const projected = new Map(), numbersOk = !final && C.playerNumbersOk(g);
+    for (const side of ['away', 'home']) { const block = (((detail.forecast || {}).players || {})[side]) || {}; for (const p of block.players || []) projected.set(String(p.id), { p, volume: block.volume }); }
+    const modelOf = (who, stat, row, mine) => {
+      const hit = numbersOk && !mine && !row.alternate && !who.alts.includes(row) && !(who.ticket && (!who.ticket.stats || who.ticket.stats.includes(stat))) && !C.OUT_WORD.test(who.status || '') && projected.get(who.id);
+      const value = hit && C.projMean(hit.p, { rec: 'receptions', car: 'carries' }[stat] || stat);
+      return isNum(value) ? C.propModelHtml(value, row.line, STAT_WORD[stat] || stat, C.footballModelWhy(hit.p, hit.volume, stat)) : '';
+    };
     const lineVM = (who, stat, row) => {
       const mine = own.find(p => String(p.athleteId) === who.id && C.marketKey(p) === stat);
       const quoted = String(row.direction || 'over').toLowerCase() === 'under' ? 'under' : 'over', dir = mine && !row.alternate ? String(mine.direction).toLowerCase() : quoted;
       const pair = row.pair || {}, fresh = pregame && !row.priceSuspect && C.quoteStatus({ state: 'open', ...row }, g.kickoff, now).current;
       const price = x => !fresh ? null : isNum(pair[x]) ? pair[x] : quoted === x ? row.odds : null;
-      return { line: row.line, word: STAT_WORD[stat] || stat, over: price('over'), under: price('under'), values: valuesOf(who, stat),
+      return { line: row.line, word: STAT_WORD[stat] || stat, over: price('over'), under: price('under'), values: valuesOf(who, stat), model: modelOf(who, stat, row, mine),
         mine: mine && !row.alternate ? `${dir} ${mine.line} at ${oddsText(mine.odds)}` : '', href: C.playerLineHref({ league: g.league, athleteId: who.id, stat, line: row.line, direction: dir, book: bookLabel(row.book), gameId: g.id }) };
     };
     const propSide = side => {
@@ -276,13 +285,14 @@
         .sort((a, b) => ours(b) - ours(a) || size(b) - size(a) || a.name.localeCompare(b.name))
         .map(who => {
           const stats = orderOf(who).filter(stat => who.rows.has(stat)), hurt = listed(who);
+          who.status = hurt ? hurt.status : ''; who.ticket = onTicket.get(who.id) || null;
           return { id: who.id, name: who.name, pos: who.pos, status: hurt ? hurt.status : '', ours: ours(who) > 0, ticket: onTicket.get(who.id) || null, note: allowedWords(defRowsL, other, who.pos, stats[0]), lines: stats.map(stat => lineVM(who, stat, who.rows.get(stat))),
             alts: who.alts.sort((a, b) => String(a.stat).localeCompare(String(b.stat)) || a.line - b.line).map(row => lineVM(who, C.marketKey(row), row)) };
         }) };
     };
-    const sides = ['away', 'home'].map(propSide), checkedAt = [...(detail.lines || []), ...(detail.bookLines || [])].filter(r => C.quoteStatus({ state: 'open', ...r }, g.kickoff, now).current).map(r => r.observedAt).filter(Boolean).sort().pop();
+    const sides = ['away', 'home'].map(propSide), modelShown = sides.some(t => t.players.some(p => [...p.lines, ...(p.alts || [])].some(x => x.model))), checkedAt = [...(detail.lines || []), ...(detail.bookLines || [])].filter(r => C.quoteStatus({ state: 'open', ...r }, g.kickoff, now).current).map(r => r.observedAt).filter(Boolean).sort().pop();
     const propsHtml = sides.some(t => t.players.length) ? anchored('props', section('Player props', propTeams(g.league, sides), `<a class="more" href="#research/trends?game=${esc(g.id)}">Season trends ›</a>`,
-      `${pregame ? `Each number is the book’s line. The boxes are his last five games, newest on the right, green when he beat it.${checkedAt ? ` Prices checked ${esc(ago(checkedAt))}.` : ''}` : 'The lines from before kickoff, against his last five games. These are not live prices.'}${g.garbageTime ? ` <b>${GARBAGE}</b> Starters may sit early.` : ''}`)) : '';
+      `${pregame ? `Each number is the book’s line. The boxes are his last five games, newest on the right, green when he beat it.${checkedAt ? ` Prices checked ${esc(ago(checkedAt))}.` : ''}` : 'The lines from before kickoff, against his last five games. These are not live prices.'}${g.garbageTime ? ` <b>${GARBAGE}</b> Starters may sit early.` : ''}${modelShown ? ` ${C.MODEL_NOTE}` : ''}`)) : '';
 
     /* What each defense allows, by position. */
     const defRows = ((teams || {}).defense || {}).rows || {};

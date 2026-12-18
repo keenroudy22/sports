@@ -63,6 +63,65 @@
     return margin > 0 ? `${home} -${Math.abs(margin).toFixed(1)}` : `${away} -${Math.abs(margin).toFixed(1)}`;
   };
 
+  /* ---------- my number beside a book line (owner, Dec 18: "We know its not a pick. I just like to see what the
+     model thinks and why") ----------
+     Plain words only: no colour, arrow, edge or ranking, and never beside a posted play. Each "why" names only the
+     inputs that projection itself multiplies, from fields the page already ships. */
+  const MODEL_NOTE = 'My number is the model’s estimate, not a play. The book’s line has been closer more often.';
+  const nf = n => Number(n).toFixed(1).replace(/\.0$/, '');
+  /* Our own threshold for a player lean (scripts/nba_player_props.py): half a stat or 10% of the line. */
+  const playerLean = (value, line) => {
+    if (!isNum(value) || !isNum(line)) return '';
+    const gap = value - line, floor = Math.max(.5, .1 * Math.abs(line));
+    return Math.abs(gap) < floor ? `No lean (within ${nf(floor)} of the line)`
+      : `Model leans ${gap > 0 ? 'over' : 'under'} (${nf(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} the line)`;
+  };
+  const propModelHtml = (value, line, word, why) => !isNum(value) || !isNum(line) ? ''
+    : `<p class="pr-note">My number: ${esc(nf(value))} ${esc(word)} · ${esc(playerLean(value, line))}${why ? `<br>Why: ${esc(why)}` : ''}</p>`;
+  /* A published football projection is [mean, low, high]; the model's own form is { mean, low, high }. */
+  const projMean = (p, key) => { const v = p && p[key], m = Array.isArray(v) ? v[0] : v && typeof v === 'object' ? v.mean : v; return isNum(m) ? m : null; };
+  /* scripts/projections.py: the team's projected volume × his share of it × his rate (shrunk toward his position). */
+  const footballModelWhy = (proj, volume, stat) => {
+    const v = volume || {}, t = projMean(proj, 'targets'), c = projMean(proj, 'carries'), a = projMean(proj, 'att');
+    const of = (n, team, word) => `${nf(n)} ${word}${isNum(team) && team > 0 ? `, ${Math.round(100 * n / team)}% of the team’s projected ${nf(team)}` : ''}`;
+    const rate = (key, n) => { const x = projMean(proj, key); return isNum(x) && n > 0 ? x / n : null; };
+    let out = null;
+    if (stat === 'rec' && t && rate('receptions', t) != null) out = `${of(t, v.targets, 'targets')}, at a ${Math.round(100 * rate('receptions', t))}% catch rate`;
+    else if (stat === 'recYds' && t && rate('recYds', t) != null) out = `${of(t, v.targets, 'targets')}, at ${nf(rate('recYds', t))} yards a target`;
+    else if (stat === 'car' && c) out = of(c, v.carries, 'carries');
+    else if (stat === 'rushYds' && c && rate('rushYds', c) != null) out = `${of(c, v.carries, 'carries')}, at ${nf(rate('rushYds', c))} yards a carry`;
+    else if (stat === 'att' && a) out = of(a, v.att, 'pass attempts');
+    else if (stat === 'cmp' && a && rate('cmp', a) != null) out = `${nf(a)} pass attempts at a ${Math.round(100 * rate('cmp', a))}% completion rate`;
+    else if (stat === 'passYds' && a && rate('passYds', a) != null) out = `${nf(a)} pass attempts at ${nf(rate('passYds', a))} yards an attempt`;
+    if (!out) return '';
+    return `${out}${isNum(v.plays) && isNum(v.passRate) ? ` (${Math.round(v.plays)} team plays, ${Math.round(100 * v.passRate)}% passes)` : ''}${proj.limited ? '. Listed limited, so his share is cut by a quarter' : ''}.`;
+  };
+  /* scripts/nba_player_props.py: expected minutes × his per-minute rate in full-role games. */
+  const nbaModelWhy = (projection, word) => {
+    const p = projection || {};
+    if (!isNum(p.value) || !isNum(p.minutes) || p.minutes <= 0) return '';
+    return `${nf(p.minutes)} minutes expected × ${(p.value / p.minutes).toFixed(2)} ${word} a minute in his full-role games ${p.window === 'Last season' ? 'last season' : 'this season'}. Not adjusted for the opponent or who is out.`;
+  };
+  /* Spread and total in words. homeLine is the book's home spread (-3.5: home gives 3.5); margin is home minus away. */
+  const teamLeans = (home, away, margin, homeLine, total, bookTotal) => {
+    const out = [];
+    if (isNum(margin) && isNum(homeLine)) {
+      const gap = margin + homeLine;
+      out.push(Math.abs(gap) < .5 ? 'Spread: no lean (within half a point)'
+        : `Spread: model leans ${gap > 0 ? spreadText(home, homeLine) : spreadText(away, -homeLine)} (${nf(Math.abs(gap))} points past the line)`);
+    }
+    if (isNum(total) && isNum(bookTotal)) {
+      const gap = total - bookTotal;
+      out.push(Math.abs(gap) < .5 ? 'Total: no lean (within half a point)'
+        : `Total: model leans ${gap > 0 ? 'over' : 'under'} ${bookTotal} (${nf(Math.abs(gap))} points ${gap > 0 ? 'above' : 'below'})`);
+    }
+    return out;
+  };
+  const teamLeanHtml = (...args) => { const rows = teamLeans(...args); return rows.length ? `<p class="small muted model-lean">${esc(rows.join(' · '))}. Not a play.</p>` : ''; };
+  /* Player numbers in a bowl only after a clear lineup check: an adjusted game moved its score, not its players. */
+  const playerNumbersOk = g => { const v = bowlCheckView(g); return !v || v.status === 'clear'; };
+  const OUT_WORD = /\b(out|doubtful|injured reserve|suspen|inactive)/i;
+
   /* Bowl lineup check (owner, Dec 18: the board had FAU over UConn 33-30; UConn led 28-0 at half). The score model
      knows only the regular season: no opt-outs, transfers, bowl injuries or coaching changes. A college postseason
      game shows no projected score, winner, chance or lean until a person has checked both rosters. "pending" and
@@ -1072,7 +1131,7 @@
     return parts.join(' · ');
   };
 
-  return { bowlCheckView, bowlCheckHtml, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
+  return { bowlCheckView, bowlCheckHtml, MODEL_NOTE, playerLean, propModelHtml, projMean, footballModelWhy, nbaModelWhy, teamLeans, teamLeanHtml, playerNumbersOk, OUT_WORD, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
     column, cell, observedCell, observedStat, playerHistory, statValue, summarize, windows, splits, hits, POSITION_STATS, LABEL, PROJECTION_MARKET, POS_GROUP, marketKey, roleOf,
     rankDefenses, rankOf, rankTone, decimal, american, arbSplit, eligible, summarizeTicket, nbaTicketLines, compareTicketLeg, ticketText,
     modelRecord, unitsFor, stakeOf, recordOf, recordBreakdown, chefRecord, cardSchedule, projectionScorecard, theRecord, recordPhaseOf, recordArchive, isParlay, isLadder, ladderSplit, theLadder, dayOf, isUnpricedImport, countsPublic: headlineDeliveryEligible, isHeadline, summaryOf: summarizePicks, kindOf, KIND_WORD, weekOf, pickState, isOpen, isLongshot, gradeOf, tierOf, byGrade, byConfidence, rankConfidence, category, parseRoute, pickResearchRoute, labelBoardPicks, playerLineHref, nbaMatchupProps, nbaUpcomingProps, nbaPropHistory, chartPlayer, shardOf, BASE };

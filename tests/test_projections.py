@@ -58,6 +58,24 @@ class ProjectionTests(unittest.TestCase):
         self.assertAlmostEqual(players['A-qb']['att']['mean'], 30, delta=0.15)
         self.assertEqual(players['A-w1']['pos'], 'WR')
 
+    def test_the_game_page_why_reads_the_models_own_inputs_back_from_its_output(self):
+        # site/core.js footballModelWhy (owner, Dec 18) explains a number as volume x share x rate using only the
+        # published means. Those ratios must be the model's own share and shrunk efficiency, not a new reason.
+        games = league()
+        result = self.project(games)
+        players = {p['id']: p for p in result['players']}
+        w1, rb, qb = players['A-w1'], players['A-rb'], players['A-qb']
+        history = pj.History(games)
+        eff = {pid: pj.efficiency(history, pid, cutoff(games), 'NFL', PRIORS[pos])
+               for pid, pos in (('A-w1', 'WR'), ('A-rb', 'RB'), ('A-qb', 'QB'))}
+        self.assertAlmostEqual(w1['targets']['mean'] / result['volume']['targets'], w1['share']['targets'], delta=0.01)
+        self.assertAlmostEqual(w1['recYds']['mean'] / w1['targets']['mean'], eff['A-w1']['yardsPerTarget'], delta=0.05)
+        self.assertAlmostEqual(w1['receptions']['mean'] / w1['targets']['mean'], eff['A-w1']['catchRate'], delta=0.01)
+        self.assertAlmostEqual(rb['rushYds']['mean'] / rb['carries']['mean'], eff['A-rb']['yardsPerCarry'], delta=0.05)
+        self.assertAlmostEqual(qb['passYds']['mean'] / qb['att']['mean'], eff['A-qb']['yardsPerAttempt'], delta=0.05)
+        for key in ('plays', 'passRate', 'targets', 'carries', 'att'):
+            self.assertIn(key, result['volume'])
+
     def test_a_ruled_out_players_share_goes_to_the_rest(self):
         players = {p['id']: p for p in self.project(league(), unavailable={'A-w1'})['players']}
         self.assertNotIn('A-w1', players)

@@ -126,19 +126,25 @@
         players.set(id, who);
       }
       const entries = new Map((detail.players || []).map(entry => [String(entry[0]), entry]));
+      const outNames = new Set(((game.out || {})[game.teams[side].id] || []).filter(p => C.OUT_WORD.test(p.status || '')).map(p => p.name));
       return { team: bballTeam(game, side), players: [...players.values()].map(who => {
-        const minutes = minutesOf(who.id), own = mine.filter(p => String(p.athleteId) === who.id);
+        const minutes = minutesOf(who.id), own = mine.filter(p => String(p.athleteId) === who.id), ticket = onTicket.get(who.id);
+        /* My number (owner, Dec 18): never beside a play or ticket leg, an Out player, or after the final. */
+        const numbers = game.status !== 'final' && !outNames.has(who.name) && !C.OUT_WORD.test(bballStatus(who.rows));
+        const modelOf = (row, stat, play) => numbers && !play && !(ticket && (!ticket.stats || ticket.stats.includes(stat))) && row.projection && !row.hold
+          ? C.propModelHtml(row.projection.value, row.line, BBALL[stat], C.nbaModelWhy(row.projection, BBALL[stat])) : '';
         return { id: who.id, name: who.name, pos: entries.get(who.id)?.[2] || '', sub: minutes != null ? `${Math.round(minutes)} minutes a game lately` : '', status: bballStatus(who.rows), own: own.length, ours: own.length > 0 || onTicket.has(who.id), ticket: onTicket.get(who.id) || null, weight: who.stats.get('pts')?.line || 0,
           lines: Object.keys(BBALL).filter(stat => who.stats.has(stat)).map(stat => {
             const row = who.stats.get(stat), play = own.find(p => (p.stat || p.market) === stat);
-            return { line: row.line, word: BBALL[stat], over: fresh(row) ? row.over : null, under: fresh(row) ? row.under : null, values: valuesOf(who.id, stat), mine: play ? `${play.direction} ${play.line} at ${oddsText(play.odds)}` : '',
+            return { line: row.line, word: BBALL[stat], over: fresh(row) ? row.over : null, under: fresh(row) ? row.under : null, values: valuesOf(who.id, stat), model: modelOf(row, stat, play), mine: play ? `${play.direction} ${play.line} at ${oddsText(play.odds)}` : '',
               href: C.playerLineHref({ league, athleteId: who.id, stat, line: row.line, direction: play?.direction || 'over', book: bookLabel(row.book), gameId: game.id }) };
           }) };
       }).sort((a, b) => b.own - a.own || Number(b.ours) - Number(a.ours) || b.weight - a.weight || a.name.localeCompare(b.name)) };
     });
     if (teams.some(t => t.players.length)) {
       const checked = rows.filter(fresh).map(row => row.sourceAt).filter(Boolean).sort().pop();
-      return section('Player props', propTeams(league, teams, 5), '', pregame ? `Each number is the book’s line. The boxes are his last five games, newest on the right, green when he beat it.${checked ? ` Prices checked ${esc(ago(checked))}.` : ''}` : 'The lines from before tip, against his last five games. These are not live prices.');
+      const note = teams.some(t => t.players.some(p => p.lines.some(x => x.model))) ? ` ${C.MODEL_NOTE}` : '';
+      return section('Player props', propTeams(league, teams, 5), '', `${pregame ? `Each number is the book’s line. The boxes are his last five games, newest on the right, green when he beat it.${checked ? ` Prices checked ${esc(ago(checked))}.` : ''}` : 'The lines from before tip, against his last five games. These are not live prices.'}${note}`);
     }
     /* No book prices (most college games): who plays, and what they have done in their last five. */
     const table = side => {
@@ -182,7 +188,7 @@
     const row = (label, mine, book) => `<tr><td>${label}</td><td class="n">${esc(mine)}</td><td class="n">${esc(book || '–')}</td></tr>`;
     return `<section class="section"><details class="more-box" data-box="numbers:${esc(game.id)}" id="model-vs"><summary>My projected score</summary>
       <p class="small muted" style="margin:4px 0 12px">I keep this in public and grade it, but I don’t pick plays off it. It does not know who is out tonight.</p>
-      <div class="table-wrap"><table class="t"><thead><tr><th></th><th class="n">Mine</th><th class="n">Book</th></tr></thead><tbody>${row('Score', `${away} ${C.fixed(p.away, 0)}, ${home} ${C.fixed(p.home, 0)}`)}${row('Spread', C.modelSpread(home, away, isNum(p.margin) ? p.margin : p.home - p.away), isNum(m.spread) ? C.modelSpread(home, away, -m.spread) : '')}${isNum(p.total) ? row('Total', C.fixed(p.total, 1), isNum(m.total) ? C.fixed(m.total, 1) : '') : ''}</tbody></table></div></details></section>`;
+      <div class="table-wrap"><table class="t"><thead><tr><th></th><th class="n">Mine</th><th class="n">Book</th></tr></thead><tbody>${row('Score', `${away} ${C.fixed(p.away, 0)}, ${home} ${C.fixed(p.home, 0)}`)}${row('Spread', C.modelSpread(home, away, isNum(p.margin) ? p.margin : p.home - p.away), isNum(m.spread) ? C.modelSpread(home, away, -m.spread) : '')}${isNum(p.total) ? row('Total', C.fixed(p.total, 1), isNum(m.total) ? C.fixed(m.total, 1) : '') : ''}</tbody></table></div>${p.sparse ? '' : C.teamLeanHtml(home, away, marginOf(p), m.spread, p.total, m.total)}</details></section>`;
   };
   views.cbbPicks = (data, onlyToday = false) => {
     const r = data.picks || {}, all = r.plays || [];

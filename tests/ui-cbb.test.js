@@ -109,7 +109,8 @@ test('basketball cards open matchup details and NBA props stay in their own game
   const matchup = await v.game({id:'NBA-2'});
   assert.match(matchup, /Matched player[\s\S]*<b class="num">15\.5<\/b> points<\/span><span class="pr-o num">O −110 · U −114<\/span>/);
   assert.match(matchup, /#player\/NBA\/42\?stat=pts&amp;line=15\.5&amp;direction=over&amp;book=FanDuel&amp;game=NBA-2/);
-  assert.doesNotMatch(matchup, /Other game player|17\.2|Kook’n range|Projection gap/);
+  assert.doesNotMatch(matchup, /Other game player|Kook’n range|Projection gap/);
+  assert.match(matchup, /<p class="pr-note">My number: 17\.2 points · Model leans over \(1\.7 above the line\)<\/p>/, 'no minutes stored, so no why');
 });
 
 test('an NBA prop row is one book\'s whole quote, DraftKings first, and team ids decide who is on the page', async () => {
@@ -187,4 +188,36 @@ test('basketball matchup header keeps both rounded pregame scores through tip an
       assert.doesNotMatch((await page.game({id:game.id})).split('class="pc-meta"')[0], />107</);
     }
   }
+});
+
+test('an NBA line shows my number and its why in plain words, never beside my play, a ticket leg or an Out player', async () => {
+ const kickoff = new Date(Date.now()+3600000).toISOString(), sourceAt = new Date().toISOString();
+ const nba = {id:'NBA-2',providerId:'2',kickoff,status:'scheduled',teams:{home:{id:'1',name:'Home',abbreviation:'HOM'},away:{id:'2',name:'Away',abbreviation:'AWY'}},
+   out:{'1':[{name:'Benched Big',status:'Out',minutes:20},{name:'Maybe Guard',status:'Questionable',minutes:25}]}};
+ const row = (athleteId, name, stat, line, value, minutes) => ({eventId:'2',athleteId,team:'1',name,kickoff,sourceAt,stat,line,book:'DraftKings',over:-110,under:-110,side:'over',
+   projection:{value,minutes,low:value-5,high:value+5,window:'This season'}});
+ const rows = [row('42','Scoring Wing','pts',24.5,27.4,34),row('42','Scoring Wing','reb',5.5,5.7,34),row('43','Posted Guard','pts',18.5,21.0,30),row('43','Posted Guard','ast',6.5,8.1,30),
+   row('44','Benched Big','reb',9.5,11.2,28),row('45','Maybe Guard','pts',14.5,12.1,25),row('46','Ticket Forward','reb',7.5,9.4,31),row('46','Ticket Forward','pts',12.5,13.0,31),
+   {...row('47','Held Center','pts',10.5,12,20),projection:null,hold:'Recent minutes fell; role needs review'}];
+ const picks = [{id:'p1',gameId:'NBA-2',athleteId:'43',stat:'pts',line:18.5,direction:'over',odds:-115,book:'DraftKings',status:'active',posted:true,league:'NBA',kickoff},
+   {id:'t1',posted:true,status:'active',league:'NBA',lane:'fun',legs:[{gameId:'NBA-2',athleteId:'46',stat:'reb',title:'Ticket Forward over 7.5 rebounds',player:'Ticket Forward'},{gameId:'NBA-9',athleteId:'99',stat:'pts'}]}];
+ const v = views(async path => {
+   if (path === 'app/games/NBA-2.json') return {game:nba,generatedAt:'same',matchupPropEvents:['2'],players:[]};
+   if (path === 'app/nba-props/2.json') return {rows,generatedAt:'same'};
+   if (path === 'app/today.json') return {games:[],picks};
+   throw Error(path);
+ });
+ const page = await v.game({id:nba.id});
+ assert.match(page, /<p class="pr-note">My number: 27\.4 points · Model leans over \(2\.9 above the line\)<br>Why: 34 minutes expected × 0\.81 points a minute in his full-role games this season\. Not adjusted for the opponent or who is out\.<\/p>/);
+ assert.match(page, /My number: 5\.7 rebounds · No lean \(within 0\.6 of the line\)/, 'inside 10% of the line is no lean');
+ assert.match(page, /My number: 12\.1 points · Model leans under \(2\.4 below the line\)/, 'questionable is not out');
+ assert.match(page, /My number: 8\.1 assists/, 'his other line keeps its number');
+ assert.doesNotMatch(page, /My number: 21 points/, 'never beside my posted play');
+ assert.doesNotMatch(page, /My number: 11\.2|My number: 9\.4|My number: 12 points/, 'not for an Out player, a ticket leg or a held role');
+ assert.match(page, /My number: 13 points/, 'the ticket player\'s other line is fine');
+ assert.match(page, /My number is the model’s estimate, not a play\. The book’s line has been closer more often\./);
+ for (const note of page.match(/<p class="pr-note">My number[\s\S]*?<\/p>/g)) assert.doesNotMatch(note.slice(20), /class=|style=|\b(green|red|good|bad)\b|edge|↑|↓|▲|▼|%/, 'plain words only');
+ const final = await views(async path => path === 'app/games/NBA-2.json' ? {game:{...nba,status:'final'},generatedAt:'same',matchupPropEvents:['2'],players:[]}
+   : path === 'app/nba-props/2.json' ? {rows,generatedAt:'same'} : path === 'app/today.json' ? {games:[],picks:[]} : (() => { throw Error(path); })()).game({id:nba.id});
+ assert.doesNotMatch(final, /My number/, 'no number after the final, so nothing reads as a grade');
 });
