@@ -1,0 +1,414 @@
+{
+ "day": "2026-12-18",
+ "due": "2026-12-18T22:45:00Z",
+ "savedAt": "2026-12-18T18:03:37Z",
+ "sources": {
+  "NBA-reviewed-401910135-6583-reb-over-fd": [
+   "https://www.espn.com/nba/boxscore/_/gameId/401937099",
+   "https://www.bucketsims.com/nba-defense-vs-position/new-york-knicks/"
+  ],
+  "NBA-reviewed-401910136-4066336-reb-over-dk": [
+   "https://www.bucketsims.com/nba-defense-vs-position/boston-celtics/",
+   "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4066336/gamelog?season=2026"
+  ],
+  "NBA-reviewed-401910137-3064514-reb-under-dk": [
+   "https://957wdae.iheart.com/content/2026-12-18-magic-vs-nets-time-tv-stream-dec-18/",
+   "https://www.espn.com/nba/player/_/id/4432194/dayron-sharpe"
+  ],
+  "NBA-reviewed-401910134-4601025-ast-over-dk": [
+   "https://www.espn.com/nba/boxscore/_/gameId/401909935",
+   "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-18_01_00PM.pdf"
+  ],
+  "NBA-reviewed-401910144-4432822-ast-over-dk": [
+   "https://www.espn.com/nba/boxscore/_/gameId/401909969",
+   "https://www.bucketsims.com/nba-defense-vs-position/san-antonio-spurs/"
+  ]
+ },
+ "cards": [
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910135-6583-reb-over-fd",
+    "league": "NBA",
+    "athleteId": "6583",
+    "player": "Anthony Davis",
+    "colors": [
+     "#e31837",
+     "#002b5c"
+    ],
+    "chef": true,
+    "bet": "over 10.5 rebounds",
+    "side": "over",
+    "line": 10.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 11,
+      "opp": "CHI"
+     },
+     {
+      "value": 7,
+      "opp": "ORL"
+     },
+     {
+      "value": 13,
+      "opp": "BOS"
+     },
+     {
+      "value": 10,
+      "opp": "CHA"
+     },
+     {
+      "value": 14,
+      "opp": "MIA"
+     },
+     {
+      "value": 16,
+      "opp": "NY"
+     },
+     {
+      "value": 14,
+      "opp": "IND"
+     },
+     {
+      "value": 11,
+      "opp": "CHA"
+     },
+     {
+      "value": 13,
+      "opp": "BOS"
+     },
+     {
+      "value": 19,
+      "opp": "BOS"
+     }
+    ],
+    "odds": -132,
+    "book": "FanDuel",
+    "units": 2,
+    "matchup": "Knicks at Wizards",
+    "short": "NY at WSH",
+    "starts": "7 PM",
+    "reasons": [
+     "Davis grabbed 16 boards in 40 minutes against the Knicks on Dec. 6.",
+     "The Knicks give up 19.1 boards a game to forwards, seventh most in the NBA."
+    ],
+    "when": "FRI, DEC 18",
+    "place": [
+     1,
+     5
+    ],
+    "published": "2026-12-18T16:00:00Z"
+   },
+   "key": "plays-2026-12-18-6ce79f3614-1"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910136-4066336-reb-over-dk",
+    "league": "NBA",
+    "athleteId": "4066336",
+    "player": "Lauri Markkanen",
+    "colors": [
+     "#4e008e",
+     "#79a3dc"
+    ],
+    "chef": false,
+    "bet": "over 5.5 rebounds",
+    "side": "over",
+    "line": 5.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 7,
+      "opp": "LAL"
+     },
+     {
+      "value": 0,
+      "opp": "MEM"
+     },
+     {
+      "value": 6,
+      "opp": "POR"
+     },
+     {
+      "value": 8,
+      "opp": "SA"
+     },
+     {
+      "value": 10,
+      "opp": "NO"
+     },
+     {
+      "value": 8,
+      "opp": "DAL"
+     },
+     {
+      "value": 5,
+      "opp": "LAL"
+     },
+     {
+      "value": 4,
+      "opp": "DEN"
+     },
+     {
+      "value": 5,
+      "opp": "MIN"
+     },
+     {
+      "value": 6,
+      "opp": "CHI"
+     }
+    ],
+    "odds": -105,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Jazz at Celtics",
+    "short": "UTAH at BOS",
+    "starts": "7:30 PM",
+    "reasons": [
+     "Boston gives up 23.4 boards a game to forwards, the most in the NBA.",
+     "Markkanen grabbed 9 rebounds in both games against the Celtics last season."
+    ],
+    "when": "FRI, DEC 18",
+    "place": [
+     2,
+     5
+    ],
+    "published": "2026-12-18T16:00:00Z"
+   },
+   "key": "plays-2026-12-18-6ce79f3614-2"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910137-3064514-reb-under-dk",
+    "league": "NBA",
+    "athleteId": "3064514",
+    "player": "Julius Randle",
+    "colors": [
+     "#000000",
+     "#ffffff"
+    ],
+    "chef": false,
+    "bet": "under 6.5 rebounds",
+    "side": "under",
+    "line": 6.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 9,
+      "opp": "MIL"
+     },
+     {
+      "value": 5,
+      "opp": "TOR"
+     },
+     {
+      "value": 6,
+      "opp": "CHA"
+     },
+     {
+      "value": 6,
+      "opp": "OKC"
+     },
+     {
+      "value": 5,
+      "opp": "OKC"
+     },
+     {
+      "value": 8,
+      "opp": "CHI"
+     },
+     {
+      "value": 6,
+      "opp": "NO"
+     },
+     {
+      "value": 8,
+      "opp": "BOS"
+     },
+     {
+      "value": 11,
+      "opp": "DET"
+     },
+     {
+      "value": 5,
+      "opp": "DAL"
+     }
+    ],
+    "odds": -127,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Magic at Nets",
+    "short": "ORL at BKN",
+    "starts": "7:30 PM",
+    "reasons": [
+     "Orlando allows 39.6 rebounds per game, the third fewest in the NBA.",
+     "Nets starter Day’Ron Sharpe grabs 7.9 boards a game alongside Randle."
+    ],
+    "when": "FRI, DEC 18",
+    "place": [
+     3,
+     5
+    ],
+    "published": "2026-12-18T16:00:00Z"
+   },
+   "key": "plays-2026-12-18-6ce79f3614-3"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910134-4601025-ast-over-dk",
+    "league": "NBA",
+    "athleteId": "4601025",
+    "player": "Pelle Larsson",
+    "colors": [
+     "#98002e",
+     "#000000"
+    ],
+    "chef": false,
+    "bet": "over 2.5 assists",
+    "side": "over",
+    "line": 2.5,
+    "stat": "assists",
+    "games": [
+     {
+      "value": 5,
+      "opp": "OKC"
+     },
+     {
+      "value": 1,
+      "opp": "PHI"
+     },
+     {
+      "value": 3,
+      "opp": "NY"
+     },
+     {
+      "value": 5,
+      "opp": "CLE"
+     },
+     {
+      "value": 3,
+      "opp": "ATL"
+     },
+     {
+      "value": 2,
+      "opp": "WSH"
+     },
+     {
+      "value": 2,
+      "opp": "IND"
+     },
+     {
+      "value": 1,
+      "opp": "CLE"
+     },
+     {
+      "value": 3,
+      "opp": "CHI"
+     },
+     {
+      "value": 5,
+      "opp": "MEM"
+     }
+    ],
+    "odds": -125,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Clippers at Heat",
+    "short": "LAC at MIA",
+    "starts": "8 PM",
+    "reasons": [
+     "Larsson set up 4 buckets in 35 minutes in the first game against the Clippers.",
+     "With Davion Mitchell doubtful, Larsson could have a bigger role handling the ball."
+    ],
+    "when": "FRI, DEC 18",
+    "place": [
+     4,
+     5
+    ],
+    "published": "2026-12-18T16:00:00Z"
+   },
+   "key": "plays-2026-12-18-6ce79f3614-4"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910144-4432822-ast-over-dk",
+    "league": "NBA",
+    "athleteId": "4432822",
+    "player": "Isaac Okoro",
+    "colors": [
+     "#ce1141",
+     "#000000"
+    ],
+    "chef": false,
+    "bet": "over 1.5 assists",
+    "side": "over",
+    "line": 1.5,
+    "stat": "assists",
+    "games": [
+     {
+      "value": 3,
+      "opp": "CLE"
+     },
+     {
+      "value": 0,
+      "opp": "CHA"
+     },
+     {
+      "value": 1,
+      "opp": "IND"
+     },
+     {
+      "value": 2,
+      "opp": "NY"
+     },
+     {
+      "value": 3,
+      "opp": "CLE"
+     },
+     {
+      "value": 2,
+      "opp": "BKN"
+     },
+     {
+      "value": 2,
+      "opp": "ORL"
+     },
+     {
+      "value": 2,
+      "opp": "HOU"
+     },
+     {
+      "value": 2,
+      "opp": "MIA"
+     },
+     {
+      "value": 1,
+      "opp": "UTAH"
+     }
+    ],
+    "odds": -105,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Bulls at Spurs",
+    "short": "CHI at SA",
+    "starts": "8 PM",
+    "reasons": [
+     "Okoro handed out 4 assists in 23 minutes in the first game against the Spurs.",
+     "The Spurs give up 8.4 assists a game to opposing forwards, 10th most in the NBA."
+    ],
+    "when": "FRI, DEC 18",
+    "place": [
+     5,
+     5
+    ],
+    "published": "2026-12-18T16:00:00Z"
+   },
+   "key": "plays-2026-12-18-6ce79f3614-5"
+  }
+ ]
+}
