@@ -851,3 +851,30 @@ test('the core lean words: threshold, plain direction, and the spread in the boo
   assert.equal(C.playerNumbersOk({ league: 'CFB', seasonType: 3 }), false);
   assert.equal(C.playerNumbersOk({ league: 'CFB', seasonType: 3, bowlCheck: { status: 'clear' } }), true);
 });
+
+test('C.statKey reads every way a stored play or leg names its stat, and admits when it cannot', () => {
+  const cases = [[{ stat: 'rebounds' }, 'reb'], [{ market: 'player_points_rebounds_assists' }, 'pra'], [{ market: 'Points + Rebounds + Assists' }, 'pra'],
+    [{ market: 'player_threes' }, 'fg3m'], [{ market: '3-pointers made' }, 'fg3m'], [{ stat: 'recYds', market: 'player' }, 'recYds'], [{ stat: 'catches' }, 'rec'],
+    [{ market: 'rushing yards' }, 'rushYds'], [{ stat: 'receiving yards' }, 'recYds'], [{ stat: 'passing yards' }, 'passYds'], [{ market: 'receptions' }, 'rec'],
+    [{ title: 'Ticket Forward over 7.5 rebounds' }, 'reb'], [{ title: 'Star over 30.5 points + rebounds + assists' }, 'pra'], [{ market: 'player' }, null], [{}, null], [null, null]];
+  for (const [row, key] of cases) assert.equal(C.statKey(row), key, JSON.stringify(row));
+});
+
+test('a football play or ticket leg with descriptive words keeps my number off its line, and an unknown one off the player', async () => {
+  const players = [{ id: '2', name: 'Slot Receiver', pos: 'WR', targets: [6.2, 3, 9], receptions: [4.5, 2, 7], recYds: [52.7, 20, 90] },
+    { id: '3', name: 'Lead Back', pos: 'RB', carries: [15.6, 10, 20], rushYds: [70.2, 40, 100] }];
+  const detail = { forecast: { players: { home: { players, volume: { targets: 31, carries: 30.8 } }, away: { players: [] } } },
+    lines: [quote('2', 'rec', 4.5), quote('2', 'recYds', 48.5), quote('3', 'rushYds', 62.5), quote('3', 'car', 14.5)] };
+  const page = async picks => (await footballPage({ ...detail, picks }, { league: 'NFL' })).html;
+  const words = await page([play({ league: 'NFL', athleteId: '3', stat: 'rushing yards', direction: 'over', line: 62.5 })]);
+  assert.doesNotMatch(words, /My number: 70\.2/);
+  assert.match(words, /My number: 15\.6 carries/);
+  const unknown = await page([play({ league: 'NFL', athleteId: '3', stat: 'player', market: 'player', direction: 'over', line: 62.5 })]);
+  assert.doesNotMatch(unknown, /My number: 70\.2|My number: 15\.6/, 'a play whose stat cannot be told keeps every number of his off');
+  assert.match(unknown, /My number: 52\.7/);
+  const ticket = { id: 't1', posted: true, status: 'active', league: 'NFL', lane: 'fun', kickoff: new Date(Date.now() + 2 * 3600000).toISOString(),
+    legs: [{ gameId: 'CFB-2', athleteId: '2', market: 'catches' }, { gameId: 'CFB-2', athleteId: '3', market: 'player' }, { gameId: 'OTHER', athleteId: '9', stat: 'recYds' }] };
+  const legs = await page([ticket]);
+  assert.doesNotMatch(legs, /My number: 4\.5 catches|My number: 70\.2|My number: 15\.6/);
+  assert.match(legs, /My number: 52\.7 receiving yards/, 'his other line keeps its number');
+});

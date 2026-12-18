@@ -2104,11 +2104,12 @@
   const ticketPlayers = (gameId, picks) => {
     const out = new Map();
     for (const p of picks) if (p && p.posted !== false && p.status !== 'withdrawn' && !p.result) for (const leg of p.legs || []) {
-      const id = String(leg.athleteId), keys = [leg.stat, leg.market, C.marketKey(leg)].filter(Boolean);
+      const id = String(leg.athleteId), key = C.statKey(leg), had = out.get(id);
       if (String(leg.gameId) !== String(gameId) || !leg.athleteId) continue;
-      if (out.has(id)) { out.get(id).stats.push(...keys); continue; }
+      /* A leg whose stat cannot be told keeps my number off every line of that player. */
+      if (had) { had.stats = had.stats && key ? [...had.stats, key] : null; continue; }
       const vm = pickVM(p), label = String(leg.title || '').replace(leg.player || '', '').trim();
-      out.set(id, { href: vm.href, text: `On my ${tierOf(p, vm)}${label ? `: ${label}` : ''}`, stats: keys });
+      out.set(id, { href: vm.href, text: `On my ${tierOf(p, vm)}${label ? `: ${label}` : ''}`, stats: key ? [key] : null });
     }
     return out;
   };
@@ -2214,8 +2215,8 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-17f4dd32a90d';
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
-  const GAMES_ASSET = 'app-games.js?v=sha256-a7e3c0e09dd9';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-553b0a213296';
+  const GAMES_ASSET = 'app-games.js?v=sha256-4ce6aa87de64';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-b56a9821b177';
   const TICKER_ASSET = 'app-ticker.js?v=sha256-e123fafca9de';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';

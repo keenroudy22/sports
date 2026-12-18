@@ -246,7 +246,7 @@
     for (const row of detail.lines || []) {
       const stat = C.marketKey(row), who = row.athleteId && people.get(String(row.athleteId));
       if (!who || !who.side || row.alternate || !isNum(row.line) || !STATS.includes(stat)) continue;
-      const kept = who.rows.get(stat), mine = own.find(p => String(p.athleteId) === who.id && C.marketKey(p) === stat);
+      const kept = who.rows.get(stat), mine = own.find(p => String(p.athleteId) === who.id && (C.statKey(p) || C.marketKey(p)) === stat);
       const score = r => Number(Boolean(mine) && r.line === mine.line && bookLabel(r.book) === bookLabel(mine.book)) * 1e15 + stamp(r);
       if (!kept || score(row) > score(kept)) who.rows.set(stat, row);
     }
@@ -264,12 +264,12 @@
     const projected = new Map(), numbersOk = !final && C.playerNumbersOk(g);
     for (const side of ['away', 'home']) { const block = (((detail.forecast || {}).players || {})[side]) || {}; for (const p of block.players || []) projected.set(String(p.id), { p, volume: block.volume }); }
     const modelOf = (who, stat, row, mine) => {
-      const hit = numbersOk && !mine && !row.alternate && !who.alts.includes(row) && !(who.ticket && (!who.ticket.stats || who.ticket.stats.includes(stat))) && !C.OUT_WORD.test(who.status || '') && projected.get(who.id);
+      const hit = numbersOk && !mine && own.every(p => String(p.athleteId) !== who.id || C.statKey(p)) && !row.alternate && !who.alts.includes(row) && !(who.ticket && (!who.ticket.stats || who.ticket.stats.includes(stat))) && !C.OUT_WORD.test(who.status || '') && projected.get(who.id);
       const value = hit && C.projMean(hit.p, { rec: 'receptions', car: 'carries' }[stat] || stat);
       return isNum(value) ? C.propModelHtml(value, row.line, STAT_WORD[stat] || stat, C.footballModelWhy(hit.p, hit.volume, stat)) : '';
     };
     const lineVM = (who, stat, row) => {
-      const mine = own.find(p => String(p.athleteId) === who.id && C.marketKey(p) === stat);
+      const mine = own.find(p => String(p.athleteId) === who.id && (C.statKey(p) || C.marketKey(p)) === stat);
       const quoted = String(row.direction || 'over').toLowerCase() === 'under' ? 'under' : 'over', dir = mine && !row.alternate ? String(mine.direction).toLowerCase() : quoted;
       const pair = row.pair || {}, fresh = pregame && !row.priceSuspect && C.quoteStatus({ state: 'open', ...row }, g.kickoff, now).current;
       const price = x => !fresh ? null : isNum(pair[x]) ? pair[x] : quoted === x ? row.odds : null;

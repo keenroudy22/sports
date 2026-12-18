@@ -221,3 +221,28 @@ test('an NBA line shows my number and its why in plain words, never beside my pl
    : path === 'app/nba-props/2.json' ? {rows,generatedAt:'same'} : path === 'app/today.json' ? {games:[],picks:[]} : (() => { throw Error(path); })()).game({id:nba.id});
  assert.doesNotMatch(final, /My number/, 'no number after the final, so nothing reads as a grade');
 });
+
+test('a play or ticket leg written with descriptive market words still keeps my number off its line', async () => {
+ const kickoff = new Date(Date.now()+3600000).toISOString(), sourceAt = new Date().toISOString();
+ const nba = {id:'NBA-2',providerId:'2',kickoff,status:'scheduled',teams:{home:{id:'1',name:'Home',abbreviation:'HOM'},away:{id:'2',name:'Away',abbreviation:'AWY'}}};
+ const row = (athleteId, name, stat, line, value) => ({eventId:'2',athleteId,team:'1',name,kickoff,sourceAt,stat,line,book:'DraftKings',over:-110,under:-110,side:'over',
+   projection:{value,minutes:30,window:'This season'}});
+ const rows = [row('42','Word Play','reb',8.5,10.4),row('42','Word Play','pts',20.5,22.2),row('43','Prefixed Play','pra',30.5,34.1),row('43','Prefixed Play','pts',18.5,21.3),
+   row('44','Word Leg','ast',6.5,8.3),row('44','Word Leg','pts',15.5,17.6),row('45','Mystery Leg','pts',12.5,14.4),row('45','Mystery Leg','reb',4.5,6.6),
+   row('46','Mystery Play','pts',10.5,13.7),row('47','Title Leg','fg3m',2.5,3.4),row('47','Title Leg','pts',16.5,19.6)];
+ const base = {gameId:'NBA-2',direction:'over',odds:-115,book:'DraftKings',status:'active',posted:true,league:'NBA',kickoff};
+ const picks = [{...base,id:'p1',athleteId:'42',market:'rebounds',line:8.5},{...base,id:'p2',athleteId:'43',market:'player_points_rebounds_assists',line:30.5},
+   {...base,id:'p3',athleteId:'46',market:'player',line:10.5},
+   {id:'t1',posted:true,status:'active',league:'NBA',lane:'fun',legs:[{gameId:'NBA-2',athleteId:'44',stat:'assists'},{gameId:'NBA-2',athleteId:'45',market:'player'},
+     {gameId:'NBA-2',athleteId:'47',title:'Title Leg over 2.5 threes',player:'Title Leg'},{gameId:'NBA-9',athleteId:'99',stat:'pts'}]}];
+ const v = views(async path => {
+   if (path === 'app/games/NBA-2.json') return {game:nba,generatedAt:'same',matchupPropEvents:['2'],players:[]};
+   if (path === 'app/nba-props/2.json') return {rows,generatedAt:'same'};
+   if (path === 'app/today.json') return {games:[],picks};
+   throw Error(path);
+ });
+ const page = await v.game({id:nba.id});
+ for (const gone of ['10.4','34.1','8.3','14.4','6.6','13.7','3.4']) assert.doesNotMatch(page, new RegExp(`My number: ${gone.replace('.','\\.')} `), gone);
+ for (const kept of ['22.2','21.3','17.6','19.6']) assert.match(page, new RegExp(`My number: ${kept.replace('.','\\.')} points`), kept);
+ assert.match(page, /My play: over 8\.5 at [−-]115[\s\S]*My play: over 30\.5/, 'the word "rebounds" is the reb line');
+});

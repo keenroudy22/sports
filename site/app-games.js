@@ -107,7 +107,7 @@
     const fresh = row => pregame && now - Date.parse(row.sourceAt) >= 0 && now - Date.parse(row.sourceAt) <= 14400000;
     const mine = picks.filter(p => p.gameId === game.id && p.status !== 'withdrawn' && !p.result && p.athleteId);
     /* One quote a stat: the line and book we posted, then DraftKings, then whoever has it. */
-    const rank = row => Number(mine.some(p => String(p.athleteId) === String(row.athleteId) && (p.stat || p.market) === basketballStat(row) && p.line === row.line && bookLabel(p.book) === bookLabel(row.book))) * 2 + Number(bookLabel(row.book) === 'DraftKings');
+    const rank = row => Number(mine.some(p => String(p.athleteId) === String(row.athleteId) && C.statKey(p) === basketballStat(row) && p.line === row.line && bookLabel(p.book) === bookLabel(row.book))) * 2 + Number(bookLabel(row.book) === 'DraftKings');
     const valuesOf = (id, stat) => {
       const r = recent[id] || {}, parts = BBALL_PARTS[stat];
       return (parts ? r[parts[0]] ? r[parts[0]].map((v, i) => parts.reduce((sum, key) => sum + r[key][i], 0)) : [] : r[stat]) || [];
@@ -130,12 +130,12 @@
       return { team: bballTeam(game, side), players: [...players.values()].map(who => {
         const minutes = minutesOf(who.id), own = mine.filter(p => String(p.athleteId) === who.id), ticket = onTicket.get(who.id);
         /* My number (owner, Dec 18): never beside a play or ticket leg, an Out player, or after the final. */
-        const numbers = game.status !== 'final' && !outNames.has(who.name) && !C.OUT_WORD.test(bballStatus(who.rows));
+        const numbers = game.status !== 'final' && !outNames.has(who.name) && !C.OUT_WORD.test(bballStatus(who.rows)) && own.every(p => C.statKey(p));
         const modelOf = (row, stat, play) => numbers && !play && !(ticket && (!ticket.stats || ticket.stats.includes(stat))) && row.projection && !row.hold
           ? C.propModelHtml(row.projection.value, row.line, BBALL[stat], C.nbaModelWhy(row.projection, BBALL[stat])) : '';
         return { id: who.id, name: who.name, pos: entries.get(who.id)?.[2] || '', sub: minutes != null ? `${Math.round(minutes)} minutes a game lately` : '', status: bballStatus(who.rows), own: own.length, ours: own.length > 0 || onTicket.has(who.id), ticket: onTicket.get(who.id) || null, weight: who.stats.get('pts')?.line || 0,
           lines: Object.keys(BBALL).filter(stat => who.stats.has(stat)).map(stat => {
-            const row = who.stats.get(stat), play = own.find(p => (p.stat || p.market) === stat);
+            const row = who.stats.get(stat), play = own.find(p => C.statKey(p) === stat);
             return { line: row.line, word: BBALL[stat], over: fresh(row) ? row.over : null, under: fresh(row) ? row.under : null, values: valuesOf(who.id, stat), model: modelOf(row, stat, play), mine: play ? `${play.direction} ${play.line} at ${oddsText(play.odds)}` : '',
               href: C.playerLineHref({ league, athleteId: who.id, stat, line: row.line, direction: play?.direction || 'over', book: bookLabel(row.book), gameId: game.id }) };
           }) };

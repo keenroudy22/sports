@@ -118,6 +118,28 @@
     return out;
   };
   const teamLeanHtml = (...args) => { const rows = teamLeans(...args); return rows.length ? `<p class="small muted model-lean">${esc(rows.join(' · '))}. Not a play.</p>` : ''; };
+  /* The stat key a game page's prop rows use, from however a play or ticket leg wrote it: "reb", "rebounds",
+     "player_points_rebounds_assists", "Rushing Yards", "catches", or only its title. null when it cannot be told. */
+  const STAT_ALIAS = { pts: 'pts', points: 'pts', reb: 'reb', rebs: 'reb', rebounds: 'reb', ast: 'ast', asts: 'ast', assists: 'ast',
+    fg3m: 'fg3m', threes: 'fg3m', 'threes made': 'fg3m', '3 pointers made': 'fg3m', '3 pointers': 'fg3m', 'three pointers made': 'fg3m', 'made threes': 'fg3m',
+    pra: 'pra', 'pts reb ast': 'pra', 'points rebounds assists': 'pra', pr: 'pr', 'pts reb': 'pr', 'points rebounds': 'pr',
+    pa: 'pa', 'pts ast': 'pa', 'points assists': 'pa', ra: 'ra', 'reb ast': 'ra', 'rebounds assists': 'ra',
+    rec: 'rec', receptions: 'rec', catches: 'rec', recyds: 'recYds', 'receiving yards': 'recYds', 'reception yards': 'recYds',
+    rushyds: 'rushYds', 'rushing yards': 'rushYds', 'rush yards': 'rushYds', passyds: 'passYds', 'passing yards': 'passYds', 'pass yards': 'passYds',
+    car: 'car', carries: 'car', 'rushing attempts': 'car', 'rush attempts': 'car', cmp: 'cmp', completions: 'cmp', 'pass completions': 'cmp',
+    att: 'att', 'pass attempts': 'att', 'passing attempts': 'att', targets: 'targets', tgt: 'targets' };
+  const statWords = raw => String(raw ?? '').toLowerCase().replace(/^player[_ ]/, '').replace(/[_+&,-]|\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+  /* Longest phrase first, whole words only, so "points + rebounds + assists" never reads as points. */
+  const STAT_PHRASES = Object.keys(STAT_ALIAS).filter(k => k.length >= 5).sort((a, b) => b.length - a.length);
+  const statKey = row => {
+    if (!row) return null;
+    for (const raw of [row.stat, row.market, row.statName]) { const hit = STAT_ALIAS[statWords(raw)]; if (hit) return hit; }
+    for (const raw of [row.market, row.statName, row.title]) {
+      const text = ` ${statWords(raw)} `, hit = STAT_PHRASES.find(k => text.includes(` ${k} `));
+      if (hit) return STAT_ALIAS[hit];
+    }
+    return null;
+  };
   /* Player numbers in a bowl only after a clear lineup check: an adjusted game moved its score, not its players. */
   const playerNumbersOk = g => { const v = bowlCheckView(g); return !v || v.status === 'clear'; };
   const OUT_WORD = /\b(out|doubtful|injured reserve|suspen|inactive)/i;
@@ -1131,7 +1153,7 @@
     return parts.join(' · ');
   };
 
-  return { bowlCheckView, bowlCheckHtml, MODEL_NOTE, playerLean, propModelHtml, projMean, footballModelWhy, nbaModelWhy, teamLeans, teamLeanHtml, playerNumbersOk, OUT_WORD, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
+  return { bowlCheckView, bowlCheckHtml, MODEL_NOTE, statKey, playerLean, propModelHtml, projMean, footballModelWhy, nbaModelWhy, teamLeans, teamLeanHtml, playerNumbersOk, OUT_WORD, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
     column, cell, observedCell, observedStat, playerHistory, statValue, summarize, windows, splits, hits, POSITION_STATS, LABEL, PROJECTION_MARKET, POS_GROUP, marketKey, roleOf,
     rankDefenses, rankOf, rankTone, decimal, american, arbSplit, eligible, summarizeTicket, nbaTicketLines, compareTicketLeg, ticketText,
     modelRecord, unitsFor, stakeOf, recordOf, recordBreakdown, chefRecord, cardSchedule, projectionScorecard, theRecord, recordPhaseOf, recordArchive, isParlay, isLadder, ladderSplit, theLadder, dayOf, isUnpricedImport, countsPublic: headlineDeliveryEligible, isHeadline, summaryOf: summarizePicks, kindOf, KIND_WORD, weekOf, pickState, isOpen, isLongshot, gradeOf, tierOf, byGrade, byConfidence, rankConfidence, category, parseRoute, pickResearchRoute, labelBoardPicks, playerLineHref, nbaMatchupProps, nbaUpcomingProps, nbaPropHistory, chartPlayer, shardOf, BASE };
