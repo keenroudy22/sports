@@ -158,9 +158,7 @@ def load(store=None):
                 continue
             if row_problems(row):
                 continue
-            current = latest.get(row['gameId'])
-            if current is None or _moment(row['checkedAt']) >= _moment(current['checkedAt']):
-                latest[row['gameId']] = row
+            latest[row['gameId']] = row  # append order wins: a later row is the correction
     return latest
 
 

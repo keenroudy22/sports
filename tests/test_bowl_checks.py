@@ -104,6 +104,15 @@ class Store(unittest.TestCase):
         self.assertIn('Backup QB has started four games', out)
         self.assertNotIn('CFB-901', out, 'only postseason college games are listed')
 
+    def test_a_later_appended_row_wins_even_with_an_earlier_timestamp(self):
+        bowl_check.main(['--slate', str(self.slate), 'add', '--game', 'CFB-900', '--status', 'clear',
+                         '--note', 'No absences', '--source', SOURCE], now=NOW, store=self.store)
+        with redirect_stdout(io.StringIO()):
+            bowl_check.main(['--slate', str(self.slate), 'add', '--game', 'CFB-900', '--status', 'changed',
+                             '--note', 'Correction: QB opted out', '--source', SOURCE],
+                            now=NOW - timedelta(minutes=5), store=self.store)
+        self.assertEqual(bowl_checks.load(self.store)['CFB-900']['status'], 'changed')
+
     def test_adjustment_needs_changed_status_a_bounded_number_a_note_and_a_source(self):
         base = ['add', '--game', 'CFB-900', '--note', 'ALA: 4 draft opt-outs, RB Crowell, 2 OL out, OC fired']
         for argv, reason in [
