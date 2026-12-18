@@ -33780,7 +33780,7 @@
    "tweetId": "2131357961188458726",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-12T12:02:47Z",
+    "checkedAt": "2026-12-18T02:14:02Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b1b898a8bef3245b35a5e1a",
     "postUrl": "https://x.com/1753110091912413184/status/2131357961188458726",
@@ -33803,9 +33803,10 @@
      }
     ]
    },
-   "metricsAttemptAt": "2026-12-12T12:02:47Z",
+   "metricsAttemptAt": "2026-12-18T02:14:02Z",
    "metricsAttempts": [
-    "2026-12-12T12:02:47Z"
+    "2026-12-12T12:02:47Z",
+    "2026-12-18T02:14:02Z"
    ],
    "metricsHistory": [
     {
@@ -33821,17 +33822,34 @@
      },
      "providerUpdatedAt": "2026-12-12T07:37:52.416Z",
      "followup": false
+    },
+    {
+     "at": "2026-12-18T02:14:02Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 5.8,
+      "reposts": 1,
+      "impressions": 69,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-18T01:38:52.478Z",
+     "followup": true
     }
    ],
    "metrics": {
     "reactions": 0,
     "comments": 0,
-    "engagementRate": 6.78,
+    "engagementRate": 5.8,
     "reposts": 1,
-    "impressions": 59,
+    "impressions": 69,
     "clicks": 0
    },
-   "metricsAt": "2026-12-12T12:02:47Z"
+   "metricsAt": "2026-12-18T02:14:02Z",
+   "metricsRefreshAttempts": [
+    "2026-12-18T02:14:02Z"
+   ]
   },
   {
    "id": "ladder-loss:NBA-2027-W0-ladder-1210-c6s1-dk",
@@ -33877,7 +33895,7 @@
    "tweetId": "2131390381023482176",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-13T01:06:00Z",
+    "checkedAt": "2026-12-18T02:14:02Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b1be8b7536eec105bc8a84f",
     "postUrl": "https://x.com/1753110091912413184/status/2131390381023482176",
@@ -33888,9 +33906,10 @@
      }
     ]
    },
-   "metricsAttemptAt": "2026-12-13T01:06:00Z",
+   "metricsAttemptAt": "2026-12-18T02:14:02Z",
    "metricsAttempts": [
-    "2026-12-13T01:06:00Z"
+    "2026-12-13T01:06:00Z",
+    "2026-12-18T02:14:02Z"
    ],
    "metricsHistory": [
     {
@@ -33906,17 +33925,34 @@
      },
      "providerUpdatedAt": "2026-12-12T07:37:52.416Z",
      "followup": false
+    },
+    {
+     "at": "2026-12-18T02:14:02Z",
+     "checkpointHours": 72,
+     "metrics": {
+      "reactions": 0,
+      "comments": 1,
+      "engagementRate": 2,
+      "reposts": 0,
+      "impressions": 50,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-18T01:38:52.478Z",
+     "followup": true
     }
    ],
    "metrics": {
     "reactions": 0,
     "comments": 1,
-    "engagementRate": 2.5,
+    "engagementRate": 2,
     "reposts": 0,
-    "impressions": 40,
+    "impressions": 50,
     "clicks": 0
    },
-   "metricsAt": "2026-12-13T01:06:00Z"
+   "metricsAt": "2026-12-18T02:14:02Z",
+   "metricsRefreshAttempts": [
+    "2026-12-18T02:14:02Z"
+   ]
   },
   {
    "id": "chef-record:2026-12-11",
@@ -37563,7 +37599,7 @@
    "tweetId": "2133369212202529265",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-17T01:12:49Z",
+    "checkedAt": "2026-12-18T02:14:02Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b2335c7ee13432a339f6d42",
     "postUrl": "https://x.com/1753110091912413184/status/2133369212202529265",
@@ -37577,7 +37613,36 @@
    "socialStyleAudit": {
     "checkedAt": "2026-12-17T01:12:49Z",
     "state": "already-public"
-   }
+   },
+   "metricsAttemptAt": "2026-12-18T02:14:02Z",
+   "metricsAttempts": [
+    "2026-12-18T02:14:02Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-18T02:14:02Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0.6,
+      "reposts": 0,
+      "impressions": 331,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-18T01:38:52.477Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0.6,
+    "reposts": 0,
+    "impressions": 331,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-18T02:14:02Z"
   },
   {
    "id": "receipt:day:2026-12-16",
