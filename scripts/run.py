@@ -34,6 +34,7 @@ import boxscores
 import coverage_priority
 import arbs
 import betslips
+import bowl_checks
 import build_site
 import line_payload
 import desk
@@ -73,7 +74,9 @@ WHITELIST = ('site/data/research.json', 'data/morning-brief/', 'data/nba-editori
              # Dec 1: the NBA ticket grader appends here every run; without it the commit step
              # restored the file and every Daily Double / fun-ticket grade was thrown away. Dec 4: the same
              # happened to a same-game ticket's grade. tests/test_run.py now checks every saved path is here.
-             'data/nba-fun/', 'data/community-settlements.jsonl', 'data/daily-chef-designations.json')
+             'data/nba-fun/', 'data/community-settlements.jsonl', 'data/daily-chef-designations.json',
+             # Dec 18: reviewed bowl lineup checks (scripts/bowl_check.py add) are committed by the next run.
+             'data/bowl-checks/')
 BOOK_SLUG = {'DraftKings': 'dk', 'FanDuel': 'fd', 'BetMGM': 'mgm', 'Caesars': 'czr', 'BetRivers': 'br',
              'ESPN BET': 'espnbet', 'Fanatics': 'fan'}
 VOLUME = {'recYds': 'targets', 'rec': 'targets', 'rushYds': 'carries', 'car': 'carries',
@@ -980,10 +983,14 @@ def candidates(lines, games, now):
     """
     out = []
     today = eastern_date(now)
+    lineups = bowl_checks.load()
     for row in lines:
         game = games.get(row.get('gameId'))
         grade = row.get('grade') or {}
         if not game or row.get('state') != 'open' or game.get('state') != 'pre' or not grade:
+            continue
+        # A college postseason projection is unchecked until a person clears both rosters (scripts/bowl_checks.py).
+        if bowl_checks.held(game, lineups):
             continue
         if eastern_date(gates.when(game['kickoff'])) != today:
             continue

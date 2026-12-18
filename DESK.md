@@ -223,6 +223,28 @@ retried on both sides. When both captured prices in the same window the rebase s
 the store's ledger the way every capture script writes it, and merges the day's budget counts taking the
 stricter side. A conflict anywhere else aborts the rebase and stops the run for a person. Nothing is ever forced.
 
+### Bowl lineup checks (December 18)
+
+A college football postseason game (bowls, the playoff, ESPN seasonType 3) shows no projected score, winner, win
+chance or lean on the site, and the desk takes no model read from it, until a person has checked both rosters for
+opt-outs, transfers, bowl injuries and coaching changes and recorded it with a source you actually read:
+
+```
+run.sh py scripts/bowl_check.py list [--date YYYY-MM-DD] [--days N]     postseason CFB games and PENDING/CLEAR/CHANGED
+run.sh py scripts/bowl_check.py add --game CFB-401874405 --status clear|changed --note "FAU starting QB opted out" --source https://...
+```
+
+`clear` shows the projection with the note; `changed` keeps it on hold and shows the note. A `changed` check may
+carry an adjustment (owner, Dec 18: "update your score predictions"): `--home-points N` moves the home side's
+projected margin (negative lowers it) and `--total-points N` the total, at most 28 either way, with a note naming who
+is out ("ALA: 4 draft opt-outs, RB Crowell, 2 OL out, OC fired"). The board then shows "Adjusted for bowl
+absences": the stored margin and total plus the adjustment, both scores recomputed and the win chance from the
+model's own normal on the margin. Game lines are graded from the adjusted numbers; player rows in that game stay
+ungraded because player projections do not know who opted out. Rows append to
+`data/bowl-checks/<season>.jsonl` (append-only; the newest row for a game wins; a correction is a new row). The next
+desk run commits the file (it is in `run.py` WHITELIST) and the following build shows it. Stored forecasts are never
+changed. The gate lives in `scripts/bowl_checks.py`.
+
 ## The judge, the news and the last look (2026-09-24)
 
 A review on 2026-09-24 found the local model's judgment holding 24 of 26 candidates, 14 of them without naming a

@@ -2075,7 +2075,7 @@
     const move = opts.big && lines ? lineMove(g, m) : '', linked = opts.link !== false;
     const when = g.statusWord ? `${g.statusWord} · was ${whenShort(g.kickoff)}` : final ? `${/OT/.test(g.status || '') ? g.status : 'Final'} · ${whenShort(g.kickoff).split(',')[0]}` : live ? (g.status || 'Live') : whenShort(g.kickoff);
     return `<div class="proj${opts.big ? ' big' : ''}${live ? ' live' : ''}">${linked ? `<a class="proj-link" href="#game/${esc(g.id)}">` : '<div class="proj-link">'}
-      ${opts.big && 'projection' in opts ? matchupScore(g, opts.projection) : ''}
+      ${opts.big && 'projection' in opts ? (C.bowlCheckView(g)?.held ? '' : matchupScore(g, opts.projection)) + C.bowlCheckHtml(g) : ''}
       <div class="pc-meta"><span>${live ? '<span class="live-dot"></span>' : ''}${esc(when)} · ${esc(FOOTBALL.includes(g.league) || g.league === 'NBA' ? (g.league === 'CFB' ? 'College' : g.league) : 'College')}${g.neutral ? ' · neutral site' : ''}</span></div>
       <div class="mk${lines ? '' : hasScore ? ' has-score' : ' no-lines'}">${lines ? '<span></span><span class="mk-h">Spread</span><span class="mk-h">Total</span><span class="mk-h">Win</span>' : ''}${row('away')}${row('home')}</div>
       ${lines || hasScore ? '' : `<p class="small muted">${esc(opts.noLine || 'No book line yet.')}</p>`}${bar}${move ? `<p class="pc-move">${esc(move)}</p>` : ''}${linked ? '</a>' : '</div>'}${opts.extra || ''}</div>`;
@@ -2216,8 +2216,8 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-17f4dd32a90d';
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
-  const GAMES_ASSET = 'app-games.js?v=sha256-a10598ffb1e0';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-51a9102c832c';
+  const GAMES_ASSET = 'app-games.js?v=sha256-294b1dca9823';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-8cf8edefab78';
   const TICKER_ASSET = 'app-ticker.js?v=sha256-e123fafca9de';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';

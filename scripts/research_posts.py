@@ -15,6 +15,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import bowl_checks
 import gates
 import research_views
 import line_payload
@@ -99,17 +100,30 @@ def game_day(game):
     return eastern_date(start) if start else None
 
 
-def slate_games(data, now):
+def lineup_cleared(game, checks=None):
+    """False for a college postseason game whose rosters nobody has cleared (scripts/bowl_checks.py).
+
+    The site build already strips the projection from such a game; the store is read again here so an older
+    today.json can never put a bowl projection into a research post.
+    """
+    if (game.get('bowlCheck') or {}).get('held'):
+        return False
+    return not bowl_checks.held(game, bowl_checks.load() if checks is None else checks)
+
+
+def slate_games(data, now, checks=None):
     day = eastern_date(now)
+    checks = bowl_checks.load() if checks is None else checks
     return [g for g in data.get('games') or [] if game_day(g) == day and g.get('state') == 'pre'
-            and when(g.get('kickoff')) and when(g['kickoff']) > now]
+            and when(g.get('kickoff')) and when(g['kickoff']) > now and lineup_cleared(g, checks)]
 
 
 def next_slate_games(data, now, horizon=timedelta(days=7)):
     """The nearest unstarted football game day, including today."""
+    checks = bowl_checks.load()
     future = [g for g in data.get('games') or [] if g.get('league') in ('NFL', 'CFB')
               and g.get('state') == 'pre' and when(g.get('kickoff'))
-              and now < when(g['kickoff']) <= now + horizon]
+              and now < when(g['kickoff']) <= now + horizon and lineup_cleared(g, checks)]
     if not future:
         return []
     day = min(game_day(game) for game in future)

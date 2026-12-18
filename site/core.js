@@ -63,6 +63,37 @@
     return margin > 0 ? `${home} -${Math.abs(margin).toFixed(1)}` : `${away} -${Math.abs(margin).toFixed(1)}`;
   };
 
+  /* Bowl lineup check (owner, Dec 18: the board had FAU over UConn 33-30; UConn led 28-0 at half). The score model
+     knows only the regular season: no opt-outs, transfers, bowl injuries or coaching changes. A college postseason
+     game shows no projected score, winner, chance or lean until a person has checked both rosters. "pending" and
+     "changed" hold the projection; "clear" shows it with the note. A "changed" check that carries an adjustment
+     (owner, Dec 18: "update your score predictions") shows the build's adjusted numbers, labeled, with the note. A postseason CFB game with no check field at all
+     (an older build) counts as pending, so the browser never shows an unchecked bowl projection. */
+  const BOWL_TITLE = { pending: 'Bowl lineup check pending', changed: 'Lineup changed: projection on hold', clear: 'Lineup checked', adjusted: 'Adjusted for bowl absences' };
+  const BOWL_PENDING_NOTE = 'No projected winner until both rosters are checked for opt-outs, transfers, injuries and coaching changes.';
+  const bowlCheckView = g => {
+    if (!g) return null;
+    const check = g.bowlCheck;
+    const postseason = g.league === 'CFB' && Number(g.seasonType) === 3;
+    if (!check && !postseason) return null;
+    const status = check && ['pending', 'changed', 'clear'].includes(check.status) ? check.status : 'pending';
+    const note = status === 'pending' ? BOWL_PENDING_NOTE : String((check && check.note) || '').trim();
+    const source = ((check && check.sources) || []).find(url => /^https:\/\//.test(String(url))) || null;
+    const adj = status === 'changed' && check.adjusted === true && check.adjustment ? check.adjustment : null;
+    return { status, adjusted: Boolean(adj), adjustment: adj, held: status === 'pending' || (status === 'changed' && !adj),
+      title: BOWL_TITLE[adj ? 'adjusted' : status], note, source, checkedAt: (check && check.checkedAt) || null };
+  };
+  const bowlCheckHtml = g => {
+    const v = bowlCheckView(g);
+    if (!v) return '';
+    const cls = v.status === 'changed' ? 'caution' : v.status === 'pending' ? 'small muted' : 'small';
+    const link = v.status !== 'pending' && v.source ? ` <a href="${esc(v.source)}" target="_blank" rel="noopener">Source ↗</a>` : '';
+    const pts = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}`;
+    const home = (g.home && (g.home.abbr || g.home.abbreviation || g.home.name)) || 'Home';
+    const moved = v.adjusted ? ` · Model moved ${esc(home)} ${pts(Number(v.adjustment.homePoints) || 0)} on the margin, total ${pts(Number(v.adjustment.totalPoints) || 0)}` : '';
+    return `<p class="bowl-check is-${v.adjusted ? 'adjusted' : v.status} ${v.adjusted ? 'small' : cls}"><b>${esc(v.title)}</b>${v.note ? ` · ${esc(v.note)}` : ''}${moved}${link}</p>`;
+  };
+
   /* A descriptive injury angle, never a bet or touchdown probability.  The
      role history says what that slot has received; the current projection
      keeps a newly promoted player from inheriting the label on name alone. */
@@ -1041,7 +1072,7 @@
     return parts.join(' · ');
   };
 
-  return { RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
+  return { bowlCheckView, bowlCheckHtml, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
     column, cell, observedCell, observedStat, playerHistory, statValue, summarize, windows, splits, hits, POSITION_STATS, LABEL, PROJECTION_MARKET, POS_GROUP, marketKey, roleOf,
     rankDefenses, rankOf, rankTone, decimal, american, arbSplit, eligible, summarizeTicket, nbaTicketLines, compareTicketLeg, ticketText,
     modelRecord, unitsFor, stakeOf, recordOf, recordBreakdown, chefRecord, cardSchedule, projectionScorecard, theRecord, recordPhaseOf, recordArchive, isParlay, isLadder, ladderSplit, theLadder, dayOf, isUnpricedImport, countsPublic: headlineDeliveryEligible, isHeadline, summaryOf: summarizePicks, kindOf, KIND_WORD, weekOf, pickState, isOpen, isLongshot, gradeOf, tierOf, byGrade, byConfidence, rankConfidence, category, parseRoute, pickResearchRoute, labelBoardPicks, playerLineHref, nbaMatchupProps, nbaUpcomingProps, nbaPropHistory, chartPlayer, shardOf, BASE };

@@ -46,6 +46,7 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import boxscores
 import asset_versions
+import bowl_checks
 import betslips
 import features
 import game_alternates
@@ -504,7 +505,8 @@ def v2_summary(snapshot):
     return {'home': snapshot['home']['points'], 'away': snapshot['away']['points'],
             'margin': rnd(snapshot['margin']), 'total': rnd(snapshot['total']),
             'winProb': snapshot['homeWinProb'], 'range': snapshot['range80'], 'sparse': snapshot.get('sparse'),
-            'publishedAt': snapshot['publishedAt'], 'model': snapshot['model']}
+            'publishedAt': snapshot['publishedAt'], 'model': snapshot['model'],
+            **({'adjusted': True} if snapshot.get('bowlAdjustment') else {})}
 
 
 def lean(v2, mkt, league=None, sd=None, paused=()):
@@ -587,6 +589,25 @@ def game_card(game, forecasts_v1, snapshot, names, identities, market_block=None
             'value': {kind: reader_grade(row) for kind, row in values.items()} if values else None,
             # The market as evidence beside our number, never inside it (scripts/market_read.py).
             'marketRead': market_block}
+
+
+def hold_card(card):
+    """A postseason game without a clear lineup check: no projected score, winner, chance, lean or value read."""
+    for key in ('v2', 'lean', 'value', 'marketRead', 'upsetWatch', 'whyDiffer'):
+        card[key] = None
+    return card
+
+
+def hold_lineup(row, game, checks):
+    """Drop the model grade from a board row whose game is a postseason CFB game without a clear check."""
+    block = bowl_checks.state(game, checks) if game else None
+    # An adjusted game keeps graded game lines (from the adjusted margin and total), but its player projections
+    # do not know who opted out, so player rows wait.
+    if block and (block['held'] or (block['adjusted'] and row.get('athleteId'))):
+        row['grade'] = None
+        row['gradeNote'] = bowl_checks.grade_note(block, bool(row.get('athleteId'))) \
+            if row.get('state') == 'open' else row.get('gradeNote')
+    return row
 
 
 def slate_card(card):
@@ -2512,6 +2533,16 @@ def build(now=None):
         row['actual'] = result_display.clean_actual(row)
         row['resultDetail'] = result_display.detail(row, stored.get(row.get('gameId')))
     lines = catalog_lines(catalog, by_id, identities, now) + game_market_lines(slate, now, books, prop_prices)
+    # College postseason projections stay off the board and out of selection until a person has checked
+    # both rosters (owner, Dec 18: FAU 33-30 over UConn on the board; UConn led 28-0 at half).
+    bowl = bowl_checks.load()
+    # A "changed" check with an adjustment moves this build's in-memory copy of that game's v2 snapshots
+    # (margin, total, both scores, win chance), so the card, its lean and every graded game line agree.
+    # data/forecasts is never rewritten; the adjustment lives only in the append-only check store.
+    for game_id, rows in forecasts.items():
+        lineup = bowl_checks.state(by_id.get(game_id), bowl)
+        if lineup and lineup['adjusted']:
+            forecasts[game_id] = [bowl_checks.adjust_snapshot(row, lineup) for row in rows]
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -2571,6 +2602,7 @@ def build(now=None):
             if (line['grade'].get('edge') or 0) < 3.0:
                 line['grade']['tier'] = 'pass'
         line['gradeNote'] = 'FBS vs FCS: v2 is not reliable here' if fcs and line.get('state') == 'open' else None
+        hold_lineup(line, game, bowl)
     # College players have no ESPN feed of main lines: their board rows come from the priced feed's own main numbers.
     captures = {**feed_captures(prop_store, by_id, forecasts, names), **captures}
     # A stored capture can hold a line the game cannot produce; clean it before it reaches the board.
@@ -2580,6 +2612,8 @@ def build(now=None):
     prop_calibration = learned_prop_calibration()
     lines += prop_rows(captures, by_id, forecasts, names, appearances, identities, now, prop_prices, established,
                        calibration=prop_calibration)
+    for row in lines:
+        hold_lineup(row, by_id.get(row.get('gameId')), bowl)
     for row in lines:
         if row.get('athleteId') and row.get('grade'):
             segment = f"{row['league']}/prop:{row.get('stat')}"
@@ -2702,24 +2736,42 @@ def build(now=None):
         card = game_card(game, forecasts_v1, latest_snap, names, identities, block, paused, values.get(game['id']),
                          league_data[game['league']]['strength'])
         card['fcs'] = game['league'] == 'CFB' and not {str(game['home']['id']), str(game['away']['id'])} <= fbs
+        lineup = bowl_checks.state(game, bowl)
+        if lineup:
+            card['bowlCheck'] = {key: lineup[key] for key in ('status', 'held', 'adjusted', 'adjustment', 'title',
+                                                              'note', 'checkedAt', 'sources')}
+        if lineup and lineup['held']:
+            # The stored forecast is untouched; the board just does not show or use it.
+            hold_card(card)
+            snaps_for, latest_snap = [], None
+        elif lineup and lineup['adjusted']:
+            # Backtest gap percentiles describe the raw model, not a hand adjustment.
+            card['marketRead'] = None
         card['upsetWatch'] = research_views.upset_watch(card, now, latest_snap)
+        if card['upsetWatch'] and lineup and lineup['adjusted']:
+            card['upsetWatch']['warnings'].append(f"{lineup['title']}: {lineup['note']}")
+        # Player reads come from player projections that do not know who opted out.
+        player_snap = None if lineup and (lineup['held'] or lineup['adjusted']) else latest_snap
         info = league_data[game['league']]
         injuries = injuries_by_league[game['league']]
         card.update(game_context.navigator(game, card, lines, picks, now))
+        if lineup and lineup['held']:
+            card['plainGap'] = None     # its "older than four hours" fallback would misstate why no number shows
         card['whyDiffer'] = game_context.why_differ(game, card, latest_snap, info['team_logs'],
                                                      info['strength'], injuries, lines, now,
-                                                     weather_rows.get(game['id']))
+                                                     weather_rows.get(game['id'])) \
+            if not (lineup and (lineup['held'] or lineup['adjusted'])) else None
         cards.append(slate_card(card))
-        favorites = favorite_lines(game, latest_snap, lines, now, info['player_logs'])
+        favorites = favorite_lines(game, player_snap, lines, now, info['player_logs'])
         detail = game_detail(card, game, stored.get(game['id']), snaps_for, captures.get(game['id'], []), lines, picks,
                           names, info['team_logs'], info['defense'], injuries, depth_charts, info['records'],
                           snap_players, now, grading, favorites,
                           [r for r in trends if r['gameId'] == game['id']],
-                          model_reads(game, latest_snap, lines, now, info['player_logs'])
+                          model_reads(game, player_snap, lines, now, info['player_logs'])
                           if game.get('state') == 'pre' and features.when(game['kickoff']) > now else
-                          archived_model_reads(game, latest_snap, captures.get(game['id'], []), names,
+                          archived_model_reads(game, player_snap, captures.get(game['id'], []), names,
                                                now, info['player_logs']),
-                          alternate_research(game, latest_snap, prop_prices.get(game['id']), names,
+                          alternate_research(game, player_snap, prop_prices.get(game['id']), names,
                                              info['player_logs'], now, [r for r in lines if r.get('gameId') == game['id']]))
         market_players = {str(pid) for pid in (detail.get('props') or {}).get('lines', {})}
         market_players.update(str(row['athleteId']) for row in detail['lines'] + detail['modelReads']
