@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T14:18:32Z",
+  "updatedAt": "2026-12-18T16:31:09Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -3227,6 +3227,24 @@
           "name": "Jacksonville Jaguars",
           "players": [
             {
+              "id": "4889929",
+              "name": "Quinn Ewers",
+              "position": "QB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-18T15:59Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4889929/quinn-ewers"
+            },
+            {
+              "id": "4360310",
+              "name": "Trevor Lawrence",
+              "position": "QB",
+              "status": "Out",
+              "injury": "Concussion",
+              "reportedAt": "2026-12-18T15:42Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4360310/trevor-lawrence"
+            },
+            {
               "id": "4882093",
               "name": "Bhayshul Tuten",
               "position": "RB",
@@ -3279,15 +3297,6 @@
               "injury": "Neck",
               "reportedAt": "2026-12-16T23:21Z",
               "source": "https://www.espn.com/nfl/player/_/id/4334300/dennis-gardeck"
-            },
-            {
-              "id": "4360310",
-              "name": "Trevor Lawrence",
-              "position": "QB",
-              "status": "Questionable",
-              "injury": "Concussion",
-              "reportedAt": "2026-12-16T23:17Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4360310/trevor-lawrence"
             },
             {
               "id": "4917427",
@@ -3351,15 +3360,6 @@
               "injury": "Concussion",
               "reportedAt": "2026-12-15T20:25Z",
               "source": "https://www.espn.com/nfl/player/_/id/4576129/jalen-mcleod"
-            },
-            {
-              "id": "4889929",
-              "name": "Quinn Ewers",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-15T17:29Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4889929/quinn-ewers"
             },
             {
               "id": "4430539",
@@ -4377,6 +4377,15 @@
           "name": "Miami Dolphins",
           "players": [
             {
+              "id": "4711533",
+              "name": "Ollie Gordon II",
+              "position": "RB",
+              "status": "Questionable",
+              "injury": "Ankle",
+              "reportedAt": "2026-12-18T15:49Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii"
+            },
+            {
               "id": "4046528",
               "name": "Josh Uche",
               "position": "LB",
@@ -4411,15 +4420,6 @@
               "injury": null,
               "reportedAt": "2026-12-17T21:45Z",
               "source": "https://www.espn.com/nfl/player/_/id/3932335/zayne-anderson"
-            },
-            {
-              "id": "4711533",
-              "name": "Ollie Gordon II",
-              "position": "RB",
-              "status": "Questionable",
-              "injury": "Ankle",
-              "reportedAt": "2026-12-17T21:44Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii"
             },
             {
               "id": "4431586",
@@ -5072,7 +5072,7 @@
               "position": "WR",
               "status": "Questionable",
               "injury": "Concussion",
-              "reportedAt": "2026-12-18T14:01Z",
+              "reportedAt": "2026-12-18T16:01Z",
               "source": "https://www.espn.com/nfl/player/_/id/4426990/jalen-moreno-cropper"
             },
             {
@@ -5302,7 +5302,7 @@
               "position": "OT",
               "status": "Questionable",
               "injury": "Chest",
-              "reportedAt": "2026-12-18T14:01Z",
+              "reportedAt": "2026-12-18T16:01Z",
               "source": "https://www.espn.com/nfl/player/_/id/3115303/jermaine-eluemunor"
             },
             {
@@ -7367,14 +7367,6 @@
       "changes": [
         {
           "teamId": "21",
-          "name": "Kelee Ringo",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-17T21:46:26Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4428992/kelee-ringo"
-        },
-        {
-          "teamId": "21",
           "name": "Dallas Goedert",
           "from": "Questionable",
           "to": "Out",
@@ -7764,11 +7756,19 @@
           "to": "Questionable",
           "observedAt": "2026-12-18T07:52:42Z",
           "source": "https://www.espn.com/nfl/player/_/id/16737/mike-evans"
+        },
+        {
+          "teamId": "30",
+          "name": "Trevor Lawrence",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-18T16:31:09Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4360310/trevor-lawrence"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-18T14:18:32Z",
-      "lastAttemptAt": "2026-12-18T14:18:32Z",
+      "checkedAt": "2026-12-18T16:31:09Z",
+      "lastAttemptAt": "2026-12-18T16:31:09Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-18T14:18:32Z",
-      "lastAttemptAt": "2026-12-18T14:18:32Z",
+      "checkedAt": "2026-12-18T16:31:09Z",
+      "lastAttemptAt": "2026-12-18T16:31:09Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
