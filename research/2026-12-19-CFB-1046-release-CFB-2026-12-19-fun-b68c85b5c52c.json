@@ -1,0 +1,171 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-19T15:46:13Z",
+  "summary": "Released 1: Early-slate parlay at FanDuel +300 at FanDuel.",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "CFB-2026-12-19-fun-b68c85b5c52c",
+      "title": "Early-slate parlay at FanDuel",
+      "status": "active",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-CFB-401874296-spread-away-5.5",
+          "title": "Iowa +5.5",
+          "gameId": "CFB-401874296",
+          "team": "2294",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "away",
+          "line": 5.5,
+          "odds": -128,
+          "book": "FanDuel",
+          "kickoff": "2026-12-19T17:00Z",
+          "observedAt": "2026-12-19T13:40:53Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Iowa allows about 81 rushing yards a game, and Tennessee starts George MacIntyre without two guards, a receiver and a tight end."
+        },
+        {
+          "id": "stored-CFB-401874297-spread-home--12.5",
+          "title": "Texas -12.5",
+          "gameId": "CFB-401874297",
+          "team": "251",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -12.5,
+          "odds": -205,
+          "book": "FanDuel",
+          "kickoff": "2026-12-19T20:30Z",
+          "observedAt": "2026-12-19T13:40:53Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Texas is favored by 17.5 at home with Arch Manning, and Boise State is missing starting defensive tackle Mikaio Edward."
+        },
+        {
+          "id": "stored-CFB-401874298-spread-home--3.5",
+          "title": "Miami (FL) -3.5",
+          "gameId": "CFB-401874298",
+          "team": "2390",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -3.5,
+          "odds": -196,
+          "book": "FanDuel",
+          "kickoff": "2026-12-20T00:30Z",
+          "observedAt": "2026-12-19T13:40:53Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Miami is favored by 7.5 at home, and this only asks for a four-point win over Texas Tech."
+        }
+      ],
+      "book": "FanDuel",
+      "odds": 300,
+      "gameIds": [
+        "CFB-401874296",
+        "CFB-401874297",
+        "CFB-401874298"
+      ],
+      "firstKickoff": "2026-12-19T17:00:00Z",
+      "quotedAt": "2026-12-19T13:40:53Z",
+      "admittedAt": "2026-12-19T15:45:44Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-19T16:45:00Z",
+      "confidence": 1,
+      "why": "Three playoff games with a cushion off each main line: Iowa gives up 11.8 points a game, Texas is home with Manning, and Miami only has to win by four.",
+      "risk": "Tennessee pulls away late at home, or Miami and Texas Tech trade scores into a three-point game.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 3 legs from different games at FanDuel, priced from the stored leg prices and multiplied to +300. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874296",
+        "https://www.espn.com/college-football/game/_/gameId/401874297",
+        "https://www.espn.com/college-football/game/_/gameId/401874298"
+      ],
+      "slateWindow": "early",
+      "jurisdictionVerified": true,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Three playoff games with a cushion off each main line: Iowa gives up 11.8 points a game, Texas is home with Manning, and Miami only has to win by four.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-19T15:45:44Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Tennessee pulls away late at home, or Miami and Texas Tech trade scores into a three-point game.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-19T15:45:44Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "CFB-401874296",
+              "title": "Iowa +5.5",
+              "line": 5.5,
+              "price": -128,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401874297",
+              "title": "Texas -12.5",
+              "line": -12.5,
+              "price": -205,
+              "book": "FanDuel"
+            },
+            {
+              "gameId": "CFB-401874298",
+              "title": "Miami (FL) -3.5",
+              "line": -3.5,
+              "price": -196,
+              "book": "FanDuel"
+            }
+          ],
+          "best": {
+            "book": "FanDuel",
+            "price": 300,
+            "time": "2026-12-19T13:40:53Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874296",
+            "time": "2026-12-19T15:45:44Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874297",
+            "time": "2026-12-19T15:45:44Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874298",
+            "time": "2026-12-19T15:45:44Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-19T15:46:13Z"
+    }
+  ]
+}
