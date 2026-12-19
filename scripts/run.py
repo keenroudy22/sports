@@ -4901,7 +4901,7 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
         if fallback and not row.get('bufferPostId'):
             if due <= now + post_windows.SOON and typefully_backup.deliver(
                     entry, log_book, settings, now, x_post.save_log, text=text,
-                    expires=gates.when(pick['expiresAt']),
+                    expires=release_window_end(row, pick),
                     media_url=entry.get('bufferImage') or
                     buffer_post.card_url(entry.get('cardKey') or key)):
                 commit_log(now, push=True)
