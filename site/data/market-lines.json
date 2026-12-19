@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-19T16:32:16Z",
+  "updatedAt": "2026-12-19T18:46:16Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
     "lines": 214,
     "current": 0,
-    "references": 2
+    "references": 1
   },
   "lines": [
     {
@@ -12382,9 +12382,9 @@
       "quoteType": "source reference",
       "checkedAt": "2026-12-19T11:46:17Z",
       "kickoff": "2026-12-19T17:00Z",
-      "status": "reference",
-      "quoteStatus": "reference",
-      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "status": "closed",
+      "quoteStatus": "closed",
+      "reason": "Game has started or finished; retained for research history only.",
       "builderEligible": false,
       "title": "DeSean Bishop UNDER 97.5 rushing yards",
       "id": "line-d416a20b246421f85ac9",
