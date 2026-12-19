@@ -77,7 +77,7 @@
       : `Model leans ${gap > 0 ? 'over' : 'under'} (${nf(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} the line)`;
   };
   const propModelHtml = (value, line, word, why) => !isNum(value) || !isNum(line) ? ''
-    : `<p class="pr-note">My number: ${esc(nf(value))} ${esc(word)} · ${esc(playerLean(value, line))}${why ? `<br>Why: ${esc(why)}` : ''}</p>`;
+    : `<p class="pr-note"><b>My number: ${esc(nf(value))} ${esc(word)}</b> · ${esc(playerLean(value, line))}${why ? `<br>Why: ${esc(why)}` : ''}</p>`;
   /* A published football projection is [mean, low, high]; the model's own form is { mean, low, high }. */
   const projMean = (p, key) => { const v = p && p[key], m = Array.isArray(v) ? v[0] : v && typeof v === 'object' ? v.mean : v; return isNum(m) ? m : null; };
   /* scripts/projections.py: the team's projected volume × his share of it × his rate (shrunk toward his position). */

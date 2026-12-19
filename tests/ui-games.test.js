@@ -472,8 +472,8 @@ test('a game page shows the lines a book has posted, with my number only beside 
     assert.deepEqual(lineRows(html).map(row => row.text), ['62.5 rushing yards O −110', '11.5 receiving yards O −110'], `${g.league}: one row for each posted line`);
     assert.doesNotMatch(html, /Projected Only|99\.5|999|7\.7|15\.0|Kook’n range|Projection gap/, 'a number from my formula is never a line of its own');
     /* Owner, Dec 18: my number and its why sit under the book's line, in plain words. */
-    assert.match(html, /<p class="pr-note">My number: 888 receiving yards · Model leans over \(876\.5 above the line\)<\/p>/, 'no targets stored, so no why is made up');
-    assert.match(html, /<p class="pr-note">My number: 777 rushing yards · Model leans over \(714\.5 above the line\)<br>Why: 15 carries, at 51\.8 yards a carry\.<\/p>/);
+    assert.match(html, /<p class="pr-note"><b>My number: 888 receiving yards<\/b> · Model leans over \(876\.5 above the line\)<\/p>/, 'no targets stored, so no why is made up');
+    assert.match(html, /<p class="pr-note"><b>My number: 777 rushing yards<\/b> · Model leans over \(714\.5 above the line\)<br>Why: 15 carries, at 51\.8 yards a carry\.<\/p>/);
     assert.match(html, /My number is the model’s estimate, not a play\. The book’s line has been closer more often\./);
     assert.match(html, /aria-label="Last 5 games: 41, 0, 12, 0, 22"><i class="num hit">41<\/i><i class="num">0<\/i><i class="num hit">12<\/i><i class="num">0<\/i><i class="num hit">22<\/i><\/span><span class="pr-h">Over in 3 of 6</, 'zeros count and the newest game is on the right');
     assert.match(html, /aria-label="Last 2 games: -3, 80"><i class="num">-3<\/i>/, 'a negative game stays negative');
@@ -514,7 +514,7 @@ test('the score projection keeps its uncertainty range and the page prints none 
   assert.match(html, /80% range: GASO by 3\.0 to PITT by 13\.0; total 41 to 63 points\./);
   assert.ok(html.indexOf('80% range') > html.indexOf('<summary>My projected score'), 'only inside the closed fold');
   assert.match(html, /44\.5<\/b> rushing yards/);
-  assert.match(html, /My number: 32\.9 rushing yards · Model leans under \(11\.6 below the line\)/, 'the mean only, beside the line');
+  assert.match(html, /My number: 32\.9 rushing yards<\/b> · Model leans under \(11\.6 below the line\)/, 'the mean only, beside the line');
   assert.doesNotMatch(html, /3–63|62\.9/, 'no player range is printed');
 });
 
@@ -812,10 +812,10 @@ test('my number for a football line comes with the model\'s own inputs, and stay
   const detail = { forecast: { players: { home: { players, volume }, away: { players: [] } } },
     lines: [quote('2', 'rec', 4.5), quote('2', 'recYds', 48.5), quote('3', 'rushYds', 62.5), quote('3', 'car', 14.5)] };
   const { html } = await footballPage(detail, { league: 'NFL' });
-  assert.match(html, /<p class="pr-note">My number: 52\.7 receiving yards · No lean \(within 4\.9 of the line\)<br>Why: 6\.2 targets, 20% of the team’s projected 31, at 8\.5 yards a target \(64 team plays, 52% passes\)\.<\/p>/);
-  assert.match(html, /My number: 4\.5 catches · No lean \(within 0\.5 of the line\)<br>Why: 6\.2 targets, 20% of the team’s projected 31, at a 73% catch rate/);
-  assert.match(html, /My number: 70\.2 rushing yards · Model leans over \(7\.7 above the line\)<br>Why: 15\.6 carries, 51% of the team’s projected 30\.8, at 4\.5 yards a carry \(64 team plays, 52% passes\)\. Listed limited, so his share is cut by a quarter\.<\/p>/);
-  for (const note of html.match(/<p class="pr-note">My number[\s\S]*?<\/p>/g)) assert.doesNotMatch(note.slice(20), /class=|style=|\b(green|red)\b|edge|↑|↓/, 'plain words, no styling');
+  assert.match(html, /<p class="pr-note"><b>My number: 52\.7 receiving yards<\/b> · No lean \(within 4\.9 of the line\)<br>Why: 6\.2 targets, 20% of the team’s projected 31, at 8\.5 yards a target \(64 team plays, 52% passes\)\.<\/p>/);
+  assert.match(html, /My number: 4\.5 catches<\/b> · No lean \(within 0\.5 of the line\)<br>Why: 6\.2 targets, 20% of the team’s projected 31, at a 73% catch rate/);
+  assert.match(html, /My number: 70\.2 rushing yards<\/b> · Model leans over \(7\.7 above the line\)<br>Why: 15\.6 carries, 51% of the team’s projected 30\.8, at 4\.5 yards a carry \(64 team plays, 52% passes\)\. Listed limited, so his share is cut by a quarter\.<\/p>/);
+  for (const note of html.match(/<p class="pr-note"><b>My number[\s\S]*?<\/p>/g)) assert.doesNotMatch(note.slice(20), /class=|style=|\b(green|red)\b|edge|↑|↓/, 'plain words, no styling');
   /* A posted play keeps its own card: no number on that line, the player's other lines keep theirs. */
   const posted = (await footballPage({ ...detail, picks: [play({ league: 'NFL', athleteId: '3', stat: 'rushYds', market: 'rushing yards', direction: 'over', line: 62.5 })] }, { league: 'NFL' })).html;
   assert.match(posted, /My play: over 62\.5/);
@@ -841,7 +841,7 @@ test('the core lean words: threshold, plain direction, and the spread in the boo
   assert.equal(C.playerLean(20.1, 24.5), 'Model leans under (4.4 below the line)');
   assert.equal(C.playerLean(4.8, 4.5), 'No lean (within 0.5 of the line)');
   assert.equal(C.playerLean(null, 4.5), '');
-  assert.equal(C.propModelHtml(1.2, 1.5, '<b>', '<i>'), '<p class="pr-note">My number: 1.2 &lt;b&gt; · No lean (within 0.5 of the line)<br>Why: &lt;i&gt;</p>');
+  assert.equal(C.propModelHtml(1.2, 1.5, '<b>', '<i>'), '<p class="pr-note"><b>My number: 1.2 &lt;b&gt;<\/b> · No lean (within 0.5 of the line)<br>Why: &lt;i&gt;</p>');
   assert.equal(C.footballModelWhy({ att: [33, 20, 45], passYds: [240, 150, 330] }, null, 'passYds'), '33 pass attempts at 7.3 yards an attempt.');
   assert.equal(C.footballModelWhy({ att: [33, 20, 45] }, null, 'passYds'), '', 'no yards stored, no reason');
   assert.equal(C.nbaModelWhy({ value: 9.8 }, 'points'), '', 'no minutes stored, no reason');

@@ -298,6 +298,52 @@ def injury_review(play, final, now, root=nba_capture.STORE, check=None):
     return review
 
 
+def official_absence(play, final, now, root=nba_capture.STORE):
+    """The stored official NBA report that proves a player missing from the final never played.
+
+    ESPN sometimes leaves a late scratch out of the box score entirely (Anthony Davis, Dec 18), which is not the
+    same as a dnp row. The void then needs both halves: his team's listed players account for the whole
+    game's minutes and the team's whole score, and the last official report from an hour after the
+    scheduled tip (room for a late start) lists him Out for this game. Inactives are locked by then. Anything less stays held.
+    """
+    folder = Path(root)/'official-availability'
+    event, team, athlete = str(play['eventId']).removeprefix('NBA-'), str(play['team']), str(play['athleteId'])
+    kick = boxscores.instant(play['kickoff'])
+    if any(str(p.get('id')) == athlete for p in final['players']):
+        return None
+    side = [p for p in final['players'] if str(p.get('team')) == team and p.get('dnp') is False]
+    minutes = [(p.get('stats') or {}).get('min') for p in side]
+    # Displayed minutes are rounded, so each side may miss the length by two in total. The other
+    # team's total says how long the game ran: 240, or 25 more for each overtime.
+    other = [(p.get('stats') or {}).get('min') for p in final['players'] if str(p.get('team')) != team
+             and p.get('dnp') is False]
+    if len(side) < 5 or len(other) < 5 or not all(probability.numeric(m) for m in minutes+other):
+        return None
+    length = 240+25*max(0, round((sum(other)-240)/25))
+    points = [(p.get('stats') or {}).get('pts') for p in side]
+    score = ((final.get('teams') or {}).get(team) or {}).get('score')
+    if (abs(sum(minutes)-length) > 2 or abs(sum(other)-length) > 2 or not all(probability.numeric(v) for v in points)
+            or not probability.numeric(score) or sum(points) != score):
+        return None
+    if boxscores.verify(folder):
+        raise ValueError('NBA official availability integrity failure')
+    reports = [r for r in probability.read(folder) if r.get('reportedAt') and not r.get('archive')
+               and kick+timedelta(hours=1) <= boxscores.instant(r['reportedAt']) <= kick+timedelta(hours=6)
+               and boxscores.instant(r['retrievedAt']) <= now]
+    if not reports:
+        return None
+    report = max(reports, key=lambda r: boxscores.instant(r['reportedAt']))
+    # The newest report decides. One that no longer carries his team holds; an older listing never stands in.
+    entry = next((t for t in report.get('teams') or []
+                  if str(t.get('eventId')) == event and str(t.get('team')) == team), {})
+    rows = [r for r in entry.get('rows') or [] if str(r.get('athleteId')) == athlete]
+    if (entry.get('submitted') is not True or len(rows) != 1 or rows[0].get('status') != 'Out'
+            or not str(report.get('source', '')).startswith('https://ak-static.cms.nba.com/referee/injury/')):
+        return None
+    return dict(status='Out', source=report['source'], reportedAt=report['reportedAt'],
+                retrievedAt=report['retrievedAt'])
+
+
 def grade(play, final, now, root=nba_capture.STORE, check=None):
     """Public, original-term grade; raw losses retain the desk's injury window."""
     import nba_reviewed_props
@@ -310,6 +356,11 @@ def grade(play, final, now, root=nba_capture.STORE, check=None):
             or boxscores.instant(play['publishedAt']) > now):
         return None
     decision = settlement.evaluate(play, final, now)
+    if decision['reason'] == 'Player/team identity unavailable':
+        absence = official_absence(play, final, now, root)
+        if absence:
+            decision = dict(decision, state='settled', result='void', officialAbsence=absence,
+                reason='Did not participate; listed Out on the official NBA report and absent from the final')
     actual = decision.get('actual'); review = None
     loss = (probability.numeric(actual) and actual != play['line']
             and (actual > play['line']) != (play['direction'] == 'over'))

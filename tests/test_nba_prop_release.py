@@ -118,6 +118,47 @@ class PropReleaseTests(unittest.TestCase):
   self.assertIsNone(n.grade(offer,final,early,self.root,check=lambda *a,**k:{}))
   result=n.grade(offer,final,early+timedelta(hours=10),self.root,check=lambda *a,**k: {})
   self.assertEqual(result['result'],'loss');self.assertEqual(result['bookSettlement']['state'],'fallback')
+ def test_late_scratch_missing_from_the_final_voids_only_on_the_official_out_listing(self):
+  offer=dict(self.candidate(),publishedAt=boxscores.stamp(NOW))
+  mates=[dict(id=str(i),team='3',dnp=False,stats={'pts':20,'min':48}) for i in range(10,15)]
+  rivals=[dict(id=str(i),team='4',dnp=False,stats={'pts':19,'min':48}) for i in range(20,25)]
+  final=dict(league='NBA',season=2027,seasonType=2,eventId='NBA-9000',kickoff=offer['kickoff'],retrievedAt='2026-11-06T03:00:00Z',
+   source='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=9000',players=mates+rivals,
+   teams={'3':{'score':100},'4':{'score':95}})
+  later=datetime(2026,11,6,12,tzinfo=timezone.utc)
+  source='https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-05_08_45PM.pdf'
+  def report(status='Out',at='2026-11-06T01:45:00Z',got='2026-11-06T02:00:00Z',event='9000',athlete='2',submitted=True):
+   return dict(season=2027,source=source,reportedAt=at,retrievedAt=got,teams=[dict(eventId=event,team='3',submitted=submitted,
+    rows=[dict(athleteId=athlete,status=status)])])
+  def graded(reports,box=final,now=later):
+   with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    for row in reports:nba_capture.append_changed([row],root/'official-availability',lambda r:r['reportedAt'])
+    return n.grade(offer,box,now,root)
+  self.assertIsNone(graded([]))
+  good=graded([report('Questionable','2026-11-05T23:30:00Z','2026-11-05T23:40:00Z'),report()])
+  self.assertEqual((good['result'],good['actual']),('void',None))
+  self.assertEqual(good['bookSettlement']['officialAbsence']['source'],source)
+  for bad in (report('Questionable'),report(event='9001'),report(athlete='3'),report(submitted=False),
+              report(at='2026-11-05T21:00:00Z'),report(got='2026-11-07T02:00:00Z')):
+   self.assertIsNone(graded([bad]))
+  self.assertIsNone(graded([report(at='2026-11-05T23:30:00Z',got='2026-11-05T23:40:00Z')]))  # before tip: not proof
+  self.assertIsNone(graded([report(at='2026-11-06T00:15:00Z',got='2026-11-06T00:20:00Z')]))  # a late tip could follow it
+  self.assertIsNone(graded([report(),report('Available','2026-11-06T02:45:00Z','2026-11-06T03:00:00Z')]))
+  dropped=dict(report(at='2026-11-06T02:45:00Z',got='2026-11-06T03:00:00Z'),teams=[])
+  self.assertIsNone(graded([report(),dropped]))
+  def box(ours,theirs=rivals,**extra):return dict(final,players=ours+theirs,**extra)
+  self.assertIsNone(graded([report()],box(mates[:4])))
+  self.assertIsNone(graded([report()],box(mates,rivals[:4])))
+  short=[dict(m,stats={'pts':20,'min':47}) for m in mates]
+  self.assertIsNone(graded([report()],box(short)))
+  thin=[dict(r,stats={'pts':19,'min':47}) for r in rivals]
+  self.assertIsNone(graded([report()],box(mates,thin)))
+  longer=[dict(r,stats={'pts':19,'min':53}) for r in rivals]
+  self.assertIsNone(graded([report()],box(mates,longer)))
+  self.assertIsNone(graded([report()],box(mates,teams={'3':{'score':102},'4':{'score':95}})))
+  played=dict(id='2',team='3',dnp=False,stats={'pts':25,'min':30})
+  self.assertEqual(graded([report()],box(mates+[played]))['result'],'win')
  def test_discord_grade_uses_player_stat_and_void_does_not_become_loss(self):
   offer=dict(self.candidate(),result='void',actual=None,settledAt=boxscores.stamp(NOW))
   log={'posts':[{'id':offer['id'],'kind':'buffer:nba-trial','nbaPick':True,'discord':{'state':'sent','messageId':'1'}}]}
