@@ -1203,7 +1203,19 @@ def cooked_head(pick, games=None):
     name = label(pick, games)
     name = 'parlay' if name.endswith('-leg parlay') else 'lotto' if name.endswith('-leg lotto') else name
     # Owner, Dec 5: "You gotta go hype that parlay up WAY MORE."
-    return f"COOKED 🔥🍳 {int(pick['odds']):+d} {name.upper()} CASHED, {len(legs)} for {len(legs)} ({pick.get('book')})"
+    # Owner, Dec 19: "hype those up like 25 or 50 wins x. Whatever you put on the [p]lay." The card's own example.
+    return (f"COOKED 🔥🍳 {int(pick['odds']):+d} {name.upper()} CASHED, {len(legs)} for {len(legs)} ({pick.get('book')})"
+            f"\n{example_won(pick)} 💸")
+
+
+def example_won(pick):
+    """'$50 WON $182': the same example stake its ticket card printed, as profit; EST. when the price was."""
+    import ticket_cards
+    import ticket_kit
+    lead, won, estimated = ticket_kit.example_line(
+        pick['odds'], estimated=bool(pick.get('priceEstimated')), past=True,
+        stake=ticket_cards.example_stake({'parlayStyle': pick.get('parlayStyle'), 'lotto': label(pick).endswith('lotto')}))
+    return ' '.join(part for part in (lead, won, estimated) if part)
 
 
 COOKED_CLOSER = 'Who cashed with me? 💰'

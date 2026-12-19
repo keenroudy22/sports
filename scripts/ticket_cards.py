@@ -651,7 +651,9 @@ def cooked_ticket_card(p):
     """A cashed ticket (owner, Dec 3: "more hype when we hit parlays ... a graphic thats green and shows COOKED").
     The table turns winning green, COOKED runs across it in print ink, and every leg still hangs on the order
     rail with its player, the bet, what he finished with and a check. Chalk never sits on the green: ink does."""
-    legs, n = p['legs'], len(p['legs'])
+    # The game is over: keep who he played, drop the tip time (it printed over what the leg finished with).
+    legs = [dict(leg, context=(leg['context'][0], None)) if leg.get('context') else leg for leg in p['legs']]
+    n = len(legs)
     hang = cooked_ticket_fits(legs)
     rows = rail_rows(n) if hang else []
     two = len(rows) == 2
@@ -687,6 +689,11 @@ def cooked_ticket_card(p):
         pills, pill_size, pill_y = [f'{odds} {series}', *pills], 48, head_base + 66
         while sum(width(t, pill_size, tracking=1) + 56 for t in pills) + 20 * (len(pills) - 1) > X2 - X1 and pill_size > 40:
             pill_size -= 2
+        if len(pills) > 2 and sum(width(t, pill_size, tracking=1) + 56 for t in pills) + 40 > X2 - X1:
+            pills.pop(1)       # every leg already wears its check; the price and what it won stay big
+            pill_size = 48
+            while sum(width(t, pill_size, tracking=1) + 56 for t in pills) + 20 > X2 - X1 and pill_size > 40:
+                pill_size -= 2
     else:
         line = f'{odds} {series} CASHED'
         line_y = head_base + 104
