@@ -31,7 +31,7 @@ SITE_LAG = timedelta(minutes=90)      # a hosted build takes 7 to 25 minutes and
 
 
 def kind_of(row):
-    """straight, ladder, daily-double, lotto or parlay; None for rows outside the standard."""
+    """straight, ladder, daily-double, double-dip, lotto or parlay; None for rows outside the standard."""
     if row.get('personalTicket') or row.get('historicalImport') or row.get('community'):
         return None
     if row.get('parlayType') == 'ladder':
@@ -40,6 +40,8 @@ def kind_of(row):
         style = row.get('parlayStyle')
         if style == 'daily-double':
             return 'daily-double'
+        if style == 'double-dip':
+            return 'double-dip'
         if style in ('stored-lotto', 'lotto'):
             return 'lotto'
         if style == 'first-quarter':
@@ -150,7 +152,7 @@ def checklist(now=None):
     now = now or datetime.now(timezone.utc)
     today = eastern_date(now)
     ctx, games, rows, results_games = context(now)
-    card = {'straight': [], 'daily-double': [], 'parlay': [], 'lotto': [], 'ladder': []}
+    card = {'straight': [], 'daily-double': [], 'double-dip': [], 'parlay': [], 'lotto': [], 'ladder': []}
     todays = []
     for key, row, kind in day_rows(rows, games, today):
         todays.append(row)
@@ -173,8 +175,10 @@ def checklist(now=None):
             needed.append(f"{STRAIGHTS - len(card['straight'])} more straight(s) (have {len(card['straight'])} of {STRAIGHTS})")
         if not chef:
             needed.append("the Chef's Pick: the favorite of the five, 2u, \"chef\": true in its spec")
-        if not card['daily-double']:
-            needed.append('the Daily Double: two favorites near even money (stored_ticket.py --style daily-double)')
+        if not card['daily-double'] and not card['double-dip']:
+            needed.append('the Daily Double: two favorites near even money (stored_ticket.py --style daily-double), or on a '
+                          'day without two good legs the Double Dip: three team or points legs at -300 to -500 that '
+                          'together double the money (--style double-dip)')
         if not card['parlay'] and not (weekend and football):
             needed.append('the daily parlay: favorites only, +300 to +560, none of the straight players (stored_ticket.py)')
         if weekend and football and len(card['parlay']) < 3:
@@ -202,9 +206,9 @@ def text(report):
         lines.append('Slate: ' + ', '.join(f'{n} {league}' for league, n in report['slate'].items())
                      + f" · first start {start:%-I:%M %p} ET (post each window 60 minutes before its first start)")
     card = report['card']
-    for kind, word in (('straight', 'Straights'), ('daily-double', 'Daily Double'), ('parlay', 'Parlay'),
+    for kind, word in (('straight', 'Straights'), ('daily-double', 'Daily Double'), ('double-dip', 'Double Dip'), ('parlay', 'Parlay'),
                        ('lotto', 'Lotto'), ('ladder', 'Climb ticket today')):
-        items = card[kind]
+        items = card.get(kind, [])
         shown = '; '.join(f"{item['title']} {item['odds']:+d}" if isinstance(item.get('odds'), int) else item['title']
                           for item in items) or 'none'
         count = f" {len(items)}/{STRAIGHTS}" if kind == 'straight' else ''

@@ -1629,7 +1629,7 @@ def longshot_one_per_day(candidate, ctx):
     import stored_ticket
     today = [k for k in today if not stored_ticket.overlap_refusal(dict(publications[k], id=k), ctx)]
     word = {'easyProps': 'easy parlay', 'short': 'short parlay', 'lotto': 'lotto', 'daily-double': 'Daily Double',
-            'stored-fun': 'fun ticket', 'stored-lotto': 'lotto',
+            'double-dip': 'Double Dip', 'stored-fun': 'fun ticket', 'stored-lotto': 'lotto',
             'first-quarter': 'first-quarter parlay'}.get(style, 'longshot')
     window = sunday_nfl_short_window(candidate)
     if window:
@@ -1678,7 +1678,7 @@ def longshot_shape(candidate, ctx):
               and all(isinstance(leg, dict) and leg.get('period') == 'first_quarter' for leg in legs)
               and type(odds) in (int, float) and 500 <= odds <= 20000 and int(odds) == odds)
         reason = 'First-quarter parlay needs two to four reviewed MNF/TNF legs and exact unboosted odds of +500 or better'
-    elif style in ('stored-fun', 'stored-lotto'):
+    elif style in ('stored-fun', 'stored-lotto', 'double-dip'):
         ok, reason = False, 'stored-price tickets use the stored-price route'
     elif style == 'short':
         ok = 3 <= len(legs) <= 4 and isinstance(odds, (int, float)) and 200 <= odds <= 1500

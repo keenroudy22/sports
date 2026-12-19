@@ -1,9 +1,10 @@
 """Daily tickets from the desk's own stored leg prices (owner standard, Nov 30).
 
-Three styles, each at most once a day and 0.25u:
+Four styles, each at most once a day and 0.25u:
   fun           the daily parlay: three to six favorites, every leg -115 or shorter (and up to two college
                 rushing or passing unders at their main price), +300 to +560
   daily-double  two legs (or three) as close to even money as the slate allows, -140 to +140
+  double-dip    three safe legs, each about -300 to -500, that together about double the money, -130 to +130
   lotto         the long shot, any day (owner, Dec 3): five or more legs, one per game, +1000 to +3000
 
 The desk names two to four player legs from different games at one book, all
@@ -23,6 +24,7 @@ Usage (through the standard wrapper, from the production checkout):
     scripts/stored_ticket.py --spec PATH            # preview, no writes
     scripts/stored_ticket.py --spec PATH --queue    # admit to the private release queue
     scripts/stored_ticket.py --style daily-double --spec PATH [--queue]
+    scripts/stored_ticket.py --style double-dip --spec PATH [--queue]
     scripts/stored_ticket.py --style lotto --spec PATH [--queue]
     scripts/stored_ticket.py --climb --spec PATH [--queue]   # the next Climb step instead
 
@@ -95,6 +97,11 @@ STYLES = {
     # Two legs that each carry weight, about -150 to -350 apiece; no near-lock padding a coin flip.
     'daily-double': {'parlayStyle': 'daily-double', 'legs': (2, 2), 'price': (-140, 140), 'legPrice': (-350, -150),
                      'word': 'Daily Double', 'slug': 'dd'},
+    # Owner, Dec 19: "3 -400 ish to where we get double back." Three stored legs of -340 to -450 at random hit about
+    # 44% of the time and the ticket needs about 51%. December's NBA alternates at that price: spreads 83% (43 games),
+    # points 79%, assists 75%, rebounds 72%, against 80% needed. So team lines and points only until 20 are graded.
+    'double-dip': {'parlayStyle': 'double-dip', 'legs': (3, 3), 'price': (-130, 130), 'legPrice': (-500, -300),
+                   'markets': ('moneyline', 'spread', 'pts'), 'word': 'Double Dip', 'slug': 'dip'},
     # Owner, Dec 3: "I LOVE lottos like 1-3k odds randomly. And especially on big slate football days."
     # Before that: Saturday/Sunday football only, 8+ legs, +1500 or longer.
     # Rulebook (Dec 5): a lotto is +1000 to +3000 with five or more legs (audit Dec 14: the cap was +1,000,000).
@@ -736,6 +743,8 @@ def refusal(pick, ctx, now=None, *, send_recheck=False):
         return f"A {shape['word']} has {low} legs" if low == high else f"A {shape['word']} has {low} to {high} legs"
     if len({leg.get('gameId') for leg in legs}) != len(legs):
         return 'Every leg must come from a different game'
+    if not climb and shape.get('markets') and any(leg.get('market') not in shape['markets'] for leg in legs):
+        return f"A {shape['word']} leg is a moneyline, a spread or NBA points; rebounds and assists miss too often at this price"
     if not climb and shape.get('heavy') is not None:
         longer = [leg for leg in legs if type(leg.get('odds')) in (int, float) and leg['odds'] > shape['heavy']]
         spots = [leg for leg in longer if spot_leg(leg, ctx)]
@@ -843,6 +852,7 @@ def build(spec, ctx, now, style='fun'):
     digest = hashlib.sha256(json.dumps([[l['id'], l['odds']] for l in legs]).encode()).hexdigest()[:12]
     day = gates.eastern_date(first_kickoff).isoformat()
     heading = {'fun': f'{len(legs)}-leg fun ticket at {book}', 'daily-double': f'Daily Double at {book}',
+               'double-dip': f'Double Dip at {book}',
                'lotto': f'{len(legs)}-leg lotto at {book}'}[style]
     pick = {'id': f"{league}-{day}-{shape['slug']}-{digest}", 'title': heading,
             'status': 'active', 'favorite': False, 'parlayType': 'longshot', 'parlayStyle': shape['parlayStyle'],
@@ -853,7 +863,7 @@ def build(spec, ctx, now, style='fun'):
             'expiresAt': gates.stamp(min(now + HOLD, first_kickoff - RELEASE_MARGIN)),
             'confidence': 1, 'why': spec.get('why', '').strip(), 'risk': spec.get('risk', '').strip(),
             'correlation': 'One leg per game; the price multiplies the stored leg prices.',
-            'edge': (f"{'For fun: ' if style != 'daily-double' else ''}{len(legs)} legs from different games at {book}, "
+            'edge': (f"{'For fun: ' if style not in ('daily-double', 'double-dip') else ''}{len(legs)} legs from different games at {book}, "
                      f'priced from the stored leg prices and multiplied to {odds:+d}. A 0.25u ticket, tracked apart '
                      f'from the straights.'),
             'cutoff': 'Each leg is checked against the latest capture before it posts.',
@@ -986,7 +996,7 @@ def main():
     parser.add_argument('--queue', action='store_true', help='admit to the private release queue; never a wager')
     parser.add_argument('--climb', action='store_true', help='build the next Climb step instead of the fun ticket')
     parser.add_argument('--style', choices=sorted(STYLES), default='fun',
-                        help='fun (daily parlay), daily-double or lotto (+1000 to +3000)')
+                        help='fun (daily parlay), daily-double, double-dip or lotto (+1000 to +3000)')
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 

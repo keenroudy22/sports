@@ -200,8 +200,8 @@ button.cal-day { cursor: pointer; }
       ['Price', p => !Number.isFinite(Number(p.odds)) ? 'No price' : Number(p.odds) > 0 ? 'Plus money' : Number(p.odds) <= -150 ? '−150 or shorter' : '−101 to −149', 3]],
     chef: [['Sport', p => p.league, 1]],
     double: [],
-    fun: [['Legs', p => (p.legs || []).length > 5 ? '6 or more legs' : `${(p.legs || []).length} legs`, 1]],
-    all: [['Kind', p => p.parlayStyle === 'daily-double' ? 'Daily Doubles' : C.isParlay(p) ? 'Parlays' : C.isHeadline(p) ? 'Straights' : LANE[p.lane] || 'Other straights', 1]],
+    fun: [['Kind', p => p.parlayStyle === 'double-dip' ? 'Double Dips' : 'Parlays and lottos', 1], ['Legs', p => (p.legs || []).length > 5 ? '6 or more legs' : `${(p.legs || []).length} legs`, 1]],
+    all: [['Kind', p => p.parlayStyle === 'daily-double' ? 'Daily Doubles' : p.parlayStyle === 'double-dip' ? 'Double Dips' : C.isParlay(p) ? 'Parlays' : C.isHeadline(p) ? 'Straights' : LANE[p.lane] || 'Other straights', 1]],
   };
   /* Each kind of bet as a row: record and win rate, a bar for units won or lost (scaled to the biggest row), and the
      last ten results as squares. Three cards up top: the best spot, the leak and what is hot since Nov 29 (5+ plays). */

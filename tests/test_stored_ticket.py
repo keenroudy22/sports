@@ -546,6 +546,27 @@ class StoredNBATicketAtTheBetterBook(unittest.TestCase):
         named, _ = self.build(dict(self.spec, book='DraftKings'))
         self.assertEqual((named['book'], named['odds']), ('DraftKings', dk))
 
+    def test_double_dip_is_three_team_or_points_legs_that_double_the_money(self):
+        # Owner, Dec 19: "3 -400 ish to where we get double back."
+        import daily_checklist, receipts, ticket_cards, x_post
+        shape = t.STYLES['double-dip']
+        self.assertEqual(shape['legs'], (3, 3))
+        self.assertTrue(shape['price'][0] <= t.combined([-385] * 3) <= shape['price'][1])
+        leg = lambda i, market, odds=-385: {'gameId': f'NBA-{i}', 'market': market, 'odds': odds, 'book': 'DraftKings', 'title': f'Leg {i}'}
+        pick = {'id': 'NBA-2026-12-19-dip-1', 'parlayStyle': 'double-dip', 'selectionMethod': t.METHOD, 'book': 'DraftKings',
+                'parlayType': 'longshot', 'riskUnits': t.STAKE, 'odds': t.combined([-385] * 3), 'why': '', 'risk': '',
+                'legs': [leg(1, 'spread'), leg(2, 'moneyline'), leg(3, 'pts')]}
+        self.assertIn('ticket reason', t.refusal(pick, self.ctx, NOW))           # the shape passes; the words are next
+        self.assertIn('rebounds and assists', t.refusal(dict(pick, legs=[*pick['legs'][:2], leg(3, 'reb')]), self.ctx, NOW))
+        self.assertIn('has 3 legs', t.refusal(dict(pick, legs=pick['legs'][:2]), self.ctx, NOW))
+        self.assertTrue(gates.longshot_shape(pick, SimpleNamespace(now=NOW)).ok)
+        self.assertFalse(gates.longshot_shape(dict(pick, odds=160), SimpleNamespace(now=NOW)).ok)
+        self.assertFalse(gates.longshot_shape(dict(pick, selectionMethod='hand'), SimpleNamespace(now=NOW)).ok)
+        self.assertEqual(daily_checklist.kind_of(pick), 'double-dip')
+        self.assertEqual(receipts.label(pick), 'Double Dip')
+        self.assertEqual(ticket_cards.SERIES['double-dip'], 'DOUBLE DIP')
+        self.assertEqual(x_post.parlay_head(dict(pick, odds=100), 'NBA'), '🥣 Double Dip +100 (DraftKings)')
+
     def test_best_uses_the_book_that_can_price_every_leg(self):
         del self.ctx.nba_alternates[('401910002', '2', 'reb', 'FanDuel')]
         pick, held = self.build(self.spec)

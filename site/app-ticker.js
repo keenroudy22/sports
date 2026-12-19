@@ -121,7 +121,7 @@
       if ((p.legs || []).length) {
         const legs = p.legs.filter(l => l && l.title);
         const lines = legs.map(l => RESULT[l.result] ? item(RESULT[l.result], l.title) : legLine(l, at(l.gameId).game));
-        const name = p.parlayType === 'ladder' ? `Low & Slow${extra.climb && extra.climb.step ? ` cook ${extra.climb.step}` : ''}` : p.parlayStyle === 'daily-double' ? 'Daily Double' : p.community ? String(p.title || p.displayTitle || 'Ticket').split(' · ')[0] : `${legs.length}-leg parlay`;
+        const name = p.parlayType === 'ladder' ? `Low & Slow${extra.climb && extra.climb.step ? ` cook ${extra.climb.step}` : ''}` : p.parlayStyle === 'daily-double' ? 'Daily Double' : p.parlayStyle === 'double-dip' ? 'Double Dip' : p.community ? String(p.title || p.displayTitle || 'Ticket').split(' · ')[0] : `${legs.length}-leg parlay`;
         const price = Number(p.odds), odds = Number.isFinite(price) ? ` ${price > 0 ? '+' : ''}${price}` : '';
         const done = RESULT[p.result], hit = lines.filter(x => x.tone === 'win').length;
         const tone = done || (lines.some(x => x.tone === 'loss') ? 'loss' : lines.some(x => x.tone === 'live') ? 'live' : hit === lines.length && hit ? 'win' : 'pre');

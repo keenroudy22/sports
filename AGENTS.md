@@ -57,6 +57,10 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   that has not filed or a Probable listing is no reason to wait. Decide every held play by 75 minutes before tip.
 - **Daily Double:** two solid legs from different games, each about -150 to -350, together -140 to +140, 0.25u. Never a near-lock padding a coin flip (owner, Dec 5).
   Build it by elimination like the parlays and land as near -100 as the legs allow (owner, Dec 16).
+- **Double Dip (owner, Dec 19: "3 -400 ish to where we get double back"):** three safe legs from three games, each
+  -300 to -500, together -130 to +130, 0.25u ($50 wins about $50). Two or three a week, on days the Daily Double has
+  no two good legs. Team moneylines, spreads and NBA points only: December's rebounds and assists at that price lost.
+  Each leg needs a reason it clears more than 80% of the time. Keep or drop it after 20 are graded.
 - **Parlays (owner, Dec 5):** 3 or 4 legs, +300 to +560, every leg about -115 to -275, one game per leg, 0.25u. Team
   moneylines and spreads lose the least per leg; a player leg needs its own reason. Saturday and Sunday: an early
   (before 2 PM), midday (2 to 6 PM) and late (6 PM on) ticket, legs from that window. The owner bets these, so they
@@ -96,8 +100,10 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - First person, short, confident: Kook'n the chef. Name players and teams with a real number, because people search them.
 - On parlay graphics across sports, show "$50 WINS $X" beside the combined odds. A lotto shows "$20 WINS $X"
   (owner, Dec 16: "just do 20 pays x on the post"). X is the potential profit on the example stake, never tagged EST. (owner, Dec 19).
-- Celebrate wins loudly, parlays loudest, leading with what the card's example won ("$50 WON $182"; owner, Dec 19); losses go in the morning recap, never hidden. A bad loss gets a short "Burnt Ends" note the
-  next morning: exactly why it lost.
+- Celebrate wins loudly, parlays loudest, leading with what the card's example won ("$50 WON $182"; owner, Dec 19); losses go in the morning recap, never hidden. Straights are the only
+  plays graded publicly (owner, Dec 19). A ticket that barely lost (one leg short, by a point or two, a rebound or
+  an assist) gets a short "Burnt Ends" post: which leg, by how much and why. A ticket beaten badly gets no post; we
+  move on. Every loss, close or not, gets its reason written in the private notes and counted on Tuesdays.
 - Every month gets a public scorecard on the 1st: record by type, how often we beat the closing price, what we
   stopped and what we are testing next. The first one, for December, posts January 1.
 - Every month gets a public challenge with a story (Low & Slow now; New Year's, the playoffs and March next).

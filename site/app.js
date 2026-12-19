@@ -268,7 +268,7 @@
     att: 'pass attempts', cmp: 'completions', passTD: 'passing TDs', anyTD: 'anytime TD', rushTD: 'rushing TDs', recTD: 'receiving TDs' };
   const isParlayLike = row => Boolean(row && ((row.legs || []).length || row.parlayType || row.kind === 'parlays'));
   const isChefPick = pick => Boolean(pick.dailyChefDay || pick.lane === 'chef_pick');
-  const funTicketLabel = pick => pick.parlayStyle === 'daily-double' ? 'Daily Double'
+  const funTicketLabel = pick => pick.parlayStyle === 'daily-double' ? 'Daily Double' : pick.parlayStyle === 'double-dip' ? 'Double Dip'
     : pick.parlayStyle === 'lotto' || Number(pick.odds) >= 1000 ? 'Lotto Parlay' : 'Fun ticket';
   /* One honest label per market. Game totals are game totals, never "team props". */
   const marketLabel = row => {
@@ -936,7 +936,7 @@
     const climb = vm.kind === 'climb', fun = vm.kind === 'fun', best = vm.kind === 'best', info = pick.ladder || {}, chip = tierOf(pick, vm);
     const chipHtml = `<p class="kt-chip">${vm.featured ? FLAME : ''}${esc(chip)}</p>`;
     const when = ticketWhen(pick.kickoff), matchup = g && g.away && g.home ? `${g.away.abbr} at ${g.home.abbr}` : '';
-    const nameText = climb ? `Step ${info.step || ''}`.trim() : pick.parlayStyle === 'daily-double' ? 'Daily Double' : fun ? `${vm.legs.length} legs` : parts.name;
+    const nameText = climb ? `Step ${info.step || ''}`.trim() : /^d(aily|ouble)-d/.test(pick.parlayStyle) ? funTicketLabel(pick) : fun ? `${vm.legs.length} legs` : parts.name;
     const nameTag = opts.onPage ? 'h1' : 'h2', nameIn = opts.onPage || opts.sample ? esc(nameText) : `<a href="${esc(vm.href)}">${esc(nameText)}</a>`;
     const nameHtml = `<${nameTag} class="kt-name" style="--name-size:${nameSize(nameText)}px">${nameIn}</${nameTag}>`;
     const side = g && pick.side && g[pick.side] ? g[pick.side] : null;
@@ -1276,11 +1276,11 @@
   };
   /* Today's card (owner, Nov 30): straights, Chef's Pick first, the Daily Double, parlays, then the Climb. */
   const todayTop = ({ plays = [], tickets = [], done = [], later = [], last, since, season, lines, postedToday = false, empty: none = 'Plays post here as soon as they qualify.' }) => {
-    const rank = p => C.isLadder(p) ? 4 : C.isParlay(p) ? p.parlayStyle === 'daily-double' ? 2 : 3 : isChefPick(p) ? 0 : 1;
+    const rank = p => C.isLadder(p) ? 4 : C.isParlay(p) ? p.parlayStyle === 'daily-double' ? 2 : p.parlayStyle === 'double-dip' ? 2.5 : 3 : isChefPick(p) ? 0 : 1;
     const cards = [...plays, ...tickets].map((p, i) => [p, i]).sort(([a, i], [b, j]) => rank(a) - rank(b) || i - j).map(([p]) => p);
-    const doubles = tickets.filter(p => p.parlayStyle === 'daily-double').length, parlays = tickets.filter(p => !C.isLadder(p)).length - doubles;
+    const doubles = tickets.filter(p => p.parlayStyle === 'daily-double').length, dips = tickets.filter(p => p.parlayStyle === 'double-dip').length, parlays = tickets.filter(p => !C.isLadder(p)).length - doubles - dips;
     const some = (n, word) => n ? `${n === 1 ? 'one' : String(COUNT[n] || n).toLowerCase()} ${word}${n === 1 ? '' : 's'}` : '';
-    const said = listWords([some(plays.length, 'straight'), doubles ? 'a Daily Double' : '', some(parlays, 'parlay'), tickets.some(C.isLadder) ? 'a Climb step' : ''].filter(Boolean));
+    const said = listWords([some(plays.length, 'straight'), doubles ? 'a Daily Double' : '', dips ? 'a Double Dip' : '', some(parlays, 'parlay'), tickets.some(C.isLadder) ? 'a Climb step' : ''].filter(Boolean));
     const summary = said ? `${said[0].toUpperCase()}${said.slice(1)}.` : postedToday ? 'Today’s posted plays are below.' : none;
     return `<section class="kt-lede"><p class="date">${esc(C.dayLabel(todayISO()))}</p><h1>Today’s card</h1><p class="today-summary">${esc(summary)}</p>${state.league === 'ALL' ? '' : `<p class="kt-sport-hint">${esc(LEAGUE_NAME[state.league])} only · <a href="#today?sport=ALL">See all sports ›</a></p>`}</section>
       ${recordStrip(last, since, season)}
@@ -2213,11 +2213,11 @@
   const MORE_VIEW_NAMES = ['record', 'climb', 'join', 'vegas', 'more', 'glossary', 'start', 'saved', 'ticket', 'arbs', 'lab',
     'schedule', 'status', 'feedback', 'bonuses', 'first-quarter'];
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
-  const MORE_ASSET = 'app-more.js?v=sha256-17f4dd32a90d';
+  const MORE_ASSET = 'app-more.js?v=sha256-bb7a26f92829';
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
   const GAMES_ASSET = 'app-games.js?v=sha256-4ce6aa87de64';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-b56a9821b177';
-  const TICKER_ASSET = 'app-ticker.js?v=sha256-e123fafca9de';
+  const TICKER_ASSET = 'app-ticker.js?v=sha256-23130a492301';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';
   let researchCssLoading = null;

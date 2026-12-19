@@ -19,7 +19,7 @@ test('Today leads with the record and the card, then every game, then results; r
   const t = s => { const i = top.indexOf(s); assert.ok(i >= 0, s); return i; };
   const card = ['recordStrip(last, since, season)', "playCards(cards, { id: 'today-card'", 'Already settled today', 'Upcoming best bets'].map(t);
   assert.deepEqual(card, card.slice().sort((a, b) => a - b), "the record, today's plays, what already settled, then explicitly labeled later plays");
-  assert.match(top, /C\.isLadder\(p\) \? 4 : C\.isParlay\(p\) \? p\.parlayStyle === 'daily-double' \? 2 : 3 : isChefPick\(p\) \? 0 : 1/, "Chef's Pick, straights, Daily Double, parlays, then the Climb");
+  assert.match(top, /C\.isLadder\(p\) \? 4 : C\.isParlay\(p\) \? p\.parlayStyle === 'daily-double' \? 2 : p\.parlayStyle === 'double-dip' \? 2\.5 : 3 : isChefPick\(p\) \? 0 : 1/, "Chef's Pick, straights, Daily Double, Double Dip, parlays, then the Climb");
   assert.doesNotMatch(top, /today-tools|\$\{market\}|\$\{favorite\}|kitchenGroup|climbBlock/);
 });
 

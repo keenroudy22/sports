@@ -497,7 +497,7 @@ def example_stake(p):
     return 20 if p.get('parlayStyle') == 'stored-lotto' or p.get('lotto') else 50
 
 
-SERIES = {'daily-double': 'DAILY DOUBLE', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO',
+SERIES = {'daily-double': 'DAILY DOUBLE', 'double-dip': 'DOUBLE DIP', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO',
           'cbb-four': 'FOUR ON THE FLOOR'}
 
 
