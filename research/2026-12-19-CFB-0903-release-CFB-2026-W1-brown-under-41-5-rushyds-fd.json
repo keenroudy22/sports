@@ -1,0 +1,237 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-19T14:03:24Z",
+  "summary": "Released 1: Raleek Brown UNDER 41.5 rushing yards -112 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "4685268",
+      "market": "rushYds",
+      "line": 41.5,
+      "direction": "under",
+      "gameIds": [
+        "CFB-401874297"
+      ],
+      "book": "FanDuel",
+      "odds": -112,
+      "projection": 45.9,
+      "edge": "Price-checked chance 49.2% against the exact two-sided price; 52.8% needed at -112: -3.6 percentage points.",
+      "cutoff": "UNDER 41.5 at -112 or better; off the card at 41 or lower, or at -113 or worse at 41.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-17T03:58:19Z",
+      "quotedAt": "2026-12-19T10:44:47Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 5:44 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-19T14:15:24Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.455,
+        "chance": 0.492,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.528,
+        "edgePoints": -3.6,
+        "evPerUnit": -0.069,
+        "snapshotAt": "2026-12-17T03:58:19Z",
+        "probabilitySpec": "aca0b862ed3a3629b8e5b99c13a124f6c30fa277f776ccfa9c1aae71f3ce5eb0",
+        "evaluatedAt": "2026-12-19T12:15:24Z",
+        "fairChance": 0.494,
+        "anchoredChance": 0.492,
+        "gap": -0.2,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Boise State Broncos at Texas Longhorns",
+      "title": "Raleek Brown UNDER 41.5 rushing yards",
+      "id": "CFB-2026-W1-brown-under-41-5-rushyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874297",
+        "https://texaslonghorns.com/documents/download/2026/12/6/Overall.pdf",
+        "https://sports.yahoo.com/college-football/articles/texas-football-injury-hollywood-smothers-125553920.html",
+        "https://broncosports.com/news/2026/12/17/college-football-playoff-round-one-availability-report"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-19T12:12:33Z",
+        "why": "I like Brown under. He’s handled just 29% of Texas RB carries over the last 2 games, with Cooper and Terry sharing the work.",
+        "risk": "Texas is heavily favored and a run-heavy second half could give its starter a few extra chances.",
+        "role": "Brown remains the nominal starter with Hollywood Smothers out for a sixth straight game. Derrek Cooper and Michael Terry III share the backfield.",
+        "case": [
+          "Brown took 29% of Texas RB carries in his last 2. His share of all team carries fell from 35% to 19% over his last 3.",
+          "Brown rushed for 13, 23 and 6 yards in his last 3. Smothers was out each time and the 3-man rotation remains."
+        ],
+        "sources": [
+          {
+            "kind": "role",
+            "url": "https://texaslonghorns.com/documents/download/2026/12/6/Overall.pdf",
+            "fact": "Texas game logs show a 29% share of running back carries in the last 2 and a team-carry share of 19% over the last 3 against 35% before. Brown went for 13, 23 and 6 rush yards in the last 3.",
+            "checkedAt": "2026-12-19T12:12:33Z"
+          },
+          {
+            "kind": "availability",
+            "url": "https://sports.yahoo.com/college-football/articles/texas-football-injury-hollywood-smothers-125553920.html",
+            "fact": "Smothers is out and Texas will continue its 3-player rotation with Brown, Michael Terry III and Derrek Cooper.",
+            "checkedAt": "2026-12-19T12:12:33Z"
+          },
+          {
+            "kind": "opponent",
+            "url": "https://broncosports.com/news/2026/12/17/college-football-playoff-round-one-availability-report",
+            "fact": "Boise State published its first-round availability report for the 3:30 Eastern Saturday matchup.",
+            "checkedAt": "2026-12-19T12:12:33Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I like Brown under. He’s handled just 29% of Texas RB carries over the last 2 games, with Cooper and Terry sharing the work.",
+      "risk": "Texas is heavily favored and a run-heavy second half could give its starter a few extra chances.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I like Brown under. He’s handled just 29% of Texas RB carries over the last 2 games, with Cooper and Terry sharing the work.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-19T12:15:24Z"
+          },
+          {
+            "text": "4 of his last 5 games finished under 41.5 rushing yards.",
+            "numbers": {
+              "values": [
+                85,
+                35,
+                13,
+                23,
+                6
+              ],
+              "hits": 4,
+              "games": 5,
+              "line": 41.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-05T21:00Z"
+          },
+          {
+            "text": "Texas game logs show a 29% share of running back carries in the last 2 and a team-carry share of 19% over the last 3 against 35% before. Brown went for 13, 23 and 6 rush yards in the last 3.",
+            "numbers": {},
+            "source": "https://texaslonghorns.com/documents/download/2026/12/6/Overall.pdf",
+            "time": "2026-12-19T12:12:33Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 41.5. I say 45.9.",
+            "numbers": {
+              "projection": 45.9,
+              "line": 41.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-17T03:58:19Z"
+          },
+          {
+            "text": "Texas is heavily favored and a run-heavy second half could give its starter a few extra chances.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-19T12:15:24Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Texas game logs show a 29% share of running back carries in the last 2 and a team-carry share of 19% over the last 3 against 35% before. Brown went for 13, 23 and 6 rush yards in the last 3.",
+            "numbers": {},
+            "source": "https://texaslonghorns.com/documents/download/2026/12/6/Overall.pdf",
+            "time": "2026-12-19T12:12:33Z"
+          },
+          {
+            "text": "Smothers is out and Texas will continue its 3-player rotation with Brown, Michael Terry III and Derrek Cooper.",
+            "numbers": {},
+            "source": "https://sports.yahoo.com/college-football/articles/texas-football-injury-hollywood-smothers-125553920.html",
+            "time": "2026-12-19T12:12:33Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 41.5,
+                "price": -112,
+                "time": "2026-12-19T10:44:47Z"
+              },
+              "now": {
+                "line": 41.5,
+                "price": -112,
+                "time": "2026-12-19T10:44:47Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 41.5,
+            "price": -112,
+            "time": "2026-12-19T10:44:47Z"
+          }
+        },
+        "ours": {
+          "projection": 45.9,
+          "line": 41.5,
+          "market": "rushYds",
+          "text": "I like Brown under. He’s handled just 29% of Texas RB carries over the last 2 games, with Cooper and Terry sharing the work.",
+          "snapshotAt": "2026-12-17T03:58:19Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "role",
+            "url": "https://texaslonghorns.com/documents/download/2026/12/6/Overall.pdf",
+            "time": "2026-12-19T12:12:33Z"
+          },
+          {
+            "label": "availability",
+            "url": "https://sports.yahoo.com/college-football/articles/texas-football-injury-hollywood-smothers-125553920.html",
+            "time": "2026-12-19T12:12:33Z"
+          },
+          {
+            "label": "opponent",
+            "url": "https://broncosports.com/news/2026/12/17/college-football-playoff-round-one-availability-report",
+            "time": "2026-12-19T12:12:33Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874297",
+            "time": "2026-12-19T12:15:24Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://texaslonghorns.com/documents/download/2026/12/6/Overall.pdf",
+            "time": "2026-12-19T12:15:24Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://sports.yahoo.com/college-football/articles/texas-football-injury-hollywood-smothers-125553920.html",
+            "time": "2026-12-19T12:15:24Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://broncosports.com/news/2026/12/17/college-football-playoff-round-one-availability-report",
+            "time": "2026-12-19T12:15:24Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-19T14:03:24Z"
+    }
+  ]
+}
