@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 562,
+   "gamesGraded": 564,
    "gamesQuoted": 580,
-   "moneylineSnapshots": 2551,
+   "moneylineSnapshots": 2559,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 523,
+     "gamesGraded": 525,
      "gamesQuoted": 539,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2551,
+   "snapshots": 2559,
    "status": "capturing",
-   "totalSnapshots": 2551
+   "totalSnapshots": 2559
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "CGY",
+    "id": "3",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cgy.png",
+    "name": "Calgary Flames",
+    "shortName": "Flames"
+   },
+   "awayScore": 1,
+   "gameId": "NHL-401892962",
+   "gradedAt": "2026-12-19T22:37:23Z",
+   "home": {
+    "abbreviation": "FLA",
+    "id": "26",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png",
+    "name": "Florida Panthers",
+    "shortName": "Panthers"
+   },
+   "homeScore": 4,
+   "kickoff": "2026-12-19T18:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "BOS",
+    "id": "1",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/bos.png",
+    "name": "Boston Bruins",
+    "shortName": "Bruins"
+   },
+   "awayScore": 2,
+   "gameId": "NHL-401892961",
+   "gradedAt": "2026-12-19T22:37:23Z",
+   "home": {
+    "abbreviation": "NJ",
+    "id": "11",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nj.png",
+    "name": "New Jersey Devils",
+    "shortName": "Devils"
+   },
+   "homeScore": 5,
+   "kickoff": "2026-12-19T17:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "NYI",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "WSH",
-    "id": "23",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wsh.png",
-    "name": "Washington Capitals",
-    "shortName": "Capitals"
-   },
-   "awayScore": 10,
-   "gameId": "NHL-401892863",
-   "gradedAt": "2026-12-06T02:04:37Z",
-   "home": {
-    "abbreviation": "CGY",
-    "id": "3",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cgy.png",
-    "name": "Calgary Flames",
-    "shortName": "Flames"
-   },
-   "homeScore": 3,
-   "kickoff": "2026-12-05T20:30:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "NJ",
-    "id": "11",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nj.png",
-    "name": "New Jersey Devils",
-    "shortName": "Devils"
-   },
-   "awayScore": 7,
-   "gameId": "NHL-401892862",
-   "gradedAt": "2026-12-05T22:45:34Z",
-   "home": {
-    "abbreviation": "PIT",
-    "id": "16",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/pit.png",
-    "name": "Pittsburgh Penguins",
-    "shortName": "Penguins"
-   },
-   "homeScore": 4,
-   "kickoff": "2026-12-05T20:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-19T21:48:24Z"
+ "updatedAt": "2026-12-19T22:37:23Z"
 }
