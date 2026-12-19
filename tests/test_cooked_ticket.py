@@ -146,7 +146,8 @@ class CookedTicketTests(unittest.TestCase):
         self.assertEqual(run.release_window_end({}, pick), expires)                       # still private: the quote rules
         public = {'discordSentAt': '2026-12-02T13:57:00Z'}
         self.assertEqual(run.release_window_end(public, pick), gates.when('2026-12-02T17:46:56Z'))
-        self.assertEqual(run.release_window_end(public, dict(pick, selectionMethod='sourced-football-prop-v1')), expires)
+        # Owner, Dec 19: "we need everything on x that hits the site": a reviewed football prop keeps the window too.
+        self.assertGreater(run.release_window_end(public, dict(pick, selectionMethod='sourced-football-prop-v1')), expires)
 
 
 if __name__ == '__main__':

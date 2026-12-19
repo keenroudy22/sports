@@ -4364,10 +4364,10 @@ def release_window_end(row, pick):
     A stored-price ticket already delivered to Discord is public and counts, so a slow card or a full hour must not
     cost it the X post (Dec 2: the +113 Daily Double went out at 8:57, its two-hour quote ended at 9:05, X never got
     it and it won). It stays open for six hours while every leg's current price still holds, which
-    stored_ticket.refusal rechecks on each pass; the kickoff deadline is separate and unchanged.
+    stored_ticket.refusal (football_reviewed_props.refusal for a reviewed prop) rechecks on each pass; the kickoff deadline is separate and unchanged.
     """
     expires = gates.when(pick['expiresAt'])
-    if pick.get('selectionMethod') == 'stored-price-ticket-v1' and row.get('discordSentAt'):
+    if pick.get('selectionMethod') in ('stored-price-ticket-v1', 'sourced-football-prop-v1') and row.get('discordSentAt'):
         return max(expires, gates.when(pick['quotedAt']) + PUBLIC_TICKET_X)
     return expires
 
@@ -4392,7 +4392,11 @@ def private_release_refusal(row, ctx, now):
         return held
     if reviewed_prop:
         import football_reviewed_props
-        held = football_reviewed_props.refusal(pick, ctx, now, send_recheck=True)
+        # Once Discord or the site has the play it is public: X keeps its original review, however long the site build
+        # took (Dec 19: Bishop and Brown waited past two hours and never reached X).
+        public_at = row.get('discordSentAt') or (pick.get('publishedAt') if row.get('publicPath') else None)
+        held = football_reviewed_props.refusal(dict(pick, publishedAt=public_at) if public_at else pick, ctx, now,
+                                               send_recheck=True)
         if not held:
             injury = gates.prop_injury_clear(pick, ctx)
             held = None if injury.ok else injury.reason

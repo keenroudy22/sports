@@ -63,6 +63,25 @@ class ReviewedFootballProps(unittest.TestCase):
                                        sources=[source]))
         self.assertIsNone(f.refusal(stale, self.ctx, send_recheck=True))
 
+    def test_a_play_already_on_discord_still_reaches_x_after_its_review_turns_two_hours_old(self):
+        # Dec 19: Bishop and Brown went out on Discord at 9:02, the site took 18 minutes, and X gave up on both.
+        from unittest import mock
+        import run
+        source = dict(self.pick['sourceReview']['sources'][0], checkedAt=stamp(NOW - timedelta(minutes=140)))
+        pick = dict(self.pick, quotedAt=stamp(NOW - timedelta(minutes=130)), expiresAt=stamp(NOW - timedelta(minutes=10)),
+                    sourceReview=dict(self.pick['sourceReview'], reviewedAt=stamp(NOW - timedelta(minutes=130)),
+                                      sources=[source]))
+        sent = {'league': 'NFL', 'pick': pick, 'discordSentAt': stamp(NOW - timedelta(minutes=20))}
+        clear = SimpleNamespace(ok=True, reason='')
+        with mock.patch.object(gates, 'prop_injury_clear', return_value=clear), \
+                mock.patch.object(gates, 'totals_policy', return_value=clear):
+            held = run.private_release_refusal(sent, self.ctx, NOW)
+            self.assertNotIn('two hours', held or '')
+            self.assertNotIn('expired', held or '')
+            private = {key: value for key, value in sent.items() if key != 'discordSentAt'}
+            with mock.patch('passed_today.refusal', return_value=None):
+                self.assertIn('older than two hours', run.private_release_refusal(private, self.ctx, NOW))
+
     def test_review_needs_specific_words_and_sources(self):
         thin = dict(self.pick['sourceReview'], risk='short')
         self.assertIn('countercase', f.refusal(dict(self.pick, sourceReview=thin, risk='short'), self.ctx))
@@ -162,7 +181,7 @@ class ReviewedFootballProps(unittest.TestCase):
         start = source.index('def private_release_refusal')
         body = source[start:source.index('\ndef ', start + 1)]
         self.assertIn("pick.get('selectionMethod') != 'sourced-football-prop-v1'", body)
-        self.assertIn('football_reviewed_props.refusal(pick, ctx, now, send_recheck=True)', body)
+        self.assertIn('football_reviewed_props.refusal(dict(pick, publishedAt=public_at) if public_at else pick, ctx, now,', body)
         self.assertIn('gates.prop_injury_clear(pick, ctx)', body)
 
 
