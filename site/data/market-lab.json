@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 560,
-   "gamesQuoted": 571,
-   "moneylineSnapshots": 2533,
+   "gamesGraded": 562,
+   "gamesQuoted": 580,
+   "moneylineSnapshots": 2550,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 521,
-     "gamesQuoted": 530,
+     "gamesGraded": 523,
+     "gamesQuoted": 539,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2533,
+   "snapshots": 2550,
    "status": "capturing",
-   "totalSnapshots": 2533
+   "totalSnapshots": 2550
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "NYI",
+    "id": "12",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyi.png",
+    "name": "New York Islanders",
+    "shortName": "Islanders"
+   },
+   "awayScore": 3,
+   "gameId": "NHL-401892960",
+   "gradedAt": "2026-12-19T16:59:32Z",
+   "home": {
+    "abbreviation": "VGK",
+    "id": "37",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/vgk.png",
+    "name": "Vegas Golden Knights",
+    "shortName": "Golden Knights"
+   },
+   "homeScore": 2,
+   "kickoff": "2026-12-19T03:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final/OT",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "CAR",
+    "id": "7",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/car.png",
+    "name": "Carolina Hurricanes",
+    "shortName": "Hurricanes"
+   },
+   "awayScore": 4,
+   "gameId": "NHL-401892959",
+   "gradedAt": "2026-12-19T16:59:32Z",
+   "home": {
+    "abbreviation": "COL",
+    "id": "17",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/col.png",
+    "name": "Colorado Avalanche",
+    "shortName": "Avalanche"
+   },
+   "homeScore": 3,
+   "kickoff": "2026-12-19T02:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final/OT",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "ANA",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "CBJ",
-    "id": "29",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cbj.png",
-    "name": "Columbus Blue Jackets",
-    "shortName": "Blue Jackets"
-   },
-   "awayScore": 2,
-   "gameId": "NHL-401892861",
-   "gradedAt": "2026-12-05T22:17:41Z",
-   "home": {
-    "abbreviation": "NSH",
-    "id": "27",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nsh.png",
-    "name": "Nashville Predators",
-    "shortName": "Predators"
-   },
-   "homeScore": 1,
-   "kickoff": "2026-12-05T19:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "DET",
-    "id": "5",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/det.png",
-    "name": "Detroit Red Wings",
-    "shortName": "Red Wings"
-   },
-   "awayScore": 3,
-   "gameId": "NHL-401892859",
-   "gradedAt": "2026-12-05T22:17:41Z",
-   "home": {
-    "abbreviation": "BOS",
-    "id": "1",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/bos.png",
-    "name": "Boston Bruins",
-    "shortName": "Bruins"
-   },
-   "homeScore": 6,
-   "kickoff": "2026-12-05T18:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-19T16:25:36Z"
+ "updatedAt": "2026-12-19T16:59:32Z"
 }
