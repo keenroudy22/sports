@@ -43,7 +43,7 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 ## 3. What we post
 - **The week without football (owner, Dec 16: "take lead and grow this community... More lottos. More fun. Blast
   winnings. Be creative"):** in this order every day: Chef's Pick, Four on the Floor, Daily Double, the
-  player-alt lotto, then straights only if we like them (zero is fine). Low & Slow cooks or posts a resting note.
+  player-alt lotto, then straights only if we like them (zero is fine).
   TNF and MNF get a one-game "Primetime Plate" of player alternates that add up; Sunday keeps its three windows and
   the Kitchen Crew; Saturday leans NBA as college football ends. Check NFL playoff and division stakes now.
 - **Straights:** up to five a day across NFL, CFB and NBA player props, 1u each, best first. Three good ones beat
@@ -71,14 +71,13 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   reason, legs up to -650, each fact-checked. Send it to the owner's phone by 4:30 PM with one same-game leg to make
   their own ticket an SGPx; the public lotto carries the same legs, or the owner sees every difference first.
 - **Secret Santa:** private, its own task and prompt. Pick its games first each day so the parlays stay off them.
-- **Low & Slow, the Christmas roast (Climb run 7, owner Dec 11: "Lets do it our own. Just run it"):** $50 to
-  $1,000 by December 25, public on X, Discord and the site, in dollars. One cook a day, one or two legs from
-  different games, -450 to -250 together (owner, Dec 17: "Christmas for sure do what you gotta do"; widened from
-  -350 so $1,000 is still reachable by the 25th; never skip two days running), team moneylines and spreads first, the full return rides, one shot (a
-  loss ends it, posted the same day). A team-side cook posts in the morning when no key player in that game is
-  doubtful or questionable (owner, Dec 16); skip a day without a strong cook, but post a resting note that day
-  (`event_post.py --low-slow-board "RESTING TONIGHT"`; owner, Dec 16: "You cant just go stale"). Tell the owner the
-  moment a cook is picked. (The Tasting Menu, run 6, ended Dec 10; its Course 1 is corrected to a win by a dated note, Dec 16.)
+- **Open to Close (owner, Dec 19: "a same day 100 to 1000 play"):** big slates only, any sport, public in dollars. Four
+  legs about -120 to -140, $100 to $177, $315, $560 and $1,000; each starts after the last should be settled and
+  cashed out (about 2:00, 5:00, 7:30, 10:00). Codex and Gemini check every leg and the owner sees it before it posts.
+  Post the next leg only after a win; skip a window with no good leg. A near miss gets its why, a blowout nothing.
+  It stays out of the straights record. Never show a placeholder leg.
+- **Low & Slow (Climb run 7)** burnt December 18. It was one shot, so no cooks and no resting notes. Only the owner
+  starts another Climb.
 - **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays,
   and plus-money straights (owner, Dec 8: "Im more about winning the bet more often its for public... The goal is
   to beat vegas in public as much as possible." Plus money went 1-10 Nov 29 to Dec 7 and 25-43 all season; -101
@@ -106,7 +105,7 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   move on. Every loss, close or not, gets its reason written in the private notes and counted on Tuesdays.
 - Every month gets a public scorecard on the 1st: record by type, how often we beat the closing price, what we
   stopped and what we are testing next. The first one, for December, posts January 1.
-- Every month gets a public challenge with a story (Low & Slow now; New Year's, the playoffs and March next).
+- Every month gets a public challenge with a story (Low & Slow was December's; New Year's, the playoffs and March next).
 - Every holiday and big day gets an original kitchen-themed idea, planned a week ahead from `docs/SEASONS.md`
   (12 Days of Christmas parlays, Christmas NBA, bowls, New Year's, playoffs, the Super Bowl, March Madness). Our own
   ideas, never another account's format.
@@ -133,6 +132,12 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - Never write one-off admission scripts or append quotes to the capture stores by hand.
 - Posting: site, then Discord, then X through Buffer, by the installed workflow. A play is posted only with its X
   link, Discord message ID and site row. One phone alert per posted play. The first publication is final.
+- Everything bettable on the site also goes to X (owner, Dec 19: "we need everything on x that hits the site"). A
+  play missing from X an hour after Discord goes in the handoff.
+- Discord: anything to bet goes to #plays, records and results to #recaps, a cashed ticket to #wins-and-bad-beats.
+  `scripts/event_post.py` needs `--channel plays|recaps|wins`; a dollars challenge also lists its `--amounts`.
+- Smart betting: about one post a week on units. Show a record at a unit size in these words only: "$25 A UNIT: +$450"
+  ($25, $50, $100 or $500). Say it will not always run hot and never chase; never say it changes lives.
 
 ## Who does what (owner, Dec 7: Codex and Gemini take over from Claude; read `docs/TAKEOVER.md`)
 - **Codex, operator:** runs the desk every day from this page. A desk run never changes code; bugs go in the handoff.

@@ -134,7 +134,8 @@
     }
     const rank = {live:0, win:1, pre:2, push:3, loss:4};
     items.sort((a, b) => rank[a.tone] - rank[b.tone]);
-    if (extra.climb && extra.climb.riding > 0 && !picks.some(p => p.parlayType === 'ladder' && !p.result)) items.push(item('note', `$${Number(extra.climb.riding).toFixed(2)} on the smoker, cook ${extra.climb.step} · $50 to $1,000 by Christmas`, 'Low & Slow'));
+    /* Low & Slow was run 7, one shot. An empty Climb after it is not a new cook. */
+    if (extra.climb && Number(extra.climb.run) === 7 && extra.climb.riding > 0 && !picks.some(p => p.parlayType === 'ladder' && !p.result)) items.push(item('note', `$${Number(extra.climb.riding).toFixed(2)} on the smoker, cook ${extra.climb.step} · $50 to $1,000 by Christmas`, 'Low & Slow'));
     const s = extra.since;
     if (s && (s.wins || s.losses)) items.push(item('note', `${s.wins}-${s.losses}${s.pushes ? `-${s.pushes}` : ''}${Number.isFinite(s.units) ? `, ${s.units >= 0 ? '+' : ''}${s.units.toFixed(1)}u` : ''} since Nov 29 · every play graded in public`, 'Record'));
     const last = extra.last && extra.last.straights;

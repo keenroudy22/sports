@@ -96,6 +96,7 @@
     : mode === 'open';
   /* Owner, Dec 11: run 7 is Low & Slow, the Christmas roast; its steps are oven hours. */
   const climbWords = s => Number(s.run) === 7 ? (s.open ? `Low & Slow · hour ${s.open.step || s.step} is in the oven` : `Low & Slow · hour ${s.step} is next`)
+    : Number(s.run) === 8 && !s.open && !(Number(s.step) > 1) ? 'Low & Slow is over'
     : s.open ? `Step ${s.open.step || s.step} is live`
     : s.last && s.last.result === 'win' ? `Step ${s.last.step || s.step - 1} cashed · Step ${s.step} not posted yet`
       : s.last && s.last.result === 'loss' ? 'New $50 climb · Step 1 not posted yet'
@@ -2217,7 +2218,7 @@
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
   const GAMES_ASSET = 'app-games.js?v=sha256-4ce6aa87de64';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-b56a9821b177';
-  const TICKER_ASSET = 'app-ticker.js?v=sha256-23130a492301';
+  const TICKER_ASSET = 'app-ticker.js?v=sha256-0ea03dcb681b';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';
   let researchCssLoading = null;
