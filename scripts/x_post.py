@@ -720,7 +720,7 @@ def draft(pick, game=None, weights=None, reason=None, now_quote=None, featured=F
         stake = (social_units.label(pick['riskUnits']) if pick.get('riskUnits') is not None else '') if social_units.active(pick) else f"$10 → {pick_card.dollars(payout)}"
         if card_shows_payout(pick):
             # Owner, Dec 1: "We dont need to put .25u and then put 50 in the pic." The card's
-            # "$50 WINS $X" line (EST. on an estimated price) is the stake example; the caption carries
+            # "$50 WINS $X" line is the stake example; the caption carries
             # no second one, so the two can never disagree.
             stake = ''
         if len(legs) >= 6 and pick.get('selectionMethod') == 'sourced-prop-ticket-v1':

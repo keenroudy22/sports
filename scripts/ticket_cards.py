@@ -484,7 +484,7 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
 def shows_example(p):
     """Every ticket card prints the $50 example except an owner's personal ticket with no published stake (it shows
     MY CARD, so no dollar figure can read as their stake). Four on the Floor is personal but carries the example by
-    the owner's direction for that series ("$50 WINS $X", estimated when the price is)."""
+    the owner's direction for that series ("$50 WINS $X")."""
     if p.get('parlayStyle') == 'cbb-four':
         return True
     return not (p.get('personal_no_stake') or (p.get('units') is None and p.get('social_units')))
@@ -528,7 +528,7 @@ def rail_fits(legs):
 def rail_card(p):
     """Chef's Special as the kitchen's order rail (owner, Nov 30: "get creative"): the ticket price on top,
     each leg its own order ticket hanging from a steel rail with its player, bet and price, and what an example
-    $50 wins (profit, stake excluded; EST. when the price is estimated). Props and prices only: no units. Four to
+    $50 wins (profit, stake excluded). Props and prices only: no units. Four to
     six legs hang on two rails. A leg may carry 'context' (its opponent and tip time) printed under the bet."""
     legs, n = p['legs'], len(p['legs'])
     rows = rail_rows(n)
@@ -548,7 +548,7 @@ def rail_card(p):
     card.add(chip)
     odds = kit.price(p['odds'])
     sub = ' · '.join(x for x in (p['book'].upper(), f'{n} LEGS', p.get('date')) if x)
-    # Rulebook: "$50 WINS $X" beside the combined odds, X the profit; EST. when the price is estimated.
+    # Rulebook: "$50 WINS $X" beside the combined odds, X the profit.
     example = shows_example(p)
     pay_lead, pay, est = (kit.example_line(p['odds'], p.get('price_estimated'), example_stake(p))
                           if example else ('', '', ''))
@@ -858,8 +858,7 @@ def ticket_card(p):
         legs_top += max(0, (room - row * n) / 2)      # a short ticket sits in the middle of the slip
         rows, _ = leg_rows(card, p['legs'], legs_top, row, compact)
         inner += rows
-    # The stub: what an example $50 wins at the posted price (rulebook: "$50 WINS $X", X the profit; EST. when the
-    # price is estimated).
+    # The stub: what an example $50 wins at the posted price (rulebook: "$50 WINS $X", X the profit).
     stub_y = perf + 66 if not compact else perf + 60
     if not shows_example(p):
         inner += card.text(X1, stub_y - 4, 'MY CARD', 44, INK_SOFT, tracking=1)

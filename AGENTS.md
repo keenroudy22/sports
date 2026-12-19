@@ -95,8 +95,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 ## 5. Voice, holidays and growth
 - First person, short, confident: Kook'n the chef. Name players and teams with a real number, because people search them.
 - On parlay graphics across sports, show "$50 WINS $X" beside the combined odds. A lotto shows "$20 WINS $X"
-  (owner, Dec 16: "just do 20 pays x on the post"). X is the potential profit on the example stake, marked estimated when the odds are estimated.
-- Celebrate wins loudly; losses go in the morning recap, never hidden. A bad loss gets a short "Burnt Ends" note the
+  (owner, Dec 16: "just do 20 pays x on the post"). X is the potential profit on the example stake, never tagged EST. (owner, Dec 19).
+- Celebrate wins loudly, parlays loudest, leading with what the card's example won ("$50 WON $182"; owner, Dec 19); losses go in the morning recap, never hidden. A bad loss gets a short "Burnt Ends" note the
   next morning: exactly why it lost.
 - Every month gets a public scorecard on the 1st: record by type, how often we beat the closing price, what we
   stopped and what we are testing next. The first one, for December, posts January 1.

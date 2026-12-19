@@ -50,8 +50,8 @@ def challenge_amounts(pick):
     return tuple(sorted({'$0', *(money(value) for value in values if type(value) in (int, float))}))
 
 
-# Rulebook (owner, Dec 5 page): a parlay card shows "$50 WINS $X" beside the combined odds, X the profit, marked EST.
-# when the price is estimated; a lotto shows "$20 WINS $X" (owner, Dec 16). The COOKED card says it in the past
+# Rulebook (owner, Dec 5 page): a parlay card shows "$50 WINS $X" beside the combined odds, X the profit, with no
+# EST. tag (owner, Dec 19); a lotto shows "$20 WINS $X" (owner, Dec 16). The COOKED card says it in the past
 # tense ("$50 WON $150"). Older cards said "$50 PAYS/PAID $X" (stake included). Those exact phrases are hypotheticals,
 # not anyone's stake; every other dollar amount is still refused.
 EXAMPLE_PAYOUT = re.compile(r'\$(?:50|25|20)\s+(?:PAYS|PAID|WINS|WON)\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])(?:\s+EST\.)?', re.I)

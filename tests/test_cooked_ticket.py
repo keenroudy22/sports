@@ -72,10 +72,10 @@ class CookedTicketTests(unittest.TestCase):
                                                     parlayStyle='cbb-four', personal_no_stake=True, settled='2026-12-19T05:48:12Z'))
         self.assertEqual(ticket_kit.qa(card, 'four'), [])
         self.assertIn('+364 FOUR ON THE FLOOR', words(card.svg()))
-        self.assertIn('$50 WON $182 EST.', words(card.svg()))
+        self.assertIn('$50 WON $182', words(card.svg()))
         self.assertIn('at Bradley', words(card.svg()))
         self.assertNotIn('8:00 PM', words(card.svg()))
-        self.assertEqual(receipts.example_won({'odds': 364, 'priceEstimated': True, 'parlayStyle': 'cbb-four'}), '$50 WON $182 EST.')
+        self.assertEqual(receipts.example_won({'odds': 364, 'priceEstimated': True, 'parlayStyle': 'cbb-four'}), '$50 WON $182')
         self.assertEqual(receipts.example_won({'odds': 1099, 'parlayStyle': 'stored-lotto'}), '$20 WON $220')
 
     def test_a_side_says_how_much_it_won_by(self):

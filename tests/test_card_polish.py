@@ -48,7 +48,7 @@ class ExampleWinTests(unittest.TestCase):
         self.assertEqual(ticket_kit.example_win(-120), 42)
         self.assertEqual(ticket_kit.example_win(2000, stake=25), 500)
         self.assertEqual(ticket_kit.example_line(367), ('$50 WINS', '$184', ''))
-        self.assertEqual(ticket_kit.example_line(534, True), ('$50 WINS', '$267', 'EST.'))
+        self.assertEqual(ticket_kit.example_line(534, True), ('$50 WINS', '$267', ''))
         self.assertEqual(ticket_kit.example_line(300, past=True), ('$50 WON', '$150', ''))
 
     def test_rail_card_says_wins_profit_and_never_pays(self):
@@ -67,7 +67,7 @@ class ExampleWinTests(unittest.TestCase):
         for svg in (two_rails, one_rail, slip):
             text = words(svg)
             self.assertIn('$50 WINS', text)
-            self.assertIn('EST.', text)
+            self.assertNotIn('EST.', text)
             self.assertNotIn('PRICE FROM LEGS', ' '.join(text))
             self.assertEqual(social_style.privacy_issues('\n'.join(text)), [])
         self.assertIn('$267', words(two_rails))

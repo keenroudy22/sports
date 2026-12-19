@@ -244,9 +244,10 @@ def example_win(odds, stake=50):
 
 
 def example_line(odds, estimated=False, stake=50, past=False):
-    """('$50 WINS', '$184', 'EST.' or '') for a ticket card. past=True for a cashed ticket ('$50 WON')."""
+    """('$50 WINS', '$184', '') for a ticket card. past=True for a cashed ticket ('$50 WON'). Never an EST. tag
+    (owner, Dec 19: "No need for EST ever"); the ticket's own page still says when its price was worked out from the legs."""
     stake = int(stake)
-    return f"${stake} {'WON' if past else 'WINS'}", money(example_win(odds, stake)), 'EST.' if estimated else ''
+    return f"${stake} {'WON' if past else 'WINS'}", money(example_win(odds, stake)), ''
 
 
 def american(dec):

@@ -979,7 +979,7 @@
     const label = `${chip}: ${vm.title}, ${oddsText(vm.odds)}${vm.book ? ` at ${vm.book}` : ''}${pick.result ? `. ${RESULT_WORD[pick.result] || ''}` : hold && !afterHold ? '. Unavailable' : ''}`;
     return `<article class="kt-order${opts.compact ? ' compact' : ''}${vm.mode === 'closed' ? ' is-closed' : ''}${hold ? ' is-held' : ''}" style="${style}" aria-label="${esc(label)}">
       <div class="kt-shade"><div class="kt-paper">${panel}${bet}<div class="kt-cut"></div>
-        <p class="kt-lead kt-price"><b class="kt-odds num">${esc(odd(vm.odds))}</b><i></i><b class="kt-book">${esc(vm.estimated ? `est. ${vm.book || ''}` : vm.book || '')}</b></p>
+        <p class="kt-lead kt-price"><b class="kt-odds num">${esc(odd(vm.odds))}</b><i></i><b class="kt-book">${esc(vm.book || '')}</b></p>
         <p class="kt-now">${esc(now)}</p>${number}${best ? say('WHY', reasonOf(pick, hold)) + say('BUT', but, ' kt-but') : ''}
         ${opts.strip && best ? strip(pick.hitStrip || stripOf(pick), pick.line, String(pick.direction || '').toLowerCase()) : ''}
         ${best && opponentTrendText(pick) ? `<p class="kt-note">${esc(opponentTrendText(pick))}</p>` : ''}
@@ -1039,7 +1039,7 @@
     return `<article class="pk${isChefPick(pick) ? ' is-chef' : ''}${open ? ' is-open' : ' is-closed'}${pick.result ? ` is-${esc(pick.result)}` : ''}" aria-label="${esc(label)}">
       <p class="pk-top"><b>${esc(tierOf(pick, vm))}</b><span>${esc(ticketWhen(pick.kickoff))}</span></p>
       <a class="pk-main${art ? ' has-art' : ''}" href="${esc(vm.href)}">${art}<div class="pk-bet"><h2>${esc(name)}</h2>${bet ? `<strong class="num">${esc(bet)}${unit ? ` <em>${esc(unit)}</em>` : ''}</strong>` : ''}${game ? `<small>${esc(game)}</small>` : ''}</div>
-        <span class="pk-price"><b class="num">${esc(odd(vm.odds))}</b><small>${esc([vm.estimated ? `est. ${vm.book || ''}` : vm.book || '', stake].filter(Boolean).join(' · '))}</small></span></a>
+        <span class="pk-price"><b class="num">${esc(odd(vm.odds))}</b><small>${esc([vm.book || '', stake].filter(Boolean).join(' · '))}</small></span></a>
       ${vm.legs.length ? `<ul class="pk-legs">${(pick.legs || []).map(leg => { const [a, b] = legParts(leg); return `<li>${typeof leg === 'string' ? '' : legArt(leg, legLeague(leg) || league)}<span>${esc(a)}</span>${b ? `<b>${esc(b)}</b>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${why || bars || more.length ? `<div class="pk-body">${why ? `<p class="pk-why">${esc(why)}</p>` : ''}${bars}${more.length ? `<details class="pk-more" data-box="why:${esc(pick.id)}"><summary>${more.length} more ${more.length === 1 ? 'reason' : 'reasons'}</summary><ul>${more.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
       ${live || (beside ? `<p class="pk-now">${esc(beside)}</p>` : '')}

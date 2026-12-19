@@ -1209,13 +1209,13 @@ def cooked_head(pick, games=None):
 
 
 def example_won(pick):
-    """'$50 WON $182': the same example stake its ticket card printed, as profit; EST. when the price was."""
+    """'$50 WON $182': the same example stake its ticket card printed, as profit."""
     import ticket_cards
     import ticket_kit
-    lead, won, estimated = ticket_kit.example_line(
-        pick['odds'], estimated=bool(pick.get('priceEstimated')), past=True,
+    lead, won, _ = ticket_kit.example_line(
+        pick['odds'], past=True,
         stake=ticket_cards.example_stake({'parlayStyle': pick.get('parlayStyle'), 'lotto': label(pick).endswith('lotto')}))
-    return ' '.join(part for part in (lead, won, estimated) if part)
+    return f'{lead} {won}'
 
 
 COOKED_CLOSER = 'Who cashed with me? 💰'
