@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-19T20:48:22Z",
+  "updatedAt": "2026-12-19T21:48:27Z",
   "coverage": "ESPN listed roles for upcoming NFL teams with injuries; not confirmed game starters.",
   "teams": {
     "22": {
       "name": "Arizona Cardinals",
       "abbr": "ARI",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/ari",
       "positions": [
         {
@@ -732,8 +732,8 @@
       "name": "Atlanta Falcons",
       "abbr": "ATL",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/atl",
       "positions": [
         {
@@ -751,9 +751,18 @@
               }
             },
             {
+              "id": "3917792",
+              "name": "Daniel Jones",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
               "id": "5344782",
               "name": "Jack Strand",
-              "order": 2,
+              "order": 3,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -762,7 +771,7 @@
             {
               "id": "4360423",
               "name": "Michael Penix Jr.",
-              "order": 3,
+              "order": 4,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -785,9 +794,18 @@
               }
             },
             {
+              "id": "4241474",
+              "name": "Brian Robinson Jr.",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
               "id": "4035886",
               "name": "Khalil Herbert",
-              "order": 2,
+              "order": 3,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -796,19 +814,10 @@
             {
               "id": "4685477",
               "name": "Jam Miller",
-              "order": 3,
+              "order": 4,
               "availability": {
                 "status": "Active",
                 "unavailable": false
-              }
-            },
-            {
-              "id": "4241474",
-              "name": "Brian Robinson Jr.",
-              "order": 4,
-              "availability": {
-                "status": "Injured Reserve",
-                "unavailable": true
               }
             },
             {
@@ -1177,15 +1186,15 @@
               "order": 1
             },
             {
-              "id": "4870612",
+              "id": "4241474",
               "order": 2
             },
             {
-              "id": "3917914",
+              "id": "4870612",
               "order": 3
             },
             {
-              "id": "4241474",
+              "id": "3917914",
               "order": 4
             }
           ]
@@ -1315,12 +1324,16 @@
               "order": 1
             },
             {
-              "id": "5344782",
+              "id": "3917792",
               "order": 2
             },
             {
-              "id": "4360423",
+              "id": "5344782",
               "order": 3
+            },
+            {
+              "id": "4360423",
+              "order": 4
             }
           ]
         },
@@ -1353,15 +1366,15 @@
               "order": 1
             },
             {
-              "id": "4035886",
+              "id": "4241474",
               "order": 2
             },
             {
-              "id": "4685477",
+              "id": "4035886",
               "order": 3
             },
             {
-              "id": "4241474",
+              "id": "4685477",
               "order": 4
             },
             {
@@ -1376,8 +1389,8 @@
       "name": "Baltimore Ravens",
       "abbr": "BAL",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/bal",
       "positions": [
         {
@@ -1490,12 +1503,12 @@
               }
             },
             {
-              "id": "4696882",
-              "name": "Devontez Walker",
+              "id": "5088338",
+              "name": "Elijah Sarratt",
               "order": 2,
               "availability": {
-                "status": "Out",
-                "unavailable": true
+                "status": "Active",
+                "unavailable": false
               }
             }
           ]
@@ -1515,8 +1528,8 @@
               }
             },
             {
-              "id": "5088338",
-              "name": "Elijah Sarratt",
+              "id": "4039050",
+              "name": "Devin Duvernay",
               "order": 2,
               "availability": {
                 "status": "Active",
@@ -1540,12 +1553,12 @@
               }
             },
             {
-              "id": "4877203",
-              "name": "Gage Larvadain",
+              "id": "4696882",
+              "name": "Devontez Walker",
               "order": 2,
               "availability": {
-                "status": "Active",
-                "unavailable": false
+                "status": "Injured Reserve",
+                "unavailable": true
               }
             }
           ]
@@ -1674,6 +1687,10 @@
             {
               "id": "4565350",
               "order": 2
+            },
+            {
+              "id": "4433904",
+              "order": 3
             }
           ]
         },
@@ -1698,8 +1715,12 @@
               "order": 1
             },
             {
-              "id": "3052743",
+              "id": "4426372",
               "order": 2
+            },
+            {
+              "id": "3052743",
+              "order": 3
             }
           ]
         },
@@ -1715,8 +1736,12 @@
               "order": 2
             },
             {
-              "id": "5083656",
+              "id": "3116175",
               "order": 3
+            },
+            {
+              "id": "5083656",
+              "order": 4
             }
           ]
         },
@@ -1743,6 +1768,10 @@
             {
               "id": "4685530",
               "order": 1
+            },
+            {
+              "id": "2969961",
+              "order": 2
             }
           ]
         },
@@ -1782,10 +1811,6 @@
             {
               "id": "4697745",
               "order": 1
-            },
-            {
-              "id": "4243371",
-              "order": 2
             }
           ]
         },
@@ -1811,11 +1836,11 @@
           "key": "pr",
           "players": [
             {
-              "id": "4877203",
+              "id": "5088338",
               "order": 1
             },
             {
-              "id": "5088338",
+              "id": "4039050",
               "order": 2
             },
             {
@@ -1832,11 +1857,11 @@
           "key": "kr",
           "players": [
             {
-              "id": "4696882",
+              "id": "4690013",
               "order": 1
             },
             {
-              "id": "4690013",
+              "id": "4039050",
               "order": 2
             },
             {
@@ -1846,6 +1871,10 @@
             {
               "id": "4685526",
               "order": 4
+            },
+            {
+              "id": "4696882",
+              "order": 5
             }
           ]
         },
@@ -1866,7 +1895,7 @@
               "order": 1
             },
             {
-              "id": "4696882",
+              "id": "5088338",
               "order": 2
             }
           ]
@@ -1879,7 +1908,7 @@
               "order": 1
             },
             {
-              "id": "5088338",
+              "id": "4039050",
               "order": 2
             }
           ]
@@ -1892,7 +1921,7 @@
               "order": 1
             },
             {
-              "id": "4877203",
+              "id": "4696882",
               "order": 2
             }
           ]
@@ -2071,8 +2100,8 @@
       "name": "Buffalo Bills",
       "abbr": "BUF",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/buf",
       "positions": [
         {
@@ -2374,8 +2403,12 @@
               "order": 1
             },
             {
-              "id": "4568703",
+              "id": "3042717",
               "order": 2
+            },
+            {
+              "id": "4568703",
+              "order": 3
             }
           ]
         },
@@ -2686,8 +2719,8 @@
       "name": "Carolina Panthers",
       "abbr": "CAR",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/car",
       "positions": [
         {
@@ -2789,6 +2822,15 @@
                 "status": "Active",
                 "unavailable": false
               }
+            },
+            {
+              "id": "5091739",
+              "name": "Chris Brazzell II",
+              "order": 3,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
             }
           ]
         },
@@ -2807,12 +2849,12 @@
               }
             },
             {
-              "id": "4430034",
-              "name": "Xavier Legette",
+              "id": "4212909",
+              "name": "David Moore",
               "order": 2,
               "availability": {
-                "status": "Injured Reserve",
-                "unavailable": true
+                "status": "Active",
+                "unavailable": false
               }
             }
           ]
@@ -2832,8 +2874,8 @@
               }
             },
             {
-              "id": "5091739",
-              "name": "Chris Brazzell II",
+              "id": "4430034",
+              "name": "Xavier Legette",
               "order": 2,
               "availability": {
                 "status": "Injured Reserve",
@@ -2875,21 +2917,21 @@
               }
             },
             {
-              "id": "4034948",
-              "name": "Feleipe Franks",
-              "order": 4,
-              "availability": {
-                "status": "Out",
-                "unavailable": true
-              }
-            },
-            {
               "id": "4431588",
               "name": "Ja'Tavion Sanders",
-              "order": 5,
+              "order": 4,
               "availability": {
                 "status": "Active",
                 "unavailable": false
+              }
+            },
+            {
+              "id": "4034948",
+              "name": "Feleipe Franks",
+              "order": 5,
+              "availability": {
+                "status": "Out",
+                "unavailable": true
               }
             }
           ]
@@ -2951,8 +2993,12 @@
               "order": 2
             },
             {
-              "id": "4833355",
+              "id": "4567416",
               "order": 3
+            },
+            {
+              "id": "4833355",
+              "order": 4
             }
           ]
         },
@@ -3111,12 +3157,16 @@
               "order": 1
             },
             {
-              "id": "4695883",
+              "id": "4212909",
               "order": 2
             },
             {
-              "id": "4430034",
+              "id": "4695883",
               "order": 3
+            },
+            {
+              "id": "4430034",
+              "order": 4
             }
           ]
         },
@@ -3128,16 +3178,20 @@
               "order": 1
             },
             {
-              "id": "4685350",
+              "id": "4212909",
               "order": 2
             },
             {
-              "id": "4567096",
+              "id": "4685350",
               "order": 3
             },
             {
-              "id": "4430034",
+              "id": "4567096",
               "order": 4
+            },
+            {
+              "id": "4430034",
+              "order": 5
             }
           ]
         },
@@ -3160,6 +3214,10 @@
             {
               "id": "4567096",
               "order": 2
+            },
+            {
+              "id": "5091739",
+              "order": 3
             }
           ]
         },
@@ -3171,7 +3229,7 @@
               "order": 1
             },
             {
-              "id": "4430034",
+              "id": "4212909",
               "order": 2
             }
           ]
@@ -3184,7 +3242,7 @@
               "order": 1
             },
             {
-              "id": "5091739",
+              "id": "4430034",
               "order": 2
             }
           ]
@@ -3311,11 +3369,11 @@
               "order": 3
             },
             {
-              "id": "4034948",
+              "id": "4431588",
               "order": 4
             },
             {
-              "id": "4431588",
+              "id": "4034948",
               "order": 5
             }
           ]
@@ -3347,8 +3405,8 @@
       "name": "Chicago Bears",
       "abbr": "CHI",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/chi",
       "positions": [
         {
@@ -3536,8 +3594,8 @@
               }
             },
             {
-              "id": "4379769",
-              "name": "Qadir Ismail",
+              "id": "5150662",
+              "name": "Hayden Large",
               "order": 3,
               "availability": {
                 "status": "Active",
@@ -3545,12 +3603,12 @@
               }
             },
             {
-              "id": "5150662",
-              "name": "Hayden Large",
+              "id": "4379769",
+              "name": "Qadir Ismail",
               "order": 4,
               "availability": {
-                "status": "Injured Reserve",
-                "unavailable": true
+                "status": "Active",
+                "unavailable": false
               }
             },
             {
@@ -3647,8 +3705,12 @@
               "order": 1
             },
             {
-              "id": "4242659",
+              "id": "4372463",
               "order": 2
+            },
+            {
+              "id": "4242659",
+              "order": 3
             }
           ]
         },
@@ -3715,8 +3777,12 @@
               "order": 1
             },
             {
-              "id": "4240459",
+              "id": "4360203",
               "order": 2
+            },
+            {
+              "id": "4240459",
+              "order": 3
             }
           ]
         },
@@ -3745,8 +3811,12 @@
               "order": 2
             },
             {
-              "id": "4239094",
+              "id": "4682641",
               "order": 3
+            },
+            {
+              "id": "4239094",
+              "order": 4
             }
           ]
         },
@@ -3983,11 +4053,11 @@
               "order": 2
             },
             {
-              "id": "4379769",
+              "id": "5150662",
               "order": 3
             },
             {
-              "id": "5150662",
+              "id": "4379769",
               "order": 4
             },
             {
@@ -4039,8 +4109,8 @@
       "name": "Cincinnati Bengals",
       "abbr": "CIN",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/cin",
       "positions": [
         {
@@ -4659,8 +4729,8 @@
       "name": "Cleveland Browns",
       "abbr": "CLE",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/cle",
       "positions": [
         {
@@ -5380,8 +5450,8 @@
       "name": "Dallas Cowboys",
       "abbr": "DAL",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/dal",
       "positions": [
         {
@@ -6054,8 +6124,8 @@
       "name": "Denver Broncos",
       "abbr": "DEN",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/den",
       "positions": [
         {
@@ -6201,6 +6271,15 @@
               "id": "3128429",
               "name": "Courtland Sutton",
               "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4039057",
+              "name": "Lil'Jordan Humphrey",
+              "order": 2,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -6536,6 +6615,10 @@
             {
               "id": "3128429",
               "order": 1
+            },
+            {
+              "id": "4039057",
+              "order": 2
             }
           ]
         },
@@ -6694,8 +6777,8 @@
       "name": "Detroit Lions",
       "abbr": "DET",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/det",
       "positions": [
         {
@@ -6763,6 +6846,15 @@
                 "status": "Active",
                 "unavailable": false
               }
+            },
+            {
+              "id": "4432545",
+              "name": "Jabari Small",
+              "order": 5,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
             }
           ]
         },
@@ -6790,8 +6882,8 @@
               }
             },
             {
-              "id": "4685441",
-              "name": "Kendrick Law",
+              "id": "3126997",
+              "name": "Tom Kennedy",
               "order": 3,
               "availability": {
                 "status": "Injured Reserve",
@@ -6822,6 +6914,15 @@
                 "status": "Out",
                 "unavailable": true
               }
+            },
+            {
+              "id": "4685441",
+              "name": "Kendrick Law",
+              "order": 3,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
             }
           ]
         },
@@ -6840,12 +6941,12 @@
               }
             },
             {
-              "id": "3126997",
-              "name": "Tom Kennedy",
+              "id": "4036335",
+              "name": "Cedrick Wilson Jr.",
               "order": 2,
               "availability": {
-                "status": "Injured Reserve",
-                "unavailable": true
+                "status": "Active",
+                "unavailable": false
               }
             }
           ]
@@ -7192,7 +7293,7 @@
               "order": 2
             },
             {
-              "id": "4685441",
+              "id": "3126997",
               "order": 3
             }
           ]
@@ -7207,6 +7308,10 @@
             {
               "id": "2580216",
               "order": 2
+            },
+            {
+              "id": "4685441",
+              "order": 3
             }
           ]
         },
@@ -7218,7 +7323,7 @@
               "order": 1
             },
             {
-              "id": "3126997",
+              "id": "4036335",
               "order": 2
             }
           ]
@@ -7273,7 +7378,7 @@
               "order": 1
             },
             {
-              "id": "4429187",
+              "id": "4046165",
               "order": 2
             },
             {
@@ -7364,6 +7469,10 @@
             {
               "id": "4383429",
               "order": 4
+            },
+            {
+              "id": "4432545",
+              "order": 5
             }
           ]
         }
@@ -7373,8 +7482,8 @@
       "name": "Green Bay Packers",
       "abbr": "GB",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/gb",
       "positions": [
         {
@@ -7553,9 +7662,18 @@
               }
             },
             {
+              "id": "4429466",
+              "name": "Drake Dabney",
+              "order": 3,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
               "id": "4683308",
               "name": "Tanner Arkin",
-              "order": 3,
+              "order": 4,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -7564,7 +7682,7 @@
             {
               "id": "4572680",
               "name": "Tucker Kraft",
-              "order": 4,
+              "order": 5,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -7573,7 +7691,7 @@
             {
               "id": "4428085",
               "name": "Luke Musgrave",
-              "order": 5,
+              "order": 6,
               "availability": {
                 "status": "Out",
                 "unavailable": true
@@ -7582,7 +7700,7 @@
             {
               "id": "4360086",
               "name": "Josh Whyle",
-              "order": 6,
+              "order": 7,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -7591,7 +7709,7 @@
             {
               "id": "4361027",
               "name": "Thomas Yassmin",
-              "order": 7,
+              "order": 8,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -7605,12 +7723,16 @@
           "key": "lde",
           "players": [
             {
-              "id": "4373423",
+              "id": "4426347",
               "order": 1
             },
             {
               "id": "4429136",
               "order": 2
+            },
+            {
+              "id": "4373423",
+              "order": 3
             }
           ]
         },
@@ -8020,24 +8142,28 @@
               "order": 2
             },
             {
-              "id": "4683308",
+              "id": "4429466",
               "order": 3
             },
             {
-              "id": "4572680",
+              "id": "4683308",
               "order": 4
             },
             {
-              "id": "4428085",
+              "id": "4572680",
               "order": 5
             },
             {
-              "id": "4360086",
+              "id": "4428085",
               "order": 6
             },
             {
-              "id": "4361027",
+              "id": "4360086",
               "order": 7
+            },
+            {
+              "id": "4361027",
+              "order": 8
             }
           ]
         },
@@ -8068,8 +8194,8 @@
       "name": "Houston Texans",
       "abbr": "HOU",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/hou",
       "positions": [
         {
@@ -8130,9 +8256,18 @@
               }
             },
             {
+              "id": "4429939",
+              "name": "Jawhar Jordan",
+              "order": 3,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
               "id": "4373273",
               "name": "British Brooks",
-              "order": 3,
+              "order": 4,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -8141,7 +8276,7 @@
             {
               "id": "4035538",
               "name": "David Montgomery",
-              "order": 4,
+              "order": 5,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -8768,12 +8903,16 @@
               "order": 2
             },
             {
-              "id": "4373273",
+              "id": "4429939",
               "order": 3
             },
             {
-              "id": "4035538",
+              "id": "4373273",
               "order": 4
+            },
+            {
+              "id": "4035538",
+              "order": 5
             }
           ]
         }
@@ -8783,8 +8922,8 @@
       "name": "Indianapolis Colts",
       "abbr": "IND",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/ind",
       "positions": [
         {
@@ -9471,8 +9610,8 @@
       "name": "Jacksonville Jaguars",
       "abbr": "JAX",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/jax",
       "positions": [
         {
@@ -9493,6 +9632,15 @@
               "id": "4889929",
               "name": "Quinn Ewers",
               "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4362260",
+              "name": "Carter Bradley",
+              "order": 3,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -9854,8 +10002,12 @@
               "order": 1
             },
             {
-              "id": "4426448",
+              "id": "4243332",
               "order": 2
+            },
+            {
+              "id": "4426448",
+              "order": 3
             }
           ]
         },
@@ -10080,6 +10232,10 @@
             {
               "id": "4889929",
               "order": 2
+            },
+            {
+              "id": "4362260",
+              "order": 3
             }
           ]
         },
@@ -10135,8 +10291,8 @@
       "name": "Kansas City Chiefs",
       "abbr": "KC",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/kc",
       "positions": [
         {
@@ -10873,8 +11029,8 @@
       "name": "Las Vegas Raiders",
       "abbr": "LV",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/lv",
       "positions": [
         {
@@ -10970,6 +11126,15 @@
               "id": "4401805",
               "name": "Dareke Young",
               "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4374187",
+              "name": "Deven Thompkins",
+              "order": 3,
               "availability": {
                 "status": "Active",
                 "unavailable": false
@@ -11324,6 +11489,10 @@
             {
               "id": "4401805",
               "order": 2
+            },
+            {
+              "id": "4374187",
+              "order": 3
             }
           ]
         },
@@ -11500,8 +11669,8 @@
       "name": "Los Angeles Chargers",
       "abbr": "LAC",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/lac",
       "positions": [
         {
@@ -12206,8 +12375,8 @@
       "name": "Los Angeles Rams",
       "abbr": "LAR",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/lar",
       "positions": [
         {
@@ -12939,8 +13108,8 @@
       "name": "Miami Dolphins",
       "abbr": "MIA",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/mia",
       "positions": [
         {
@@ -13654,8 +13823,8 @@
       "name": "Minnesota Vikings",
       "abbr": "MIN",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/min",
       "positions": [
         {
@@ -14345,8 +14514,8 @@
       "name": "New England Patriots",
       "abbr": "NE",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/ne",
       "positions": [
         {
@@ -15019,8 +15188,8 @@
       "name": "New Orleans Saints",
       "abbr": "NO",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/no",
       "positions": [
         {
@@ -15715,8 +15884,8 @@
       "name": "New York Giants",
       "abbr": "NYG",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/nyg",
       "positions": [
         {
@@ -16421,8 +16590,8 @@
       "name": "New York Jets",
       "abbr": "NYJ",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/nyj",
       "positions": [
         {
@@ -17075,8 +17244,8 @@
       "name": "Philadelphia Eagles",
       "abbr": "PHI",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/phi",
       "positions": [
         {
@@ -17754,8 +17923,8 @@
       "name": "Pittsburgh Steelers",
       "abbr": "PIT",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/pit",
       "positions": [
         {
@@ -18063,6 +18232,10 @@
             {
               "id": "3116689",
               "order": 2
+            },
+            {
+              "id": "4248899",
+              "order": 3
             }
           ]
         },
@@ -18179,6 +18352,10 @@
             {
               "id": "17372",
               "order": 1
+            },
+            {
+              "id": "3123052",
+              "order": 2
             }
           ]
         },
@@ -18457,12 +18634,749 @@
         }
       ]
     },
+    "25": {
+      "name": "San Francisco 49ers",
+      "abbr": "SF",
+      "status": "ok",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
+      "source": "https://www.espn.com/nfl/team/depth/_/name/sf",
+      "positions": [
+        {
+          "key": "qb",
+          "label": "QB",
+          "group": "QB",
+          "players": [
+            {
+              "id": "4361741",
+              "name": "Brock Purdy",
+              "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4241464",
+              "name": "Mac Jones",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4430431",
+              "name": "Kurtis Rourke",
+              "order": 3,
+              "availability": {
+                "status": "Out",
+                "unavailable": true
+              }
+            }
+          ]
+        },
+        {
+          "key": "rb",
+          "label": "RB",
+          "group": "RB",
+          "players": [
+            {
+              "id": "3117251",
+              "name": "Christian McCaffrey",
+              "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4696044",
+              "name": "Kaelon Black",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4685397",
+              "name": "Jordan James",
+              "order": 3,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4372561",
+              "name": "Isaac Guerendo",
+              "order": 4,
+              "availability": {
+                "status": "Out",
+                "unavailable": true
+              }
+            }
+          ]
+        },
+        {
+          "key": "fb",
+          "label": "FB",
+          "group": "FB",
+          "players": [
+            {
+              "id": "16002",
+              "name": "Kyle Juszczyk",
+              "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            }
+          ]
+        },
+        {
+          "key": "wr1",
+          "label": "WR",
+          "group": "WR",
+          "players": [
+            {
+              "id": "16737",
+              "name": "Mike Evans",
+              "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "3043116",
+              "name": "Demarcus Robinson",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4575665",
+              "name": "Jacob Cowing",
+              "order": 3,
+              "availability": {
+                "status": "Out",
+                "unavailable": true
+              }
+            },
+            {
+              "id": "4428209",
+              "name": "Ricky Pearsall",
+              "order": 4,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
+            }
+          ]
+        },
+        {
+          "key": "wr2",
+          "label": "WR",
+          "group": "WR",
+          "players": [
+            {
+              "id": "3126486",
+              "name": "Deebo Samuel Sr.",
+              "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4431466",
+              "name": "Jordan Watkins",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4710714",
+              "name": "De'Zhaun Stribling",
+              "order": 3,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
+            }
+          ]
+        },
+        {
+          "key": "wr3",
+          "label": "WR",
+          "group": "WR",
+          "players": [
+            {
+              "id": "15818",
+              "name": "Keenan Allen",
+              "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "16731",
+              "name": "Brandin Cooks",
+              "order": 2,
+              "availability": {
+                "status": "Out",
+                "unavailable": true
+              }
+            },
+            {
+              "id": "3895856",
+              "name": "Christian Kirk",
+              "order": 3,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
+            }
+          ]
+        },
+        {
+          "key": "te",
+          "label": "TE",
+          "group": "TE",
+          "players": [
+            {
+              "id": "3040151",
+              "name": "George Kittle",
+              "order": 1,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4040612",
+              "name": "Luke Farrell",
+              "order": 2,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4360290",
+              "name": "Brayden Willis",
+              "order": 3,
+              "availability": {
+                "status": "Active",
+                "unavailable": false
+              }
+            },
+            {
+              "id": "4259147",
+              "name": "Jake Tonges",
+              "order": 4,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
+            }
+          ]
+        }
+      ],
+      "rolePositions": [
+        {
+          "key": "lde",
+          "players": [
+            {
+              "id": "4243493",
+              "order": 1
+            },
+            {
+              "id": "4432244",
+              "order": 2
+            },
+            {
+              "id": "4039029",
+              "order": 3
+            },
+            {
+              "id": "4569497",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "ldt",
+          "players": [
+            {
+              "id": "4035840",
+              "order": 1
+            },
+            {
+              "id": "4775220",
+              "order": 2
+            },
+            {
+              "id": "4692680",
+              "order": 3
+            },
+            {
+              "id": "4686308",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "rdt",
+          "players": [
+            {
+              "id": "2971282",
+              "order": 1
+            },
+            {
+              "id": "4693371",
+              "order": 2
+            },
+            {
+              "id": "4430835",
+              "order": 3
+            },
+            {
+              "id": "4685369",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "rde",
+          "players": [
+            {
+              "id": "4040605",
+              "order": 1
+            },
+            {
+              "id": "4685623",
+              "order": 2
+            },
+            {
+              "id": "4394894",
+              "order": 3
+            },
+            {
+              "id": "4696051",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "wlb",
+          "players": [
+            {
+              "id": "3916903",
+              "order": 1
+            },
+            {
+              "id": "4241807",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "mlb",
+          "players": [
+            {
+              "id": "3138826",
+              "order": 1
+            },
+            {
+              "id": "4573188",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "slb",
+          "players": [
+            {
+              "id": "5086161",
+              "order": 1
+            },
+            {
+              "id": "3116097",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "lcb",
+          "players": [
+            {
+              "id": "4427325",
+              "order": 1
+            },
+            {
+              "id": "4685523",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "ss",
+          "players": [
+            {
+              "id": "4693337",
+              "order": 1
+            },
+            {
+              "id": "3057524",
+              "order": 2
+            },
+            {
+              "id": "4696211",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "key": "fs",
+          "players": [
+            {
+              "id": "4693644",
+              "order": 1
+            },
+            {
+              "id": "3858271",
+              "order": 2
+            },
+            {
+              "id": "4239088",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "key": "rcb",
+          "players": [
+            {
+              "id": "4242488",
+              "order": 1
+            },
+            {
+              "id": "4240542",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "nb",
+          "players": [
+            {
+              "id": "4565200",
+              "order": 1
+            },
+            {
+              "id": "3858271",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "pk",
+          "players": [
+            {
+              "id": "4034949",
+              "order": 1
+            }
+          ]
+        },
+        {
+          "key": "p",
+          "players": [
+            {
+              "id": "3125280",
+              "order": 1
+            }
+          ]
+        },
+        {
+          "key": "h",
+          "players": [
+            {
+              "id": "3125280",
+              "order": 1
+            }
+          ]
+        },
+        {
+          "key": "pr",
+          "players": [
+            {
+              "id": "4431466",
+              "order": 1
+            },
+            {
+              "id": "4575665",
+              "order": 2
+            },
+            {
+              "id": "3895856",
+              "order": 3
+            },
+            {
+              "id": "4428209",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "kr",
+          "players": [
+            {
+              "id": "3126486",
+              "order": 1
+            },
+            {
+              "id": "4685397",
+              "order": 2
+            },
+            {
+              "id": "4575665",
+              "order": 3
+            },
+            {
+              "id": "4431466",
+              "order": 4
+            },
+            {
+              "id": "4372561",
+              "order": 5
+            }
+          ]
+        },
+        {
+          "key": "ls",
+          "players": [
+            {
+              "id": "13729",
+              "order": 1
+            }
+          ]
+        },
+        {
+          "key": "wr1",
+          "players": [
+            {
+              "id": "16737",
+              "order": 1
+            },
+            {
+              "id": "3043116",
+              "order": 2
+            },
+            {
+              "id": "4575665",
+              "order": 3
+            },
+            {
+              "id": "4428209",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "wr2",
+          "players": [
+            {
+              "id": "3126486",
+              "order": 1
+            },
+            {
+              "id": "4431466",
+              "order": 2
+            },
+            {
+              "id": "4710714",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "key": "wr3",
+          "players": [
+            {
+              "id": "15818",
+              "order": 1
+            },
+            {
+              "id": "16731",
+              "order": 2
+            },
+            {
+              "id": "3895856",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "key": "lt",
+          "players": [
+            {
+              "id": "13241",
+              "order": 1
+            },
+            {
+              "id": "4240554",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "lg",
+          "players": [
+            {
+              "id": "4431523",
+              "order": 1
+            },
+            {
+              "id": "4565779",
+              "order": 2
+            },
+            {
+              "id": "4247590",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "key": "c",
+          "players": [
+            {
+              "id": "2577185",
+              "order": 1
+            },
+            {
+              "id": "4372774",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "rg",
+          "players": [
+            {
+              "id": "5092959",
+              "order": 1
+            },
+            {
+              "id": "3920814",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "key": "rt",
+          "players": [
+            {
+              "id": "4240554",
+              "order": 1
+            },
+            {
+              "id": "3920814",
+              "order": 2
+            },
+            {
+              "id": "4691556",
+              "order": 3
+            },
+            {
+              "id": "3916075",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "qb",
+          "players": [
+            {
+              "id": "4361741",
+              "order": 1
+            },
+            {
+              "id": "4241464",
+              "order": 2
+            },
+            {
+              "id": "4430431",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "key": "te",
+          "players": [
+            {
+              "id": "3040151",
+              "order": 1
+            },
+            {
+              "id": "4040612",
+              "order": 2
+            },
+            {
+              "id": "4360290",
+              "order": 3
+            },
+            {
+              "id": "4259147",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "rb",
+          "players": [
+            {
+              "id": "3117251",
+              "order": 1
+            },
+            {
+              "id": "4696044",
+              "order": 2
+            },
+            {
+              "id": "4685397",
+              "order": 3
+            },
+            {
+              "id": "4372561",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "key": "fb",
+          "players": [
+            {
+              "id": "16002",
+              "order": 1
+            }
+          ]
+        }
+      ]
+    },
     "26": {
       "name": "Seattle Seahawks",
       "abbr": "SEA",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/sea",
       "positions": [
         {
@@ -19165,8 +20079,8 @@
       "name": "Tampa Bay Buccaneers",
       "abbr": "TB",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/tb",
       "positions": [
         {
@@ -19781,8 +20695,8 @@
       "name": "Tennessee Titans",
       "abbr": "TEN",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/ten",
       "positions": [
         {
@@ -19875,6 +20789,15 @@
                 "status": "Active",
                 "unavailable": false
               }
+            },
+            {
+              "id": "4431268",
+              "name": "Chimere Dike",
+              "order": 3,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
             }
           ]
         },
@@ -19893,12 +20816,12 @@
               }
             },
             {
-              "id": "4569587",
-              "name": "Wan'Dale Robinson",
+              "id": "3916566",
+              "name": "K.J. Osborn",
               "order": 2,
               "availability": {
-                "status": "Injured Reserve",
-                "unavailable": true
+                "status": "Active",
+                "unavailable": false
               }
             }
           ]
@@ -19918,8 +20841,8 @@
               }
             },
             {
-              "id": "4431268",
-              "name": "Chimere Dike",
+              "id": "4569587",
+              "name": "Wan'Dale Robinson",
               "order": 2,
               "availability": {
                 "status": "Injured Reserve",
@@ -20112,10 +21035,6 @@
             {
               "id": "4035663",
               "order": 2
-            },
-            {
-              "id": "4373320",
-              "order": 3
             }
           ]
         },
@@ -20209,8 +21128,12 @@
               "order": 2
             },
             {
-              "id": "4431268",
+              "id": "3916566",
               "order": 3
+            },
+            {
+              "id": "4431268",
+              "order": 4
             }
           ]
         },
@@ -20226,8 +21149,12 @@
               "order": 2
             },
             {
-              "id": "4431268",
+              "id": "3916566",
               "order": 3
+            },
+            {
+              "id": "4431268",
+              "order": 4
             }
           ]
         },
@@ -20250,6 +21177,10 @@
             {
               "id": "3925357",
               "order": 2
+            },
+            {
+              "id": "4431268",
+              "order": 3
             }
           ]
         },
@@ -20261,7 +21192,7 @@
               "order": 1
             },
             {
-              "id": "4569587",
+              "id": "3916566",
               "order": 2
             }
           ]
@@ -20274,7 +21205,7 @@
               "order": 1
             },
             {
-              "id": "4431268",
+              "id": "4569587",
               "order": 2
             }
           ]
@@ -20296,24 +21227,20 @@
           "key": "lg",
           "players": [
             {
-              "id": "4710661",
+              "id": "4429100",
               "order": 1
             },
             {
-              "id": "4367202",
+              "id": "4710661",
               "order": 2
             },
             {
-              "id": "4258181",
+              "id": "4367202",
               "order": 3
             },
             {
-              "id": "4431252",
+              "id": "4258181",
               "order": 4
-            },
-            {
-              "id": "4429100",
-              "order": 5
             }
           ]
         },
@@ -20342,12 +21269,8 @@
               "order": 2
             },
             {
-              "id": "4431252",
-              "order": 3
-            },
-            {
               "id": "4876319",
-              "order": 4
+              "order": 3
             }
           ]
         },
@@ -20433,8 +21356,8 @@
       "name": "Washington Commanders",
       "abbr": "WSH",
       "status": "ok",
-      "checkedAt": "2026-12-19T20:48:22Z",
-      "lastAttemptAt": "2026-12-19T20:48:22Z",
+      "checkedAt": "2026-12-19T21:48:27Z",
+      "lastAttemptAt": "2026-12-19T21:48:27Z",
       "source": "https://www.espn.com/nfl/team/depth/_/name/wsh",
       "positions": [
         {
@@ -20538,17 +21461,17 @@
               }
             },
             {
-              "id": "4361577",
-              "name": "Dyami Brown",
+              "id": "3930066",
+              "name": "Van Jefferson",
               "order": 2,
               "availability": {
-                "status": "Out",
-                "unavailable": true
+                "status": "Active",
+                "unavailable": false
               }
             },
             {
-              "id": "3121422",
-              "name": "Terry McLaurin",
+              "id": "4361577",
+              "name": "Dyami Brown",
               "order": 3,
               "availability": {
                 "status": "Injured Reserve",
@@ -20572,8 +21495,8 @@
               }
             },
             {
-              "id": "3930066",
-              "name": "Van Jefferson",
+              "id": "4683111",
+              "name": "Jaden Bradley",
               "order": 2,
               "availability": {
                 "status": "Active",
@@ -20581,8 +21504,8 @@
               }
             },
             {
-              "id": "4602667",
-              "name": "Jaylin Lane",
+              "id": "3121422",
+              "name": "Terry McLaurin",
               "order": 3,
               "availability": {
                 "status": "Injured Reserve",
@@ -20609,6 +21532,15 @@
               "id": "4426948",
               "name": "Luke McCaffrey",
               "order": 2,
+              "availability": {
+                "status": "Injured Reserve",
+                "unavailable": true
+              }
+            },
+            {
+              "id": "4602667",
+              "name": "Jaylin Lane",
+              "order": 3,
               "availability": {
                 "status": "Injured Reserve",
                 "unavailable": true
@@ -20699,8 +21631,12 @@
               "order": 1
             },
             {
-              "id": "4259491",
+              "id": "3052059",
               "order": 2
+            },
+            {
+              "id": "4259491",
+              "order": 3
             }
           ]
         },
@@ -20901,11 +21837,11 @@
               "order": 1
             },
             {
-              "id": "4361577",
+              "id": "4426948",
               "order": 2
             },
             {
-              "id": "4426948",
+              "id": "4361577",
               "order": 3
             },
             {
@@ -20931,11 +21867,11 @@
               "order": 1
             },
             {
-              "id": "4361577",
+              "id": "3930066",
               "order": 2
             },
             {
-              "id": "3121422",
+              "id": "4361577",
               "order": 3
             }
           ]
@@ -20948,11 +21884,11 @@
               "order": 1
             },
             {
-              "id": "3930066",
+              "id": "4683111",
               "order": 2
             },
             {
-              "id": "4602667",
+              "id": "3121422",
               "order": 3
             }
           ]
@@ -20967,6 +21903,10 @@
             {
               "id": "4426948",
               "order": 2
+            },
+            {
+              "id": "4602667",
+              "order": 3
             }
           ]
         },
