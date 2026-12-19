@@ -86,7 +86,7 @@ class EventTextTests(unittest.TestCase):
             text.write_text('Soup Bowls start Friday.\n\n21+ only', encoding='utf-8')
             with patch.object(event_post, 'publish') as publish, self.assertRaises(SystemExit):
                 event_post.main(['--key', 'soup:2026-12-18', '--text-file', str(text),
-                                 '--image', str(Path(folder) / 'none.png'), '--go'])
+                                 '--image', str(Path(folder) / 'none.png'), '--channel', 'plays', '--go'])
             publish.assert_not_called()
 
     def test_check_only_without_go(self):
@@ -96,8 +96,31 @@ class EventTextTests(unittest.TestCase):
             png = Path(folder) / 'card.png'
             png.write_bytes(b'\x89PNG\r\n\x1a\n' + b'0' * 32)
             with patch.object(event_post, 'publish') as publish, patch('builtins.print'):
-                event_post.main(['--key', 'soup:2026-12-18', '--text-file', str(text), '--image', str(png)])
+                event_post.main(['--key', 'soup:2026-12-18', '--text-file', str(text), '--image', str(png),
+                                 '--channel', 'recaps'])
             publish.assert_not_called()
+
+    def test_an_unmarked_card_or_a_missing_channel_never_publishes(self):
+        # Dec 19: the Open to Close card went to the wins channel, then the queue check cancelled its X post.
+        with TemporaryDirectory() as folder:
+            text = Path(folder) / 'post.txt'
+            text.write_text('Soup Bowls start Friday.', encoding='utf-8')
+            png = Path(folder) / 'card.png'
+            png.write_bytes(b'\x89PNG\r\n\x1a\n' + b'0' * 32)
+            base = ['--key', 'soup:2026-12-18', '--text-file', str(text), '--image', str(png), '--go']
+            with patch.object(event_post, 'publish') as publish, patch('builtins.print'):
+                self.assertEqual(event_post.main([*base, '--channel', 'plays']), 1)
+                with self.assertRaises(SystemExit), patch('sys.stderr'):
+                    event_post.main(base)
+            publish.assert_not_called()
+
+    def test_length_counts_the_age_line_x_adds(self):
+        self.assertTrue(any('too long' in p for p in event_post.check_text('a ' * 139)))
+
+    def test_unit_example_is_the_only_new_dollar_wording(self):
+        self.assertEqual(event_post.check_text("Chef's Picks at $25 A UNIT: +$450"), [])
+        for bad in ('I made $450', '$25 a unit', '$30 A UNIT: +$450', '$25 A UNIT: +$450 and I bet $200'):
+            self.assertTrue(event_post.check_text(bad), bad)
 
     def test_publish_records_the_discord_attachment_receipt(self):
         import contextlib
@@ -113,15 +136,16 @@ class EventTextTests(unittest.TestCase):
                     patch.object(x_post, 'load_log', return_value={'posts': []}), \
                     patch.object(x_post, 'save_log', side_effect=lambda log: saved.update(log)), \
                     patch.object(run, 'commit_log', return_value={}), \
-                    patch.object(discord_post, 'wins_webhook', return_value='hook'), \
+                    patch.object(discord_post, 'webhook', return_value='plays-hook'), \
                     patch.object(discord_post, 'send_message',
-                                 return_value={'id': '42', 'image': 'https://cdn.discordapp.com/x.png'}), \
+                                 return_value={'id': '42', 'image': 'https://cdn.discordapp.com/x.png'}) as send, \
                     patch.object(buffer_post, 'free_slot', side_effect=lambda due, taken: due), \
                     patch.object(buffer_post, 'taken', return_value=[]), \
                     patch.object(buffer_post, 'x_channel', return_value={'id': 'c'}), \
                     patch.object(buffer_post, 'create_post', return_value='b1'), patch('builtins.print'):
-                entry = event_post.publish('soup:2026-12-18', 'Soup Bowls start Friday.', png, ())
+                entry = event_post.publish('soup:2026-12-18', 'Soup Bowls start Friday.', png, (), channel='plays')
         mirror = entry['discord']
+        self.assertEqual((send.call_args.args[0], mirror['channel']), ('plays-hook', 'plays'))
         self.assertEqual((mirror['messageId'], mirror['attachmentReceipt'], mirror['attachmentState']),
                          ('42', 'https://cdn.discordapp.com/x.png', 'attached'))
         self.assertEqual(saved['posts'][0]['id'], 'soup:2026-12-18')

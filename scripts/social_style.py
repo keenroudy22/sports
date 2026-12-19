@@ -56,9 +56,13 @@ def challenge_amounts(pick):
 # not anyone's stake; every other dollar amount is still refused.
 EXAMPLE_PAYOUT = re.compile(r'\$(?:50|25|20)\s+(?:PAYS|PAID|WINS|WON)\s+\$\d[\d,]*(?:\.\d\d)?(?![\d,])(?:\s+EST\.)?', re.I)
 
+# Owner, Dec 19 ("Explain how if you played 25/u or 500/u"): a record shown as what a unit size would have made,
+# in exactly these words. A hypothetical for any reader, never anyone's own bet.
+UNIT_EXAMPLE = re.compile(r'\$(?:25|50|100|500) A UNIT\s*:?\s*[+-]\$\d[\d,]*(?![\d,.])', re.I)
+
 
 def privacy_issues(text, *, challenge=()):
-    text = EXAMPLE_PAYOUT.sub('', str(text))
+    text = UNIT_EXAMPLE.sub('', EXAMPLE_PAYOUT.sub('', str(text)))
     found = []
     if challenge:
         if re.search(r'(?<![\w.])\d+(?:\.\d+)?\s*u\b', text, re.I):

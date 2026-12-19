@@ -4429,6 +4429,14 @@ def private_release_refusal(row, ctx, now):
                        and (pair['side'] >= pick['odds'] if better_ok else pair['side'] == pick.get('odds'))
                        for pair in gates.exact_price_pairs(pick, ctx)):
                 return 'its exact book/line/price no longer matches the latest capture; fresh selection required'
+    if reviewed_prop and row.get('discordSentAt') and now >= gates.when(pick['expiresAt']):
+        # Public past its two-hour quote: X still gets it, but only while the book pays at least the posted price now.
+        fresh = gates.fresh_quote(pick, ctx)
+        if not fresh.ok:
+            return fresh.reason
+        if not any(pair.get('book') == pick.get('book') and isinstance(pair.get('side'), (int, float))
+                   and pair['side'] >= pick['odds'] for pair in gates.exact_price_pairs(pick, ctx)):
+            return 'its book no longer pays the posted price at this line; X would show a price people cannot get'
     policy = gates.totals_policy(pick, ctx)
     if not policy.ok:
         return policy.reason

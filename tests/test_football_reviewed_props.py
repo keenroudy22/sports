@@ -74,10 +74,14 @@ class ReviewedFootballProps(unittest.TestCase):
         sent = {'league': 'NFL', 'pick': pick, 'discordSentAt': stamp(NOW - timedelta(minutes=20))}
         clear = SimpleNamespace(ok=True, reason='')
         with mock.patch.object(gates, 'prop_injury_clear', return_value=clear), \
-                mock.patch.object(gates, 'totals_policy', return_value=clear):
+                mock.patch.object(gates, 'totals_policy', return_value=clear), \
+                mock.patch.object(gates, 'fresh_quote', return_value=clear), \
+                mock.patch.object(gates, 'exact_price_pairs', return_value=[{'book': 'FanDuel', 'side': 126}]) as pairs:
             held = run.private_release_refusal(sent, self.ctx, NOW)
             self.assertNotIn('two hours', held or '')
             self.assertNotIn('expired', held or '')
+            pairs.return_value = [{'book': 'FanDuel', 'side': 110}]      # the price got worse: X stays quiet
+            self.assertIn('no longer pays', run.private_release_refusal(sent, self.ctx, NOW))
             private = {key: value for key, value in sent.items() if key != 'discordSentAt'}
             with mock.patch('passed_today.refusal', return_value=None):
                 self.assertIn('older than two hours', run.private_release_refusal(private, self.ctx, NOW))

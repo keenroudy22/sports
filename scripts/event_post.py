@@ -9,10 +9,12 @@ An event post never goes out as words alone: it carries the Tasting Menu board o
   run.sh py scripts/event_post.py --key soup-bowls-launch:2026-12-18 --text-file PATH --image work/events/soup.png
   ... add --go to publish. Without --go it only checks the words and writes the card for a look.
 
-Publishing: Discord #wins-and-bad-beats first (the upload is the durable image), then X through Buffer with that
-image, then one buffer:hype row in the post log. A key posts once. Dollar amounts are allowed only on the Tasting
+Publishing: the Discord channel named by --channel first (the upload is the durable image), then X through Buffer with
+that image, then one buffer:hype row in the post log. A key posts once. Dollar amounts are allowed only on the Tasting
 Menu and Low & Slow boards, and only the amounts the board itself shows ($50 start, the money riding, $500 and
-$1,000). Low & Slow (owner, Dec 11) is run 7: $50 cooks into $1,000 by Christmas Day, one oven hour a day."""
+$1,000). A full-rollover challenge made for the day (Open to Close) lists its own with --amounts.
+--channel (owner, Dec 19: posts were in the wrong places): plays for anything to bet, recaps for records and results,
+wins for a cashed ticket. Low & Slow (owner, Dec 11) is run 7: $50 cooks into $1,000 by Christmas Day, one oven hour a day."""
 import argparse
 import sys
 from datetime import datetime, timedelta, timezone
@@ -58,12 +60,14 @@ def allowed_amounts(state):
 
 
 def check_text(text, amounts=()):
+    import buffer_post
     import public_copy
     import social_style
     import x_post
     problems = []
-    if x_post.tweet_length(text) > 280:
-        problems.append(f'too long for X ({x_post.tweet_length(text)} of 280)')
+    length = x_post.tweet_length(buffer_post.with_age_notice(text))   # what X really gets, with the 21+ line
+    if length > 280:
+        problems.append(f'too long for X ({length} of 280 with the 21+ line)')
     problems += x_post.x_style(text)
     if public_copy.issues(text):
         problems.append('public copy rule (betting-advice wording)')
@@ -86,7 +90,13 @@ def render_board(state, kicker, out, slow=False):
     return out
 
 
-def publish(key, text, image_path, amounts, now=None):
+def discord_hook(channel):
+    import discord_post
+    return {'plays': discord_post.webhook, 'recaps': discord_post.recaps_webhook,
+            'wins': discord_post.wins_webhook}[channel]()
+
+
+def publish(key, text, image_path, amounts, now=None, *, channel):
     import buffer_post
     import discord_post
     import run
@@ -96,9 +106,9 @@ def publish(key, text, image_path, amounts, now=None):
         log = x_post.load_log()
         if any(entry.get('id') == key for entry in log['posts']):
             raise SystemExit(f'{key} already posted')
-        webhook = discord_post.wins_webhook()
+        webhook = discord_hook(channel)
         if not webhook:
-            raise SystemExit('DISCORD_WINS_WEBHOOK_URL is not set; nothing was posted')
+            raise SystemExit(f'the Discord {channel} webhook is not set; nothing was posted')
         image = (Path(image_path).read_bytes(), 'image/png', f'kookn-{key.split(":")[0]}.png')
         receipt = discord_post.send_message(webhook, text, image_url='https://keenkooks.com/event.png',
                                             fetch=lambda _url: image, return_receipt=True,
@@ -112,7 +122,7 @@ def publish(key, text, image_path, amounts, now=None):
         entry = {'id': key, 'kind': 'buffer:hype', 'postedAt': stamp, 'dueAt': due.strftime('%Y-%m-%dT%H:%M:%SZ'),
                  'bufferPostId': post_id, 'textHash': x_post.text_hash(text), 'queuedText': text, 'card': True,
                  'cardTheme': 'event', 'image': image_url,
-                 'discord': {'state': 'sent', 'sentAt': stamp, 'channel': 'wins',
+                 'discord': {'state': 'sent', 'sentAt': stamp, 'channel': channel,
                              'messageId': (receipt or {}).get('id'), 'image': image_url,
                              # The uploaded attachment's own URL is the receipt (desk_health checks for it).
                              'attachmentReceipt': image_url, 'attachmentState': 'attached'}}
@@ -132,6 +142,9 @@ def main(argv=None):
     art.add_argument('--menu-board', metavar='KICKER', help='draw the Tasting Menu board with this top line')
     art.add_argument('--low-slow-board', metavar='KICKER', help='draw the Low & Slow roast board with this top line')
     art.add_argument('--image', help='a finished 1080x1350 PNG for another event')
+    parser.add_argument('--channel', required=True, choices=('plays', 'recaps', 'wins'),
+                        help='Discord channel: plays = anything to bet, recaps = records and results, wins = a cashed ticket')
+    parser.add_argument('--amounts', default='', help="with --image: a full-rollover challenge's own dollars, like '$100 $177 $1,000'")
     parser.add_argument('--go', action='store_true', help='publish (otherwise check and draw only)')
     args = parser.parse_args(argv)
     if ':' not in args.key:
@@ -149,7 +162,13 @@ def main(argv=None):
         image = Path(args.image)
         if not image.is_file() or image.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
             parser.error(f'{image} is not a PNG')
+        amounts = tuple(args.amounts.split())
     problems = check_text(text, amounts)
+    if args.image:
+        import social_style
+        if not social_style.current_png(image, challenge=amounts):
+            # The queue check cancels an unattested card minutes later, after Discord already has it (Dec 19).
+            problems.append('the card has no current style mark (render it with pick_card.render; dollars need --amounts)')
     print(text)
     print(f'\ncard: {image}')
     if problems:
@@ -158,7 +177,7 @@ def main(argv=None):
     if not args.go:
         print('ready (add --go to publish)')
         return 0
-    entry = publish(args.key, text, image, amounts)
+    entry = publish(args.key, text, image, amounts, channel=args.channel)
     print(f"scheduled on X for {entry['dueAt']} (Buffer {entry['bufferPostId']}); Discord {entry['discord']['messageId']}")
     return 0
 
