@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-19T20:14:05Z",
+  "updatedAt": "2026-12-19T20:55:28Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
     "lines": 214,
     "current": 0,
-    "references": 1
+    "references": 0
   },
   "lines": [
     {
@@ -12445,9 +12445,9 @@
       "quoteType": "source reference",
       "checkedAt": "2026-12-19T10:44:47Z",
       "kickoff": "2026-12-19T20:30Z",
-      "status": "reference",
-      "quoteStatus": "reference",
-      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "status": "closed",
+      "quoteStatus": "closed",
+      "reason": "Game has started or finished; retained for research history only.",
       "builderEligible": false,
       "title": "Raleek Brown UNDER 41.5 rushing yards",
       "id": "line-c88c19bfe0eda2c40901",
