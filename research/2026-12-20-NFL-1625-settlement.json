@@ -1,0 +1,543 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-20T21:25:16Z",
+  "targetWeek": 1,
+  "summary": "Research update for Dec 20: Settled 2: Anthony Richardson Sr. OVER 193.5 passing yards loss; Early-slate parlay at DraftKings loss. Nothing to close. Nothing published. Screened and passed on 26: T.J. Hockenson UNDER 4.5 receptions (prop_injury_clear); Justin Jefferson UNDER 7.5 receptions (plan_selection); Amon-Ra St. Brown UNDER 7.5 receptions (plan_selection); Jameson Williams OVER 3.5 receptions (stingy_over); Jordan Addison UNDER 3.5 receptions (plan_selection); Jahmyr Gibbs OVER 3.5 receptions (stingy_over); Sam LaPorta OVER 3.5 receptions (stingy_over); T.J. Hockenson UNDER 43.5 receiving yards (prop_injury_clear); and 18 more. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "QB",
+      "athleteId": "4429084",
+      "market": "passYds",
+      "line": 193.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873131"
+      ],
+      "book": "DraftKings",
+      "odds": -113,
+      "projection": 202.1,
+      "edge": "Price-checked chance 50.3% against the exact two-sided price; 53.1% needed at -113: -2.7 percentage points.",
+      "cutoff": "OVER 193.5 at -113 or better; off the card at 194+, or at -114 or worse at 193.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-20T02:40:34Z",
+      "quotedAt": "2026-12-20T10:54:32Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 5:54 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-20T14:11:34Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 2,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.544,
+        "chance": 0.503,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.531,
+        "edgePoints": -2.7,
+        "evPerUnit": -0.052,
+        "snapshotAt": "2026-12-20T02:40:34Z",
+        "probabilitySpec": "4f3ecd0d808fe8a17989458a817fe7849949e11932250a60066d20b9425277e8",
+        "evaluatedAt": "2026-12-20T12:11:34Z",
+        "fairChance": 0.502,
+        "anchoredChance": 0.503,
+        "gap": 0.1,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Indianapolis Colts at Tennessee Titans",
+      "title": "Anthony Richardson Sr. OVER 193.5 passing yards",
+      "id": "NFL-2026-W15-sr-over-193-5-passyds-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873131",
+        "https://www.colts.com/team/players-roster/anthony-richardson/logs/",
+        "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2015%20Capsules.pdf#page=10",
+        "https://www.colts.com/news/who-s-in-who-s-out-colts-rule-three-out-ahead-of-sunday",
+        "https://www.colts.com/news/colts-release-unofficial-depth-chart-for-week-15"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-20T12:03:41Z",
+        "why": "I like Richardson over. He threw for 198 and 210 as QB1. Tennessee ranks last at 268.2 pass yards allowed.",
+        "risk": "Two starts are a small sample. One 61-yard completion supplied almost a third of his 198 against the Giants, and a run-heavy game could cut his attempts.",
+        "role": "Richardson is QB1 and attempted 25 and 31 passes in his two starts. He did not play in the October meeting.",
+        "case": [
+          "Tennessee allows 268.2 net passing yards per game, 32nd per NFL game notes.",
+          "Richardson threw for 198 and 210 in his two starts on 25 and 31 attempts. His two other appearances were in relief."
+        ],
+        "sources": [
+          {
+            "kind": "role",
+            "url": "https://www.colts.com/team/players-roster/anthony-richardson/logs/",
+            "fact": "Richardson had 198 yards on 25 attempts vs the Giants and 210 on 31 vs the Eagles. He did not play in the October Titans game.",
+            "checkedAt": "2026-12-20T12:03:41Z"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2015%20Capsules.pdf#page=10",
+            "fact": "Tennessee ranks 32nd in pass defense at 268.2 yards allowed per game, and won the first meeting 26–20.",
+            "checkedAt": "2026-12-20T12:03:41Z"
+          },
+          {
+            "kind": "availability",
+            "url": "https://www.colts.com/news/who-s-in-who-s-out-colts-rule-three-out-ahead-of-sunday",
+            "fact": "Richardson has no designation. Reserve tight ends Will Mallory and Drew Ogletree were ruled out.",
+            "checkedAt": "2026-12-20T12:03:41Z"
+          },
+          {
+            "kind": "role",
+            "url": "https://www.colts.com/news/colts-release-unofficial-depth-chart-for-week-15",
+            "fact": "Richardson is listed as QB1 for the Tennessee rematch.",
+            "checkedAt": "2026-12-20T12:03:41Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "dailyChef": true,
+      "why": "I like Richardson over. He threw for 198 and 210 as QB1. Tennessee ranks last at 268.2 pass yards allowed.",
+      "risk": "Two starts are a small sample. One 61-yard completion supplied almost a third of his 198 against the Giants, and a run-heavy game could cut his attempts.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I like Richardson over. He threw for 198 and 210 as QB1. Tennessee ranks last at 268.2 pass yards allowed.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-20T12:11:34Z"
+          },
+          {
+            "text": "Book says 193.5. I say 202.1.",
+            "numbers": {
+              "projection": 202.1,
+              "line": 193.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-20T02:40:34Z"
+          },
+          {
+            "text": "Richardson had 198 yards on 25 attempts vs the Giants and 210 on 31 vs the Eagles. He did not play in the October Titans game.",
+            "numbers": {},
+            "source": "https://www.colts.com/team/players-roster/anthony-richardson/logs/",
+            "time": "2026-12-20T12:03:41Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "2 of his last 4 games finished over 193.5 passing yards.",
+            "numbers": {
+              "values": [
+                8,
+                0,
+                198,
+                210
+              ],
+              "hits": 2,
+              "games": 4,
+              "line": 193.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-13T18:00Z"
+          },
+          {
+            "text": "Two starts are a small sample. One 61-yard completion supplied almost a third of his 198 against the Giants, and a run-heavy game could cut his attempts.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-20T12:11:34Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Richardson had 198 yards on 25 attempts vs the Giants and 210 on 31 vs the Eagles. He did not play in the October Titans game.",
+            "numbers": {},
+            "source": "https://www.colts.com/team/players-roster/anthony-richardson/logs/",
+            "time": "2026-12-20T12:03:41Z"
+          },
+          {
+            "text": "Richardson has no designation. Reserve tight ends Will Mallory and Drew Ogletree were ruled out.",
+            "numbers": {},
+            "source": "https://www.colts.com/news/who-s-in-who-s-out-colts-rule-three-out-ahead-of-sunday",
+            "time": "2026-12-20T12:03:41Z"
+          },
+          {
+            "text": "Richardson is listed as QB1 for the Tennessee rematch.",
+            "numbers": {},
+            "source": "https://www.colts.com/news/colts-release-unofficial-depth-chart-for-week-15",
+            "time": "2026-12-20T12:03:41Z"
+          },
+          {
+            "text": "Peter Skoronski (TEN) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429100/peter-skoronski",
+            "time": "2026-12-20T01:40Z"
+          },
+          {
+            "text": "JC Latham (TEN) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4431437/jc-latham",
+            "time": "2026-12-19T02:22Z"
+          },
+          {
+            "text": "Truman Jones (TEN) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4367828/truman-jones",
+            "time": "2026-12-19T02:20Z"
+          },
+          {
+            "text": "Johnathan Edwards (IND) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4695991/johnathan-edwards",
+            "time": "2026-12-18T23:43Z"
+          },
+          {
+            "text": "Arden Key (IND) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3843843/arden-key",
+            "time": "2026-12-18T22:34Z"
+          },
+          {
+            "text": "Drew Ogletree (IND) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4722908/drew-ogletree",
+            "time": "2026-12-18T22:28Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": null
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 193.5,
+            "price": -113,
+            "time": "2026-12-20T10:54:32Z"
+          }
+        },
+        "ours": {
+          "projection": 202.1,
+          "line": 193.5,
+          "market": "passYds",
+          "text": "I like Richardson over. He threw for 198 and 210 as QB1. Tennessee ranks last at 268.2 pass yards allowed.",
+          "snapshotAt": "2026-12-20T02:40:34Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "role",
+            "url": "https://www.colts.com/team/players-roster/anthony-richardson/logs/",
+            "time": "2026-12-20T12:03:41Z"
+          },
+          {
+            "label": "matchup",
+            "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2015%20Capsules.pdf#page=10",
+            "time": "2026-12-20T12:03:41Z"
+          },
+          {
+            "label": "availability",
+            "url": "https://www.colts.com/news/who-s-in-who-s-out-colts-rule-three-out-ahead-of-sunday",
+            "time": "2026-12-20T12:03:41Z"
+          },
+          {
+            "label": "role",
+            "url": "https://www.colts.com/news/colts-release-unofficial-depth-chart-for-week-15",
+            "time": "2026-12-20T12:03:41Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429100/peter-skoronski",
+            "time": "2026-12-20T01:40Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4431437/jc-latham",
+            "time": "2026-12-19T02:22Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4367828/truman-jones",
+            "time": "2026-12-19T02:20Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4695991/johnathan-edwards",
+            "time": "2026-12-18T23:43Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3843843/arden-key",
+            "time": "2026-12-18T22:34Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4722908/drew-ogletree",
+            "time": "2026-12-18T22:28Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873131",
+            "time": "2026-12-20T12:11:34Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.colts.com/team/players-roster/anthony-richardson/logs/",
+            "time": "2026-12-20T12:11:34Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2015%20Capsules.pdf#page=10",
+            "time": "2026-12-20T12:11:34Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.colts.com/news/who-s-in-who-s-out-colts-rule-three-out-ahead-of-sunday",
+            "time": "2026-12-20T12:11:34Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.colts.com/news/colts-release-unofficial-depth-chart-for-week-15",
+            "time": "2026-12-20T12:11:34Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-20T12:11:45Z",
+      "result": "loss",
+      "actual": "Anthony Richardson Sr.: 145 passing yards",
+      "settledAt": "2026-12-20T21:25:16Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873131",
+      "actualValue": 145,
+      "settlementStats": {
+        "car": 8,
+        "rushYds": 46,
+        "cmp": 18,
+        "att": 32,
+        "passYds": 145
+      },
+      "units": -2
+    }
+  ],
+  "parlays": [
+    {
+      "id": "NFL-2026-12-20-fun-a373f7448db0",
+      "title": "Early-slate parlay at DraftKings",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-NFL-401873129-moneyline-away",
+          "title": "Bengals moneyline",
+          "gameId": "NFL-401873129",
+          "team": "4",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "away",
+          "line": 0.0,
+          "odds": -175,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T14:20:08Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Joe Burrow leads the top passing offense, and Carolina is 29th against the pass without Jaycee Horn."
+        },
+        {
+          "id": "stored-NFL-401873127-moneyline-home",
+          "title": "Commanders moneyline",
+          "gameId": "NFL-401873127",
+          "team": "28",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -267,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T14:20:08Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Washington leads the NFL at plus 12 on turnovers, and Atlanta sits at minus 13 with Andy Dalton starting."
+        },
+        {
+          "id": "stored-NFL-401873130-spread-home-3.5",
+          "title": "Giants +3.5",
+          "gameId": "NFL-401873130",
+          "team": "19",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": 3.5,
+          "odds": -274,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T13:58:49Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "The Giants are favored at home and get 3.5 here, against a Browns line that has allowed 48 sacks."
+        },
+        {
+          "id": "stored-NFL-401873133-spread-home--7.5",
+          "title": "Packers -7.5",
+          "gameId": "NFL-401873133",
+          "team": "9",
+          "marketType": "spread",
+          "market": "spread",
+          "direction": "home",
+          "line": -7.5,
+          "odds": -235,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T13:58:49Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": true,
+          "reason": "Green Bay is second with 26 takeaways, and Miami is last in scoring at 15.5 a game."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 320,
+      "gameIds": [
+        "NFL-401873129",
+        "NFL-401873127",
+        "NFL-401873130",
+        "NFL-401873133"
+      ],
+      "firstKickoff": "2026-12-20T18:00:00Z",
+      "quotedAt": "2026-12-20T13:58:49Z",
+      "admittedAt": "2026-12-20T14:20:08Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-20T16:20:08Z",
+      "confidence": 1,
+      "why": "Four early games with room to spare: Burrow against the 29th pass defense, Washington at plus 12 on turnovers, and cushions on the Packers and Giants.",
+      "risk": "Carolina scores 27.8 a game and can win a shootout, or Malik Willis keeps Miami inside a touchdown at Lambeau.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 4 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +320. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873127",
+        "https://www.espn.com/nfl/game/_/gameId/401873129",
+        "https://www.espn.com/nfl/game/_/gameId/401873130",
+        "https://www.espn.com/nfl/game/_/gameId/401873133"
+      ],
+      "slateWindow": "early",
+      "jurisdictionVerified": false,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Four early games with room to spare: Burrow against the 29th pass defense, Washington at plus 12 on turnovers, and cushions on the Packers and Giants.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-20T14:20:08Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Carolina scores 27.8 a game and can win a shootout, or Malik Willis keeps Miami inside a touchdown at Lambeau.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-20T14:20:08Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "NFL-401873129",
+              "title": "Bengals moneyline",
+              "line": 0.0,
+              "price": -175,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873127",
+              "title": "Commanders moneyline",
+              "line": 0.0,
+              "price": -267,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873130",
+              "title": "Giants +3.5",
+              "line": 3.5,
+              "price": -274,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873133",
+              "title": "Packers -7.5",
+              "line": -7.5,
+              "price": -235,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 320,
+            "time": "2026-12-20T13:58:49Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873127",
+            "time": "2026-12-20T14:20:08Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873129",
+            "time": "2026-12-20T14:20:08Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873130",
+            "time": "2026-12-20T14:20:08Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873133",
+            "time": "2026-12-20T14:20:08Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-20T14:21:38Z",
+      "result": "loss",
+      "actual": "legs: loss, loss, win, win",
+      "settledAt": "2026-12-20T21:25:16Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873129",
+      "settlementReason": "One leg lost; the ticket loses.",
+      "units": -0.25
+    }
+  ]
+}
