@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T18:35:48Z",
+  "updatedAt": "2026-12-20T20:15:02Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -7,13 +7,76 @@
           "name": "Arizona Cardinals",
           "players": [
             {
+              "id": "5099542",
+              "name": "Wydett Williams Jr.",
+              "position": "S",
+              "status": "Out",
+              "injury": "Knee",
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/5099542/wydett-williams-jr"
+            },
+            {
+              "id": "4374045",
+              "name": "Teagan Quitoriano",
+              "position": "TE",
+              "status": "Out",
+              "injury": "Hamstring",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4374045/teagan-quitoriano"
+            },
+            {
+              "id": "11394",
+              "name": "Josh Johnson",
+              "position": "QB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:54Z",
+              "source": "https://www.espn.com/nfl/player/_/id/11394/josh-johnson"
+            },
+            {
               "id": "4430841",
               "name": "Carson Beck",
               "position": "QB",
-              "status": "Questionable",
-              "injury": "Back",
-              "reportedAt": "2026-12-20T13:26Z",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:43Z",
               "source": "https://www.espn.com/nfl/player/_/id/4430841/carson-beck"
+            },
+            {
+              "id": "4613029",
+              "name": "Riley Wilson",
+              "position": "LB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:37Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4613029/riley-wilson"
+            },
+            {
+              "id": "4427401",
+              "name": "Jared Harrison-Hunte",
+              "position": "DE",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:37Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4427401/jared-harrison-hunte"
+            },
+            {
+              "id": "4431214",
+              "name": "Hayden Conner",
+              "position": "G",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:37Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4431214/hayden-conner"
+            },
+            {
+              "id": "5151948",
+              "name": "Joey Aguilar",
+              "position": "QB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:37Z",
+              "source": "https://www.espn.com/nfl/player/_/id/5151948/joey-aguilar"
             },
             {
               "id": "4427728",
@@ -97,24 +160,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4698113/max-melton"
             },
             {
-              "id": "5099542",
-              "name": "Wydett Williams Jr.",
-              "position": "S",
-              "status": "Questionable",
-              "injury": "Knee",
-              "reportedAt": "2026-12-19T01:39Z",
-              "source": "https://www.espn.com/nfl/player/_/id/5099542/wydett-williams-jr"
-            },
-            {
-              "id": "4374045",
-              "name": "Teagan Quitoriano",
-              "position": "TE",
-              "status": "Questionable",
-              "injury": "Hamstring",
-              "reportedAt": "2026-12-18T22:08Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4374045/teagan-quitoriano"
-            },
-            {
               "id": "4428512",
               "name": "Kedon Slovis",
               "position": "QB",
@@ -185,57 +230,30 @@
               "injury": null,
               "reportedAt": "2026-12-07T02:54Z",
               "source": "https://www.espn.com/nfl/player/_/id/4869132/reggie-virgil"
-            },
-            {
-              "id": "4361307",
-              "name": "Trey McBride",
-              "position": "TE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-07T01:44Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4361307/trey-mcbride"
-            },
-            {
-              "id": "4244606",
-              "name": "Zaven Collins",
-              "position": "LB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-06T19:50Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4244606/zaven-collins"
-            },
-            {
-              "id": "5151948",
-              "name": "Joey Aguilar",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-06T19:48Z",
-              "source": "https://www.espn.com/nfl/player/_/id/5151948/joey-aguilar"
-            },
-            {
-              "id": "11394",
-              "name": "Josh Johnson",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-03T16:05Z",
-              "source": "https://www.espn.com/nfl/player/_/id/11394/josh-johnson"
-            },
-            {
-              "id": "4240619",
-              "name": "Zachary Carter",
-              "position": "DT",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-03T02:43Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4240619/zachary-carter"
             }
           ]
         },
         "1": {
           "name": "Atlanta Falcons",
           "players": [
+            {
+              "id": "3050916",
+              "name": "Mike Ford Jr.",
+              "position": "CB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:40Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3050916/mike-ford-jr"
+            },
+            {
+              "id": "4426502",
+              "name": "Drake London",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Concussion",
+              "reportedAt": "2026-12-20T19:03Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4426502/drake-london"
+            },
             {
               "id": "4376288",
               "name": "LaCale London",
@@ -442,24 +460,6 @@
               "injury": null,
               "reportedAt": "2026-12-15T02:25Z",
               "source": "https://www.espn.com/nfl/player/_/id/4372066/jake-moody"
-            },
-            {
-              "id": "4427479",
-              "name": "Jamal Hill",
-              "position": "LB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:26Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4427479/jamal-hill"
-            },
-            {
-              "id": "14012",
-              "name": "Andy Dalton",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-13T23:53Z",
-              "source": "https://www.espn.com/nfl/player/_/id/14012/andy-dalton"
             }
           ]
         },
@@ -470,9 +470,9 @@
               "id": "4876132",
               "name": "Josh Cuevas",
               "position": "TE",
-              "status": "Questionable",
-              "injury": "Concussion",
-              "reportedAt": "2026-12-20T18:26Z",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T18:34Z",
               "source": "https://www.espn.com/nfl/player/_/id/4876132/josh-cuevas"
             },
             {
@@ -1387,6 +1387,15 @@
           "name": "Cincinnati Bengals",
           "players": [
             {
+              "id": "4570546",
+              "name": "Swayze Bozeman",
+              "position": "LB",
+              "status": "Questionable",
+              "injury": "Neck",
+              "reportedAt": "2026-12-20T19:22Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4570546/swayze-bozeman"
+            },
+            {
               "id": "3116389",
               "name": "Samaje Perine",
               "position": "RB",
@@ -1601,21 +1610,30 @@
               "injury": null,
               "reportedAt": "2026-12-03T03:03Z",
               "source": "https://www.espn.com/nfl/player/_/id/3125082/dalton-risner"
-            },
-            {
-              "id": "4240754",
-              "name": "Boye Mafe",
-              "position": "DE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-02T15:45Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4240754/boye-mafe"
             }
           ]
         },
         "5": {
           "name": "Cleveland Browns",
           "players": [
+            {
+              "id": "3131498",
+              "name": "Tytus Howard",
+              "position": "OT",
+              "status": "Questionable",
+              "injury": "Knee",
+              "reportedAt": "2026-12-20T19:25Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3131498/tytus-howard"
+            },
+            {
+              "id": "4870653",
+              "name": "KC Concepcion",
+              "position": "WR",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:24Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4870653/kc-concepcion"
+            },
             {
               "id": "4431325",
               "name": "Taylen Green",
@@ -1714,15 +1732,6 @@
               "injury": null,
               "reportedAt": "2026-12-18T21:28Z",
               "source": "https://www.espn.com/nfl/player/_/id/3115485/elgton-jenkins"
-            },
-            {
-              "id": "3131498",
-              "name": "Tytus Howard",
-              "position": "OT",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-18T21:28Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3131498/tytus-howard"
             },
             {
               "id": "3040471",
@@ -1824,15 +1833,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4432762/shedeur-sanders"
             },
             {
-              "id": "4870653",
-              "name": "KC Concepcion",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-13T23:33Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4870653/kc-concepcion"
-            },
-            {
               "id": "3115336",
               "name": "Derek Barnett",
               "position": "DE",
@@ -1847,20 +1847,65 @@
           "name": "Dallas Cowboys",
           "players": [
             {
+              "id": "4362066",
+              "name": "Elijah Klein",
+              "position": "G",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:59Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4362066/elijah-klein"
+            },
+            {
+              "id": "4808759",
+              "name": "Camden Brown",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:59Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4808759/camden-brown"
+            },
+            {
+              "id": "4595352",
+              "name": "Alijah Clark",
+              "position": "S",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:59Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4595352/alijah-clark"
+            },
+            {
+              "id": "3676833",
+              "name": "KaVontae Turpin",
+              "position": "WR",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:59Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin"
+            },
+            {
+              "id": "4429249",
+              "name": "Justin Barron",
+              "position": "LB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:59Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4429249/justin-barron"
+            },
+            {
               "id": "4242355",
               "name": "Jake Ferguson",
               "position": "TE",
-              "status": "Questionable",
+              "status": "Out",
               "injury": "Knee - MCL",
-              "reportedAt": "2026-12-20T13:00Z",
+              "reportedAt": "2026-12-20T19:57Z",
               "source": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson"
             },
             {
               "id": "4685110",
               "name": "Anthony Smith",
               "position": "WR",
-              "status": "Active",
-              "injury": null,
+              "status": "Out",
+              "injury": "Coach's Decision",
               "reportedAt": "2026-12-19T23:57Z",
               "source": "https://www.espn.com/nfl/player/_/id/4685110/anthony-smith"
             },
@@ -1881,15 +1926,6 @@
               "injury": null,
               "reportedAt": "2026-12-19T01:34Z",
               "source": "https://www.espn.com/nfl/player/_/id/4426485/jonathan-mingo"
-            },
-            {
-              "id": "3676833",
-              "name": "KaVontae Turpin",
-              "position": "WR",
-              "status": "Questionable",
-              "injury": "Toe",
-              "reportedAt": "2026-12-19T01:30Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin"
             },
             {
               "id": "4367210",
@@ -1973,15 +2009,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4702577/devin-moore"
             },
             {
-              "id": "4362066",
-              "name": "Elijah Klein",
-              "position": "G",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-08T12:16Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4362066/elijah-klein"
-            },
-            {
               "id": "5083754",
               "name": "Ryan Flournoy",
               "position": "WR",
@@ -2043,33 +2070,6 @@
               "injury": null,
               "reportedAt": "2026-12-08T00:06Z",
               "source": "https://www.espn.com/nfl/player/_/id/4685263/tyler-booker"
-            },
-            {
-              "id": "4710067",
-              "name": "Malachi Lawrence",
-              "position": "LB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-08T00:03Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4710067/malachi-lawrence"
-            },
-            {
-              "id": "3929850",
-              "name": "P.J. Locke",
-              "position": "S",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-06T02:17Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3929850/pj-locke"
-            },
-            {
-              "id": "4040982",
-              "name": "Quinnen Williams",
-              "position": "DT",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-06T01:41Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4040982/quinnen-williams"
             }
           ]
         },
@@ -2077,22 +2077,31 @@
           "name": "Denver Broncos",
           "players": [
             {
-              "id": "4039057",
-              "name": "Lil'Jordan Humphrey",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-20T00:44Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4039057/liljordan-humphrey"
+              "id": "4241820",
+              "name": "Sam Ehlinger",
+              "position": "QB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T20:06Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4241820/sam-ehlinger"
             },
             {
               "id": "4039007",
               "name": "Taylor Rapp",
               "position": "S",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-19T02:40Z",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:58Z",
               "source": "https://www.espn.com/nfl/player/_/id/4039007/taylor-rapp"
+            },
+            {
+              "id": "4868598",
+              "name": "Kage Casey",
+              "position": "OT",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4868598/kage-casey"
             },
             {
               "id": "4040608",
@@ -2100,8 +2109,26 @@
               "position": "LB",
               "status": "Out",
               "injury": "Ankle",
-              "reportedAt": "2026-12-19T01:25Z",
+              "reportedAt": "2026-12-20T19:58Z",
               "source": "https://www.espn.com/nfl/player/_/id/4040608/jonathon-cooper"
+            },
+            {
+              "id": "5159802",
+              "name": "Dallen Bentley",
+              "position": "TE",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/5159802/dallen-bentley"
+            },
+            {
+              "id": "4039057",
+              "name": "Lil'Jordan Humphrey",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T00:44Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4039057/liljordan-humphrey"
             },
             {
               "id": "4037559",
@@ -2158,15 +2185,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/2985659/wil-lutz"
             },
             {
-              "id": "4868598",
-              "name": "Kage Casey",
-              "position": "OT",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:31Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4868598/kage-casey"
-            },
-            {
               "id": "4683535",
               "name": "Tyler Onyedim",
               "position": "DT",
@@ -2174,15 +2192,6 @@
               "injury": null,
               "reportedAt": "2026-12-14T16:31Z",
               "source": "https://www.espn.com/nfl/player/_/id/4683535/tyler-onyedim"
-            },
-            {
-              "id": "5159802",
-              "name": "Dallen Bentley",
-              "position": "TE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:31Z",
-              "source": "https://www.espn.com/nfl/player/_/id/5159802/dallen-bentley"
             },
             {
               "id": "3128429",
@@ -2264,15 +2273,6 @@
               "injury": null,
               "reportedAt": "2026-12-13T17:40Z",
               "source": "https://www.espn.com/nfl/player/_/id/4066109/eyioma-uwazurike"
-            },
-            {
-              "id": "4241820",
-              "name": "Sam Ehlinger",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-13T17:33Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4241820/sam-ehlinger"
             },
             {
               "id": "2612151",
@@ -2537,6 +2537,15 @@
           "name": "Green Bay Packers",
           "players": [
             {
+              "id": "4036378",
+              "name": "Jordan Love",
+              "position": "QB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:09Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4036378/jordan-love"
+            },
+            {
               "id": "4429023",
               "name": "MarShawn Lloyd",
               "position": "RB",
@@ -2751,21 +2760,21 @@
               "injury": null,
               "reportedAt": "2026-12-14T16:36Z",
               "source": "https://www.espn.com/nfl/player/_/id/3054212/jonnu-smith"
-            },
-            {
-              "id": "4258206",
-              "name": "Benjamin St-Juste",
-              "position": "CB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:32Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4258206/benjamin-st-juste"
             }
           ]
         },
         "34": {
           "name": "Houston Texans",
           "players": [
+            {
+              "id": "4244300",
+              "name": "Dominique Robinson",
+              "position": "DE",
+              "status": "Questionable",
+              "injury": "Knee",
+              "reportedAt": "2026-12-20T19:40Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4244300/dominique-robinson"
+            },
             {
               "id": "4360189",
               "name": "Logan Hall",
@@ -2981,21 +2990,39 @@
               "injury": null,
               "reportedAt": "2026-12-13T23:56Z",
               "source": "https://www.espn.com/nfl/player/_/id/4258173/nico-collins"
-            },
-            {
-              "id": "4372716",
-              "name": "Nikko Remigio",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-11T23:19Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4372716/nikko-remigio"
             }
           ]
         },
         "11": {
           "name": "Indianapolis Colts",
           "players": [
+            {
+              "id": "4870598",
+              "name": "CJ Allen",
+              "position": "LB",
+              "status": "Questionable",
+              "injury": "Hamstring",
+              "reportedAt": "2026-12-20T19:25Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4870598/cj-allen"
+            },
+            {
+              "id": "4058825",
+              "name": "Grover Stewart",
+              "position": "DT",
+              "status": "Questionable",
+              "injury": "Calf",
+              "reportedAt": "2026-12-20T19:23Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4058825/grover-stewart"
+            },
+            {
+              "id": "4682909",
+              "name": "Justin Walley",
+              "position": "CB",
+              "status": "Questionable",
+              "injury": "Concussion",
+              "reportedAt": "2026-12-20T19:09Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4682909/justin-walley"
+            },
             {
               "id": "4039034",
               "name": "Shane Buechele",
@@ -3096,15 +3123,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4362523/will-mallory"
             },
             {
-              "id": "4682909",
-              "name": "Justin Walley",
-              "position": "CB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-19T22:26Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4682909/justin-walley"
-            },
-            {
               "id": "4571557",
               "name": "Spencer Shrader",
               "position": "PK",
@@ -3202,30 +3220,30 @@
               "injury": null,
               "reportedAt": "2026-12-14T01:48Z",
               "source": "https://www.espn.com/nfl/player/_/id/4050373/quez-watkins"
-            },
-            {
-              "id": "3051889",
-              "name": "Laquon Treadwell",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-13T21:41Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3051889/laquon-treadwell"
-            },
-            {
-              "id": "4431459",
-              "name": "Tyler Warren",
-              "position": "TE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-13T21:37Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4431459/tyler-warren"
             }
           ]
         },
         "30": {
           "name": "Jacksonville Jaguars",
           "players": [
+            {
+              "id": "4360964",
+              "name": "Daniel Faalele",
+              "position": "G",
+              "status": "Questionable",
+              "injury": "Ankle",
+              "reportedAt": "2026-12-20T20:01Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4360964/daniel-faalele"
+            },
+            {
+              "id": "4911851",
+              "name": "LeQuint Allen Jr.",
+              "position": "RB",
+              "status": "Questionable",
+              "injury": "Shoulder",
+              "reportedAt": "2026-12-20T19:07Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4911851/lequint-allen-jr"
+            },
             {
               "id": "5085024",
               "name": "CJ Williams",
@@ -3380,15 +3398,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4917427/tanner-koziol"
             },
             {
-              "id": "4911851",
-              "name": "LeQuint Allen Jr.",
-              "position": "RB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-16T03:55Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4911851/lequint-allen-jr"
-            },
-            {
               "id": "4686248",
               "name": "Nate Boerkircher",
               "position": "TE",
@@ -3441,15 +3450,6 @@
               "injury": null,
               "reportedAt": "2026-12-15T05:36Z",
               "source": "https://www.espn.com/nfl/player/_/id/4879194/josh-cameron"
-            },
-            {
-              "id": "4241985",
-              "name": "J.K. Dobbins",
-              "position": "RB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-15T05:18Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4241985/jk-dobbins"
             }
           ]
         },
@@ -3687,13 +3687,76 @@
           "name": "Las Vegas Raiders",
           "players": [
             {
+              "id": "4603186",
+              "name": "Jack Bech",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Concussion",
+              "reportedAt": "2026-12-20T20:03Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4603186/jack-bech"
+            },
+            {
               "id": "4043169",
               "name": "Jeremy Chinn",
               "position": "S",
-              "status": "Questionable",
-              "injury": "Back",
-              "reportedAt": "2026-12-20T04:14Z",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T20:03Z",
               "source": "https://www.espn.com/nfl/player/_/id/4043169/jeremy-chinn"
+            },
+            {
+              "id": "4432775",
+              "name": "Dont'e Thornton Jr.",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4432775/donte-thornton-jr"
+            },
+            {
+              "id": "5155825",
+              "name": "Carter Runyon",
+              "position": "TE",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/5155825/carter-runyon"
+            },
+            {
+              "id": "4430896",
+              "name": "JJ Pegues",
+              "position": "DT",
+              "status": "Out",
+              "injury": "Elbow",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4430896/jj-pegues"
+            },
+            {
+              "id": "4682488",
+              "name": "Dalton Johnson",
+              "position": "S",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4682488/dalton-johnson"
+            },
+            {
+              "id": "4685978",
+              "name": "Darrell Luter Jr.",
+              "position": "CB",
+              "status": "Out",
+              "injury": "Hamstring",
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4685978/darrell-luter-jr"
+            },
+            {
+              "id": "4431623",
+              "name": "Trey Zuhn III",
+              "position": "C",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:58Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4431623/trey-zuhn-iii"
             },
             {
               "id": "4374187",
@@ -3705,15 +3768,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4374187/deven-thompkins"
             },
             {
-              "id": "4685978",
-              "name": "Darrell Luter Jr.",
-              "position": "CB",
-              "status": "Questionable",
-              "injury": "Hamstring",
-              "reportedAt": "2026-12-19T02:56Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4685978/darrell-luter-jr"
-            },
-            {
               "id": "4362999",
               "name": "Spencer Burford",
               "position": "G",
@@ -3721,15 +3775,6 @@
               "injury": null,
               "reportedAt": "2026-12-19T02:53Z",
               "source": "https://www.espn.com/nfl/player/_/id/4362999/spencer-burford"
-            },
-            {
-              "id": "4431623",
-              "name": "Trey Zuhn III",
-              "position": "C",
-              "status": "Questionable",
-              "injury": "Illness",
-              "reportedAt": "2026-12-19T02:51Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4431623/trey-zuhn-iii"
             },
             {
               "id": "4382466",
@@ -3750,15 +3795,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4432665/brock-bowers"
             },
             {
-              "id": "4430896",
-              "name": "JJ Pegues",
-              "position": "DT",
-              "status": "Questionable",
-              "injury": "Elbow",
-              "reportedAt": "2026-12-18T22:18Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4430896/jj-pegues"
-            },
-            {
               "id": "4241961",
               "name": "Connor Heyward",
               "position": "FB",
@@ -3768,15 +3804,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4241961/connor-heyward"
             },
             {
-              "id": "4603186",
-              "name": "Jack Bech",
-              "position": "WR",
-              "status": "Questionable",
-              "injury": "Concussion",
-              "reportedAt": "2026-12-18T20:38Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4603186/jack-bech"
-            },
-            {
               "id": "4429086",
               "name": "Michael Mayer",
               "position": "TE",
@@ -3784,24 +3811,6 @@
               "injury": null,
               "reportedAt": "2026-12-14T16:51Z",
               "source": "https://www.espn.com/nfl/player/_/id/4429086/michael-mayer"
-            },
-            {
-              "id": "4432775",
-              "name": "Dont'e Thornton Jr.",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:38Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4432775/donte-thornton-jr"
-            },
-            {
-              "id": "5155825",
-              "name": "Carter Runyon",
-              "position": "TE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:38Z",
-              "source": "https://www.espn.com/nfl/player/_/id/5155825/carter-runyon"
             },
             {
               "id": "4360749",
@@ -3820,15 +3829,6 @@
               "injury": null,
               "reportedAt": "2026-12-14T16:38Z",
               "source": "https://www.espn.com/nfl/player/_/id/5150247/malik-benson"
-            },
-            {
-              "id": "4682488",
-              "name": "Dalton Johnson",
-              "position": "S",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:38Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4682488/dalton-johnson"
             },
             {
               "id": "4249087",
@@ -4147,13 +4147,76 @@
           "name": "Los Angeles Rams",
           "players": [
             {
+              "id": "4428550",
+              "name": "Omar Speights",
+              "position": "LB",
+              "status": "Out",
+              "injury": "Knee - MCL",
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4428550/omar-speights"
+            },
+            {
               "id": "4572371",
               "name": "Josh Wallace",
               "position": "CB",
               "status": "Out",
               "injury": "Hamstring",
-              "reportedAt": "2026-12-18T23:59Z",
+              "reportedAt": "2026-12-20T20:04Z",
               "source": "https://www.espn.com/nfl/player/_/id/4572371/josh-wallace"
+            },
+            {
+              "id": "4431342",
+              "name": "Brennan Presley",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4431342/brennan-presley"
+            },
+            {
+              "id": "5082391",
+              "name": "Maximus Pulley",
+              "position": "S",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/5082391/maximus-pulley"
+            },
+            {
+              "id": "4685522",
+              "name": "Ty Simpson",
+              "position": "QB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4685522/ty-simpson"
+            },
+            {
+              "id": "4240123",
+              "name": "Larrell Murchison",
+              "position": "DE",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4240123/larrell-murchison"
+            },
+            {
+              "id": "4362294",
+              "name": "Desjuan Johnson",
+              "position": "DE",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4362294/desjuan-johnson"
+            },
+            {
+              "id": "3122132",
+              "name": "Myles Garrett",
+              "position": "DE",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T20:04Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3122132/myles-garrett"
             },
             {
               "id": "4426405",
@@ -4163,24 +4226,6 @@
               "injury": null,
               "reportedAt": "2026-12-18T23:57Z",
               "source": "https://www.espn.com/nfl/player/_/id/4426405/trent-mcduffie"
-            },
-            {
-              "id": "4428550",
-              "name": "Omar Speights",
-              "position": "LB",
-              "status": "Out",
-              "injury": "Knee - MCL",
-              "reportedAt": "2026-12-18T23:55Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4428550/omar-speights"
-            },
-            {
-              "id": "3122132",
-              "name": "Myles Garrett",
-              "position": "DE",
-              "status": "Questionable",
-              "injury": "Knee",
-              "reportedAt": "2026-12-18T19:33Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3122132/myles-garrett"
             },
             {
               "id": "4710855",
@@ -4273,33 +4318,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4360797/tutu-atwell"
             },
             {
-              "id": "4240123",
-              "name": "Larrell Murchison",
-              "position": "DE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:40Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4240123/larrell-murchison"
-            },
-            {
-              "id": "4431342",
-              "name": "Brennan Presley",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:40Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4431342/brennan-presley"
-            },
-            {
-              "id": "4362294",
-              "name": "Desjuan Johnson",
-              "position": "DE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:40Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4362294/desjuan-johnson"
-            },
-            {
               "id": "4575003",
               "name": "Keagen Trost",
               "position": "OT",
@@ -4336,15 +4354,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4429096/blake-corum"
             },
             {
-              "id": "4685522",
-              "name": "Ty Simpson",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-13T20:25Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4685522/ty-simpson"
-            },
-            {
               "id": "4429767",
               "name": "Emmanuel Forbes Jr.",
               "position": "CB",
@@ -4361,21 +4370,39 @@
               "injury": null,
               "reportedAt": "2026-12-11T02:21Z",
               "source": "https://www.espn.com/nfl/player/_/id/3052180/coleman-shelton"
-            },
-            {
-              "id": "4242154",
-              "name": "Kam Curl",
-              "position": "S",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-11T01:41Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4242154/kam-curl"
             }
           ]
         },
         "15": {
           "name": "Miami Dolphins",
           "players": [
+            {
+              "id": "4819257",
+              "name": "Jonah Savaiinaea",
+              "position": "G",
+              "status": "Questionable",
+              "injury": "Ankle",
+              "reportedAt": "2026-12-20T19:48Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4819257/jonah-savaiinaea"
+            },
+            {
+              "id": "4682745",
+              "name": "Jaylen Wright",
+              "position": "RB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:47Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4682745/jaylen-wright"
+            },
+            {
+              "id": "4880273",
+              "name": "Kyle Louis",
+              "position": "LB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:10Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4880273/kyle-louis"
+            },
             {
               "id": "4429435",
               "name": "Brady Cook",
@@ -4395,15 +4422,6 @@
               "source": "https://www.espn.com/nfl/player/_/id/4431664/dante-trader-jr"
             },
             {
-              "id": "4682745",
-              "name": "Jaylen Wright",
-              "position": "RB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-20T16:50Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4682745/jaylen-wright"
-            },
-            {
               "id": "4685246",
               "name": "Kaytron Allen",
               "position": "RB",
@@ -4420,15 +4438,6 @@
               "injury": null,
               "reportedAt": "2026-12-20T16:46Z",
               "source": "https://www.espn.com/nfl/player/_/id/4242512/malik-willis"
-            },
-            {
-              "id": "4711533",
-              "name": "Ollie Gordon II",
-              "position": "RB",
-              "status": "Out",
-              "injury": "Ankle",
-              "reportedAt": "2026-12-20T16:38Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii"
             },
             {
               "id": "4362135",
@@ -4456,6 +4465,15 @@
               "injury": null,
               "reportedAt": "2026-12-20T16:36Z",
               "source": "https://www.espn.com/nfl/player/_/id/3932335/zayne-anderson"
+            },
+            {
+              "id": "4711533",
+              "name": "Ollie Gordon II",
+              "position": "RB",
+              "status": "Out",
+              "injury": "Ankle",
+              "reportedAt": "2026-12-20T12:32Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii"
             },
             {
               "id": "4879212",
@@ -4582,24 +4600,6 @@
               "injury": "Elbow",
               "reportedAt": "2026-12-15T01:43Z",
               "source": "https://www.espn.com/nfl/player/_/id/5144457/chukwuebuka-godrick"
-            },
-            {
-              "id": "4869579",
-              "name": "Chris Johnson",
-              "position": "CB",
-              "status": "Injured Reserve",
-              "injury": "Shoulder",
-              "reportedAt": "2026-12-14T20:19Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4869579/chris-johnson"
-            },
-            {
-              "id": "3051909",
-              "name": "Daniel Carlson",
-              "position": "PK",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T05:33Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3051909/daniel-carlson"
             }
           ]
         },
@@ -4837,6 +4837,24 @@
           "name": "New England Patriots",
           "players": [
             {
+              "id": "4569173",
+              "name": "Rhamondre Stevenson",
+              "position": "RB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:09Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4569173/rhamondre-stevenson"
+            },
+            {
+              "id": "4432710",
+              "name": "TreVeyon Henderson",
+              "position": "RB",
+              "status": "Injured Reserve",
+              "injury": "Illness",
+              "reportedAt": "2026-12-20T18:50Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson"
+            },
+            {
               "id": "4921438",
               "name": "Caleb Lomu",
               "position": "OT",
@@ -4898,24 +4916,6 @@
               "injury": null,
               "reportedAt": "2026-12-19T20:18Z",
               "source": "https://www.espn.com/nfl/player/_/id/4685298/will-campbell"
-            },
-            {
-              "id": "4432710",
-              "name": "TreVeyon Henderson",
-              "position": "RB",
-              "status": "Injured Reserve",
-              "injury": "Illness",
-              "reportedAt": "2026-12-19T20:16Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson"
-            },
-            {
-              "id": "4569173",
-              "name": "Rhamondre Stevenson",
-              "position": "RB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-19T20:06Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4569173/rhamondre-stevenson"
             },
             {
               "id": "4240391",
@@ -5067,6 +5067,15 @@
           "name": "New Orleans Saints",
           "players": [
             {
+              "id": "3124890",
+              "name": "Kaden Elliss",
+              "position": "LB",
+              "status": "Questionable",
+              "injury": "Knee",
+              "reportedAt": "2026-12-20T19:53Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3124890/kaden-elliss"
+            },
+            {
               "id": "4879276",
               "name": "Bryce Lance",
               "position": "WR",
@@ -5074,15 +5083,6 @@
               "injury": "Coach's Decision",
               "reportedAt": "2026-12-20T16:56Z",
               "source": "https://www.espn.com/nfl/player/_/id/4879276/bryce-lance"
-            },
-            {
-              "id": "3124890",
-              "name": "Kaden Elliss",
-              "position": "LB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-20T16:51Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3124890/kaden-elliss"
             },
             {
               "id": "4361194",
@@ -5297,6 +5297,24 @@
           "name": "New York Giants",
           "players": [
             {
+              "id": "4373809",
+              "name": "Jevon Holland",
+              "position": "S",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T20:03Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4373809/jevon-holland"
+            },
+            {
+              "id": "4428328",
+              "name": "Deonte Banks",
+              "position": "CB",
+              "status": "Questionable",
+              "injury": "Concussion",
+              "reportedAt": "2026-12-20T19:17Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4428328/deonte-banks"
+            },
+            {
               "id": "13976",
               "name": "Von Miller",
               "position": "LB",
@@ -5385,15 +5403,6 @@
               "injury": null,
               "reportedAt": "2026-12-19T01:27Z",
               "source": "https://www.espn.com/nfl/player/_/id/4427278/xavier-gipson"
-            },
-            {
-              "id": "4373809",
-              "name": "Jevon Holland",
-              "position": "S",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-18T21:55Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4373809/jevon-holland"
             },
             {
               "id": "3115303",
@@ -5511,15 +5520,6 @@
               "injury": null,
               "reportedAt": "2026-12-12T04:35Z",
               "source": "https://www.espn.com/nfl/player/_/id/4921249/colton-hood"
-            },
-            {
-              "id": "4725996",
-              "name": "Abdul Carter",
-              "position": "LB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-12T00:22Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4725996/abdul-carter"
             }
           ]
         },
@@ -5527,22 +5527,67 @@
           "name": "New York Jets",
           "players": [
             {
-              "id": "4373656",
-              "name": "Max Mitchell",
-              "position": "OT",
-              "status": "Questionable",
-              "injury": "Concussion",
-              "reportedAt": "2026-12-20T01:34Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4373656/max-mitchell"
-            },
-            {
               "id": "4045299",
               "name": "Marcelino McCrary-Ball",
               "position": "LB",
-              "status": "Questionable",
-              "injury": "Ankle",
-              "reportedAt": "2026-12-20T01:32Z",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:50Z",
               "source": "https://www.espn.com/nfl/player/_/id/4045299/marcelino-mccrary-ball"
+            },
+            {
+              "id": "4373656",
+              "name": "Max Mitchell",
+              "position": "OT",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:47Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4373656/max-mitchell"
+            },
+            {
+              "id": "4241410",
+              "name": "Jelani Woods",
+              "position": "TE",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:39Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4241410/jelani-woods"
+            },
+            {
+              "id": "4683815",
+              "name": "Trevin Wallace",
+              "position": "LB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:39Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4683815/trevin-wallace"
+            },
+            {
+              "id": "3134353",
+              "name": "Tim Patrick",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:39Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3134353/tim-patrick"
+            },
+            {
+              "id": "4700756",
+              "name": "Jaden Keller",
+              "position": "LB",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:39Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4700756/jaden-keller"
+            },
+            {
+              "id": "4039485",
+              "name": "Jack Heflin",
+              "position": "DT",
+              "status": "Out",
+              "injury": "Coach's Decision",
+              "reportedAt": "2026-12-20T19:39Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4039485/jack-heflin"
             },
             {
               "id": "4692555",
@@ -5606,42 +5651,6 @@
               "injury": "Back",
               "reportedAt": "2026-12-16T01:31Z",
               "source": "https://www.espn.com/nfl/player/_/id/4429636/blake-freeland"
-            },
-            {
-              "id": "4039485",
-              "name": "Jack Heflin",
-              "position": "DT",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:45Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4039485/jack-heflin"
-            },
-            {
-              "id": "4241410",
-              "name": "Jelani Woods",
-              "position": "TE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:45Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4241410/jelani-woods"
-            },
-            {
-              "id": "4683815",
-              "name": "Trevin Wallace",
-              "position": "LB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:45Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4683815/trevin-wallace"
-            },
-            {
-              "id": "3134353",
-              "name": "Tim Patrick",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T16:45Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3134353/tim-patrick"
             },
             {
               "id": "3124679",
@@ -5741,15 +5750,6 @@
               "injury": "Shoulder",
               "reportedAt": "2026-12-13T00:41Z",
               "source": "https://www.espn.com/nfl/player/_/id/4905597/anez-cooper"
-            },
-            {
-              "id": "4685248",
-              "name": "David Bailey",
-              "position": "LB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-10T00:47Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4685248/david-bailey"
             }
           ]
         },
@@ -6907,6 +6907,15 @@
           "name": "Tennessee Titans",
           "players": [
             {
+              "id": "4871023",
+              "name": "Carnell Tate",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Ankle",
+              "reportedAt": "2026-12-20T19:54Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4871023/carnell-tate"
+            },
+            {
               "id": "4710661",
               "name": "Chandler Zavala",
               "position": "G",
@@ -7121,21 +7130,30 @@
               "injury": null,
               "reportedAt": "2026-12-14T16:11Z",
               "source": "https://www.espn.com/nfl/player/_/id/4883647/elic-ayomanor"
-            },
-            {
-              "id": "4686728",
-              "name": "Gunnar Helm",
-              "position": "TE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T01:57Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4686728/gunnar-helm"
             }
           ]
         },
         "28": {
           "name": "Washington Commanders",
           "players": [
+            {
+              "id": "4575131",
+              "name": "Jacory Croskey-Merritt",
+              "position": "RB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:52Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4575131/jacory-croskey-merritt"
+            },
+            {
+              "id": "4426348",
+              "name": "Jayden Daniels",
+              "position": "QB",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T19:41Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4426348/jayden-daniels"
+            },
             {
               "id": "4262199",
               "name": "Sam Cosmi",
@@ -7205,7 +7223,7 @@
               "position": "WR",
               "status": "Active",
               "injury": null,
-              "reportedAt": "2026-12-20T16:37Z",
+              "reportedAt": "2026-12-20T12:49Z",
               "source": "https://www.espn.com/nfl/player/_/id/5081432/antonio-williams"
             },
             {
@@ -7342,333 +7360,11 @@
               "injury": null,
               "reportedAt": "2026-12-14T02:21Z",
               "source": "https://www.espn.com/nfl/player/_/id/3068267/austin-ekeler"
-            },
-            {
-              "id": "2976212",
-              "name": "Stefon Diggs",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T00:40Z",
-              "source": "https://www.espn.com/nfl/player/_/id/2976212/stefon-diggs"
-            },
-            {
-              "id": "4426348",
-              "name": "Jayden Daniels",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T00:34Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4426348/jayden-daniels"
             }
           ]
         }
       },
       "changes": [
-        {
-          "teamId": "9",
-          "name": "Jager Burton",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4569661/jager-burton"
-        },
-        {
-          "teamId": "9",
-          "name": "Kamal Hadden",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4427356/kamal-hadden"
-        },
-        {
-          "teamId": "34",
-          "name": "Logan Hall",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4360189/logan-hall"
-        },
-        {
-          "teamId": "34",
-          "name": "Trent Brown",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/3043109/trent-brown"
-        },
-        {
-          "teamId": "34",
-          "name": "Aireontae Ersery",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4429693/aireontae-ersery"
-        },
-        {
-          "teamId": "34",
-          "name": "Jake Hansen",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4033812/jake-hansen"
-        },
-        {
-          "teamId": "34",
-          "name": "Christian Barmore",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4372030/christian-barmore"
-        },
-        {
-          "teamId": "34",
-          "name": "Henry To'oTo'o",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4426350/henry-tootoo"
-        },
-        {
-          "teamId": "34",
-          "name": "Kayshon Boutte",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4429022/kayshon-boutte"
-        },
-        {
-          "teamId": "34",
-          "name": "Wyatt Teller",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/3045474/wyatt-teller"
-        },
-        {
-          "teamId": "11",
-          "name": "Wanya Morris",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4570577/wanya-morris"
-        },
-        {
-          "teamId": "11",
-          "name": "Kenneth Harris",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4685970/kenneth-harris"
-        },
-        {
-          "teamId": "11",
-          "name": "Easton Kilty",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4696488/easton-kilty"
-        },
-        {
-          "teamId": "11",
-          "name": "Johnathan Edwards",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4695991/johnathan-edwards"
-        },
-        {
-          "teamId": "30",
-          "name": "CJ Williams",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/5085024/cj-williams"
-        },
-        {
-          "teamId": "30",
-          "name": "Kaevon Merriweather",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4360502/kaevon-merriweather"
-        },
-        {
-          "teamId": "30",
-          "name": "Albert Regis",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4612298/albert-regis"
-        },
-        {
-          "teamId": "30",
-          "name": "Bryan Thomas Jr.",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4836472/bryan-thomas-jr"
-        },
-        {
-          "teamId": "30",
-          "name": "Jalen Huskey",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4912185/jalen-huskey"
-        },
-        {
-          "teamId": "15",
-          "name": "Dante Trader Jr.",
-          "from": "Doubtful",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4431664/dante-trader-jr"
-        },
-        {
-          "teamId": "15",
-          "name": "Malik Willis",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4242512/malik-willis"
-        },
-        {
-          "teamId": "15",
-          "name": "Ollie Gordon II",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4711533/ollie-gordon-ii"
-        },
-        {
-          "teamId": "15",
-          "name": "Christian Haynes",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4362135/christian-haynes"
-        },
-        {
-          "teamId": "15",
-          "name": "Marcellas Dial Jr.",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4875079/marcellas-dial-jr"
-        },
-        {
-          "teamId": "15",
-          "name": "Zayne Anderson",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/3932335/zayne-anderson"
-        },
-        {
-          "teamId": "18",
-          "name": "Bryce Lance",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4879276/bryce-lance"
-        },
-        {
-          "teamId": "18",
-          "name": "Kaden Elliss",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/3124890/kaden-elliss"
-        },
-        {
-          "teamId": "18",
-          "name": "Isaiah Stalbird",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4361194/isaiah-stalbird"
-        },
-        {
-          "teamId": "18",
-          "name": "Asim Richards",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4430379/asim-richards"
-        },
-        {
-          "teamId": "18",
-          "name": "Nathan Shepherd",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4076951/nathan-shepherd"
-        },
-        {
-          "teamId": "19",
-          "name": "Dominic Zvada",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/5082424/dominic-zvada"
-        },
-        {
-          "teamId": "19",
-          "name": "Tavierre Thomas",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4334405/tavierre-thomas"
-        },
-        {
-          "teamId": "19",
-          "name": "J.C. Davis",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/5082353/jc-davis"
-        },
-        {
-          "teamId": "23",
-          "name": "Eli Heidenreich",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/5081508/eli-heidenreich"
-        },
-        {
-          "teamId": "23",
-          "name": "Kaden Wetjen",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/5081338/kaden-wetjen"
-        },
-        {
-          "teamId": "23",
-          "name": "Drew Allar",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4714771/drew-allar"
-        },
-        {
-          "teamId": "27",
-          "name": "Alex Anzalone",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/3043107/alex-anzalone"
-        },
-        {
-          "teamId": "27",
-          "name": "Easton Stick",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-20T18:35:48Z",
-          "source": "https://www.espn.com/nfl/player/_/id/3120590/easton-stick"
-        },
         {
           "teamId": "27",
           "name": "Elijah Roberts",
@@ -7764,11 +7460,315 @@
           "to": "Active",
           "observedAt": "2026-12-20T18:35:48Z",
           "source": "https://www.espn.com/nfl/player/_/id/5081432/antonio-williams"
+        },
+        {
+          "teamId": "22",
+          "name": "Wydett Williams Jr.",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/5099542/wydett-williams-jr"
+        },
+        {
+          "teamId": "22",
+          "name": "Teagan Quitoriano",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4374045/teagan-quitoriano"
+        },
+        {
+          "teamId": "22",
+          "name": "Josh Johnson",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/11394/josh-johnson"
+        },
+        {
+          "teamId": "22",
+          "name": "Carson Beck",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4430841/carson-beck"
+        },
+        {
+          "teamId": "22",
+          "name": "Joey Aguilar",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/5151948/joey-aguilar"
+        },
+        {
+          "teamId": "33",
+          "name": "Josh Cuevas",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4876132/josh-cuevas"
+        },
+        {
+          "teamId": "5",
+          "name": "Tytus Howard",
+          "from": "Active",
+          "to": "Questionable",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/3131498/tytus-howard"
+        },
+        {
+          "teamId": "6",
+          "name": "Elijah Klein",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4362066/elijah-klein"
+        },
+        {
+          "teamId": "6",
+          "name": "KaVontae Turpin",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/3676833/kavontae-turpin"
+        },
+        {
+          "teamId": "6",
+          "name": "Jake Ferguson",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson"
+        },
+        {
+          "teamId": "6",
+          "name": "Anthony Smith",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4685110/anthony-smith"
+        },
+        {
+          "teamId": "7",
+          "name": "Sam Ehlinger",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4241820/sam-ehlinger"
+        },
+        {
+          "teamId": "7",
+          "name": "Taylor Rapp",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4039007/taylor-rapp"
+        },
+        {
+          "teamId": "7",
+          "name": "Kage Casey",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4868598/kage-casey"
+        },
+        {
+          "teamId": "7",
+          "name": "Dallen Bentley",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/5159802/dallen-bentley"
+        },
+        {
+          "teamId": "7",
+          "name": "Lil'Jordan Humphrey",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4039057/liljordan-humphrey"
+        },
+        {
+          "teamId": "11",
+          "name": "Justin Walley",
+          "from": "Active",
+          "to": "Questionable",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4682909/justin-walley"
+        },
+        {
+          "teamId": "30",
+          "name": "LeQuint Allen Jr.",
+          "from": "Active",
+          "to": "Questionable",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4911851/lequint-allen-jr"
+        },
+        {
+          "teamId": "13",
+          "name": "Jack Bech",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4603186/jack-bech"
+        },
+        {
+          "teamId": "13",
+          "name": "Jeremy Chinn",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4043169/jeremy-chinn"
+        },
+        {
+          "teamId": "13",
+          "name": "Dont'e Thornton Jr.",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4432775/donte-thornton-jr"
+        },
+        {
+          "teamId": "13",
+          "name": "Carter Runyon",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/5155825/carter-runyon"
+        },
+        {
+          "teamId": "13",
+          "name": "JJ Pegues",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4430896/jj-pegues"
+        },
+        {
+          "teamId": "13",
+          "name": "Dalton Johnson",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4682488/dalton-johnson"
+        },
+        {
+          "teamId": "13",
+          "name": "Darrell Luter Jr.",
+          "from": "Questionable",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4685978/darrell-luter-jr"
+        },
+        {
+          "teamId": "13",
+          "name": "Trey Zuhn III",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4431623/trey-zuhn-iii"
+        },
+        {
+          "teamId": "14",
+          "name": "Brennan Presley",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4431342/brennan-presley"
+        },
+        {
+          "teamId": "14",
+          "name": "Ty Simpson",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4685522/ty-simpson"
+        },
+        {
+          "teamId": "14",
+          "name": "Larrell Murchison",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4240123/larrell-murchison"
+        },
+        {
+          "teamId": "14",
+          "name": "Desjuan Johnson",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4362294/desjuan-johnson"
+        },
+        {
+          "teamId": "14",
+          "name": "Myles Garrett",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/3122132/myles-garrett"
+        },
+        {
+          "teamId": "18",
+          "name": "Kaden Elliss",
+          "from": "Active",
+          "to": "Questionable",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/3124890/kaden-elliss"
+        },
+        {
+          "teamId": "20",
+          "name": "Marcelino McCrary-Ball",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4045299/marcelino-mccrary-ball"
+        },
+        {
+          "teamId": "20",
+          "name": "Max Mitchell",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4373656/max-mitchell"
+        },
+        {
+          "teamId": "20",
+          "name": "Jelani Woods",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4241410/jelani-woods"
+        },
+        {
+          "teamId": "20",
+          "name": "Trevin Wallace",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4683815/trevin-wallace"
+        },
+        {
+          "teamId": "20",
+          "name": "Tim Patrick",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/3134353/tim-patrick"
+        },
+        {
+          "teamId": "20",
+          "name": "Jack Heflin",
+          "from": "Active",
+          "to": "Out",
+          "observedAt": "2026-12-20T20:15:02Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4039485/jack-heflin"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-20T18:35:48Z",
-      "lastAttemptAt": "2026-12-20T18:35:48Z",
+      "checkedAt": "2026-12-20T20:15:02Z",
+      "lastAttemptAt": "2026-12-20T20:15:02Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-20T18:35:48Z",
-      "lastAttemptAt": "2026-12-20T18:35:48Z",
+      "checkedAt": "2026-12-20T20:15:02Z",
+      "lastAttemptAt": "2026-12-20T20:15:02Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
