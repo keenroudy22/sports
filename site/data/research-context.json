@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T13:51:52Z",
+  "updatedAt": "2026-12-20T15:58:05Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -697,6 +697,24 @@
           "name": "Buffalo Bills",
           "players": [
             {
+              "id": "4635008",
+              "name": "Keon Coleman",
+              "position": "WR",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T15:42Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4635008/keon-coleman"
+            },
+            {
+              "id": "4385690",
+              "name": "Dalton Kincaid",
+              "position": "TE",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2026-12-20T15:36Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4385690/dalton-kincaid"
+            },
+            {
               "id": "4373678",
               "name": "Khalil Shakir",
               "position": "WR",
@@ -866,24 +884,6 @@
               "injury": null,
               "reportedAt": "2026-12-15T02:18Z",
               "source": "https://www.espn.com/nfl/player/_/id/3917232/tyler-bass"
-            },
-            {
-              "id": "4635008",
-              "name": "Keon Coleman",
-              "position": "WR",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T17:40Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4635008/keon-coleman"
-            },
-            {
-              "id": "4385690",
-              "name": "Dalton Kincaid",
-              "position": "TE",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-14T05:27Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4385690/dalton-kincaid"
             },
             {
               "id": "4033748",
@@ -1232,7 +1232,7 @@
               "id": "4361093",
               "name": "Kyler Gordon",
               "position": "CB",
-              "status": "Out",
+              "status": "Questionable",
               "injury": "Hamstring",
               "reportedAt": "2026-12-20T01:25Z",
               "source": "https://www.espn.com/nfl/player/_/id/4361093/kyler-gordon"
@@ -2410,7 +2410,7 @@
               "name": "Devin Cochran",
               "position": "OT",
               "status": "Out",
-              "injury": "Knee",
+              "injury": "Knee - Meniscus",
               "reportedAt": "2026-12-17T01:49Z",
               "source": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran"
             },
@@ -2767,6 +2767,15 @@
           "name": "Houston Texans",
           "players": [
             {
+              "id": "4372030",
+              "name": "Christian Barmore",
+              "position": "DT",
+              "status": "Questionable",
+              "injury": "Knee",
+              "reportedAt": "2026-12-20T15:15Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4372030/christian-barmore"
+            },
+            {
               "id": "4429939",
               "name": "Jawhar Jordan",
               "position": "RB",
@@ -2810,15 +2819,6 @@
               "injury": "Ankle",
               "reportedAt": "2026-12-19T02:32Z",
               "source": "https://www.espn.com/nfl/player/_/id/4242227/ed-ingram"
-            },
-            {
-              "id": "4372030",
-              "name": "Christian Barmore",
-              "position": "DT",
-              "status": "Questionable",
-              "injury": "Knee",
-              "reportedAt": "2026-12-19T01:05Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4372030/christian-barmore"
             },
             {
               "id": "4033812",
@@ -5798,7 +5798,7 @@
               "position": "QB",
               "status": "Questionable",
               "injury": "Ankle",
-              "reportedAt": "2026-12-20T01:45Z",
+              "reportedAt": "2026-12-20T01:32Z",
               "source": "https://www.espn.com/nfl/player/_/id/4360698/joe-milton-iii"
             },
             {
@@ -6682,7 +6682,7 @@
               "position": "RB",
               "status": "Out",
               "injury": "Ankle",
-              "reportedAt": "2026-12-19T23:14Z",
+              "reportedAt": "2026-12-20T14:16Z",
               "source": "https://www.espn.com/nfl/player/_/id/4596448/bucky-irving"
             },
             {
@@ -7366,14 +7366,6 @@
       },
       "changes": [
         {
-          "teamId": "28",
-          "name": "Colson Yankoff",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-19T01:40:43Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4361088/colson-yankoff"
-        },
-        {
           "teamId": "11",
           "name": "Micheal Clemons",
           "from": "Injured Reserve",
@@ -7764,11 +7756,19 @@
           "to": "Questionable",
           "observedAt": "2026-12-20T02:40:28Z",
           "source": "https://www.espn.com/nfl/player/_/id/4432715/landon-jackson"
+        },
+        {
+          "teamId": "3",
+          "name": "Kyler Gordon",
+          "from": "Out",
+          "to": "Questionable",
+          "observedAt": "2026-12-20T15:58:05Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4361093/kyler-gordon"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-20T13:51:52Z",
-      "lastAttemptAt": "2026-12-20T13:51:52Z",
+      "checkedAt": "2026-12-20T15:58:05Z",
+      "lastAttemptAt": "2026-12-20T15:58:05Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-20T13:51:52Z",
-      "lastAttemptAt": "2026-12-20T13:51:52Z",
+      "checkedAt": "2026-12-20T15:58:05Z",
+      "lastAttemptAt": "2026-12-20T15:58:05Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
