@@ -1769,6 +1769,10 @@ class ParlayGuardTests(unittest.TestCase):
         later = dict(fact, entities=['Shedeur Sanders'], publishedAt='2026-12-06T15:00:00Z',
                      claim='Shedeur Sanders was ruled out with an ankle injury.')
         self.assertFalse(run.stored_ticket_known_news(ticket, bengals, later), 'news after the price still holds it')
+        self.assertTrue(run.stored_ticket_known_news(ticket, bengals, dict(fact, publishedAt='2026-12-04')), 'a date alone, earlier')
+        # 03:30Z on the 6th is still Dec 5 in New York, so a report dated that day may be newer than the price.
+        self.assertFalse(run.stored_ticket_known_news(ticket, bengals, dict(fact, publishedAt='2026-12-05')))
+        self.assertFalse(run.stored_ticket_known_news(ticket, bengals, dict(fact, publishedAt='December 4')))
         for changed in (dict(fact, entities=['Joe Flacco']), dict(fact, entities=[]), {k: v for k, v in fact.items() if k != 'publishedAt'},
                         dict(fact, kind='weather')):
             self.assertFalse(run.stored_ticket_known_news(ticket, bengals, changed))

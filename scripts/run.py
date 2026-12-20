@@ -129,7 +129,7 @@ def slot_for(now, forced=None):
 
 RUN_LOCK_WAIT = 15 * 60      # seconds a scheduled run waits out a price check before giving up its slot
 CAPTION_GUARD_VERSION = '2026-11-06-sourced-reason-1'
-TICKET_NEWS_VERSION = '2026-12-06-known-quarterback-1'
+TICKET_NEWS_VERSION = '2026-12-20-known-quarterback-2'
 
 
 class Lock:
@@ -6286,7 +6286,12 @@ def stored_ticket_known_news(ticket, leg, fact):
     if not reason or not names or not any(name in reason for name in names):
         return False
     try:
-        return gates.when(fact['publishedAt']) <= gates.when(ticket['quotedAt'])
+        published, quoted = str(fact['publishedAt']), gates.when(ticket['quotedAt'])
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', published):
+            # Only a date: known once that whole Eastern day was over before the price was read. On Dec 20 the
+            # Texans leg ("Trevor Lawrence is out") was held on the Jaguars' own Friday report of it.
+            return date.fromisoformat(published) < quoted.astimezone(EASTERN).date()
+        return gates.when(published) <= quoted
     except (KeyError, TypeError, ValueError):
         return False
 
