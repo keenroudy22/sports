@@ -1,0 +1,378 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-20T21:43:11Z",
+  "targetWeek": 1,
+  "summary": "Research update for Dec 20: Settled 1: Pat Freiermuth OVER 26.5 receiving yards win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "TE",
+      "athleteId": "4361411",
+      "market": "recYds",
+      "line": 26.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873128"
+      ],
+      "book": "DraftKings",
+      "odds": -113,
+      "projection": 25.1,
+      "edge": "Price-checked chance 49.8% against the exact two-sided price; 53.1% needed at -113: -3.2 percentage points.",
+      "cutoff": "OVER 26.5 at -113 or better; off the card at 27+, or at -114 or worse at 26.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-20T02:40:34Z",
+      "quotedAt": "2026-12-20T10:54:32Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 5:54 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-20T14:15:18Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.474,
+        "chance": 0.498,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.531,
+        "edgePoints": -3.2,
+        "evPerUnit": -0.061,
+        "snapshotAt": "2026-12-20T02:40:34Z",
+        "probabilitySpec": "693038a1ef7fa9c686e430075784070e2dcff23d8dee58f373b8cffee480b9c8",
+        "evaluatedAt": "2026-12-20T12:15:18Z",
+        "fairChance": 0.502,
+        "anchoredChance": 0.498,
+        "gap": -0.4,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Baltimore Ravens at Pittsburgh Steelers",
+      "title": "Pat Freiermuth OVER 26.5 receiving yards",
+      "id": "NFL-2026-W15-freiermuth-over-26-5-recyds-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873128",
+        "https://www.steelers.com/team/players-roster/pat-freiermuth/logs/",
+        "https://www.steelers.com/news/week-15-injury-report-ravens",
+        "https://www.baltimoreravens.com/news/injury-report-ravens-steelers-mike-green-nnamdi-madubuike-trey-hendrickson-nate-wiggins-week-15",
+        "https://www.rotoballer.com/player-news/pat-freiermuth-a-strong-streaming-option-against-ravens/2025602"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-20T12:08:35Z",
+        "why": "I like Freiermuth over. He has 8 catches for 80 yards in Rudolph’s last 2 starts. Baltimore is down 2 corners.",
+        "role": "Freiermuth caught 4 passes in each of Mason Rudolph’s last 2 starts, with 28 against Houston and 52 at Jacksonville.",
+        "risk": "A Pittsburgh lead could cut pass volume, and Darnell Washington also runs routes. A 33-yard catch drove most of last week’s total.",
+        "case": [
+          "Freiermuth had four catches for 28 yards vs Houston and four for 52 vs Jacksonville with Rudolph under center.",
+          "Baltimore ruled out two corners, Nate Wiggins and Keyon Martin."
+        ],
+        "sources": [
+          {
+            "kind": "role",
+            "url": "https://www.steelers.com/team/players-roster/pat-freiermuth/logs/",
+            "fact": "Four catches for 28 vs Houston and four for 52, long 33, at Jacksonville.",
+            "checkedAt": "2026-12-20T12:08:35Z"
+          },
+          {
+            "kind": "availability",
+            "url": "https://www.steelers.com/news/week-15-injury-report-ravens",
+            "fact": "Freiermuth has no designation. Pittsburgh lists Boswell questionable.",
+            "checkedAt": "2026-12-20T12:08:35Z"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://www.baltimoreravens.com/news/injury-report-ravens-steelers-mike-green-nnamdi-madubuike-trey-hendrickson-nate-wiggins-week-15",
+            "fact": "Ravens corners Nate Wiggins and Keyon Martin are out.",
+            "checkedAt": "2026-12-20T12:08:35Z"
+          },
+          {
+            "kind": "role",
+            "url": "https://www.rotoballer.com/player-news/pat-freiermuth-a-strong-streaming-option-against-ravens/2025602",
+            "fact": "Mason Rudolph started the last two games, in which Freiermuth caught 8 passes.",
+            "checkedAt": "2026-12-20T12:08:35Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I like Freiermuth over. He has 8 catches for 80 yards in Rudolph’s last 2 starts. Baltimore is down 2 corners.",
+      "risk": "A Pittsburgh lead could cut pass volume, and Darnell Washington also runs routes. A 33-yard catch drove most of last week’s total.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I like Freiermuth over. He has 8 catches for 80 yards in Rudolph’s last 2 starts. Baltimore is down 2 corners.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-20T12:15:18Z"
+          },
+          {
+            "text": "4 of his last 5 games finished over 26.5 receiving yards.",
+            "numbers": {
+              "values": [
+                35,
+                39,
+                1,
+                28,
+                52
+              ],
+              "hits": 4,
+              "games": 5,
+              "line": 26.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-15T01:15Z"
+          },
+          {
+            "text": "Four catches for 28 vs Houston and four for 52, long 33, at Jacksonville.",
+            "numbers": {},
+            "source": "https://www.steelers.com/team/players-roster/pat-freiermuth/logs/",
+            "time": "2026-12-20T12:08:35Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 26.5. I say 25.1.",
+            "numbers": {
+              "projection": 25.1,
+              "line": 26.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-20T02:40:34Z"
+          },
+          {
+            "text": "A Pittsburgh lead could cut pass volume, and Darnell Washington also runs routes. A 33-yard catch drove most of last week’s total.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-20T12:15:18Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Four catches for 28 vs Houston and four for 52, long 33, at Jacksonville.",
+            "numbers": {},
+            "source": "https://www.steelers.com/team/players-roster/pat-freiermuth/logs/",
+            "time": "2026-12-20T12:08:35Z"
+          },
+          {
+            "text": "Freiermuth has no designation. Pittsburgh lists Boswell questionable.",
+            "numbers": {},
+            "source": "https://www.steelers.com/news/week-15-injury-report-ravens",
+            "time": "2026-12-20T12:08:35Z"
+          },
+          {
+            "text": "Mason Rudolph started the last two games, in which Freiermuth caught 8 passes.",
+            "numbers": {},
+            "source": "https://www.rotoballer.com/player-news/pat-freiermuth-a-strong-streaming-option-against-ravens/2025602",
+            "time": "2026-12-20T12:08:35Z"
+          },
+          {
+            "text": "Jack Sawyer (PIT) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4431590/jack-sawyer",
+            "time": "2026-12-19T02:17Z"
+          },
+          {
+            "text": "Donte Kent (PIT) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4608004/donte-kent",
+            "time": "2026-12-19T02:17Z"
+          },
+          {
+            "text": "Sean Murphy-Bunting (PIT) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3932886/sean-murphy-bunting",
+            "time": "2026-12-19T02:13Z"
+          },
+          {
+            "text": "Chris Boswell (PIT) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/17372/chris-boswell",
+            "time": "2026-12-18T20:22Z"
+          },
+          {
+            "text": "Tyler Loop (BAL) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4697745/tyler-loop",
+            "time": "2026-12-19T21:33Z"
+          },
+          {
+            "text": "Keyon Martin (BAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4694334/keyon-martin",
+            "time": "2026-12-19T02:04Z"
+          },
+          {
+            "text": "Mike Green (BAL) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4683188/mike-green",
+            "time": "2026-12-19T00:38Z"
+          },
+          {
+            "text": "Nate Wiggins (BAL) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4601278/nate-wiggins",
+            "time": "2026-12-18T22:43Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 26.5,
+                "price": -113,
+                "time": "2026-12-20T10:54:32Z"
+              },
+              "now": {
+                "line": 26.5,
+                "price": -113,
+                "time": "2026-12-20T10:54:32Z"
+              }
+            },
+            "FanDuel": null
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 26.5,
+            "price": -113,
+            "time": "2026-12-20T10:54:32Z"
+          }
+        },
+        "ours": {
+          "projection": 25.1,
+          "line": 26.5,
+          "market": "recYds",
+          "text": "I like Freiermuth over. He has 8 catches for 80 yards in Rudolph’s last 2 starts. Baltimore is down 2 corners.",
+          "snapshotAt": "2026-12-20T02:40:34Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "role",
+            "url": "https://www.steelers.com/team/players-roster/pat-freiermuth/logs/",
+            "time": "2026-12-20T12:08:35Z"
+          },
+          {
+            "label": "availability",
+            "url": "https://www.steelers.com/news/week-15-injury-report-ravens",
+            "time": "2026-12-20T12:08:35Z"
+          },
+          {
+            "label": "matchup",
+            "url": "https://www.baltimoreravens.com/news/injury-report-ravens-steelers-mike-green-nnamdi-madubuike-trey-hendrickson-nate-wiggins-week-15",
+            "time": "2026-12-20T12:08:35Z"
+          },
+          {
+            "label": "role",
+            "url": "https://www.rotoballer.com/player-news/pat-freiermuth-a-strong-streaming-option-against-ravens/2025602",
+            "time": "2026-12-20T12:08:35Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4431590/jack-sawyer",
+            "time": "2026-12-19T02:17Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4608004/donte-kent",
+            "time": "2026-12-19T02:17Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3932886/sean-murphy-bunting",
+            "time": "2026-12-19T02:13Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/17372/chris-boswell",
+            "time": "2026-12-18T20:22Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4697745/tyler-loop",
+            "time": "2026-12-19T21:33Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4694334/keyon-martin",
+            "time": "2026-12-19T02:04Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4683188/mike-green",
+            "time": "2026-12-19T00:38Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4601278/nate-wiggins",
+            "time": "2026-12-18T22:43Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873128",
+            "time": "2026-12-20T12:15:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.steelers.com/team/players-roster/pat-freiermuth/logs/",
+            "time": "2026-12-20T12:15:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.steelers.com/news/week-15-injury-report-ravens",
+            "time": "2026-12-20T12:15:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.baltimoreravens.com/news/injury-report-ravens-steelers-mike-green-nnamdi-madubuike-trey-hendrickson-nate-wiggins-week-15",
+            "time": "2026-12-20T12:15:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.rotoballer.com/player-news/pat-freiermuth-a-strong-streaming-option-against-ravens/2025602",
+            "time": "2026-12-20T12:15:18Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-20T12:15:28Z",
+      "result": "win",
+      "actual": "Pat Freiermuth: 42 receiving yards",
+      "settledAt": "2026-12-20T21:43:11Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873128",
+      "actualValue": 42,
+      "settlementStats": {
+        "car": 3,
+        "rushYds": 2,
+        "rec": 5,
+        "recYds": 42,
+        "tgt": 5
+      },
+      "units": 0.885
+    }
+  ]
+}
