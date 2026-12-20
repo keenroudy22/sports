@@ -101049,5 +101049,466 @@
         "units": 0.893
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-20T05:20:51Z",
+    "targetWeek": 1,
+    "summary": "Research update for Dec 20: Settled 2: Early-slate parlay at FanDuel loss; Mark Fletcher Jr. UNDER 76.5 rushing yards win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "settled",
+        "favorite": false,
+        "modelLean": true,
+        "position": "RB",
+        "athleteId": "4870736",
+        "market": "rushYds",
+        "line": 76.5,
+        "direction": "under",
+        "gameIds": [
+          "CFB-401874298"
+        ],
+        "book": "FanDuel",
+        "odds": -112,
+        "projection": 67.6,
+        "edge": "Price-checked chance 51.1% against the exact two-sided price; 52.8% needed at -112: -1.7 percentage points.",
+        "cutoff": "UNDER 76.5 at -112 or better; off the card at 76 or lower, or at -113 or worse at 76.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-17T03:58:19Z",
+        "quotedAt": "2026-12-19T22:31:17Z",
+        "quoteType": "capture",
+        "quoteNote": "FanDuel's number and price from the 5:31 PM ET capture across 1 book; FanDuel is the only book with this market so far.",
+        "expiresAt": "2026-12-20T00:15:00Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.562,
+          "chance": 0.511,
+          "calibrated": true,
+          "calibration": 0.18,
+          "calibrationN": 5324,
+          "push": 0.0,
+          "breakEven": 0.528,
+          "edgePoints": -1.7,
+          "evPerUnit": -0.032,
+          "snapshotAt": "2026-12-17T03:58:19Z",
+          "probabilitySpec": "aca0b862ed3a3629b8e5b99c13a124f6c30fa277f776ccfa9c1aae71f3ce5eb0",
+          "evaluatedAt": "2026-12-19T22:48:55Z",
+          "fairChance": 0.5,
+          "anchoredChance": 0.511,
+          "gap": 1.1,
+          "calibrationFamily": "CFB/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Texas Tech Red Raiders at Miami Hurricanes",
+        "title": "Mark Fletcher Jr. UNDER 76.5 rushing yards",
+        "id": "CFB-2026-W1-jr-under-76-5-rushyds-fd",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401874298",
+          "https://texastech.com/documents/download/2026/12/16/2026_Texas_Tech_Game_Notes_-_GM14_-_Miami.pdf",
+          "https://www.espn.com/college-football/player/gamelog/_/id/4870736/mark-fletcher-jr",
+          "https://collegefootballplayoff.com/sports/2026/12/8/reports",
+          "https://www.espn.com/college-football/boxscore/_/gameId/401858318",
+          "https://www.espn.com/college-football/boxscore/_/gameId/401858311"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-19T22:32:31Z",
+          "why": "I like Fletcher under. He took 25 of Miami\u2019s last 54 RB carries, and Texas Tech ranks 36th in run defense at 123.4 yards allowed a game.",
+          "risk": "Miami can protect a lead by running often. Fletcher\u2019s share could rise if the coaches favor the veteran in the playoff.",
+          "role": "Fletcher took 25 of 54 Miami RB carries over the last two games, with 16 for Jordan Lyle and 8 for Javian Mallory.",
+          "case": [
+            "Texas Tech allows 123.4 team rushing yards per game, 36th nationally in its official game notes.",
+            "Fletcher was under 76.5 in 9 of 12 games and took 25 of Miami\u2019s 54 RB carries over the last 2 games."
+          ],
+          "sources": [
+            {
+              "kind": "matchup",
+              "url": "https://texastech.com/documents/download/2026/12/16/2026_Texas_Tech_Game_Notes_-_GM14_-_Miami.pdf",
+              "fact": "Texas Tech allows 123.4 rushing yards per game, 36th nationally.",
+              "checkedAt": "2026-12-19T12:08:29Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.espn.com/college-football/player/gamelog/_/id/4870736/mark-fletcher-jr",
+              "fact": "The 2026 log shows 9 of 12 games under 76.5 and 59.7 rushing yards per game.",
+              "checkedAt": "2026-12-19T22:02:22Z"
+            },
+            {
+              "kind": "availability",
+              "url": "https://collegefootballplayoff.com/sports/2026/12/8/reports",
+              "fact": "CFP Friday update posted at 8:10 PM ET lists CharMar Brown and Texas Tech linebacker Kaegan Ash out, with Mark Fletcher Jr. and Javian Mallory unlisted.",
+              "checkedAt": "2026-12-19T22:03:56Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.espn.com/college-football/boxscore/_/gameId/401858318",
+              "fact": "ACC title game: Fletcher 16 carries, Jordan Lyle 4, Javian Mallory 4, Girard Pringle Jr. 2. The last 2 games were 25 of 54 RB carries, Lyle 16 and Mallory 8 combined.",
+              "checkedAt": "2026-12-19T22:08:04Z"
+            },
+            {
+              "kind": "role",
+              "url": "https://www.espn.com/college-football/boxscore/_/gameId/401858311",
+              "fact": "Boston College game: Fletcher 9 carries, Jordan Lyle 12, Javian Mallory 4, Girard Pringle Jr. 3. This is Miami\u2019s penultimate game.",
+              "checkedAt": "2026-12-19T22:08:04Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I like Fletcher under. He took 25 of Miami\u2019s last 54 RB carries, and Texas Tech ranks 36th in run defense at 123.4 yards allowed a game.",
+        "risk": "Miami can protect a lead by running often. Fletcher\u2019s share could rise if the coaches favor the veteran in the playoff.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I like Fletcher under. He took 25 of Miami\u2019s last 54 RB carries, and Texas Tech ranks 36th in run defense at 123.4 yards allowed a game.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-19T22:48:55Z"
+            },
+            {
+              "text": "Book says 76.5. I say 67.6.",
+              "numbers": {
+                "projection": 67.6,
+                "line": 76.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-17T03:58:19Z"
+            },
+            {
+              "text": "5 of his last 5 games finished under 76.5 rushing yards.",
+              "numbers": {
+                "values": [
+                  57,
+                  23,
+                  63,
+                  52,
+                  64
+                ],
+                "hits": 5,
+                "games": 5,
+                "line": 76.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-12-05T17:00Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Miami can protect a lead by running often. Fletcher\u2019s share could rise if the coaches favor the veteran in the playoff.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-19T22:48:55Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "The 2026 log shows 9 of 12 games under 76.5 and 59.7 rushing yards per game.",
+              "numbers": {},
+              "source": "https://www.espn.com/college-football/player/gamelog/_/id/4870736/mark-fletcher-jr",
+              "time": "2026-12-19T22:02:22Z"
+            },
+            {
+              "text": "CFP Friday update posted at 8:10 PM ET lists CharMar Brown and Texas Tech linebacker Kaegan Ash out, with Mark Fletcher Jr. and Javian Mallory unlisted.",
+              "numbers": {},
+              "source": "https://collegefootballplayoff.com/sports/2026/12/8/reports",
+              "time": "2026-12-19T22:03:56Z"
+            },
+            {
+              "text": "ACC title game: Fletcher 16 carries, Jordan Lyle 4, Javian Mallory 4, Girard Pringle Jr. 2. The last 2 games were 25 of 54 RB carries, Lyle 16 and Mallory 8 combined.",
+              "numbers": {},
+              "source": "https://www.espn.com/college-football/boxscore/_/gameId/401858318",
+              "time": "2026-12-19T22:08:04Z"
+            },
+            {
+              "text": "Boston College game: Fletcher 9 carries, Jordan Lyle 12, Javian Mallory 4, Girard Pringle Jr. 3. This is Miami\u2019s penultimate game.",
+              "numbers": {},
+              "source": "https://www.espn.com/college-football/boxscore/_/gameId/401858311",
+              "time": "2026-12-19T22:08:04Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": null,
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 76.5,
+                  "price": -112,
+                  "time": "2026-12-19T22:31:17Z"
+                },
+                "now": {
+                  "line": 76.5,
+                  "price": -112,
+                  "time": "2026-12-19T22:31:17Z"
+                }
+              }
+            },
+            "best": {
+              "book": "FanDuel",
+              "line": 76.5,
+              "price": -112,
+              "time": "2026-12-19T22:31:17Z"
+            }
+          },
+          "ours": {
+            "projection": 67.6,
+            "line": 76.5,
+            "market": "rushYds",
+            "text": "I like Fletcher under. He took 25 of Miami\u2019s last 54 RB carries, and Texas Tech ranks 36th in run defense at 123.4 yards allowed a game.",
+            "snapshotAt": "2026-12-17T03:58:19Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "matchup",
+              "url": "https://texastech.com/documents/download/2026/12/16/2026_Texas_Tech_Game_Notes_-_GM14_-_Miami.pdf",
+              "time": "2026-12-19T12:08:29Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.espn.com/college-football/player/gamelog/_/id/4870736/mark-fletcher-jr",
+              "time": "2026-12-19T22:02:22Z"
+            },
+            {
+              "label": "availability",
+              "url": "https://collegefootballplayoff.com/sports/2026/12/8/reports",
+              "time": "2026-12-19T22:03:56Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.espn.com/college-football/boxscore/_/gameId/401858318",
+              "time": "2026-12-19T22:08:04Z"
+            },
+            {
+              "label": "role",
+              "url": "https://www.espn.com/college-football/boxscore/_/gameId/401858311",
+              "time": "2026-12-19T22:08:04Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401874298",
+              "time": "2026-12-19T22:48:55Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://texastech.com/documents/download/2026/12/16/2026_Texas_Tech_Game_Notes_-_GM14_-_Miami.pdf",
+              "time": "2026-12-19T22:48:55Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/player/gamelog/_/id/4870736/mark-fletcher-jr",
+              "time": "2026-12-19T22:48:55Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://collegefootballplayoff.com/sports/2026/12/8/reports",
+              "time": "2026-12-19T22:48:55Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/boxscore/_/gameId/401858318",
+              "time": "2026-12-19T22:48:55Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/boxscore/_/gameId/401858311",
+              "time": "2026-12-19T22:48:55Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": true,
+        "publishedAt": "2026-12-19T22:52:04Z",
+        "result": "win",
+        "actual": "Mark Fletcher Jr.: 28 rushing yards",
+        "settledAt": "2026-12-20T05:20:51Z",
+        "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401874298",
+        "actualValue": 28,
+        "settlementStats": {
+          "car": 12,
+          "rushYds": 28,
+          "rec": 7,
+          "recYds": 58
+        },
+        "units": 0.893
+      }
+    ],
+    "parlays": [
+      {
+        "id": "CFB-2026-12-19-fun-b68c85b5c52c",
+        "title": "Early-slate parlay at FanDuel",
+        "status": "settled",
+        "favorite": false,
+        "parlayType": "longshot",
+        "parlayStyle": "stored-fun",
+        "selectionMethod": "stored-price-ticket-v1",
+        "riskUnits": 0.25,
+        "legs": [
+          {
+            "id": "stored-CFB-401874296-spread-away-5.5",
+            "title": "Iowa +5.5",
+            "gameId": "CFB-401874296",
+            "team": "2294",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "away",
+            "line": 5.5,
+            "odds": -128,
+            "book": "FanDuel",
+            "kickoff": "2026-12-19T17:00Z",
+            "observedAt": "2026-12-19T13:40:53Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "Iowa allows about 81 rushing yards a game, and Tennessee starts George MacIntyre without two guards, a receiver and a tight end."
+          },
+          {
+            "id": "stored-CFB-401874297-spread-home--12.5",
+            "title": "Texas -12.5",
+            "gameId": "CFB-401874297",
+            "team": "251",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "home",
+            "line": -12.5,
+            "odds": -205,
+            "book": "FanDuel",
+            "kickoff": "2026-12-19T20:30Z",
+            "observedAt": "2026-12-19T13:40:53Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "Texas is favored by 17.5 at home with Arch Manning, and Boise State is missing starting defensive tackle Mikaio Edward."
+          },
+          {
+            "id": "stored-CFB-401874298-spread-home--3.5",
+            "title": "Miami (FL) -3.5",
+            "gameId": "CFB-401874298",
+            "team": "2390",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "home",
+            "line": -3.5,
+            "odds": -196,
+            "book": "FanDuel",
+            "kickoff": "2026-12-20T00:30Z",
+            "observedAt": "2026-12-19T13:40:53Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "Miami is favored by 7.5 at home, and this only asks for a four-point win over Texas Tech."
+          }
+        ],
+        "book": "FanDuel",
+        "odds": 300,
+        "gameIds": [
+          "CFB-401874296",
+          "CFB-401874297",
+          "CFB-401874298"
+        ],
+        "firstKickoff": "2026-12-19T17:00:00Z",
+        "quotedAt": "2026-12-19T13:40:53Z",
+        "admittedAt": "2026-12-19T15:45:44Z",
+        "quoteType": "capture",
+        "priceEstimated": true,
+        "expiresAt": "2026-12-19T16:45:00Z",
+        "confidence": 1,
+        "why": "Three playoff games with a cushion off each main line: Iowa gives up 11.8 points a game, Texas is home with Manning, and Miami only has to win by four.",
+        "risk": "Tennessee pulls away late at home, or Miami and Texas Tech trade scores into a three-point game.",
+        "correlation": "One leg per game; the price multiplies the stored leg prices.",
+        "edge": "For fun: 3 legs from different games at FanDuel, priced from the stored leg prices and multiplied to +300. A 0.25u ticket, tracked apart from the straights.",
+        "cutoff": "Each leg is checked against the latest capture before it posts.",
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401874296",
+          "https://www.espn.com/college-football/game/_/gameId/401874297",
+          "https://www.espn.com/college-football/game/_/gameId/401874298"
+        ],
+        "slateWindow": "early",
+        "jurisdictionVerified": true,
+        "dossier": {
+          "reasons": [
+            {
+              "text": "Three playoff games with a cushion off each main line: Iowa gives up 11.8 points a game, Texas is home with Manning, and Miami only has to win by four.",
+              "numbers": {},
+              "source": "Published ticket detail",
+              "time": "2026-12-19T15:45:44Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Tennessee pulls away late at home, or Miami and Texas Tech trade scores into a three-point game.",
+              "numbers": {},
+              "source": "Published ticket risk",
+              "time": "2026-12-19T15:45:44Z"
+            }
+          ],
+          "reports": [],
+          "weather": null,
+          "line": {
+            "legs": [
+              {
+                "gameId": "CFB-401874296",
+                "title": "Iowa +5.5",
+                "line": 5.5,
+                "price": -128,
+                "book": "FanDuel"
+              },
+              {
+                "gameId": "CFB-401874297",
+                "title": "Texas -12.5",
+                "line": -12.5,
+                "price": -205,
+                "book": "FanDuel"
+              },
+              {
+                "gameId": "CFB-401874298",
+                "title": "Miami (FL) -3.5",
+                "line": -3.5,
+                "price": -196,
+                "book": "FanDuel"
+              }
+            ],
+            "best": {
+              "book": "FanDuel",
+              "price": 300,
+              "time": "2026-12-19T13:40:53Z"
+            }
+          },
+          "ours": null,
+          "history": null,
+          "sources": [
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401874296",
+              "time": "2026-12-19T15:45:44Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401874297",
+              "time": "2026-12-19T15:45:44Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401874298",
+              "time": "2026-12-19T15:45:44Z"
+            }
+          ],
+          "partial": true
+        },
+        "publishedAt": "2026-12-19T15:46:13Z",
+        "result": "loss",
+        "actual": "legs: win, win, loss",
+        "settledAt": "2026-12-20T05:20:51Z",
+        "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401874296",
+        "settlementReason": "One leg lost; the ticket loses.",
+        "units": -0.25
+      }
+    ]
   }
 ]
