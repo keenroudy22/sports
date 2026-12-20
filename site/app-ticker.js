@@ -142,7 +142,123 @@
     if (!picks.length && last && (last.wins || last.losses)) items.unshift(item('note', `${last.wins}-${last.losses} on straight plays`, 'Last card'));
     return items;
   }
-  const api = {summaryUrl, boxStat, gameOf, propLine, legLine, tickerItems};
+  /* ---------- Shake the Pan (owner, Dec 19): shake the phone, or tap, and one play already on today's card lands. ---------- */
+  const PAN_STYLE = `.pan-strip { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--felt-raised); color: var(--chalk); text-align: left; cursor: pointer; font: 500 14px/1.35 var(--font-body); }
+.pan-strip:hover { border-color: var(--kookd); }
+.pan-strip svg { flex: none; width: 58px; height: 34px; }
+.pan-strip b { display: block; color: var(--chalk); font: 700 21px/1.1 var(--font-display); }
+.pan-strip span { color: var(--dim); }
+.pan-box { width: min(440px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--felt); color: var(--chalk); overflow: auto; }
+.pan-box::backdrop { background: rgba(5, 5, 9, .78); }
+.pan-in { padding: 18px; }
+.pan-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pan-head h2 { font: 700 28px/1 var(--font-display); }
+.pan-x { width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; background: none; color: var(--dim); font-size: 28px; line-height: 1; cursor: pointer; }
+.pan-stage { height: 168px; display: grid; place-items: end center; overflow: hidden; }
+.pan-stage svg { width: 270px; height: 160px; overflow: visible; }
+.pan-body { transform-box: view-box; transform-origin: 200px 112px; }
+.pan-slip { transform-box: fill-box; transform-origin: center; }
+.pan-flip .pan-body { animation: pan-toss .9s ease-in-out; }
+.pan-flip .pan-slip { animation: pan-fly .9s cubic-bezier(.3, .1, .5, 1); }
+.pan-flip + .pan-plate { visibility: hidden; }
+.pan-plate { min-height: 148px; }
+.pan-plate .pk { margin: 0; }
+.pan-said { min-height: 40px; margin: 12px 0; color: var(--dim); font-size: 14px; line-height: 1.4; }
+.pan-box .btn { width: 100%; }
+@keyframes pan-toss { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(-9deg) translateY(8px); } 38% { transform: rotate(11deg) translateY(-12px); } 72% { transform: rotate(0); } 82% { transform: translateY(6px); } }
+@keyframes pan-fly { 0%, 18% { transform: none; } 55% { transform: translateY(-62px) rotate(340deg); } 82%, 100% { transform: rotate(720deg); } }`;
+  const PAN_ART = `<svg viewBox="0 0 270 160" aria-hidden="true"><g class="pan-body"><path d="M172 108 262 92q7-1 7 6t-7 8l-88 15z" fill="#8A8A96"/><path d="M8 100h168l-13 34q-4 10-15 10H36q-11 0-15-10z" fill="#5A5A68"/><ellipse cx="92" cy="100" rx="86" ry="15" fill="#D4D4DD"/><ellipse cx="92" cy="101" rx="78" ry="11" fill="#15151C"/></g><g class="pan-slip"><rect x="60" y="76" width="64" height="27" rx="4" fill="#F7F7F9"/><path d="M69 85h34M69 94h22" stroke="#5E9BD6" stroke-width="4" stroke-linecap="round"/><path d="m106 91 5 5 8-10" fill="none" stroke="#17703F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+  /* A shake is three hard pushes inside a second, each back the other way, with gravity averaged out: walking (under
+     half that force) or setting the phone down never counts. It then rests 1.4 s: one shake, one flip. */
+  function shakeDetector(onShake, { force = 11, hits = 3, within = 1000, rest = 1400 } = {}) {
+    let still = null, push = null, jolts = [], quietUntil = 0;
+    return (reading, at) => {
+      const now = reading && [reading.x, reading.y, reading.z];
+      if (!now || !now.every(v => typeof v === 'number' && Number.isFinite(v))) return false;
+      still = still ? still.map((v, i) => v * .95 + now[i] * .05) : now;
+      const felt = now.map((v, i) => v - still[i]);
+      if (at < quietUntil || Math.hypot(...felt) < force) return false;
+      if (push && at - jolts[jolts.length - 1] <= within && felt.reduce((sum, v, i) => sum + v * push[i], 0) >= 0) return false;
+      push = felt;
+      jolts = jolts.filter(t => at - t <= within).concat(at);
+      if (jolts.length < hits) return false;
+      push = null; jolts = []; quietUntil = at + rest; onShake();
+      return true;
+    };
+  }
+  /* Any play but the one showing, unless it is the only one. */
+  const nextPlay = (count, showing, random = Math.random) => {
+    if (count < 2) return count - 1;
+    const at = Math.floor(random() * (showing >= 0 && showing < count ? count - 1 : count));
+    return showing >= 0 && showing < count && at >= showing ? at + 1 : at;
+  };
+  function shakeThePan() {
+    let showing = -1, box = null, listening = null, timer = null, opened = 0;
+    /* Only plays still open to bet, straight from the card on the page: the pan never shows anything we did not post. */
+    const plays = () => [...document.querySelectorAll('#today-card .pk.is-open')];
+    const stop = () => { opened += 1; if (listening) window.removeEventListener('devicemotion', listening); listening = null; };
+    const flip = () => {
+      const list = plays(), stage = box.querySelector('.pan-stage'), plate = box.querySelector('.pan-plate');
+      if (!list.length) { plate.textContent = 'The pan is empty. Every play on today’s card has started.'; return; }
+      showing = nextPlay(list.length, showing);
+      const card = list[showing].cloneNode(true);
+      card.querySelectorAll('.pk-body, .pk-now').forEach(x => x.remove());
+      const why = list[showing].querySelector('.pk-why');
+      if (why) card.querySelector('.pk-main').insertAdjacentHTML('afterend', `<div class="pk-body">${why.outerHTML}</div>`);
+      stage.classList.remove('pan-flip'); void stage.offsetWidth; stage.classList.add('pan-flip');
+      plate.replaceChildren(card);
+      clearTimeout(timer);
+      timer = setTimeout(() => { stage.classList.remove('pan-flip'); box.querySelector('.pan-landed').textContent = card.getAttribute('aria-label') || ''; try { navigator.vibrate?.(45); } catch (_) { /* no buzz here */ } },
+        matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900);
+    };
+    /* iPhone asks for motion access and only listens to a tap, so this is called straight from the click. */
+    const motion = () => {
+      const Motion = window.DeviceMotionEvent;
+      if (!Motion || !matchMedia('(pointer: coarse)').matches) return Promise.resolve(false);
+      if (typeof Motion.requestPermission !== 'function') return Promise.resolve(true);
+      try { return Motion.requestPermission().then(x => x === 'granted', () => false); } catch (_) { return Promise.resolve(false); }
+    };
+    const open = async () => {
+      const allowed = motion();
+      if (!box) {
+        box = document.createElement('dialog');
+        box.className = 'pan-box'; box.setAttribute('aria-labelledby', 'pan-h');
+        box.innerHTML = `<div class="pan-in"><div class="pan-head"><h2 id="pan-h">Shake the Pan</h2><button class="pan-x" type="button" aria-label="Close">×</button></div><div class="pan-stage">${PAN_ART}</div><div class="pan-plate"></div><p class="sr pan-landed" role="status"></p><p class="pan-said"></p><button class="btn primary pan-again" type="button">Flip it again</button></div>`;
+        box.addEventListener('click', e => { if (e.target === box || e.target.closest('.pan-x, a[href^="#"]')) box.close(); else if (e.target.closest('.pan-again')) flip(); });
+        box.addEventListener('close', stop);
+        document.body.append(box);
+      }
+      showing = -1;
+      const said = box.querySelector('.pan-said'), rule = 'It lands at random on a play already on my card. 21+ only.';
+      said.textContent = rule;
+      box.showModal(); flip();
+      const mine = opened;
+      if (await allowed && box.open && mine === opened) {
+        const feel = shakeDetector(flip);
+        listening = e => feel(e.accelerationIncludingGravity, Date.now());
+        window.addEventListener('devicemotion', listening);
+        said.textContent = `Shake your phone to flip it. ${rule}`;
+      }
+    };
+    const place = () => {
+      const card = document.getElementById('today-card'), strip = document.getElementById('pan-strip'), ready = card && plays().length > 0;
+      if (!ready) { if (strip) strip.remove(); return; }
+      if (strip && strip.previousElementSibling === card) return;
+      if (strip) strip.remove();
+      const button = document.createElement('button');
+      button.id = 'pan-strip'; button.className = 'pan-strip'; button.type = 'button';
+      button.innerHTML = `${PAN_ART}<span><b>Shake the Pan</b>Can’t decide? Flip one off my card.</span>`;
+      button.addEventListener('click', open);
+      card.insertAdjacentElement('afterend', button);
+    };
+    const view = document.getElementById('view');
+    if (!view || typeof HTMLDialogElement === 'undefined') return;
+    document.head.insertAdjacentHTML('beforeend', `<style id="pan-styles">${PAN_STYLE}</style>`);
+    window.addEventListener('hashchange', () => { if (box && box.open) box.close(); });
+    new MutationObserver(place).observe(view, { childList: true, subtree: true });
+    place();
+  }
+  const api = {summaryUrl, boxStat, gameOf, propLine, legLine, tickerItems, shakeDetector, nextPlay};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.KRTicker = function ({ C, esc, get, maybe, etDay }) {
     /* ---------- The ticker: today's posted plays, live, with what each still needs (box scores from ESPN). ---------- */
@@ -207,6 +323,7 @@
       bar.querySelector('.tk-label').addEventListener('click', e => { const on = bar.classList.toggle('tk-paused'); e.currentTarget.setAttribute('aria-pressed', String(on)); });
       top.insertAdjacentElement('afterend', bar);
       updateTicker();
+      try { shakeThePan(); } catch (_) { /* a toy never takes the ticker down */ }
       setInterval(updateTicker, 30000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) updateTicker(); });
     }

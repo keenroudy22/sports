@@ -58,3 +58,29 @@ test('ticker team legs and tickets follow the score, and old results stay honest
   assert.equal(T.summaryUrl('NFL-401873123'),'https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873123');
   assert.equal(T.summaryUrl('MLB-1'),'');
 });
+
+test('Shake the Pan needs a real shake, flips once, then rests', () => {
+  let flips = 0, t = 0;
+  const feel = T.shakeDetector(() => { flips += 1; });
+  /* A phone reports about 60 times a second; `size` is the peak push in m/s2, `hz` how many times a second it goes back and forth. */
+  const move = (ms, size, hz) => { for (const end = t + ms; t < end; t += 16) feel({x: Math.sin(t / 1000 * 2 * Math.PI * hz) * size, y: 9.8, z: 0}, t); };
+  move(5000, 5, 2);
+  assert.equal(flips, 0, 'walking is not a shake');
+  feel({x: 30, y: 9.8, z: 0}, t += 16); move(2000, 0, 1);
+  assert.equal(flips, 0, 'one bump is not a shake');
+  move(1200, 20, 4);
+  assert.equal(flips, 1, 'one shake, one flip');
+  move(3000, 0, 1); move(1200, 20, 4);
+  assert.equal(flips, 2);
+  assert.equal(feel({x: null, y: null, z: null}, t), false, 'a desktop browser with no sensor');
+  assert.equal(feel(null, t), false);
+});
+test('the pan never lands the same play twice in a row and reaches every play', () => {
+  assert.equal(T.nextPlay(1, 0), 0);
+  for (let showing = 0; showing < 4; showing += 1) {
+    const landed = new Set([0, .34, .67, .999].map(r => T.nextPlay(4, showing, () => r)));
+    assert.equal(landed.has(showing), false);
+    assert.equal(landed.size, 3);
+  }
+  assert.deepEqual([0, .5, .999].map(r => T.nextPlay(2, -1, () => r)), [0, 1, 1]);
+});
