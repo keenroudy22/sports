@@ -1,0 +1,359 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-20T19:37:17Z",
+  "summary": "Released 1: Jared Goff UNDER 21.5 completions -116 at DraftKings.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "QB",
+      "athleteId": "3046779",
+      "market": "cmp",
+      "line": 21.5,
+      "direction": "under",
+      "gameIds": [
+        "NFL-401873138"
+      ],
+      "book": "DraftKings",
+      "odds": -116,
+      "projection": 19.1,
+      "edge": "Price-checked chance 51.1% against the exact two-sided price; 53.7% needed at -116: -2.6 percentage points.",
+      "cutoff": "UNDER 21.5 at -116 or better; off the card at 21 or lower, or at -117 or worse at 21.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-19T20:48:35Z",
+      "quotedAt": "2026-12-20T18:40:20Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 1:40 PM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-20T21:36:58Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.651,
+        "chance": 0.511,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.537,
+        "edgePoints": -2.6,
+        "evPerUnit": -0.049,
+        "snapshotAt": "2026-12-19T20:48:35Z",
+        "probabilitySpec": "b3f259178ee1c480fb7774d8568d3473b61d723578aece78de5976fc078b6346",
+        "evaluatedAt": "2026-12-20T19:36:58Z",
+        "fairChance": 0.507,
+        "anchoredChance": 0.511,
+        "gap": 0.3,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Detroit Lions at Minnesota Vikings",
+      "title": "Jared Goff UNDER 21.5 completions",
+      "id": "NFL-2026-W15-goff-under-21-5-cmp-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873138",
+        "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+        "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+        "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+        "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-20T19:34:05.004386+00:00",
+        "why": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+        "case": [
+          "Detroit faces Minnesota's 47-sack defense without either of its 2 starting tackles, Penei Sewell and Blake Miller.",
+          "Goff completed 18 of 25 passes in the Week 8 meeting with Minnesota."
+        ],
+        "risk": "Minnesota builds a lead and Detroit uses quick passes in place of runs. Goff has a 107.7 passer rating against the blitz and Andrew Van Ginkel is out.",
+        "role": "Starting quarterback. Completed 24 of 33 against Tennessee last week and 18 of 25 in the first Minnesota game.",
+        "sources": [
+          {
+            "kind": "injury",
+            "url": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "fact": "Detroit will be without its 2 starting tackles, Penei Sewell and Blake Miller, for the first time this season.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+            "fact": "Minnesota has 47 sacks and Detroit visits Minnesota in the Week 15 rematch.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "kind": "stats",
+            "url": "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+            "fact": "Goff completed 18 of 25 passes in the Week 8 meeting with Minnesota.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup",
+            "fact": "Goff has a 107.7 passer rating against the blitz this season and Andrew Van Ginkel, who had 2.5 sacks in the first meeting, is now out.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+      "risk": "Minnesota builds a lead and Detroit uses quick passes in place of runs. Goff has a 107.7 passer rating against the blitz and Andrew Van Ginkel is out.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "text": "Book says 21.5. I say 19.1.",
+            "numbers": {
+              "projection": 19.1,
+              "line": 21.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-19T20:48:35Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 21.5 completions.",
+            "numbers": {
+              "values": [
+                20,
+                20,
+                25,
+                19,
+                24
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 21.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-13T18:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Minnesota builds a lead and Detroit uses quick passes in place of runs. Goff has a 107.7 passer rating against the blitz and Andrew Van Ginkel is out.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-20T19:36:58Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Detroit will be without its 2 starting tackles, Penei Sewell and Blake Miller, for the first time this season.",
+            "numbers": {},
+            "source": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "text": "T.J. Hockenson (MIN) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4036133/tj-hockenson",
+            "time": "2026-12-20T12:20Z"
+          },
+          {
+            "text": "DeAndre Carter (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/2580216/deandre-carter",
+            "time": "2026-12-19T23:16Z"
+          },
+          {
+            "text": "Giovanni Manu (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/5209589/giovanni-manu",
+            "time": "2026-12-19T02:42Z"
+          },
+          {
+            "text": "Ennis Rakestraw Jr. (DET) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+            "time": "2026-12-19T02:39Z"
+          },
+          {
+            "text": "Tyler Lacy (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4361861/tyler-lacy",
+            "time": "2026-12-19T02:33Z"
+          },
+          {
+            "text": "Sione Vaki (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4912274/sione-vaki",
+            "time": "2026-12-18T20:54Z"
+          },
+          {
+            "text": "Isiah Pacheco (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4361529/isiah-pacheco",
+            "time": "2026-12-18T20:52Z"
+          },
+          {
+            "text": "Devin Cochran (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran",
+            "time": "2026-12-17T01:49Z"
+          },
+          {
+            "text": "Blake Miller (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/5081450/blake-miller",
+            "time": "2026-12-15T00:49Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 21.5,
+                "price": -116,
+                "time": "2026-12-20T18:40:20Z"
+              },
+              "now": {
+                "line": 21.5,
+                "price": -116,
+                "time": "2026-12-20T18:40:20Z"
+              }
+            },
+            "FanDuel": null
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 21.5,
+            "price": -116,
+            "time": "2026-12-20T18:40:20Z"
+          }
+        },
+        "ours": {
+          "projection": 19.1,
+          "line": 21.5,
+          "market": "cmp",
+          "text": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+          "snapshotAt": "2026-12-19T20:48:35Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "injury",
+            "url": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "matchup",
+            "url": "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "stats",
+            "url": "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "matchup",
+            "url": "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4036133/tj-hockenson",
+            "time": "2026-12-20T12:20Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/2580216/deandre-carter",
+            "time": "2026-12-19T23:16Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/5209589/giovanni-manu",
+            "time": "2026-12-19T02:42Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+            "time": "2026-12-19T02:39Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4361861/tyler-lacy",
+            "time": "2026-12-19T02:33Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4912274/sione-vaki",
+            "time": "2026-12-18T20:54Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4361529/isiah-pacheco",
+            "time": "2026-12-18T20:52Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran",
+            "time": "2026-12-17T01:49Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/5081450/blake-miller",
+            "time": "2026-12-15T00:49Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873138",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup",
+            "time": "2026-12-20T19:36:58Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-20T19:37:17Z"
+    }
+  ]
+}
