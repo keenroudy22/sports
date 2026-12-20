@@ -259,7 +259,8 @@ def fun_data(pick, games, player_team=None, *, fetch=None, art=None):
         hero_photo, hero_logo, hero_team = (None if faces else _chef_profile()), None, None
     return {'odds': int(pick['odds']), 'book': pick['book'], 'date': date, 'stake': 10,
             'social_units': social_units.active(pick),
-            'parlayStyle': pick.get('parlayStyle') or ('cbb-four' if 'four-on-the-floor' in str(pick.get('id') or '') else None),
+            'parlayStyle': pick.get('parlayStyle') or ('cbb-four' if 'four-on-the-floor' in str(pick.get('id') or '')
+                                                            else 'cbb-three' if 'three-point-play' in str(pick.get('id') or '') else None),
             'units': (None if pick.get('personalTicket') and pick.get('riskUnits') is None else float(pick.get('riskUnits', .25))), 'price_estimated': bool(pick.get('priceEstimated')),
             # an owner's personal ticket with no published stake never prints a dollar example (but Four on the Floor)
             'personal_no_stake': bool(pick.get('personalTicket') and pick.get('riskUnits') is None),

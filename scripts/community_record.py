@@ -83,7 +83,8 @@ def public_note(result):
     return note or 'Personal ticket; separate from Best Bets.'
 
 
-PUBLIC_SOURCE_FIELDS = PUBLIC_TICKET_FIELDS | frozenset(('legs', 'card', 'riskUnits', 'parlayType', 'publishedAt'))
+PUBLIC_SOURCE_FIELDS = PUBLIC_TICKET_FIELDS | frozenset(('legs', 'card', 'riskUnits', 'parlayType', 'publishedAt',
+                                                         'priceEstimated'))   # already printed on the card; stays out of the payload
 PUBLIC_LEG_FIELDS = frozenset(('gameId', 'athleteId', 'player', 'market', 'direction',
     'line', 'period', 'book', 'odds', 'kickoff', 'title', 'milestone', 'alternate'))
 PUBLIC_SETTLEMENT_FIELDS = frozenset(('id', 'result', 'settledAt', 'cashout', 'publicNote',

@@ -222,6 +222,12 @@ class HolidaySkinTests(unittest.TestCase):
         self.assertIn(HAT, card)
         self.assertIn('FOUR ON THE FLOOR', words(card))
 
+    def test_three_college_legs_are_a_three_point_play(self):
+        data = ticket_card.fun_data(dict(FOUR, id='community:personal-ticket:three-point-play-2026-12-21', legs=FOUR['legs'][:3]), {}, art=[None] * 3)
+        self.assertEqual(data['parlayStyle'], 'cbb-three')
+        self.assertTrue(ticket_cards.shows_example(data))
+        self.assertIn('THREE-POINT PLAY', words(ticket_cards.ticket_card(data).svg()))
+
     def test_the_day_receipt_wears_the_hat_in_december_only(self):
         def final(day):
             return ticket_cards.final_card({'headline': '1-0', 'day': day, 'net_units': .91, 'rows': [

@@ -485,7 +485,7 @@ def shows_example(p):
     """Every ticket card prints the $50 example except an owner's personal ticket with no published stake (it shows
     MY CARD, so no dollar figure can read as their stake). Four on the Floor is personal but carries the example by
     the owner's direction for that series ("$50 WINS $X")."""
-    if p.get('parlayStyle') == 'cbb-four':
+    if p.get('parlayStyle') in ('cbb-four', 'cbb-three'):
         return True
     return not (p.get('personal_no_stake') or (p.get('units') is None and p.get('social_units')))
 
@@ -498,7 +498,7 @@ def example_stake(p):
 
 
 SERIES = {'daily-double': 'DAILY DOUBLE', 'double-dip': 'DOUBLE DIP', 'first-quarter': '1Q PARLAY', 'stored-lotto': 'LOTTO',
-          'cbb-four': 'FOUR ON THE FLOOR'}
+          'cbb-four': 'FOUR ON THE FLOOR', 'cbb-three': 'THREE-POINT PLAY'}
 
 
 def rail_rows(n):

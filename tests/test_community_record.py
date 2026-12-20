@@ -130,13 +130,15 @@ class CommunityRecordTests(unittest.TestCase):
                     {'gameId': 'CBB-2', 'title': 'B +4.5', 'line': 4.5, 'odds': -200, 'market': 'spread'}]
             key = 'community:personal-ticket:four-on-the-floor-2026-12-16'
             ticket = {'id': key, 'title': 'Four on the Floor', 'league': 'CBB', 'odds': 480, 'personalTicket': True,
-                      'kickoff': '2026-12-16T23:00Z', 'publishedAt': '2026-12-16T15:00:00Z', 'legs': legs}
+                      'kickoff': '2026-12-16T23:00Z', 'publishedAt': '2026-12-16T15:00:00Z', 'legs': legs,
+                      'priceEstimated': True}   # Dec 20: this flag stopped two site builds
             (root/'data/community.json').write_text(json.dumps({'tickets': [ticket]}))
             (root/'data/x-posted.json').write_text(json.dumps({'posts': []}))
             (root/'data/community-settlements.jsonl').write_text('')
             self.assertEqual(record.source_privacy_issues(root), [])
             [row] = record.build(root)
             self.assertEqual(row['publishedAt'], '2026-12-16T15:00:00Z')
+            self.assertNotIn('priceEstimated', row)
             self.assertTrue(row['posted']); self.assertEqual(row['delivery'], {})
             self.assertEqual(row['season'], 2027); self.assertIsNone(row['result'])
             # The X post arrives later: its link fills delivery, the site time stays the original publication.
