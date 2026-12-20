@@ -1434,6 +1434,54 @@
         }
       ],
       "publishedAt": "2026-12-19T14:46:05.000Z"
+    },
+    {
+      "id": "community:personal-ticket:four-on-the-floor-2026-12-20",
+      "title": "Four on the Floor \u00b7 Dec 20 \u00b7 +338",
+      "displayTitle": "Four on the Floor \u00b7 Dec 20 \u00b7 +338",
+      "league": "CBB",
+      "kind": "parlays",
+      "personalTicket": true,
+      "parlayType": "community",
+      "odds": 338,
+      "book": "Fanatics",
+      "kickoff": "2026-12-20T18:00:00Z",
+      "status": "active",
+      "quotedAt": "2026-12-20T14:16:00Z",
+      "card": "img/tickets/cbb-four-on-the-floor-2026-12-20-order-rail.png",
+      "publishedAt": "2026-12-20T14:45:27Z",
+      "priceEstimated": true,
+      "legs": [
+        {
+          "gameId": "CBB-401920910",
+          "title": "Delaware ML at Bryant",
+          "odds": -147,
+          "kickoff": "2026-12-20T18:00:00Z",
+          "period": "full_game",
+          "market": "moneyline",
+          "book": "Fanatics"
+        },
+        {
+          "gameId": "CBB-401920243",
+          "title": "Dartmouth ML vs. Sacred Heart",
+          "odds": -175,
+          "kickoff": "2026-12-20T19:00:00Z",
+          "period": "full_game",
+          "market": "moneyline",
+          "book": "Fanatics"
+        },
+        {
+          "gameId": "CBB-401920433",
+          "title": "Virginia +5.5 vs. UConn",
+          "odds": -152,
+          "kickoff": "2026-12-20T20:00:00Z",
+          "period": "full_game",
+          "market": "spread",
+          "book": "Fanatics",
+          "line": 5.5,
+          "alternate": true
+        }
+      ]
     }
   ]
 }
