@@ -1004,6 +1004,10 @@ def main():
         now = datetime.now(timezone.utc)
         ctx = gates.Stores().as_of(now)
         release_queue.merge_context(ctx, run.CONF)
+        # The release check reads live DraftKings moneylines. Price from the same read: on Dec 20 a -171 saved at
+        # 5:43 AM was admitted, met -173 at release and withdrew the ticket, and every retry found the old number.
+        football = {key: game for key, game in ctx.games.items() if game.get('league') in ('NFL', 'CFB')}
+        ctx.games.update(run.live_games(now, football))
         import prop_ticket_review
         ctx.games.update(prop_ticket_review.nba_fixtures(ctx.root))
         pick, held = build_climb(spec, ctx, now) if args.climb else build(spec, ctx, now, args.style)
