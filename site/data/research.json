@@ -102200,5 +102200,208 @@
         "publishedAt": "2026-12-20T12:15:28Z"
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-20T14:21:38Z",
+    "summary": "Released 1: Early-slate parlay at DraftKings +320 at DraftKings.",
+    "takeaways": [],
+    "parlays": [
+      {
+        "id": "NFL-2026-12-20-fun-a373f7448db0",
+        "title": "Early-slate parlay at DraftKings",
+        "status": "active",
+        "favorite": false,
+        "parlayType": "longshot",
+        "parlayStyle": "stored-fun",
+        "selectionMethod": "stored-price-ticket-v1",
+        "riskUnits": 0.25,
+        "legs": [
+          {
+            "id": "stored-NFL-401873129-moneyline-away",
+            "title": "Bengals moneyline",
+            "gameId": "NFL-401873129",
+            "team": "4",
+            "marketType": "moneyline",
+            "market": "moneyline",
+            "direction": "away",
+            "line": 0.0,
+            "odds": -175,
+            "book": "DraftKings",
+            "kickoff": "2026-12-20T18:00Z",
+            "observedAt": "2026-12-20T14:20:08Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": false,
+            "reason": "Joe Burrow leads the top passing offense, and Carolina is 29th against the pass without Jaycee Horn."
+          },
+          {
+            "id": "stored-NFL-401873127-moneyline-home",
+            "title": "Commanders moneyline",
+            "gameId": "NFL-401873127",
+            "team": "28",
+            "marketType": "moneyline",
+            "market": "moneyline",
+            "direction": "home",
+            "line": 0.0,
+            "odds": -267,
+            "book": "DraftKings",
+            "kickoff": "2026-12-20T18:00Z",
+            "observedAt": "2026-12-20T14:20:08Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": false,
+            "reason": "Washington leads the NFL at plus 12 on turnovers, and Atlanta sits at minus 13 with Andy Dalton starting."
+          },
+          {
+            "id": "stored-NFL-401873130-spread-home-3.5",
+            "title": "Giants +3.5",
+            "gameId": "NFL-401873130",
+            "team": "19",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "home",
+            "line": 3.5,
+            "odds": -274,
+            "book": "DraftKings",
+            "kickoff": "2026-12-20T18:00Z",
+            "observedAt": "2026-12-20T13:58:49Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "The Giants are favored at home and get 3.5 here, against a Browns line that has allowed 48 sacks."
+          },
+          {
+            "id": "stored-NFL-401873133-spread-home--7.5",
+            "title": "Packers -7.5",
+            "gameId": "NFL-401873133",
+            "team": "9",
+            "marketType": "spread",
+            "market": "spread",
+            "direction": "home",
+            "line": -7.5,
+            "odds": -235,
+            "book": "DraftKings",
+            "kickoff": "2026-12-20T18:00Z",
+            "observedAt": "2026-12-20T13:58:49Z",
+            "marketWindow": "Full game",
+            "period": "full_game",
+            "alternate": true,
+            "reason": "Green Bay is second with 26 takeaways, and Miami is last in scoring at 15.5 a game."
+          }
+        ],
+        "book": "DraftKings",
+        "odds": 320,
+        "gameIds": [
+          "NFL-401873129",
+          "NFL-401873127",
+          "NFL-401873130",
+          "NFL-401873133"
+        ],
+        "firstKickoff": "2026-12-20T18:00:00Z",
+        "quotedAt": "2026-12-20T13:58:49Z",
+        "admittedAt": "2026-12-20T14:20:08Z",
+        "quoteType": "capture",
+        "priceEstimated": true,
+        "expiresAt": "2026-12-20T16:20:08Z",
+        "confidence": 1,
+        "why": "Four early games with room to spare: Burrow against the 29th pass defense, Washington at plus 12 on turnovers, and cushions on the Packers and Giants.",
+        "risk": "Carolina scores 27.8 a game and can win a shootout, or Malik Willis keeps Miami inside a touchdown at Lambeau.",
+        "correlation": "One leg per game; the price multiplies the stored leg prices.",
+        "edge": "For fun: 4 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +320. A 0.25u ticket, tracked apart from the straights.",
+        "cutoff": "Each leg is checked against the latest capture before it posts.",
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873127",
+          "https://www.espn.com/nfl/game/_/gameId/401873129",
+          "https://www.espn.com/nfl/game/_/gameId/401873130",
+          "https://www.espn.com/nfl/game/_/gameId/401873133"
+        ],
+        "slateWindow": "early",
+        "jurisdictionVerified": false,
+        "dossier": {
+          "reasons": [
+            {
+              "text": "Four early games with room to spare: Burrow against the 29th pass defense, Washington at plus 12 on turnovers, and cushions on the Packers and Giants.",
+              "numbers": {},
+              "source": "Published ticket detail",
+              "time": "2026-12-20T14:20:08Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Carolina scores 27.8 a game and can win a shootout, or Malik Willis keeps Miami inside a touchdown at Lambeau.",
+              "numbers": {},
+              "source": "Published ticket risk",
+              "time": "2026-12-20T14:20:08Z"
+            }
+          ],
+          "reports": [],
+          "weather": null,
+          "line": {
+            "legs": [
+              {
+                "gameId": "NFL-401873129",
+                "title": "Bengals moneyline",
+                "line": 0.0,
+                "price": -175,
+                "book": "DraftKings"
+              },
+              {
+                "gameId": "NFL-401873127",
+                "title": "Commanders moneyline",
+                "line": 0.0,
+                "price": -267,
+                "book": "DraftKings"
+              },
+              {
+                "gameId": "NFL-401873130",
+                "title": "Giants +3.5",
+                "line": 3.5,
+                "price": -274,
+                "book": "DraftKings"
+              },
+              {
+                "gameId": "NFL-401873133",
+                "title": "Packers -7.5",
+                "line": -7.5,
+                "price": -235,
+                "book": "DraftKings"
+              }
+            ],
+            "best": {
+              "book": "DraftKings",
+              "price": 320,
+              "time": "2026-12-20T13:58:49Z"
+            }
+          },
+          "ours": null,
+          "history": null,
+          "sources": [
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873127",
+              "time": "2026-12-20T14:20:08Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873129",
+              "time": "2026-12-20T14:20:08Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873130",
+              "time": "2026-12-20T14:20:08Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873133",
+              "time": "2026-12-20T14:20:08Z"
+            }
+          ],
+          "partial": true
+        },
+        "publishedAt": "2026-12-20T14:21:38Z"
+      }
+    ]
   }
 ]
