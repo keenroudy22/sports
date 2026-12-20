@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-19T21:55:00Z",
+  "updatedAt": "2026-12-20T01:27:04Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
-    "lines": 214,
+    "lines": 215,
     "current": 0,
     "references": 0
   },
@@ -12483,6 +12483,69 @@
           "source": "https://www.espn.com/college-football/game/_/gameId/401874297",
           "marketWindow": "Full game",
           "cutoff": "UNDER 41.5 at -112 or better; off the card at 41 or lower, or at -113 or worse at 41.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401874298",
+      "player": "Mark Fletcher Jr.",
+      "athleteId": "4870736",
+      "position": "RB",
+      "reportId": "CFB-2026-W1-jr-under-76-5-rushyds-fd",
+      "identityVerified": true,
+      "direction": "UNDER",
+      "line": 76.5,
+      "market": "rushing yards",
+      "book": "FanDuel",
+      "odds": -112,
+      "observedAt": "2026-12-19T22:31:17Z",
+      "expiresAt": "2026-12-20T00:15:00Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401874298",
+      "marketWindow": "Full game",
+      "cutoff": "UNDER 76.5 at -112 or better; off the card at 76 or lower, or at -113 or worse at 76.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2026-12-19T22:31:17Z",
+      "kickoff": "2026-12-20T00:30Z",
+      "status": "closed",
+      "quoteStatus": "closed",
+      "reason": "Game has started or finished; retained for research history only.",
+      "builderEligible": false,
+      "title": "Mark Fletcher Jr. UNDER 76.5 rushing yards",
+      "id": "line-ec35337c9b6bd07528d9",
+      "observations": [
+        {
+          "line": 76.5,
+          "odds": -112,
+          "observedAt": "2026-12-19T22:31:17Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874298",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401874298",
+          "player": "Mark Fletcher Jr.",
+          "athleteId": "4870736",
+          "position": "RB",
+          "reportId": "CFB-2026-W1-jr-under-76-5-rushyds-fd",
+          "identityVerified": true,
+          "direction": "UNDER",
+          "line": 76.5,
+          "market": "rushing yards",
+          "book": "FanDuel",
+          "odds": -112,
+          "observedAt": "2026-12-19T22:31:17Z",
+          "expiresAt": "2026-12-20T00:15:00Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874298",
+          "marketWindow": "Full game",
+          "cutoff": "UNDER 76.5 at -112 or better; off the card at 76 or lower, or at -113 or worse at 76.5.",
           "quoteType": "source reference"
         }
       ]
