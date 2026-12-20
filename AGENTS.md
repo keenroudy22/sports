@@ -49,6 +49,10 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Straights:** up to five a day across NFL, CFB and NBA player props, 1u each, best first. Three good ones beat
   five forced ones. Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
   most of the card public by 10:30 AM Eastern; only an NBA play that depends on the 11:30 injury report waits for noon.
+  Owner, Dec 19: only an injury question on that exact player or game holds a play; nothing else does, the recap
+  included (it has until 7:15). Before any later post, compare the line with the morning number. If it moved against us,
+  take it only when the case still holds at the new number, otherwise pass. A play the release step withdraws gets that
+  decision on the very next run (Fletcher under was ready at 80.5 at 7:25, was pulled at 9:03 and went out at 76.5 at 6 PM).
 - **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec). It is the engine (12-2, +16.2u Nov 29
   to Dec 15): one a day, only the best play, never forced. A player may repeat (Chef included) with a new reason.
 - **Where the card comes from (owner, Dec 16 audit):** tested spots first. A tested spot that passes pick_check posts
@@ -74,7 +78,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Open to Close (owner, Dec 19: "a same day 100 to 1000 play"):** big slates only, any sport, public in dollars. Four
   legs about -120 to -140, $100 to $177, $315, $560 and $1,000; each starts after the last should be settled and
   cashed out (about 2:00, 5:00, 7:30, 10:00). Codex and Gemini check every leg and the owner sees it before it posts.
-  Post the next leg only after a win; skip a window with no good leg. A near miss gets its why, a blowout nothing.
+  Post the next leg only after a win. Once a run starts there is no passing (owner, Dec 19): line up the next leg and a
+  backup before the last one ends, so it posts as soon as the cashout clears. A near miss gets its why, a blowout nothing.
   It stays out of the straights record. Never show a placeholder leg.
 - **Low & Slow (Climb run 7)** burnt December 18. It was one shot, so no cooks and no resting notes. Only the owner
   starts another Climb.

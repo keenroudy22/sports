@@ -166,7 +166,8 @@ def checklist(now=None):
     chef = chef_named(today, todays)
     climb = climb_status(ctx, today, football or bool(on.get('NBA')), now)
     try:
-        recap = receipts.prior_day_results_hold(ctx.first, ctx.latest, results_games, x_post.load_log(), now)
+        recap = receipts.prior_day_results_hold(ctx.first, ctx.latest, results_games, x_post.load_log(), now,
+                                                cutoff=False)
     except Exception as error:  # read-only report; never stop the run over it
         recap = f'recap check failed ({type(error).__name__})'
     needed = []

@@ -2,7 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -214,6 +214,24 @@ class RecapCutoff(unittest.TestCase):
     def test_a_missing_recap_stops_holding_plays_at_ten_eastern(self):
         ten = datetime(2026, 11, 30, 15, 0, tzinfo=timezone.utc)
         self.assertIsNone(receipts.prior_day_results_hold({}, {}, {}, {'posts': []}, ten))
+
+    def test_the_recap_only_holds_plays_until_quarter_past_seven_from_december_20(self):
+        self.assertEqual(receipts.results_first_cutoff(date(2026, 12, 19)), (10, 0))
+        self.assertEqual(receipts.results_first_cutoff(date(2026, 12, 20)), (7, 15))
+        cutoff = datetime(2026, 12, 20, 12, 15, tzinfo=timezone.utc)
+        with patch.object(receipts, 'released_first', side_effect=AssertionError('still checking the recap')):
+            self.assertIsNone(receipts.prior_day_results_hold({}, {}, {}, {'posts': []}, cutoff))
+            with self.assertRaises(AssertionError):
+                receipts.prior_day_results_hold({}, {}, {}, {'posts': []}, cutoff - timedelta(minutes=1))
+            # The checklist still reports a stuck recap after it stops holding plays.
+            with self.assertRaises(AssertionError):
+                receipts.prior_day_results_hold({}, {}, {}, {'posts': []}, cutoff, cutoff=False)
+
+    def test_every_scheduled_recap_is_due_before_the_cutoff(self):
+        for offset in range(60):
+            day = date(2026, 12, 20) + timedelta(days=offset)
+            due = receipts.daily_morning(day).astimezone(receipts.gates.EASTERN)
+            self.assertLess((due.hour, due.minute), receipts.results_first_cutoff(day))
 
     def test_worker_and_route_are_wired(self):
         root = Path(__file__).resolve().parents[1] / 'scripts'

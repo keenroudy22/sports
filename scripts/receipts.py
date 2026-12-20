@@ -753,9 +753,17 @@ def current_results_hold(log_book, now):
 
 RESULTS_FIRST_CUTOFF_FROM = date(2026, 11, 29)
 RESULTS_FIRST_CUTOFF_HOUR = 10
+# Owner, Dec 19: "we gotta get them out sooner". That morning a ready play sat behind the recap's card from 7:25 and
+# lost four yards of line. From Dec 20 the recap only has until 7:15, just past its latest scheduled minute (7:09).
+RESULTS_FIRST_EARLY_CUTOFF_FROM = date(2026, 12, 20)
+RESULTS_FIRST_EARLY_CUTOFF = (7, 15)
 
 
-def prior_day_results_hold(first, latest, games, log_book, now, channel='all'):
+def results_first_cutoff(day):
+    return RESULTS_FIRST_EARLY_CUTOFF if day >= RESULTS_FIRST_EARLY_CUTOFF_FROM else (RESULTS_FIRST_CUTOFF_HOUR, 0)
+
+
+def prior_day_results_hold(first, latest, games, log_book, now, channel='all', cutoff=True):
     """Explain why today's plays must wait for yesterday's complete recap.
 
     The owner requires the public story to stay chronological: the prior card's
@@ -763,14 +771,15 @@ def prior_day_results_hold(first, latest, games, log_book, now, channel='all'):
     watchlists and grading continue while this gate is closed. A partial or
     stale receipt cannot clear it; the receipt must name every released play
     from that game day and carry a confirmed channel receipt.
+    `cutoff=False` reports on the recap itself, after it has stopped holding plays.
     """
     today = eastern_date(now)
     if today < RESULTS_FIRST_EFFECTIVE:
         return None
     # Owner rulebook, Nov 29: the recap goes first, but a stuck recap never
-    # blocks the day's plays after 10:00 Eastern. Recovery keeps running.
-    if (today >= RESULTS_FIRST_CUTOFF_FROM
-            and now.astimezone(ZoneInfo('America/New_York')).hour >= RESULTS_FIRST_CUTOFF_HOUR):
+    # blocks the day's plays after the cutoff (7:15 Eastern since Dec 20). Recovery keeps running.
+    local = now.astimezone(ZoneInfo('America/New_York'))
+    if cutoff and today >= RESULTS_FIRST_CUTOFF_FROM and (local.hour, local.minute) >= results_first_cutoff(today):
         return None
     day = today - timedelta(days=1)
     public_first = released_first(first, log_book, games)
