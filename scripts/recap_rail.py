@@ -18,7 +18,8 @@ import x_post
 
 ROOT = Path(__file__).resolve().parents[1]
 FROM = date(2026, 12, 4)
-SLIPS = 3            # Buffer takes four images on an X post
+SLIPS = 3            # with the cover, the four images an X post held until Dec 19
+EVERY_SLIP = 5       # from swipe_cards.MANY_FROM a post holds more, so every straight gets its slip (owner, Dec 20)
 MIN_GAMES = 4
 # Give the website a chance to finish drawing them; after this the recap goes with its one card.
 WAIT_UNTIL = timedelta(minutes=45)
@@ -184,7 +185,8 @@ def plan(receipt, games, root=ROOT):
     # The Chef's Pick always shows, hit or miss. Then the wins that paid most, then the misses that came closest.
     slips.sort(key=lambda s: (not s['chef'], s['result'] != 'win',
                               -units[s['id']] if s['result'] == 'win' else abs(s['actual'] - s['line'])))
-    slips = slips[:SLIPS]
+    import swipe_cards
+    slips = slips[:EVERY_SLIP if day.isoformat() >= swipe_cards.MANY_FROM else SLIPS]
     if not slips:
         return []
     summary = x_post.summarize(rows)

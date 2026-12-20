@@ -62,7 +62,8 @@ SOON = timedelta(minutes=2)          # a post scheduled "now" goes out this far 
 ORDER = {'player': 0, 'team': 1, 'ladder': 2, 'parlay': 3}   # inside one kickoff: player props, game lines, the ladder, the parlay
 MAX_PER_DAY = 20                     # our ceiling; Buffer's free queue holds only 10 scheduled posts at once
 BUFFER_QUEUE = 10
-X_IMAGES = 4                         # Buffer's limit on one X post
+X_IMAGES = 20                        # X's limit on one post since Nov 12, and Buffer's
+X_IMAGES_SAFE = 4                    # what every X post took before that; the retry when Buffer refuses more
 BUFFER_NORMAL_LIMIT = 9              # keep the tenth place free for relabels and reschedules
 BUFFER_RESERVED = 3                  # preserve the final places for plays, relabels/reschedules and receipts
 BUFFER_OPTIONAL_AT = BUFFER_QUEUE - BUFFER_RESERVED
@@ -312,7 +313,7 @@ def create_post(text, channel_id, due_at, image_url=None, key=None, send=http_se
                 quote_tweet_id=None, reply=None, reply_image_url=None):
     """Schedule one post for an exact time. Returns Buffer's post id.
 
-    ``image_url`` is one card, or a list of up to four that X shows as a row you swipe.
+    ``image_url`` is one card, or a list that X shows as a row you swipe.
     ``reply`` is our own second post, published right under the first (the one-tap betslip link, or a fifth play's slip in
     ``reply_image_url``). If Buffer refuses the pair, the post itself is still scheduled without it.
     """
@@ -1057,8 +1058,10 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 continue
             if not swipe:
                 text = play_rail.without_swipe(text)
-            # X shows four; a fifth play's slip goes in our own reply right under the post.
-            swipe, below = swipe[:X_IMAGES], swipe[X_IMAGES:]
+            # Cards drawn before Dec 20 say the fifth slip is in our reply under the post.
+            import swipe_cards
+            if guid.removeprefix('tonight:') < swipe_cards.MANY_FROM:
+                swipe, below = swipe[:X_IMAGES_SAFE], swipe[X_IMAGES_SAFE:]
         # Resolve every fallible field before Buffer accepts the post. Otherwise a
         # local labeling error after createPost could leave an unlogged post that a
         # later run schedules again. Text-only posts do not enter card comparisons.
@@ -1122,7 +1125,19 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
                 import play_rail
                 options.update(reply=play_rail.REPLY, reply_image_url=below)
             try:
-                post_id = create_post(text, channel_id, due, swipe or image, **options)
+                try:
+                    post_id = create_post(text, channel_id, due, swipe or image, **options)
+                except BufferError as error:
+                    if len(swipe) <= X_IMAGES_SAFE or not str(error).startswith('createPost refused') \
+                            or isinstance(error, (BufferPastDue, BufferCaptionTooLong)):
+                        raise
+                    log(f'buffer: {guid} {len(swipe)} images refused ({error}); using {X_IMAGES_SAFE}')
+                    swipe, extra = swipe[:X_IMAGES_SAFE], swipe[X_IMAGES_SAFE:]
+                    if guid.startswith('tonight:') and len(extra) == 1 and not options.get('reply'):
+                        import play_rail
+                        below = extra
+                        options.update(reply=play_rail.REPLY, reply_image_url=below)
+                    post_id = create_post(text, channel_id, due, swipe, **options)
             except BufferError as error:
                 # Only an outright refusal is safe to answer with a second request.
                 if not swipe or not str(error).startswith('createPost refused') \

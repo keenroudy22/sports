@@ -83,8 +83,15 @@ def _outcome(card, p, top, bottom):
     return s + kit.big_stamp(card, IN2 - 206, cy - 8, label, fill, ink, mark, angle=-8, size=100)
 
 
-# X shows four pictures on a post; a fifth play's slip is in our reply under it.
+# Until Dec 19 an X post held four pictures and a fifth play's slip went in our reply under it. X raised that to 20 in
+# November and Buffer followed, so from Dec 20 every slip is on the post. Earlier cards keep the words they went out with.
+MANY_FROM = '2026-12-20'
 ONWARD = {(4, 5): '  ›  ONE MORE BELOW'}
+
+
+def onward(place, total, published):
+    early = published and str(published)[:10] < MANY_FROM
+    return (ONWARD.get((place, total)) if early else None) or ('  ›  SWIPE' if place < total else '')
 
 
 def slip(p):
@@ -101,7 +108,7 @@ def slip(p):
     place, total = p['place']
     kit.brand(card, 48, 30)
     card.add(card.text(W - 48, 78, p['when'], 46, CHALK, anchor='end', tracking=1, role='badge'),
-             card.text(W - 48, 126, f'{place} OF {total}' + ONWARD.get((place, total), '  ›  SWIPE' if place < total else ''), 40, DIM,
+             card.text(W - 48, 126, f'{place} OF {total}' + onward(place, total, p.get('published')), 40, DIM,
                        anchor='end', tracking=1, role='badge'))
     card.add(_rail())
 

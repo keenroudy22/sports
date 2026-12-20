@@ -80,6 +80,13 @@ class RailTest(unittest.TestCase):
         self.assertEqual([g for g in daniels['games'] if g.get('final')], [{'value': 9, 'opp': 'BOS', 'final': True}])
         self.assertEqual((daniels['actual'], daniels['matchup']), (9, 'Celtics at Hawks'))
 
+    def test_from_dec_20_every_straight_gets_its_slip(self):
+        with mock.patch.object(swipe_cards, 'MANY_FROM', '2026-12-04'):
+            cards = self.plan()
+        self.assertEqual([c['data']['player'] for c in cards[1:]],
+                         ['Onyeka Okongwu', 'Trae Young', 'Dyson Daniels', 'Jalen Johnson'])
+        self.assertEqual([c['data']['place'] for c in cards[1:]], [[n, 5] for n in range(2, 6)])
+
     def test_every_image_passes_the_card_checks(self):
         with mock.patch.object(recap_rail, 'photo', return_value=None):
             for card in self.plan():
@@ -168,7 +175,7 @@ class PostTest(unittest.TestCase):
         def send(url, body, headers):
             made = body['variables']['input']
             calls.append(made)
-            if refuse_many and len(made['assets']) > 1:
+            if refuse_many and len(made['assets']) > int(refuse_many):
                 return 200, json.dumps({'data': {'createPost': {'message': 'Too many images'}}}).encode()
             return 200, json.dumps({'data': {'createPost': {'post': {'id': 'bp1', 'dueAt': made['dueAt'], 'text': 'x'}}}}).encode()
         text = 'Fri Dec 4 recap 🍳 2-1 on straights (+0.91u)\n✅ Trae Young OVER 19.5 points\n\nSince Nov 29: 21-10 (+11.54u)'
@@ -206,9 +213,20 @@ class PostTest(unittest.TestCase):
         self.assertNotIn('Follow', calls[0]['text'])
         self.assertEqual(social_copy.without_playbook('Plain words'), 'Plain words')
 
-    def test_five_images_never_reach_buffer(self):
+    def test_more_than_four_go_out_together_or_as_the_first_four(self):
+        six = self.URLS + [u.replace('rail', 'more') for u in self.URLS[:2]]
+        posts, calls = self.schedule((six, False))
+        self.assertEqual((len(calls), len(calls[0]['assets']), posts[0]['swipeImages']), (1, 6, six))
+        posts, calls = self.schedule((six, False), refuse_many=4)
+        self.assertEqual([len(c['assets']) for c in calls], [6, 4])
+        self.assertEqual(posts[0]['swipeImages'], six[:4])
+        self.assertNotIn('replyImages', posts[0])
+        _, calls = self.schedule((six, False), refuse_many=True)
+        self.assertEqual([len(c['assets']) for c in calls], [6, 4, 1])
+
+    def test_more_than_x_allows_never_reach_buffer(self):
         with self.assertRaises(bp.BufferError):
-            bp.create_post('Recap', 'ch-x', DUE, self.URLS + self.URLS[:1], key='t', send=mock.Mock(side_effect=AssertionError))
+            bp.create_post('Recap', 'ch-x', DUE, self.URLS * 5 + self.URLS[:1], key='t', send=mock.Mock(side_effect=AssertionError))
 
 
 if __name__ == '__main__':

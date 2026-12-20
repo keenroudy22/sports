@@ -12,6 +12,7 @@ import buffer_post
 import play_case
 import play_rail
 import recap_rail
+import swipe_cards
 import receipts
 import ticket_kit
 import todays_menu
@@ -117,17 +118,20 @@ class Rail(unittest.TestCase):
         text = f"Tonight's card 🍳\n\nCam Spencer over 4.5 assists\n\n{tonights_card.SWIPE}\n\n21+ only"
         due = datetime(2026, 12, 8, 22, 45, tzinfo=timezone.utc)
 
-        def schedule(refuse_thread=False):
+        def schedule(refuse_thread=False, day='2026-12-08', most=99):
+            due = datetime.fromisoformat(f'{day}T22:45:00+00:00')
             calls = []
 
             def send(url, body, headers):
                 made = json.loads(json.dumps(body['variables']['input']))    # Buffer's copy, before any retry changes it
                 calls.append(made)
+                if len(made['assets']) > most:
+                    return 200, json.dumps({'data': {'createPost': {'message': 'Too many images'}}}).encode()
                 if refuse_thread and 'metadata' in made:
                     return 200, json.dumps({'data': {'createPost': {'message': 'Threads are not available'}}}).encode()
                 return 200, json.dumps({'data': {'createPost': {'post': {'id': 'bp1', 'dueAt': made['dueAt'], 'text': 'x'}}}}).encode()
             with mock.patch.object(buffer_post.gates, 'Stores'), mock.patch.object(play_rail, 'attach', return_value=(urls, False)):
-                posts = buffer_post.schedule([('tonight:2026-12-08', 'menu', text, due, None)], 'ch-x', {'posts': []},
+                posts = buffer_post.schedule([(f'tonight:{day}', 'menu', text, due, None)], 'ch-x', {'posts': []},
                                              due - timedelta(minutes=20), key='t', send=send, opener=lambda _: True,
                                              log=lambda *_: None)['posts']
             return posts, calls
@@ -140,6 +144,14 @@ class Rail(unittest.TestCase):
         posts, calls = schedule(refuse_thread=True)                 # the four still go out
         self.assertEqual([('metadata' in c, len(c['assets'])) for c in calls], [(True, 4), (False, 4)])
         self.assertEqual(posts[0]['swipeImages'], urls[:4])
+        posts, calls = schedule(day='2026-12-20')                   # every slip on the post
+        self.assertEqual((len(calls), len(calls[0]['assets'])), (1, 5))
+        self.assertNotIn('metadata', calls[0])
+        self.assertEqual(posts[0]['swipeImages'], urls)
+        posts, calls = schedule(day='2026-12-20', most=4)           # refused: four, and the fifth in our reply
+        self.assertEqual([len(c['assets']) for c in calls], [5, 4])
+        self.assertEqual((posts[0]['swipeImages'], posts[0]['replyImages']), (urls[:4], urls[4:]))
+        self.assertEqual([swipe_cards.onward(4, 5, '2026-12-20T16:00:00Z'), swipe_cards.onward(5, 5, '2026-12-20')], ['  ›  SWIPE', ''])
 
     def save(self, **extra):
         rail, held = self.build(spec(*self.plays, **extra))
