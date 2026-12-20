@@ -1,0 +1,147 @@
+{
+ "day": "2026-12-20",
+ "due": "2026-12-20T15:47:00Z",
+ "savedAt": "2026-12-20T14:20:02Z",
+ "sources": {
+  "NFL-2026-W15-sr-over-193-5-passyds-dk": [
+   "https://www.colts.com/team/players-roster/anthony-richardson/logs/",
+   "https://media.nfl.com/content/dam/communications/football-communications/2026/capsules/Week%2015%20Capsules.pdf#page=10"
+  ],
+  "NFL-2026-W15-freiermuth-over-26-5-recyds-dk": [
+   "https://www.baltimoreravens.com/game-day/2025/reg-week18/ravens-at-steelers/box-score",
+   "https://www.baltimoreravens.com/news/injury-report-ravens-steelers-mike-green-nnamdi-madubuike-trey-hendrickson-nate-wiggins-week-15"
+  ]
+ },
+ "cards": [
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NFL-2026-W15-sr-over-193-5-passyds-dk",
+    "league": "NFL",
+    "athleteId": "4429084",
+    "player": "Anthony Richardson Sr.",
+    "colors": [
+     "#003b75",
+     "#ffffff"
+    ],
+    "chef": true,
+    "bet": "over 193.5 passing yards",
+    "side": "over",
+    "line": 193.5,
+    "stat": "passing yards",
+    "games": [
+     {
+      "value": 8,
+      "opp": "JAX"
+     },
+     {
+      "value": 0,
+      "opp": "HOU"
+     },
+     {
+      "value": 198,
+      "opp": "NYG"
+     },
+     {
+      "value": 210,
+      "opp": "PHI"
+     }
+    ],
+    "odds": -113,
+    "book": "DraftKings",
+    "units": 2,
+    "matchup": "Colts at Titans",
+    "short": "IND at TEN",
+    "starts": "1 PM",
+    "reasons": [
+     "Richardson is the starter now. He threw 25 and 31 passes in his two starts.",
+     "Tennessee allows 268.2 net passing yards per game, most in the NFL."
+    ],
+    "when": "SUN, DEC 20",
+    "place": [
+     1,
+     2
+    ],
+    "published": "2026-12-20T16:00:00Z"
+   },
+   "key": "plays-2026-12-20-5cd2401988-1"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NFL-2026-W15-freiermuth-over-26-5-recyds-dk",
+    "league": "NFL",
+    "athleteId": "4361411",
+    "player": "Pat Freiermuth",
+    "colors": [
+     "#000000",
+     "#ffb612"
+    ],
+    "chef": false,
+    "bet": "over 26.5 receiving yards",
+    "side": "over",
+    "line": 26.5,
+    "stat": "receiving yards",
+    "games": [
+     {
+      "value": 17,
+      "opp": "CLE"
+     },
+     {
+      "value": 44,
+      "opp": "IND"
+     },
+     {
+      "value": 11,
+      "opp": "TB"
+     },
+     {
+      "value": 20,
+      "opp": "NO"
+     },
+     {
+      "value": 35,
+      "opp": "CLE"
+     },
+     {
+      "value": 35,
+      "opp": "CIN"
+     },
+     {
+      "value": 39,
+      "opp": "PHI"
+     },
+     {
+      "value": 1,
+      "opp": "DEN"
+     },
+     {
+      "value": 28,
+      "opp": "HOU"
+     },
+     {
+      "value": 52,
+      "opp": "JAX"
+     }
+    ],
+    "odds": -113,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Ravens at Steelers",
+    "short": "BAL at PIT",
+    "starts": "1 PM",
+    "reasons": [
+     "Freiermuth caught 3 for 51 yards against Baltimore in their January meeting.",
+     "Two Ravens corners are out, including nickel back Keyon Martin."
+    ],
+    "when": "SUN, DEC 20",
+    "place": [
+     2,
+     2
+    ],
+    "published": "2026-12-20T16:00:00Z"
+   },
+   "key": "plays-2026-12-20-5cd2401988-2"
+  }
+ ]
+}
