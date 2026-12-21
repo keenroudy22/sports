@@ -194,9 +194,6 @@
   const tonight = iso => etHour(iso) >= TONIGHT;
   const ledeTitle = (rows, today) => !rows.length ? 'Nothing on the rail yet.'
     : `${COUNT[rows.length] || rows.length} for ${!today ? weekday(rows[0].kickoff) : rows.every(r => tonight(r.kickoff)) ? 'tonight' : 'today'}.`;
-  /* Shrink longer rail headings; CSS also caps their width. */
-  const ledeSize = title => title.length <= 16 ? null : Math.max(24, Math.floor(196 / (title.length * 0.4)));
-  /* Counts belong to the category recap, not a mixed-ticket date-line record. */
   const dateLine = (nowIso, last) => {
     const lastDay = last && last.day ? `${last.day}T16:00:00Z` : null;
     const gap = lastDay ? (Date.parse(C.dayOf(nowIso) + 'T16:00:00Z') - Date.parse(lastDay)) / 86400000 : 99;
@@ -455,13 +452,6 @@
     }
     return [...groups.values()];
   };
-  /* Today's short research lists favor props, then sides, then a single total. The full Research board keeps
-     every line and its own filters; this changes no posted play or quality gate. */
-  const todayMarketRank = row => {
-    if (row.isProp || row.athleteId || row.stat) return 0;
-    const market = String(row.marketType || row.market || row.src?.marketType || row.src?.market || '').toLowerCase();
-    return /total/.test(market) ? 2 : 1;
-  };
   const SORTS = {
     edge: (a, b) => (b.edge ?? -99) - (a.edge ?? -99) || Date.parse(a.kickoff) - Date.parse(b.kickoff),
     chance: (a, b) => (b.chance ?? -1) - (a.chance ?? -1) || (b.edge ?? -99) - (a.edge ?? -99),
@@ -590,7 +580,7 @@
           league: params.get('sport') ? params.get('sport').toUpperCase() : null, ...(a === 'trials' ? { legacy: true } : {}) };
       case 'climb': return { view: 'climb' };
       case 'join': return { view: 'join' };
-      case 'copy': case 'tail': return { view: 'copy' };
+      case 'copy': return { view: 'copy' };
       case 'lab': return { view: 'record', tab: 'official', anchor: null, league: null, legacy: true };
       case 'results': return { view: 'record', tab: 'official', league: params.get('sport') ? params.get('sport').toUpperCase() : null, legacy: true };
       case 'model': return { view: 'record', tab: 'model', legacy: true };
@@ -641,10 +631,10 @@
   const propSport = league => PROP_SPORTS.has(String(league || '').toUpperCase()) ? String(league).toUpperCase() : 'NFL';
   const propsHref = league => `#research/players?sport=${propSport(league)}`;
 
-  const model = { splitColours, ledeSize, goodTo, latestPickQuote, entryOpen, holdOf, pickHold, heldWords, heldShort, heldQuote, afterPostingWords, priceMatch, averageGap, researchPrice, breakEven, fairAmerican, edgePoints, pctText, pctOne, oddsText, upsetChanceLine, quoteAge, bookLabel, postedBook, marketLabel, niceTitle, sentences,
+  const model = { splitColours, goodTo, latestPickQuote, entryOpen, holdOf, pickHold, heldWords, heldShort, heldQuote, afterPostingWords, priceMatch, averageGap, researchPrice, breakEven, fairAmerican, edgePoints, pctText, pctOne, oddsText, upsetChanceLine, quoteAge, bookLabel, postedBook, marketLabel, niceTitle, sentences,
     whyLines, watchLine, historyLine, pickProjection, howWeGotIt, pickVM, lineVM, officialKey, onBoard, hasValue, defenseVerdict, collapse, SORTS, heavyFavorite, trendText, opponentTrendText, gapScore,
     cumulativeUnits, clvSummary, parseHash, resolve, canonical, TAB_OF, MORE_PAGES, propSport, propsHref, isParlayLike, climbWords, heroBets,
-    teamPanel, STAT_UNITS, betParts, nameSize, betSize, ledeTitle, dateLine, resultLine, minus, todayMarketRank };
+    teamPanel, STAT_UNITS, betParts, nameSize, betSize, ledeTitle, dateLine, resultLine, minus };
 
   if (typeof document === 'undefined') return { model };
 
@@ -1019,17 +1009,6 @@
   /* A ticket can mix NBA and football, so each leg's sport comes from its own game. */
   const legLeague = leg => String(leg?.gameId || '').split('-')[0] || leg?.league || '';
   const ticketSports = pick => { const all = [...new Set((pick.legs || []).map(legLeague).filter(Boolean))]; return all.length > 1 ? all.join(' + ') : ''; };
-  /* One play as plain words, to paste in a group chat or look up at another book. */
-  const playWords = pick => {
-    const vm = pickVM(pick), price = `${odd(pick.odds)}${vm.book ? ` ${vm.book}` : ''}`;
-    if (vm.kind === 'best') {
-      const parts = betParts(pick, gameOf(pick)), prop = parts.kind === 'prop';
-      const unit = prop ? STAT_WORD[C.marketKey(pick)] || LIVE_WORD[pick.market] || '' : '';
-      return prop ? `${parts.name} ${parts.bet.toLowerCase().replace('anytime td', 'anytime TD')}${unit ? ` ${unit}` : ''} (${price})` : `${niceTitle(pick.displayTitle || pick.title || '')} (${price})`;
-    }
-    return [`${niceTitle(pick.displayTitle || pick.title || '').replace(/ · [+−-]\d+$/, '')} (${price})`,
-      ...(pick.legs || []).map(leg => `• ${niceTitle(typeof leg === 'string' ? leg : leg.title || leg.displayTitle || leg.selection || '')}`)].join('\n');
-  };
   const playCard = (pick, opts = {}) => {
     const vm = pickVM(pick), g = gameOf(pick), parts = betParts(pick, g), best = vm.kind === 'best', info = pick.ladder || {};
     const league = pick.league || String(pick.gameId || '').split('-')[0];
@@ -1056,7 +1035,7 @@
       ${vm.legs.length ? `<ul class="pk-legs">${(pick.legs || []).map(leg => { const [a, b] = legParts(leg); return `<li>${typeof leg === 'string' ? '' : legArt(leg, legLeague(leg) || league)}<span>${esc(a)}</span>${b ? `<b>${esc(b)}</b>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${why || bars || more.length ? `<div class="pk-body">${why ? `<p class="pk-why">${esc(why)}</p>` : ''}${bars}${more.length ? `<details class="pk-more" data-box="why:${esc(pick.id)}"><summary>${more.length} more ${more.length === 1 ? 'reason' : 'reasons'}</summary><ul>${more.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
       ${live || (beside ? `<p class="pk-now">${esc(beside)}</p>` : '')}
-      ${opts.copy ? `<div class="pk-foot">${action}<button type="button" class="pk-copy" data-copy-bet="${esc(playWords(pick))}">Copy the ${best ? 'play' : 'ticket'}</button></div>` : pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">${vm.href.startsWith('#') ? 'Full breakdown' : 'See the ticket'} <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
+      ${opts.copy ? `<div class="pk-foot">${action}<button type="button" class="pk-copy" data-copy-bet="${esc(opts.copy(pick))}">Copy the ${best ? 'play' : 'ticket'}</button></div>` : pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">${vm.href.startsWith('#') ? 'Full breakdown' : 'See the ticket'} <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
   };
   const playCards = (rows, opts = {}) => `<div${opts.id ? ` id="${esc(opts.id)}"` : ''} class="pks">${rows.map(p => playCard(p, opts)).join('')}</div>`;
   const emptyRail = (note, id = '', compact = false) => `<section${id ? ` id="${esc(id)}"` : ''} class="decision-empty${compact ? ' is-compact' : ''}" aria-label="No best bet yet"><div class="decision-empty-head"><span>No official pick</span><h3>Nothing forced.</h3></div><p>${note}</p></section>`;
@@ -1240,17 +1219,6 @@
 
   /* ---------- Today: the Kitchen Ticket (OWNER-DECISIONS 2026-10-07 item 22) ---------- */
   const money = n => `$${(Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
-  const currentUpset = (g, now) => g.upsetWatch && g.state === 'pre' && !g.completed && Date.parse(g.kickoff) > now
-    && now >= Date.parse(g.upsetWatch.observedAt) && now - Date.parse(g.upsetWatch.observedAt) <= 4 * 3600000;
-  const upsetRow = (g, rank) => {
-    const w = g.upsetWatch;
-    return `<div class="card upset"><p><a class="plain-link" href="#game/${esc(g.id)}"><b>${esc(w.team)} · ${esc(oddsText(w.odds))} to win outright</b></a>${rank === 1 ? ' <span class="badge research">Top upset signal</span>' : ''}</p>
-      <p class="small" style="margin-top:2px">${esc(upsetChanceLine(w))}</p>
-      ${(w.reasons || [])[0] ? `<p class="small" style="margin-top:4px">${esc(w.reasons[0])}</p>` : ''}
-      <p class="small muted" style="margin-top:4px">${esc(whenShort(g.kickoff))} · ${esc(bookLabel(w.book) || w.book || '')} · other team ${esc(oddsText(w.opponentOdds))} · price checked ${esc(ago(w.observedAt))}</p>
-      <details class="plain-fold upset-why" data-box="upset:${esc(g.id)}"><summary>Why it's flagged</summary>${(w.reasons || []).length > 1 ? `<ul class="fa">${w.reasons.slice(1, 4).map(r => `<li class="for">${esc(r)}</li>`).join('')}</ul>` : ''}
-      <p class="small red" style="margin-top:4px">${esc((w.warnings || [w.caution || 'Our winner estimate has not yet proved more accurate than the book.']).join(' · '))}</p></details></div>`;
-  };
   /* The free community card (AGENTS: the front-page conversion path): early best bets, Discord-only arb alerts, the public record. */
   const COMMUNITY = `<aside class="kt-sec kt-rest kt-community" aria-label="Join the Kook'n Discord"><p class="kt-kind">Free Kook'n Discord</p><p><b>Best bets land here about 10–15 minutes before X.</b> Every result stays public on this site.</p>
     <p class="kt-cta"><a class="btn primary" href="https://discord.gg/ZnjubjsBPM" target="_blank" rel="noopener">Join the free Discord ↗</a><a href="https://x.com/keenkooks" target="_blank" rel="noopener">or follow @keenkooks on X ↗</a></p></aside>`;
@@ -1441,30 +1409,6 @@
   };
 
   /* ---------- a single best bet ---------- */
-  /* Copy the card (owner, Dec 21: "a link so people could just copy them"). Only plays that can still be bet. */
-  const copyRows = (picks, now = Date.now(), lines = []) => {
-    const rank = p => C.isParlay(p) || p.community ? 2 : isChefPick(p) ? 0 : 1;
-    return picks.filter(p => !p.result && Date.parse(p.kickoff) > now && C.dayOf(p.kickoff) === etDay() && !C.isLadder(p)
-      && p.status !== 'withdrawn' && !/before its post went out|^Pulled before posting:/.test(p.entryNote || '')
-      && !['Line moved', 'Pulled', 'Withdrawn'].includes(C.pickState(p, now).word) && !pickHold(p, lines)
-      && (p.community ? p.posted === true && (p.legs || []).some(leg => leg && leg.title) : C.countsPublic(p)))
-      .sort((a, b) => rank(a) - rank(b) || String(a.kickoff).localeCompare(String(b.kickoff)));
-  };
-  const copyPage = (rows, lines = []) => {
-    const singles = rows.filter(p => !C.isParlay(p) && !p.community);
-    const all = singles.map(playWords).join('\n');
-    return `<section class="kt-lede"><a class="kt-back" href="#today">‹ Today</a><p class="date">${esc(C.dayLabel(etDay() + 'T16:00:00Z'))}</p><h1>Copy the card</h1>
-      <p class="today-summary">${rows.length ? 'Tap a DraftKings button and the bet is on your slip. On another book, copy it and find the same line. Prices shown are the ones I posted, so check yours before you place it.' : 'Nothing left to copy today. New plays land here as soon as they post.'}</p>
-      ${singles.length > 1 ? `<button type="button" class="btn primary" data-copy-bet="${esc(`Kook'n, ${C.dayLabel(etDay() + 'T16:00:00Z')}\n${all}\nkeenkooks.com/#copy`)}">Copy all ${singles.length} straights</button>` : ''}</section>
-      ${rows.length ? playCards(rows, { copy: true, lines }) : ''}`;
-  };
-  VIEWS.copy = async () => {
-    const [today, catalog] = await Promise.all([get('app/today.json'), lineData('ALL')]);
-    indexGames(today); setPlayExtras(today);
-    const lines = (catalog || {}).lines || [];
-    const byId = new Map([...(today.picks || []), ...await allPicks().catch(() => [])].map(p => [p.id, p]));
-    return copyPage(copyRows([...byId.values()], Date.now(), lines), lines);
-  };
   VIEWS.pick = async route => {
     const [today, board, catalog] = await Promise.all([get('app/today.json'), maybe('scoreboard.json'), lineData('ALL')]);
     indexGames(today); setPlayExtras(today);
@@ -2256,6 +2200,7 @@
   const GAMES_ASSET = 'app-games.js?v=sha256-4ce6aa87de64';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-b56a9821b177';
   const TICKER_ASSET = 'app-ticker.js?v=sha256-c19291deaffd';
+  const COPY_ASSET = 'app-copy.js?v=sha256-d02c0a0d13a5';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';
   let researchCssLoading = null;
@@ -2269,12 +2214,13 @@
     dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, rate, receipt, climbRow, cumulativeUnits, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
     GAMES, HEADSHOT, MARK, STAT_UNITS, clock, gameRow, defGames, defenseVerdict, disc, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
   const gamesContext = (overrides = {}) => moreContext({ setLeague, favoritePath, liveStamp, liveFor, LIVE, gapScore, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican,
-    boardRow, researchPrice, pctText, currentUpset, upsetRow, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, propTeams, ticketPlayers, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
+    boardRow, researchPrice, pctText, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, propTeams, ticketPlayers, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
   const BUNDLES = { more: { asset: MORE_ASSET, global: 'KRMore', context: moreContext, word: 'More pages' },
     player: { asset: PLAYER_ASSET, global: 'KRPlayer', context: moreContext, word: 'Player research' },
     games: { asset: GAMES_ASSET, global: 'KRGames', context: gamesContext, word: 'Games pages' },
     footballGame: { asset: FOOTBALL_GAME_ASSET, global: 'KRFootballGame', context: gamesContext, word: 'Football matchup' },
     ticker: { asset: TICKER_ASSET, global: 'KRTicker', context: () => ({ C, L, esc, get, maybe, etDay }), word: 'Ticker' },
+    copy: { asset: COPY_ASSET, global: 'KRCopy', context: () => gamesContext({ gameOf, betParts, isChefPick, etDay, pickHold, playCards }), word: 'Copy the card' },
     kvb: { asset: KVB_ASSET, global: 'KRKvb', context: () => moreContext({ historyChart, pctText }), word: 'Kook vs. Book' } };
   const ensureBundle = key => {
     const b = BUNDLES[key];
@@ -2320,6 +2266,7 @@
     if (!isFootballGame(route.id)) return (await ensureGames()).game(route);
     return (await ensureBundle('footballGame')).game(route);
   };
+  VIEWS.copy = async route => (await ensureBundle('copy')).copy(route);
   VIEWS.player = async route => {
     if (route?.id) {
       const league = route.league;

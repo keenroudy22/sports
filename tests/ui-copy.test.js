@@ -3,8 +3,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const source = fs.readFileSync('site/app.js', 'utf8');
-const a = source.indexOf('  const copyRows = '), b = source.indexOf('  const copyPage = ', a);
+const source = fs.readFileSync('site/app-copy.js', 'utf8');
+const a = source.indexOf('const copyRows = '), b = source.indexOf('const copyPage = ', a);
 assert.ok(a > 0 && b > a);
 const C = { isParlay: p => Boolean(p.legs), isLadder: p => Boolean(p.ladder), dayOf: t => t.slice(0, 10), countsPublic: p => p.public !== false,
   pickState: p => ({ word: p.word || 'Open' }) };

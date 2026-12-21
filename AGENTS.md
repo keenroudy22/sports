@@ -27,6 +27,8 @@ directions; when the owner changes a rule, edit this block in place. Below it, o
    cut 5 winners in 6). No set of plays that
    needs more from one offense than its opponent usually gives up (two receivers' catch overs need more completions
    than that defense allows). News that was public a day or more before the price is already in it, not a cause.
+   Every day, check who is sitting or resting, bowl opt-outs, trades and what each team is still playing for (playoff
+   spot, seed, nothing). No Colts play without asking the owner first.
 4. Write it down: the why (the post, 150 characters, with a real number), two or three facts, the one way it loses.
 5. Once posted, stand behind it. Change course only for real news (out, benched, a role change) and say so.
 
@@ -59,10 +61,13 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   about five posts a day: the Chef's Pick alone, one swipe with every straight, one ticket, one series or data post, and
   the morning recap. Every play still reaches the site and Discord the moment it is ready. A straight the swipe cannot
   carry posts by itself.
-- **The week's series:** 10 for 10 (lines hit in ten straight games, bettable tonight; data, never a play),
-  The Trash Can (plays we cut and what happened, hits and misses),
-  Test Kitchen (a new sport's paper record after 25 graded), and the holiday idea. Full names, one or two hashtags. A
-  series under 100 views three times in a row gets dropped. No videos.
+- **The regulars (owner, Dec 21: "formatting and consistency is key", "not everything needs a graphic"):** the Chef's
+  Pick with its record, three reasons and the one way it loses; hit rates for a big game, words only, counted with
+  tonight's lineup (who is out), never the whole season when the quarterback changed; and the day's menu, words only,
+  one bet per line with its odds and keenkooks.com/#copy. Data is reference, never a play. One bet or leg per line, a
+  title a stranger gets at a glance, full names with their team, one or two hashtags. Holiday ideas from
+  `docs/SEASONS.md`; a new sport's paper record after 25 graded. A series under 100 views three times in a row gets
+  dropped. No videos.
 - **Where the card comes from (owner, Dec 16 audit):** tested spots first. A tested spot that passes pick_check posts
   unless real news or a rule stops it (spots the operator cut on hit-rate judgment went 6-2; judgment-only passes
   were a coin flip). A play waits for the 11:30 report only when its case depends on an unresolved player; a team

@@ -2,7 +2,8 @@
 """One event post (a launch, teaser or milestone for the Tasting Menu or a holiday event) with its card.
 
 Owner, Dec 9: "get some better graphics for these events/climbs we do... just words will never get attraction."
-An event post never goes out as words alone: it carries the Tasting Menu board or a PNG made for the event.
+An event carries the Tasting Menu board or a PNG made for it. Lists people save (hit rates, the day's menu) may go out as
+words alone with --text-only (owner, Dec 21: "not everything needs a graphic").
 
   run.sh py scripts/event_post.py --key tasting-menu-teaser:2026-12-10 --text-file PATH --menu-board "COURSE 1 TONIGHT"
   run.sh py scripts/event_post.py --key low-and-slow-launch:2026-12-11 --text-file PATH --low-slow-board "FIRST COOK SATURDAY"
@@ -109,23 +110,25 @@ def publish(key, text, image_path, amounts, now=None, *, channel):
         webhook = discord_hook(channel)
         if not webhook:
             raise SystemExit(f'the Discord {channel} webhook is not set; nothing was posted')
-        image = (Path(image_path).read_bytes(), 'image/png', f'kookn-{key.split(":")[0]}.png')
-        receipt = discord_post.send_message(webhook, text, image_url='https://keenkooks.com/event.png',
-                                            fetch=lambda _url: image, return_receipt=True,
+        art = {}
+        if image_path:
+            image = (Path(image_path).read_bytes(), 'image/png', f'kookn-{key.split(":")[0]}.png')
+            art = {'image_url': 'https://keenkooks.com/event.png', 'fetch': lambda _url: image}
+        receipt = discord_post.send_message(webhook, text, return_receipt=True, **art,
                                             **({'challenge': amounts} if amounts else {}))
         image_url = (receipt or {}).get('image')
-        if not image_url:
+        if image_path and not image_url:
             raise SystemExit('Discord sent the post without a durable image; X was not scheduled')
         due = buffer_post.free_slot(now + timedelta(minutes=3), buffer_post.taken(log, now))
         post_id = buffer_post.create_post(text, buffer_post.x_channel()['id'], due, image_url=image_url)
         stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
         entry = {'id': key, 'kind': 'buffer:hype', 'postedAt': stamp, 'dueAt': due.strftime('%Y-%m-%dT%H:%M:%SZ'),
-                 'bufferPostId': post_id, 'textHash': x_post.text_hash(text), 'queuedText': text, 'card': True,
-                 'cardTheme': 'event', 'image': image_url,
-                 'discord': {'state': 'sent', 'sentAt': stamp, 'channel': channel,
-                             'messageId': (receipt or {}).get('id'), 'image': image_url,
-                             # The uploaded attachment's own URL is the receipt (desk_health checks for it).
-                             'attachmentReceipt': image_url, 'attachmentState': 'attached'}}
+                 'bufferPostId': post_id, 'textHash': x_post.text_hash(text), 'queuedText': text, 'card': bool(image_path),
+                 'cardTheme': 'event' if image_path else 'none',
+                 'discord': {'state': 'sent', 'sentAt': stamp, 'channel': channel, 'messageId': (receipt or {}).get('id')}}
+        if image_path:                  # the uploaded attachment's own URL is the receipt (desk_health checks for it)
+            entry['image'] = image_url
+            entry['discord'].update(image=image_url, attachmentReceipt=image_url, attachmentState='attached')
         if amounts:
             entry['climbAmounts'] = list(amounts)
         log['posts'].append(entry)
@@ -142,6 +145,7 @@ def main(argv=None):
     art.add_argument('--menu-board', metavar='KICKER', help='draw the Tasting Menu board with this top line')
     art.add_argument('--low-slow-board', metavar='KICKER', help='draw the Low & Slow roast board with this top line')
     art.add_argument('--image', help='a finished 1080x1350 PNG for another event')
+    art.add_argument('--text-only', action='store_true', help='a list people save, with no card')
     parser.add_argument('--channel', required=True, choices=('plays', 'recaps', 'wins'),
                         help='Discord channel: plays = anything to bet, recaps = records and results, wins = a cashed ticket')
     parser.add_argument('--amounts', default='', help="with --image: a full-rollover challenge's own dollars, like '$100 $177 $1,000'")
@@ -158,6 +162,8 @@ def main(argv=None):
         OUT.mkdir(parents=True, exist_ok=True)
         image = render_board(state, args.low_slow_board or args.menu_board, OUT / f"{args.key.replace(':', '-')}.png",
                              slow=slow)
+    elif args.text_only:
+        image = None
     else:
         image = Path(args.image)
         if not image.is_file() or image.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
@@ -170,7 +176,7 @@ def main(argv=None):
             # The queue check cancels an unattested card minutes later, after Discord already has it (Dec 19).
             problems.append('the card has no current style mark (render it with pick_card.render; dollars need --amounts)')
     print(text)
-    print(f'\ncard: {image}')
+    print(f"\ncard: {image or 'none (text only)'}")
     if problems:
         print('NOT READY:\n- ' + '\n- '.join(problems))
         return 1

@@ -537,11 +537,6 @@ details.filters > .toolbar { margin-top: 4px; }
 .pk-foot > a { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); color: var(--ticket-green); font: 700 15px/1.2 var(--font-body); }
 .pk-foot .betslip-action { flex: 1 1 200px; width: auto; min-height: var(--tap); margin: 0; padding: 6px 14px; justify-content: center; border: 0; border-radius: 10px; background: var(--ticket-ink); color: #fff; }
 .pk-foot .betslip-action:hover { background: #2B2B33; } .pk-foot .betslip-action strong { margin: 0; font-size: 15px; } .pk-foot .betslip-action > b { width: auto; height: auto; background: none; color: inherit; }
-/* Quiet beside the DraftKings button, full width when a play has none. */
-.pk-copy { flex: 1 1 130px; min-height: var(--tap); padding: 6px 14px; border: 2px solid var(--ticket-ink); border-radius: 10px; background: none; color: var(--ticket-ink); font: 700 15px/1.2 var(--font-body); cursor: pointer; }
-.pk-foot:has(.pk-copy) { gap: 8px 14px; padding: 10px 14px 12px; }
-.kt-lede > .btn { margin-top: 12px; }
-.pk-copy:hover { background: rgba(0, 0, 0, .06); }
 .pk > .kt-stamp { right: 10px; top: -8px; transform: rotate(5deg); }
 .pk :focus-visible { outline-color: var(--ticket-green); }
 .kt-done { margin-top: 26px; }

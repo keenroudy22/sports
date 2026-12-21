@@ -1,4 +1,4 @@
-"""Event posts always carry a card (owner, Dec 9: "just words will never get attraction")."""
+"""Event posts carry a card; a list people save may go out as words alone (owner, Dec 21)."""
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -149,6 +149,26 @@ class EventTextTests(unittest.TestCase):
         self.assertEqual((mirror['messageId'], mirror['attachmentReceipt'], mirror['attachmentState']),
                          ('42', 'https://cdn.discordapp.com/x.png', 'attached'))
         self.assertEqual(saved['posts'][0]['id'], 'soup:2026-12-18')
+
+
+class TextOnlyTests(unittest.TestCase):
+    def test_a_list_goes_out_with_no_card_and_logs_none(self):
+        import buffer_post
+        import discord_post
+        import run
+        import x_post
+        log = {'posts': []}
+        with TemporaryDirectory() as folder, patch.object(run, 'CONF', Path(folder)), patch.object(run, 'commit_log', return_value=''), \
+                patch.object(x_post, 'load_log', return_value=log), patch.object(x_post, 'save_log'), \
+                patch.object(event_post, 'discord_hook', return_value='https://hook'), \
+                patch.object(discord_post, 'send_message', return_value={'id': '9'}) as sent, \
+                patch.object(buffer_post, 'x_channel', return_value={'id': 'c'}), \
+                patch.object(buffer_post, 'create_post', return_value='b1') as queued:
+            entry = event_post.publish('hit-rates:2026-12-21', 'words', None, (), channel='recaps')
+        self.assertNotIn('image_url', sent.call_args.kwargs)
+        self.assertIsNone(queued.call_args.kwargs['image_url'])
+        self.assertEqual((entry['card'], entry['discord'].get('attachmentState'), 'image' in entry), (False, None, False))
+        self.assertEqual(log['posts'], [entry])
 
 
 if __name__ == '__main__':

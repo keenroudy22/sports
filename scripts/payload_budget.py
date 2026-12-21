@@ -19,6 +19,7 @@ LIMITS = {
     'lazy-football-game-gzip': 32 * 1024,
     'lazy-kvb-gzip': 16 * 1024,
     'lazy-ticker-gzip': 12 * 1024,
+    'lazy-copy-gzip': 8 * 1024,
     'kvb': 32 * 1024,
     'today': 320 * 1024,
     'today-hero': 4 * 1024,
@@ -57,7 +58,8 @@ def check(site=SITE):
     lazy = {}
     for key, name in (('lazy-more-gzip', 'app-more.js'), ('lazy-player-gzip', 'app-player.js'),
                       ('lazy-games-gzip', 'app-games.js'), ('lazy-football-game-gzip', 'app-football-game.js'),
-                      ('lazy-kvb-gzip', 'app-kvb.js'), ('lazy-ticker-gzip', 'app-ticker.js')):
+                      ('lazy-kvb-gzip', 'app-kvb.js'), ('lazy-ticker-gzip', 'app-ticker.js'),
+                      ('lazy-copy-gzip', 'app-copy.js')):
         path = site / name
         lazy[key] = 0
         if not path.is_file():
