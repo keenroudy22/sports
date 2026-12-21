@@ -44,20 +44,45 @@ def _rows(box):
     return [(p, p.get('stats') if 'stats' in p else p) for p in box.get('players') or []]
 
 
+def _event(row):
+    return str(row.get('eventId') or (row.get('gameIds') or [''])[0]).split('-')[-1]
+
+
+def _season(row):
+    kickoff = gates.when(row['kickoff'])
+    if row['league'] == 'NBA':
+        return kickoff.year + (kickoff.month >= 7)          # 2026-27 is stored as 2027
+    return kickoff.year - (kickoff.month <= 2)              # bowls and playoffs belong to the season before
+
+
+def awaiting_box(receipt, root=ROOT):
+    """Graded player plays whose game has no stored box score yet, so their slips cannot be drawn. A Sunday night game
+    is graded about two hours before its full box score arrives (Dec 20: the recap went out without that slip)."""
+    rows = receipt.get('railRows') or []
+    if not str(receipt.get('key')).startswith('receipt:day:') or len(rows) < 2:
+        return []
+    out, stores = [], {}
+    for row in rows:
+        if (row.get('result') not in ('win', 'loss') or row.get('league') not in ('NBA', 'NFL', 'CFB')
+                or stat_of(row) not in WORDS or not row.get('athleteId') or not row.get('kickoff')):
+            continue
+        where = row['league'], _season(row)
+        if where not in stores:
+            stores[where] = {str(key).split('-')[-1] for key in _store(*where, root)}
+        if _event(row) not in stores[where]:
+            out.append(row['id'])
+    return out
+
+
 def game_log(row, root=ROOT, limit=10, played=True):
     """(his games this season, team id), ending with the one we bet, or just before it when ``played`` is False.
     None when that box score is not in yet or he has too few games to chart."""
     league, stat = row.get('league'), stat_of(row)
     if league not in ('NBA', 'NFL', 'CFB') or stat not in WORDS or not row.get('athleteId'):
         return None
-    event = str(row.get('eventId') or (row.get('gameIds') or [''])[0]).split('-')[-1]
-    season = gates.when(row['kickoff']).year if row.get('kickoff') else None
-    if season is None:
+    if not row.get('kickoff'):
         return None
-    if league == 'NBA':
-        season += gates.when(row['kickoff']).month >= 7          # 2026-27 is stored as 2027
-    elif gates.when(row['kickoff']).month <= 2:
-        season -= 1                                              # bowls and playoffs belong to the season before
+    event, season = _event(row), _season(row)
     boxes = _store(league, season, root)
     ours = next((b for key, b in boxes.items() if str(key).split('-')[-1] == event), None) if played else None
     if played and not ours:
@@ -248,11 +273,13 @@ def render_due(receipts_due, games, folder, now, log=print, root=ROOT):
     return out
 
 
-def images(receipt, games, due, now, opener=None, log=print):
+def images(receipt, games, due, now, opener=None, log=print, root=ROOT):
     """(URLs to attach, wait): the live images in order. ([], False) means use the one card; wait means try again soon."""
     import buffer_post
     try:
-        cards = plan(receipt, games)
+        if due - now > WAIT_UNTIL and awaiting_box(receipt, root):
+            return [], True             # a late game's box score is still coming, and its play should have a slip too
+        cards = plan(receipt, games, root)
     except Exception as error:
         log(f"swipe recap skipped: {error}")
         return [], False

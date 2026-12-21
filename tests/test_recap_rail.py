@@ -136,14 +136,31 @@ class RailTest(unittest.TestCase):
         plan = mock.patch.object(recap_rail, 'plan', return_value=self.plan())
         art = mock.patch.multiple(bp, ticket_art_live=mock.Mock(return_value=True), plain_art_live=mock.Mock(return_value=True))
         with plan, art:
-            urls, wait = recap_rail.images(self.receipt, {}, DUE, NOW, opener=lambda url: True)
+            urls, wait = recap_rail.images(self.receipt, {}, DUE, NOW, opener=lambda url: True, root=self.root)
             self.assertEqual((len(urls), wait), (4, False))
             self.assertTrue(urls[0].endswith('-1.png'))
             gone = lambda url: '-3.png' not in url
-            self.assertEqual(recap_rail.images(self.receipt, {}, DUE, NOW, opener=gone), ([], True))
-            self.assertEqual(recap_rail.images(self.receipt, {}, DUE, DUE - timedelta(minutes=30), opener=gone), ([], False))
+            self.assertEqual(recap_rail.images(self.receipt, {}, DUE, NOW, opener=gone, root=self.root), ([], True))
+            self.assertEqual(recap_rail.images(self.receipt, {}, DUE, DUE - timedelta(minutes=30), opener=gone, root=self.root), ([], False))
         with mock.patch.object(recap_rail, 'plan', side_effect=ValueError('x')):
-            self.assertEqual(recap_rail.images(self.receipt, {}, DUE, NOW, log=lambda *_: None), ([], False))
+            self.assertEqual(recap_rail.images(self.receipt, {}, DUE, NOW, log=lambda *_: None, root=self.root), ([], False))
+
+    def test_a_late_games_box_score_holds_the_swipes_until_shortly_before_the_post(self):
+        store = self.root / 'data/sport-box/nba-2027.jsonl'
+        full = store.read_text(encoding='utf-8')
+        store.write_text('\n'.join(x for x in full.splitlines() if 'NBA-401909008' not in x) + '\n', encoding='utf-8')
+        live = mock.patch.multiple(bp, ticket_art_live=mock.Mock(return_value=True), plain_art_live=mock.Mock(return_value=True))
+        look = lambda now: recap_rail.images(self.receipt, {}, DUE, now, opener=lambda url: True, root=self.root)
+        with live:
+            self.assertEqual(len(recap_rail.awaiting_box(self.receipt, self.root)), 4)
+            self.assertEqual(look(NOW), ([], True))
+            self.assertEqual(look(DUE - timedelta(minutes=30)), ([], False))     # never late for a box score
+            store.write_text(full, encoding='utf-8')
+            self.assertEqual(recap_rail.awaiting_box(self.receipt, self.root), [])
+            urls, wait = look(NOW)
+            self.assertEqual((len(urls), wait), (4, False))
+        voids = dict(self.receipt, railRows=[dict(r, result='void', eventId='NBA-1') for r in self.rows])
+        self.assertEqual(recap_rail.awaiting_box(voids, self.root), [])
 
     def test_all_of_a_days_images_or_none(self):
         folder, drawn, said = self.root / 'cards', [], []

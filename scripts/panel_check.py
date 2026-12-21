@@ -74,7 +74,7 @@ def run_codex(text, runner=subprocess.run):
 def run_gemini(text, runner=subprocess.run):
     if not AGY.exists():
         raise FileNotFoundError('agy not installed')
-    done = runner([str(AGY), '-p', text, '--mode', 'plan', '--model', 'gemini-4-neon-medium',
+    done = runner([str(AGY), '-p', text, '--mode', 'plan', '--model', 'gemini-4-neon-high',
                    *(['--project', GEMINI_PROJECT] if GEMINI_PROJECT else []),
                    '--print-timeout', '280s'], capture_output=True, text=True, timeout=TIMEOUT,
                   stdin=subprocess.DEVNULL)
