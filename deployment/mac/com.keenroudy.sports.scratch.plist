@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Every two minutes: is a player in a posted play ruled out? One phone alert per headline (owner, Dec 21). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.keenroudy.sports.scratch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/keen/.config/keenroudy/run.sh</string>
+    <string>py</string>
+    <string>scripts/scratch_watch.py</string>
+    <string>check</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>TZ</key><string>America/New_York</string></dict>
+  <key>StartInterval</key><integer>120</integer>
+  <key>RunAtLoad</key><false/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>/Users/keen/Library/Logs/KeenRoudy/launchd.scratch.log</string>
+  <key>StandardErrorPath</key><string>/Users/keen/Library/Logs/KeenRoudy/launchd.scratch.log</string>
+</dict>
+</plist>

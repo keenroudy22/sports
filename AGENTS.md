@@ -114,6 +114,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - 8:00, 9:30, 11:00, 2:30, 5:00 and 7:30 PM: news on posted plays, finish what is missing. These nine runs a day
   are the plan on the $20 Codex and Gemini plans. Gemini gets 12 calls a day at most, saved for final checks on
   plays about to post. Builder chats are for real breakages until the plan has room.
+- `scratch_watch.py` phones the owner within minutes when a player in a posted play is ruled out (owner, Dec 21: Buckley).
+  Then post one dated update (`event_post.py`) and add it to the play's page (`scratch_watch.py note`). Never edit the play.
 - 7:30 PM: a short ranked list for tomorrow, with backups from different games.
 - `scripts/daily_checklist.py` shows what today's card still needs; run it first every time.
 - Handoff: five lines at most. Bugs go to Claude in the handoff; operators never change code.

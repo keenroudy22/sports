@@ -3470,7 +3470,7 @@ def board_picks(first, latest, by_id, identities, now=None):
                          and now < instant(game['kickoff']))), 'why': play_case.after(pick.get('why'), pick),
                      **reviewed_case(pick),
                      'risk': pick.get('risk'), 'edge': pick.get('edge'), 'quotedAt': pick.get('quotedAt'),
-                     'whatChanged': pick.get('whatChanged'),
+                     'whatChanged': __import__('scratch_watch').updates().get(key) or pick.get('whatChanged'),
                      'expiresAt': pick.get('expiresAt'), 'publishedAt': pick.get('publishedAt'),
                      'historicalImport': pick.get('historicalImport'), 'sources': pick.get('sources') or [],
                      'legs': (fun_ticket_review.public_legs(pick)

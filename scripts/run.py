@@ -76,7 +76,7 @@ WHITELIST = ('site/data/research.json', 'data/morning-brief/', 'data/nba-editori
              # happened to a same-game ticket's grade. tests/test_run.py now checks every saved path is here.
              'data/nba-fun/', 'data/community-settlements.jsonl', 'data/daily-chef-designations.json',
              # Dec 18: reviewed bowl lineup checks (scripts/bowl_check.py add) are committed by the next run.
-             'data/bowl-checks/', 'data/same-day/')
+             'data/bowl-checks/', 'data/same-day/', 'data/play-updates/')
 BOOK_SLUG = {'DraftKings': 'dk', 'FanDuel': 'fd', 'BetMGM': 'mgm', 'Caesars': 'czr', 'BetRivers': 'br',
              'ESPN BET': 'espnbet', 'Fanatics': 'fan'}
 VOLUME = {'recYds': 'targets', 'rec': 'targets', 'rushYds': 'carries', 'car': 'carries',
