@@ -150,6 +150,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   the stored capture; the ticket price is the legs multiplied. NBA alternate spreads: `scripts/nba_alt_shop.py --events ID --spreads`.
 - Santa: `scripts/secret_santa_ticket.py --spec PATH [--publish]`.
 - Tasting Menu step: `scripts/stored_ticket.py --climb --spec PATH`, then `--queue`.
+- Hit rates that match tonight's lineup: `scripts/hit_rates.py --game ID --team ABBR --with NAME --without NAME`. Read the last
+  few games too; a season count can hide a role that shrank (Maxey's assists, Dec 21).
 - Never write one-off admission scripts or append quotes to the capture stores by hand.
 - Posting: site, then Discord, then X through Buffer, by the installed workflow. A play is posted only with its X
   link, Discord message ID and site row. One phone alert per posted play. The first publication is final.
