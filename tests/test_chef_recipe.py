@@ -46,6 +46,14 @@ class ChefRecipeTests(unittest.TestCase):
         self.assertIsNone(chef_recipe.key_for('nba-1'))
         self.assertIsNone(chef_recipe.picture(None))
 
+    def test_a_failed_lookup_leaves_the_post_with_its_one_card(self):
+        with mock.patch('buffer_post.live_card_url', side_effect=OSError('down')):
+            self.assertIsNone(chef_recipe.picture('nba-1-potd'))
+        with mock.patch('buffer_post.live_card_url', return_value='https://x/r.png'), \
+                mock.patch('buffer_post.ticket_art_live', return_value=True), \
+                mock.patch('buffer_post.plain_art_live', return_value=True):
+            self.assertEqual(chef_recipe.picture('nba-1-potd'), 'https://x/r.png')
+
     def drawn(self, play, posts=(), now=NOW, day='2026-12-21'):
         with tempfile.TemporaryDirectory() as folder, mock.patch('daily_potd.designation', return_value=day), \
                 mock.patch('pick_card.render') as render:

@@ -159,7 +159,12 @@ def render_due(plays, folder, log_book, now, record=None, log=print):
 
 def picture(card_key, opener=None):
     """The recipe's live address for a Chef's Pick card, or None."""
-    import buffer_post
     key = key_for(card_key)
-    url = buffer_post.live_card_url(key, opener) if key else None
-    return url if url and buffer_post.ticket_art_live(url) and buffer_post.plain_art_live(url) else None
+    if not key:
+        return None
+    try:
+        import buffer_post
+        url = buffer_post.live_card_url(key, opener)
+        return url if url and buffer_post.ticket_art_live(url) and buffer_post.plain_art_live(url) else None
+    except Exception:                           # a failed look at the second picture never holds the Chef's Pick
+        return None
