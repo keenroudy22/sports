@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-21T17:17:45Z",
+  "updatedAt": "2026-12-21T17:40:19Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
-    "lines": 218,
+    "lines": 219,
     "current": 0,
-    "references": 0
+    "references": 1
   },
   "lines": [
     {
@@ -12735,6 +12735,69 @@
           "source": "https://www.espn.com/nfl/game/_/gameId/401873138",
           "marketWindow": "Full game",
           "cutoff": "UNDER 21.5 at -116 or better; off the card at 21 or lower, or at -117 or worse at 21.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401874408",
+      "player": "Jalen Buckley",
+      "athleteId": "5085006",
+      "position": "RB",
+      "reportId": "CFB-2026-W1-buckley-under-92-5-rushyds-fd",
+      "identityVerified": true,
+      "direction": "UNDER",
+      "line": 92.5,
+      "market": "rushing yards",
+      "book": "FanDuel",
+      "odds": -112,
+      "observedAt": "2026-12-21T17:13:21Z",
+      "expiresAt": "2026-12-21T19:14:37Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401874408",
+      "marketWindow": "Full game",
+      "cutoff": "UNDER 92.5 at -112 or better; off the card at 92 or lower, or at -113 or worse at 92.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2026-12-21T17:13:21Z",
+      "kickoff": "2026-12-21T19:30Z",
+      "status": "reference",
+      "quoteStatus": "reference",
+      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "builderEligible": false,
+      "title": "Jalen Buckley UNDER 92.5 rushing yards",
+      "id": "line-1bfca6c8cd3291046a47",
+      "observations": [
+        {
+          "line": 92.5,
+          "odds": -112,
+          "observedAt": "2026-12-21T17:13:21Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874408",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401874408",
+          "player": "Jalen Buckley",
+          "athleteId": "5085006",
+          "position": "RB",
+          "reportId": "CFB-2026-W1-buckley-under-92-5-rushyds-fd",
+          "identityVerified": true,
+          "direction": "UNDER",
+          "line": 92.5,
+          "market": "rushing yards",
+          "book": "FanDuel",
+          "odds": -112,
+          "observedAt": "2026-12-21T17:13:21Z",
+          "expiresAt": "2026-12-21T19:14:37Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874408",
+          "marketWindow": "Full game",
+          "cutoff": "UNDER 92.5 at -112 or better; off the card at 92 or lower, or at -113 or worse at 92.5.",
           "quoteType": "source reference"
         }
       ]
