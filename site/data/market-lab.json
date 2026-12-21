@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 580,
-   "gamesQuoted": 585,
-   "moneylineSnapshots": 2604,
+   "gamesGraded": 581,
+   "gamesQuoted": 596,
+   "moneylineSnapshots": 2618,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,44 @@
      "season": 2027
     },
     {
-     "gamesGraded": 541,
-     "gamesQuoted": 544,
+     "gamesGraded": 542,
+     "gamesQuoted": 555,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2604,
+   "snapshots": 2618,
    "status": "capturing",
-   "totalSnapshots": 2604
+   "totalSnapshots": 2618
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "WSH",
+    "id": "23",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wsh.png",
+    "name": "Washington Capitals",
+    "shortName": "Capitals"
+   },
+   "awayScore": 3,
+   "gameId": "NHL-401892978",
+   "gradedAt": "2026-12-21T22:38:20Z",
+   "home": {
+    "abbreviation": "TOR",
+    "id": "21",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tor.png",
+    "name": "Toronto Maple Leafs",
+    "shortName": "Maple Leafs"
+   },
+   "homeScore": 0,
+   "kickoff": "2026-12-21T19:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "SEA",
@@ -2619,33 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "WSH",
-    "id": "23",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wsh.png",
-    "name": "Washington Capitals",
-    "shortName": "Capitals"
-   },
-   "awayScore": 4,
-   "gameId": "NHL-401892880",
-   "gradedAt": "2026-12-08T16:49:11Z",
-   "home": {
-    "abbreviation": "VAN",
-    "id": "22",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/van.png",
-    "name": "Vancouver Canucks",
-    "shortName": "Canucks"
-   },
-   "homeScore": 2,
-   "kickoff": "2026-12-08T02:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-21T20:44:46Z"
+ "updatedAt": "2026-12-21T22:38:20Z"
 }
