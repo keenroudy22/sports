@@ -1011,6 +1011,8 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if x_post.tweet_length(text) > x_post.LIMIT:
                 log(f'buffer: {guid} held: all parlay legs do not fit X; never omit or merge legs')
                 continue
+        elif kind == 'community' and guid.startswith('community:personal-ticket:'):
+            text = parlay_caption.one_per_line(text)
         text = social_voice.finish(text)
         text = x_ticket_copy(text, 'play' if combined or nba_regular or cbb_regular else kind, guid, item)
         if daily_receipt and daily_receipt.get('railRows') and x_post.summarize(daily_receipt['railRows'])['units'] > 0:

@@ -20,10 +20,20 @@ def owner_ticket(item):
                     'moneyline': 'ML'}
     for old, new in replacements.items():
         rows = [re.sub(r'\b' + re.escape(old) + r'\b', new, row, flags=re.I) for row in rows]
+    # Every leg shows its own price (owner, Dec 21); all of them or none, so a line never looks forgotten.
+    prices = [leg.get('odds') if isinstance(leg, dict) else None for leg in legs]
+    if prices and all(type(price) is int and abs(price) >= 100 for price in prices):
+        rows = [f'{row} {price:+d}' for row, price in zip(rows, prices)]
     heading = f"My {len(rows)}-leg parlay · {int(item['odds']):+d} {item['book']}"
     if item.get('priceBoosted'):
         heading += f" boosted ({int(item['baseOdds']):+d} before boost)"
     return layout(heading, rows)
+
+
+def one_per_line(text):
+    """A ticket caption written with its legs in a row ("A ML • B ML • C ML") gets one leg per line."""
+    return '\n'.join('\n'.join(part.strip() for part in line.split(' • ')) if line.count(' • ') >= 1 else line
+                     for line in text.split('\n'))
 
 
 def last_names(legs, rows):

@@ -46,6 +46,21 @@ class ParlayCaptionTests(unittest.TestCase):
         self.assertIn('+668 FanDuel boosted (+446 before boost)', text)
         self.assertIn('\n\nHunter Henry over 0.5 1Q rec yds\nB 6+ rebounds', text)
 
+    def test_each_leg_shows_its_own_price_when_every_leg_has_one(self):
+        legs = [{'title': 'App State ML at Grambling', 'odds': -172}, {'title': 'Hofstra ML vs. Bucknell', 'odds': -265}]
+        text = parlay_caption.owner_ticket(dict(odds=118, book='FanDuel', legs=legs))
+        self.assertIn('\n\nApp State ML at Grambling -172\nHofstra ML vs. Bucknell -265', text)
+        del legs[1]['odds']
+        self.assertNotIn('-172', parlay_caption.owner_ticket(dict(odds=118, book='FanDuel', legs=legs)))
+
+    def test_a_hand_written_ticket_caption_gets_one_leg_per_line(self):
+        now = datetime(2026, 10, 22, 18, tzinfo=timezone.utc)
+        key = 'community:personal-ticket:four-on-the-floor-test'
+        with patch.object(buffer_post, 'create_post', return_value='test-id') as send:
+            buffer_post.schedule([(key, 'community', 'FOUR ON THE FLOOR\nA ML • B ML • C ML\nI like them.', now + timedelta(hours=1), None)],
+                                 'channel', {'posts': []}, now, log=lambda *_: None)
+        self.assertIn('A ML\nB ML\nC ML\nI like them.', send.call_args.args[0])
+
     def test_long_ticket_not_truncated(self):
         legs = [f'Player Number {i} 200+ passing yards' for i in range(10)]
         text = parlay_caption.owner_ticket(dict(odds=2013, book='FanDuel', legs=legs))
