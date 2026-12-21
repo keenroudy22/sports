@@ -48,7 +48,7 @@ def stats_of(player):
 
 
 def played(player, league):
-    return bool(stats_of(player).get('min')) if league == 'NBA' else True
+    return float(stats_of(player).get('min') or 0) > 0 if league == 'NBA' else True
 
 
 def matches(roster, league, present, absent):
