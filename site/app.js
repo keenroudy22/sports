@@ -1024,7 +1024,7 @@
     const why = best && !pick.result && !opts.copy ? reasonOf(pick, hold) : '';
     const more = why && pick.reviewed && Array.isArray(pick.case) ? pick.case.slice(0, 4) : [];
     const bars = best && !pick.result && !hold && !opts.copy ? strip(pick.hitStrip || stripOf(pick), pick.line, String(pick.direction || '').toLowerCase()) : '';
-    const stake = vm.kind === 'climb' ? isNum(info.stake) ? money(info.stake) : '' : isChefPick(pick) || /\du$/.test(tierOf(pick, vm)) ? '' : `${C.stakeOf(pick)}u`;
+    const stake = vm.kind === 'climb' ? isNum(info.stake) ? money(info.stake) : '' : pick.community && !isNum(pick.riskUnits) || isChefPick(pick) || /\du$/.test(tierOf(pick, vm)) ? '' : `${C.stakeOf(pick)}u`;
     const action = betAction(pick, hold, true);
     const live = liveLine(pick), beside = [now, betNote(pick, action)].filter(Boolean).join(' ');
     const label = `${tierOf(pick, vm)}: ${vm.title}, ${oddsText(vm.odds)}${vm.book ? ` at ${vm.book}` : ''}${pick.result ? `. ${RESULT_WORD[pick.result] || ''}` : ''}`;
