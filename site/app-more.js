@@ -348,6 +348,10 @@ button.cal-day { cursor: pointer; }
           return `<div class="climb-route-step ${esc(row.kind)}"><div class="climb-route-head"><b>Step ${esc(row.step)} · ${esc(stateText)}</b><span>${esc(row.league || '')} ${esc(row.day || '')} ${esc(row.clock || '')}</span></div>
             <p>${esc(money(row.bet))} bet → ${esc(money(row.cashes))} ${row.kind === 'cashed' ? 'returned' : 'returns if it wins'}${climbRoute.fullRollover ? '' : ` · ${esc(money(row.bank))} ${row.kind === 'cashed' ? 'banked' : 'to bank on a win'}`}</p>${legs}</div>`;
         }).join('')}</div><p class="climb-route-bank">Current climb · ${climbRoute.fullRollover ? '' : `${esc(money(climbRoute.banked))} banked · `} ${esc(money(climbRoute.stake))} ${lad.open ? 'riding' : 'available'}</p></section>` : '';
+      /* The same-day $100 to $1,000 (owner, Dec 19): four legs in one day, posted legs only. */
+      const sameDay = ((recordData.sameDay || {}).runs || []).slice(0, 5).map((run, i) => `<details class="cl-run" data-box="same-day:${esc(run.date)}"${i ? '' : ' open'}><summary><b>${esc(C.dayLabel(run.date + 'T17:00:00Z'))}</b><span class="cl-story">${run.state === 'done' ? `finished with ${esc(money(run.money))}` : run.state === 'ended' ? `ended at leg ${esc(run.legs.length)}` : `${esc(money(run.money))} riding`}</span></summary>
+        ${run.legs.map(leg => `<p style="margin:0;padding:0 14px 12px"><b>${esc(leg.leg)}. ${esc(leg.bet)}</b> ${esc(oddsText(leg.odds))} ${esc(leg.book)}<br><span class="small muted">${esc(leg.game)}, ${esc(leg.time)} · ${esc(money(leg.stake))} to ${esc(money(leg.returns))} · ${leg.result ? `${esc({ win: 'Won', loss: 'Lost', push: 'Push' }[leg.result])}, final ${esc(leg.final)}` : 'Open'}</span></p>`).join('')}</details>`).join('');
+      const sameDayHtml = sameDay ? `<section aria-label="Same-day $100 to $1,000" style="margin:20px 0"><h2>$100 to $1,000 in one day</h2><p class="small muted">Four legs, big slates only. Each win rides into the next leg, and a miss ends the day.</p><div style="margin-top:10px">${sameDay}</div></section>` : '';
       /* On break (dated in the build): the note leads and nothing reads as a step being prepared. An open step
          always shows. Past runs and lifetime dollars are unchanged. */
       const onBreak = Boolean(recordData.climbBreak && recordData.climbBreak.note && !lad.open);
@@ -420,7 +424,7 @@ button.cal-day { cursor: pointer; }
       const how = slow ? '<div class="card cl-how"><p>The roast starts with $50, one heavy favorite a day, and the whole winning return rides into the next hour. $1,000 is Done. One shot: a loss burns it, with no restart.</p></div>'
         : menu ? '<div class="card cl-how"><p>The menu starts with $50, and the whole winning return rides into the next course. One shot: a miss ends the menu, with no restart.</p></div>'
         : `<div class="card cl-how"><p>${lad.fullRollover ? 'Every climb starts with $50, and the whole winning return rolls into the next step.' : 'Every climb starts with $50. Each win banks 20% and rolls 80% into the next step.'} A miss ends that climb, and the next one starts fresh.</p></div>`;
-      return `${menu || slow ? menuTop : top}${tabs}${hero}${onBreak ? '' : routeHtml}${tiles}${how}
+      return `${menu || slow ? menuTop : top}${tabs}${hero}${sameDayHtml}${onBreak ? '' : routeHtml}${tiles}${how}
         ${section('Every climb', climbs || '<p class="muted">No settled steps yet.</p>', '', `Every step of every climb, win or lose, in dollars.${lad.climbs.filter(c => !c.closed).length ? ` Climbs finished: ${lad.climbs.filter(c => !c.closed).length}.` : ''} Tap a climb for its steps.`)}`;
     }
     if (tab === 'model') {

@@ -2851,6 +2851,7 @@ def build(now=None):
                                               ticket_teams, strips))
     import ticket_climb_route  # ladder/gates use build_site constants; import after this module is initialized
     route_state, _ = ticket_climb_route.from_stores(ticket_climb_route.gates.Stores(), now)
+    import same_day
     write(OUT / 'record.json', {'generatedAt': stamp(now),
                                 'picks': [{**pick, 'card': record_card(pick)} for pick in picks],
                                 # Basketball has immutable sport ledgers, but Results is the all-sports public
@@ -2861,7 +2862,8 @@ def build(now=None):
                                 'funPicks': nba_fun,
                                 'communityPicks': community_records,
                                 'climbRoute': ticket_climb_route.public_route(route_state),
-                                'climbBreak': climb_break(now)})
+                                'climbBreak': climb_break(now),
+                                'sameDay': same_day.public()})
     generated = stamp(now)
     line_index = line_payload.manifest(lines, generated)
     for league, name in line_index['files'].items():

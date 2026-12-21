@@ -76,7 +76,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   were a coin flip). A play waits for the 11:30 report only when its case depends on an unresolved player; a team
   that has not filed or a Probable listing is no reason to wait. Decide every held play by 75 minutes before tip.
 - **Daily Double:** two solid legs from different games, each about -150 to -350, together -140 to +140, 0.25u. Never a near-lock padding a coin flip (owner, Dec 5).
-  Build it by elimination like the parlays and land as near -100 as the legs allow (owner, Dec 16).
+  Build it by elimination like the parlays and land as near -100 as the legs allow (owner, Dec 16). Player alternates,
+  team bets, any sport (owner, Dec 21: "literally anything"). Post it only when both legs stand on their own, not daily.
 - **Double Dip (owner, Dec 19: "3 -400 ish to where we get double back"):** three safe legs from three games, each
   -300 to -500, together -130 to +130, 0.25u ($50 wins about $50). Two or three a week, on days the Daily Double has
   no two good legs. Team moneylines, spreads and NBA points only: December's rebounds and assists at that price lost.
@@ -96,7 +97,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   cashed out (about 2:00, 5:00, 7:30, 10:00). Codex and Gemini check every leg and the owner sees it before it posts.
   Post the next leg only after a win. Once a run starts there is no passing (owner, Dec 19): line up the next leg and a
   backup before the last one ends, so it posts as soon as the cashout clears. A near miss gets its why, a blowout nothing.
-  It stays out of the straights record. Never show a placeholder leg.
+  It stays out of the straights record. Never show a placeholder leg. After each leg posts, and again when it settles,
+  put it on the site's Climb page: `scripts/same_day.py leg ...` and `scripts/same_day.py settle ...`.
 - **Low & Slow (Climb run 7)** burnt December 18. It was one shot, so no cooks and no resting notes. Only the owner
   starts another Climb.
 - **Paused:** straight team sides and totals (12-27 this season), college basketball sides, first-quarter parlays,
