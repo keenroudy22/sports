@@ -4667,6 +4667,16 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
             if not packet.get('checks') and gates.when(pick['expiresAt']) > now:
                 log(f'release: {key} awaits its attended exact-ticket recheck; reservation retained')
                 continue
+        if row.get('discordSentAt') and row.get('publicPath') and not row.get('bufferPostId') and not review_only:
+            # Public already, so its quote may run out while it waits for the day's swipe (owner, Dec 21).
+            import one_swipe
+            swipe = one_swipe.state(dict(pick, id=key), starts[0], log_book, now)
+            if swipe:
+                log(f"buffer: {key} is on Discord and the site; on X it goes on the day's swipe")
+                if swipe == 'carried':
+                    release_queue.remove(CONF, key)
+                    released.append(key)
+                continue
         refusal = None
         if not row.get('discordSentAt') and not row.get('publicPath'):
             refusal = release_queue.withdrawn_quote_refusal(pick, withdrawals)
@@ -5131,6 +5141,11 @@ def basketball_backup_due(entry, now):
         return False
     if entry.get('typefullyDelivery'):
         return True
+    import one_swipe
+    if eastern_date(now) >= one_swipe.FROM:
+        import x_post
+        if one_swipe.quiet(entry, x_post.load_log(), now):
+            return False
     discord = entry.get('discord') or {}
     return bool(discord.get('state') == 'sent' and discord.get('sentAt')
                 and entry.get('dueAt') and gates.when(entry['dueAt']) <= now

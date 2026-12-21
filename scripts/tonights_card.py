@@ -7,6 +7,7 @@ delivered to X or Discord, at their original prices, and never adds, moves or pr
 from datetime import date, datetime, timedelta, timezone
 
 import gates
+import one_swipe
 from sports_refresh import eastern_date
 
 FROM = date(2026, 12, 2)
@@ -80,7 +81,9 @@ def text(day, rows, games, running=None, name="Tonight's", swipe=False):
     for words, tail in [(n, ask + record) for n in (0, 1, 2)] + ([(n, ask) for n in (0, 1, 2)] if swipe else []):
         body = '\n'.join([head, '', *(line(row, games, words, not one) for row in rows), '', *tail, '21+ only'])
         if x_post.tweet_length(body) <= x_post.LIMIT:
-            return body
+            tags = one_swipe.tags(rows) if day >= one_swipe.FROM else ''
+            tagged = body.replace('\n21+ only', f'\n{tags}\n\n21+ only')
+            return tagged if tags and x_post.tweet_length(tagged) <= x_post.LIMIT else body
     return None
 
 
@@ -91,6 +94,8 @@ def post(first, latest, games, log_book, now):
     key = f'{PREFIX}{day.isoformat()}'
     import play_rail
     rail = play_rail.saved(day)
+    if not rail and day >= one_swipe.FROM:         # the swipe replaced the plain evening list
+        return None
     when = gates.when(rail['due']) if rail else at(day, DUE)
     if day < FROM or now < (when - play_rail.BEFORE if rail else at(day, OPENS)) or any(
             e.get('id') == key and not e.get('cancelledAt') and not e.get('deletedAt')
@@ -99,6 +104,9 @@ def post(first, latest, games, log_book, now):
     ready = plays(first, latest, games, log_book, now)
     due = max(when, now + timedelta(minutes=2))
     ready = [(begins, row) for begins, row in ready if begins - LEAD > due]
+    if rail and day >= one_swipe.FROM:             # a play without a slip posts by itself, so it is not listed here too
+        slips = {card['data']['id'] for card in rail['cards']}
+        ready = [(begins, row) for begins, row in ready if row['id'] in slips]
     if len(ready) < (play_rail.FEWEST if rail else MINIMUM):
         return None
     listed = {row['id'] for _, row in ready}

@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import feed
 import gates
+import one_swipe
 import pick_card
 import quota
 import post_windows
@@ -886,6 +887,11 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             continue
         cbb_regular = kind == 'cbb-pick'
         nba_regular = kind == 'nba-trial' and essential_kind(kind, now)
+        if kind in ('nba-trial', 'cbb-pick') and eastern_date(now) >= one_swipe.FROM:
+            row, kickoff = one_swipe.known(guid)
+            if row and one_swipe.state(row, kickoff, log_book, now):
+                log(f"buffer: {guid} is on Discord and the site; on X it goes on the day's swipe")
+                continue
         if nba_regular:
             import nba_trial_runtime
         if cbb_regular:

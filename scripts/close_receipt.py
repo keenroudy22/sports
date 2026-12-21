@@ -13,6 +13,7 @@ from sports_refresh import eastern_date
 
 FROM = date(2026, 12, 7)            # the first Monday after the owner's yes
 DUE, LATEST = (10, 45), (18, 0)     # Eastern: after the recap and Today's Menu, before the Prep List
+UNTIL = date(2026, 12, 22)          # stopped: 34 and 49 views (owner's plan, Dec 21); closing_line.py still tracks it
 PREFIX = 'close:'
 MIN_PLAYS = 5
 STAT_WORDS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists', 'rec': 'catches', 'recYds': 'receiving yards',
@@ -89,7 +90,7 @@ def rows_for(now, start, end):
 def post(log_book, now, rows=None):
     """Monday's market receipt as an X house post, or None."""
     day = eastern_date(now)
-    if day < FROM or day.weekday() != 0 or now >= at(day, LATEST):
+    if not FROM <= day < UNTIL or day.weekday() != 0 or now >= at(day, LATEST):
         return None
     start, end = week_of(day)
     key = f'{PREFIX}{start.isoformat()}'

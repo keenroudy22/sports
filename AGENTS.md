@@ -55,6 +55,14 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   decision on the very next run (Fletcher under was ready at 80.5 at 7:25, was pulled at 9:03 and went out at 76.5 at 6 PM).
 - **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec). It is the engine (12-2, +16.2u Nov 29
   to Dec 15): one a day, only the best play, never forced. A player may repeat (Chef included) with a new reason.
+- **On X (owner, Dec 21: "just do the one post of swipes for all straights for that day. Chefs pick could be its own"):**
+  about five posts a day: the Chef's Pick alone, one swipe with every straight, one ticket, one series or data post, and
+  the morning recap. Every play still reaches the site and Discord the moment it is ready. A straight the swipe cannot
+  carry posts by itself.
+- **The week's series:** Never Sent Back (lines hit in ten straight games, bettable tonight; data, never a play), The
+  Taste Test (betting advice tested at real prices), The Trash Can (plays we cut and what happened, hits and misses),
+  Test Kitchen (a new sport's paper record after 25 graded), and the holiday idea. Full names, one or two hashtags. A
+  series under 100 views three times in a row gets dropped. No videos.
 - **Where the card comes from (owner, Dec 16 audit):** tested spots first. A tested spot that passes pick_check posts
   unless real news or a rule stops it (spots the operator cut on hit-rate judgment went 6-2; judgment-only passes
   were a coin flip). A play waits for the 11:30 report only when its case depends on an unresolved player; a team

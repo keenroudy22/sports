@@ -395,6 +395,9 @@ def social_plans(now,log_book,root=nba_trial.STORE,reserved=(),refresh=True):
           and boxscores.instant(p['publishedAt'])<=now
           and boxscores.instant(p['kickoff'])>now+timedelta(minutes=15)
           and boxscores.instant(p['kickoff']).astimezone(nba_trial.EASTERN).date()==now.astimezone(nba_trial.EASTERN).date()]
+ import one_swipe
+ told={e['id'] for e in log_book.get('posts',[]) if (e.get('discord') or {}).get('state')=='sent'}
+ pending=[p for p in pending if p['id'] not in told or not one_swipe.state(p,boxscores.instant(p['kickoff']),log_book,now)]
  if not pending:return results
  if refresh:
   nba_capture.step(now,budget=nba_capture.Budget(requests=10,seconds=60))

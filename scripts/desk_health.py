@@ -338,6 +338,14 @@ def same_x_post(left, right, tweet_id):
     return bool(tweet_id and identity(left) == identity(right) == str(tweet_id))
 
 
+def on_swipe(post, posts, now):
+    try:
+        import one_swipe
+        return one_swipe.quiet(post, {'posts': posts}, now)
+    except (OSError, KeyError, TypeError, ValueError):
+        return False
+
+
 def delivery(posts, now):
     counts = {'queued': 0, 'xOverdue': 0, 'xFailed': 0, 'discordOverdue': 0,
               'discordFailed': 0, 'withheld': 0, 'xConfirmed': 0, 'discordConfirmed': 0,
@@ -371,6 +379,8 @@ def delivery(posts, now):
                     counts['xMediaUnverified'] += 1
         elif p.get('error'):
             counts['xFailed'] += 1
+        elif on_swipe(p, posts, now):
+            pass                        # it is on the day's swipe, or waiting for it (owner, Dec 21)
         elif (due or released) and (due or released) < now - timedelta(minutes=15):
             counts['xOverdue'] += 1
         elif p.get('bufferPostId'):
