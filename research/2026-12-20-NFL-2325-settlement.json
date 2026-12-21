@@ -1,0 +1,640 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-21T04:25:09Z",
+  "targetWeek": 1,
+  "summary": "Research update for Dec 20: Settled 2: 6-leg lotto at DraftKings loss; Jared Goff UNDER 21.5 completions win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "QB",
+      "athleteId": "3046779",
+      "market": "cmp",
+      "line": 21.5,
+      "direction": "under",
+      "gameIds": [
+        "NFL-401873138"
+      ],
+      "book": "DraftKings",
+      "odds": -116,
+      "projection": 19.1,
+      "edge": "Price-checked chance 51.1% against the exact two-sided price; 53.7% needed at -116: -2.6 percentage points.",
+      "cutoff": "UNDER 21.5 at -116 or better; off the card at 21 or lower, or at -117 or worse at 21.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-19T20:48:35Z",
+      "quotedAt": "2026-12-20T18:40:20Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 1:40 PM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-20T21:36:58Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.651,
+        "chance": 0.511,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.537,
+        "edgePoints": -2.6,
+        "evPerUnit": -0.049,
+        "snapshotAt": "2026-12-19T20:48:35Z",
+        "probabilitySpec": "b3f259178ee1c480fb7774d8568d3473b61d723578aece78de5976fc078b6346",
+        "evaluatedAt": "2026-12-20T19:36:58Z",
+        "fairChance": 0.507,
+        "anchoredChance": 0.511,
+        "gap": 0.3,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Detroit Lions at Minnesota Vikings",
+      "title": "Jared Goff UNDER 21.5 completions",
+      "id": "NFL-2026-W15-goff-under-21-5-cmp-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873138",
+        "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+        "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+        "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+        "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-20T19:34:05.004386+00:00",
+        "why": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+        "case": [
+          "Detroit faces Minnesota's 47-sack defense without either of its 2 starting tackles, Penei Sewell and Blake Miller.",
+          "Goff completed 18 of 25 passes in the Week 8 meeting with Minnesota."
+        ],
+        "risk": "Minnesota builds a lead and Detroit uses quick passes in place of runs. Goff has a 107.7 passer rating against the blitz and Andrew Van Ginkel is out.",
+        "role": "Starting quarterback. Completed 24 of 33 against Tennessee last week and 18 of 25 in the first Minnesota game.",
+        "sources": [
+          {
+            "kind": "injury",
+            "url": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "fact": "Detroit will be without its 2 starting tackles, Penei Sewell and Blake Miller, for the first time this season.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+            "fact": "Minnesota has 47 sacks and Detroit visits Minnesota in the Week 15 rematch.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "kind": "stats",
+            "url": "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+            "fact": "Goff completed 18 of 25 passes in the Week 8 meeting with Minnesota.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup",
+            "fact": "Goff has a 107.7 passer rating against the blitz this season and Andrew Van Ginkel, who had 2.5 sacks in the first meeting, is now out.",
+            "checkedAt": "2026-12-20T19:34:05.004386+00:00"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+      "risk": "Minnesota builds a lead and Detroit uses quick passes in place of runs. Goff has a 107.7 passer rating against the blitz and Andrew Van Ginkel is out.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "text": "Book says 21.5. I say 19.1.",
+            "numbers": {
+              "projection": 19.1,
+              "line": 21.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-19T20:48:35Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 21.5 completions.",
+            "numbers": {
+              "values": [
+                20,
+                20,
+                25,
+                19,
+                24
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 21.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-13T18:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Minnesota builds a lead and Detroit uses quick passes in place of runs. Goff has a 107.7 passer rating against the blitz and Andrew Van Ginkel is out.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-20T19:36:58Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Detroit will be without its 2 starting tackles, Penei Sewell and Blake Miller, for the first time this season.",
+            "numbers": {},
+            "source": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "text": "T.J. Hockenson (MIN) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4036133/tj-hockenson",
+            "time": "2026-12-20T12:20Z"
+          },
+          {
+            "text": "DeAndre Carter (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/2580216/deandre-carter",
+            "time": "2026-12-19T23:16Z"
+          },
+          {
+            "text": "Giovanni Manu (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/5209589/giovanni-manu",
+            "time": "2026-12-19T02:42Z"
+          },
+          {
+            "text": "Ennis Rakestraw Jr. (DET) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+            "time": "2026-12-19T02:39Z"
+          },
+          {
+            "text": "Tyler Lacy (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4361861/tyler-lacy",
+            "time": "2026-12-19T02:33Z"
+          },
+          {
+            "text": "Sione Vaki (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4912274/sione-vaki",
+            "time": "2026-12-18T20:54Z"
+          },
+          {
+            "text": "Isiah Pacheco (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4361529/isiah-pacheco",
+            "time": "2026-12-18T20:52Z"
+          },
+          {
+            "text": "Devin Cochran (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran",
+            "time": "2026-12-17T01:49Z"
+          },
+          {
+            "text": "Blake Miller (DET) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/5081450/blake-miller",
+            "time": "2026-12-15T00:49Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 21.5,
+                "price": -116,
+                "time": "2026-12-20T18:40:20Z"
+              },
+              "now": {
+                "line": 21.5,
+                "price": -116,
+                "time": "2026-12-20T18:40:20Z"
+              }
+            },
+            "FanDuel": null
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 21.5,
+            "price": -116,
+            "time": "2026-12-20T18:40:20Z"
+          }
+        },
+        "ours": {
+          "projection": 19.1,
+          "line": 21.5,
+          "market": "cmp",
+          "text": "I’m under on Jared Goff’s completions. He managed 18 in the first meeting, and this time Detroit is missing both starting tackles.",
+          "snapshotAt": "2026-12-19T20:48:35Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "injury",
+            "url": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "matchup",
+            "url": "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "stats",
+            "url": "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "matchup",
+            "url": "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup",
+            "time": "2026-12-20T19:34:05.004386+00:00"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4036133/tj-hockenson",
+            "time": "2026-12-20T12:20Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/2580216/deandre-carter",
+            "time": "2026-12-19T23:16Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/5209589/giovanni-manu",
+            "time": "2026-12-19T02:42Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4566092/ennis-rakestraw-jr",
+            "time": "2026-12-19T02:39Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4361861/tyler-lacy",
+            "time": "2026-12-19T02:33Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4912274/sione-vaki",
+            "time": "2026-12-18T20:54Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4361529/isiah-pacheco",
+            "time": "2026-12-18T20:52Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran",
+            "time": "2026-12-17T01:49Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/5081450/blake-miller",
+            "time": "2026-12-15T00:49Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873138",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.detroitlions.com/news/notebook-lions-weighing-tackle-options-ahead-of-sunday-at-minnesota-borom-hubbard-beachum",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.vikings.com/news/detroit-lions-game-preview-nfl-week-15-2026",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.vikings.com/news/defense-laments-final-2-drives-by-lions-week-8",
+            "time": "2026-12-20T19:36:58Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.vikings.com/news/nfl-expert-picks-opinions-divided-week-15-lions-matchup",
+            "time": "2026-12-20T19:36:58Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-20T19:37:17Z",
+      "result": "win",
+      "actual": "Jared Goff: 19 completions",
+      "settledAt": "2026-12-21T04:25:09Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873138",
+      "actualValue": 19,
+      "settlementStats": {
+        "car": 1,
+        "rushYds": -1,
+        "cmp": 19,
+        "att": 26,
+        "passYds": 167
+      },
+      "units": 0.862
+    }
+  ],
+  "parlays": [
+    {
+      "id": "NFL-2026-12-20-lotto-bb05ac8689d2",
+      "title": "6-leg lotto at DraftKings",
+      "status": "settled",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-lotto",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-NFL-401873134-moneyline-home",
+          "title": "Buccaneers moneyline",
+          "gameId": "NFL-401873134",
+          "team": "27",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -324,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T14:45:47Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Tampa Bay leads the NFL with 27 takeaways, and New Orleans starts Spencer Rattler at minus 13."
+        },
+        {
+          "id": "stored-NFL-401873131-moneyline-away",
+          "title": "Colts moneyline",
+          "gameId": "NFL-401873131",
+          "team": "11",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "away",
+          "line": 0.0,
+          "odds": 102,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T14:45:47Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Indianapolis shut out the Eagles 27-0 last week, and Tennessee is last in total defense."
+        },
+        {
+          "id": "stored-NFL-401873128-moneyline-home",
+          "title": "Steelers moneyline",
+          "gameId": "NFL-401873128",
+          "team": "23",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -142,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T14:45:47Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Pittsburgh is 6-0 at home with the top run defense, and Baltimore has lost eight in a row."
+        },
+        {
+          "id": "stored-NFL-401873132-moneyline-home",
+          "title": "Texans moneyline",
+          "gameId": "NFL-401873132",
+          "team": "34",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -207,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T18:00Z",
+          "observedAt": "2026-12-20T14:45:47Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Trevor Lawrence is out, so Jacksonville gives Quinn Ewers his first start against a 38-sack defense."
+        },
+        {
+          "id": "stored-NFL-401873137-moneyline-away",
+          "title": "Broncos moneyline",
+          "gameId": "NFL-401873137",
+          "team": "7",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "away",
+          "line": 0.0,
+          "odds": -292,
+          "book": "DraftKings",
+          "kickoff": "2026-12-20T21:25Z",
+          "observedAt": "2026-12-20T14:45:47Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Denver won the first one 38-24, and Las Vegas is 1-5 at home this season."
+        },
+        {
+          "id": "stored-NFL-401873138-moneyline-home",
+          "title": "Vikings moneyline",
+          "gameId": "NFL-401873138",
+          "team": "16",
+          "marketType": "moneyline",
+          "market": "moneyline",
+          "direction": "home",
+          "line": 0.0,
+          "odds": -195,
+          "book": "DraftKings",
+          "kickoff": "2026-12-21T01:20Z",
+          "observedAt": "2026-12-20T14:45:47Z",
+          "marketWindow": "Full game",
+          "period": "full_game",
+          "alternate": false,
+          "reason": "Minnesota allows an NFL-low 15.5 points and leads with 47 sacks, and Detroit is missing tackle Penei Sewell."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 1257,
+      "gameIds": [
+        "NFL-401873134",
+        "NFL-401873131",
+        "NFL-401873128",
+        "NFL-401873132",
+        "NFL-401873137",
+        "NFL-401873138"
+      ],
+      "firstKickoff": "2026-12-20T18:00:00Z",
+      "quotedAt": "2026-12-20T14:45:47Z",
+      "admittedAt": "2026-12-20T14:45:47Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-20T16:45:47Z",
+      "confidence": 1,
+      "why": "Six division games today, so one winner from each: Pittsburgh is 6-0 at home, Minnesota allows the fewest points, Houston gets a first-time starter.",
+      "risk": "The Lions already beat the Vikings 19-15 and the Titans already beat the Colts 26-20, and one division upset ends the ticket.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 6 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +1257. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873128",
+        "https://www.espn.com/nfl/game/_/gameId/401873131",
+        "https://www.espn.com/nfl/game/_/gameId/401873132",
+        "https://www.espn.com/nfl/game/_/gameId/401873134",
+        "https://www.espn.com/nfl/game/_/gameId/401873137",
+        "https://www.espn.com/nfl/game/_/gameId/401873138"
+      ],
+      "ticketName": "Division Day",
+      "jurisdictionVerified": false,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Six division games today, so one winner from each: Pittsburgh is 6-0 at home, Minnesota allows the fewest points, Houston gets a first-time starter.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-20T14:45:47Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "The Lions already beat the Vikings 19-15 and the Titans already beat the Colts 26-20, and one division upset ends the ticket.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-20T14:45:47Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "NFL-401873134",
+              "title": "Buccaneers moneyline",
+              "line": 0.0,
+              "price": -324,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873131",
+              "title": "Colts moneyline",
+              "line": 0.0,
+              "price": 102,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873128",
+              "title": "Steelers moneyline",
+              "line": 0.0,
+              "price": -142,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873132",
+              "title": "Texans moneyline",
+              "line": 0.0,
+              "price": -207,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873137",
+              "title": "Broncos moneyline",
+              "line": 0.0,
+              "price": -292,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873138",
+              "title": "Vikings moneyline",
+              "line": 0.0,
+              "price": -195,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 1257,
+            "time": "2026-12-20T14:45:47Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873128",
+            "time": "2026-12-20T14:45:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873131",
+            "time": "2026-12-20T14:45:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873132",
+            "time": "2026-12-20T14:45:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873134",
+            "time": "2026-12-20T14:45:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873137",
+            "time": "2026-12-20T14:45:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873138",
+            "time": "2026-12-20T14:45:47Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-20T14:45:53Z",
+      "result": "loss",
+      "actual": "legs: loss, loss, push, loss, win, loss",
+      "settledAt": "2026-12-21T04:25:09Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873134",
+      "settlementReason": "One leg lost; the ticket loses.",
+      "units": -0.25
+    }
+  ]
+}
