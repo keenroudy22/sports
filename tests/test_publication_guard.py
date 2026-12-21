@@ -40,6 +40,11 @@ class PublicationGuardTests(unittest.TestCase):
             self.assertEqual(pick_share.build(root, base), 0)
             self.assertFalse(path.exists())
 
+    def test_the_short_copy_link_is_one_page(self):
+        self.assertTrue(guard.allowed_path(Path('copy/index.html')))
+        self.assertFalse(guard.allowed_path(Path('copy/other.html')))
+        self.assertIn('url=/#copy', (Path(guard.__file__).resolve().parents[1] / 'site/copy/index.html').read_text(encoding='utf-8'))
+
     def test_cbb_public_research_does_not_expose_raw_model_stores(self):
         for path in ('data/app/cbb.json','data/app/cbb-sheet-2026-11-02-1.svg'):
             self.assertTrue(guard.allowed_path(Path(path)))

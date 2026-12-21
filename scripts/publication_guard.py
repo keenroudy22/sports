@@ -57,6 +57,8 @@ def allowed_path(relative):
     value = relative.as_posix()
     if parts[0] == 'secret-santa':
         return len(parts) == 2 and parts[1] in {'index.html', 'santa.css', 'santa.js'}
+    if parts[0] == 'copy':                      # keenkooks.com/copy, the short link to today's card
+        return parts == ('copy', 'index.html')
     if parts[0] == 'p':
         from pick_share import PICK_ID
         return len(parts) == 2 and relative.suffix == '.html' and bool(PICK_ID.fullmatch(relative.stem))

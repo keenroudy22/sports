@@ -23,6 +23,16 @@ class BriefTests(unittest.TestCase):
         self.assertIn('failed delivery ABC', result)
         self.assertNotIn('3 wins', result)
 
+    def test_a_slow_first_try_gets_one_longer_one(self):
+        waits = []
+        def ask(*a, **kw):
+            waits.append(kw['timeout'])
+            if len(waits) == 1:
+                raise llm.LLMUnavailable('timed out')
+            return {'highlights': ['E0'], 'actions': []}
+        self.assertIn('one fact', local_brief.brief('one fact', ask))
+        self.assertEqual(waits, [180, 420])
+
     def test_hallucinated_evidence_and_timeout_fail_closed(self):
         self.assertIsNone(local_brief.brief('one fact', lambda *a,**kw: {'highlights':['E999'],'actions':[]}))
         self.assertIsNone(local_brief.brief('one fact', lambda *a,**kw: {'highlights':['E0'],'actions':['publish']}))
