@@ -1055,6 +1055,11 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if wait:
                 log(f'buffer: {guid} waits: its swipe images are not live yet')
                 continue
+        if image and str(card_key).endswith('-potd'):
+            # The Chef's Pick carries its recipe as a second picture when the website has it up; it never waits for it.
+            import chef_recipe
+            recipe = chef_recipe.picture(card_key, opener)
+            swipe = [image, recipe] if recipe else []
         if guid.startswith('tonight:'):
             # The day's card carries its plays as slips when the website has them all up.
             import play_rail

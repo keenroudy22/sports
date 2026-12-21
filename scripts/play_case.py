@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 FROM = datetime(2026, 12, 3, 5, tzinfo=timezone.utc)      # the card of Dec 3 is the first that needs one
 FEWEST, MOST = 2, 3
 LENGTH = 130                 # owner, Dec 16 (was 90); the X reply keeps as many facts as fit (reply())
+BEATS_LENGTH = 110           # the Chef's Pick recipe (chef_recipe.py)
 LEAD = 'The case:'
 NUMBER = re.compile(r'\d+(?:\.\d+)?')
 # Owner, Dec 16: times, dates, ordinals and minutes are not stats, so the verbatim-number check skips them
@@ -63,6 +64,13 @@ def facts(play):
     return [spaced(fact.strip()) for fact in case]
 
 
+def beats(play):
+    """"What beats us" on the Chef's Pick recipe: the one way it loses, written for the public. The private
+    countercase is never used in its place."""
+    text = (play.get('sourceReview') or {}).get('beats') if not play.get('legs') else None
+    return spaced(text.strip()) if isinstance(text, str) and text.strip() else None
+
+
 def real(text):
     """Is this a reason, rather than a count of his recent games or a better price?"""
     return bool(CAUSE.search(re.sub(r'\b(\d+) out of (\d+)', r'\1 of \2', str(text))))
@@ -101,6 +109,15 @@ def refusal(play, review, at):
             return wrong
         if x_post.x_style(fact) or social_style.issues(fact) or social_copy.decimal_projection(fact):
             return f'"{fact}" fails the public voice check'
+    line = review.get('beats')
+    if line is not None:
+        if not isinstance(line, str) or not 20 <= len(line.strip()) <= BEATS_LENGTH:
+            return f'"beats" is one public sentence on the one way it loses, {BEATS_LENGTH} characters at most'
+        loose = [number for number in stat_numbers(line) if float(number) not in known]
+        if loose:
+            return f'{", ".join(loose)} in "beats" is not in any sourced fact of this review; add the source or drop it'
+        if x_post.x_style(line) or social_style.issues(line) or social_copy.decimal_projection(line):
+            return '"beats" fails the public voice check'
     if at >= REAL_FROM and not any(real(line) for line in (why, *case)):
         return NEEDS_CAUSE
     return None

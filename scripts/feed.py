@@ -477,6 +477,14 @@ def build(now=None, out=OUT, cards_folder=CARDS, with_cards=True, log=print):
                      posted_keys=frozen_research_keys(post_log), restore=restore_posted_cards))
         import nba_trial_runtime
         nba_trial_runtime.render_due(now, cards_folder, log=log, restore=restore_posted_cards)
+        import chef_recipe
+        try:
+            record = json.loads((ROOT / 'site/data/app/record.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            record = None
+        chefs = [dict(pick, kickoff=ctx.games[pick['gameIds'][0]]['kickoff']) for pick in public_first.values()
+                 if pick.get('dailyChef') and (pick.get('gameIds') or [None])[0] in ctx.games]
+        chef_recipe.render_due(nba_trial_runtime.public_rows() + chefs, cards_folder, post_log, now, record, log)
         import cbb_picks
         cbb_picks.render(cards_folder, posted_keys=posted_card_keys(post_log))
     Path(out).parent.mkdir(parents=True, exist_ok=True)

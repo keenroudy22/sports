@@ -61,8 +61,11 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   five posts a day at most ("limiting the amount of post is smart"): the morning recap, the Chef's Pick alone, one swipe
   with every straight, the ticket (several are grouped in one post) and one data list. A big win or a holiday can add one. Every play still reaches the site and Discord the moment it is ready. A straight the swipe cannot
   carry posts by itself.
+- **Early bowls (owner, Dec 21: "Fun early CFB on lately we should jump on those if you like them"):** every weekday
+  afternoon bowl gets a full look the evening before and that morning, opt-outs and portal first, and the play is out at
+  least 90 minutes before kickoff. No quota: pass when nothing holds up.
 - **The regulars (owner, Dec 21: "formatting and consistency is key", "not everything needs a graphic"):** the Chef's
-  Pick with its record, three reasons and the one way it loses; hit rates for a big game, words only, counted with
+  Pick with its recipe card (record, three reasons, `"beats"`: the one way it loses); hit rates for a big game, words only, counted with
   tonight's lineup (who is out), never the whole season when the quarterback changed; and the straights swipe, whose
   words list one bet per line with its odds and keenkooks.com/#copy. Data is reference, never a play. One bet or leg per line, a
   title a stranger gets at a glance, full names with their team, one or two hashtags. Holiday ideas from
