@@ -33,7 +33,7 @@ SHORT = {'pts': 'pts', 'reb': 'reb', 'ast': 'ast', 'recYds': 'rec yds', 'rushYds
          'passYds': 'pass yds', 'cmp': 'completions', 'att': 'pass attempts', 'car': 'carries'}
 MARKETS = {'player_receiving_yards': 'recYds', 'player_rushing_yards': 'rushYds', 'player_receptions': 'rec',
            'player_passing_yards': 'passYds', 'player_passing_completions': 'cmp', 'player_rushing_attempts': 'car'}
-SIT = ('out', 'doubtful', 'questionable')
+SIT = ('out', 'doubtful', 'questionable', 'day-to-day')
 
 
 def _lines(path):
@@ -79,12 +79,16 @@ def nba(root, now):
     injuries = json.loads((root / 'data/nba-capture/injuries-current.json').read_text(encoding='utf-8'))
     if not injuries.get('retrievedAt') or now - gates.when(injuries['retrievedAt']) > FRESH:
         raise SystemExit('The stored NBA injury report is missing or old; run this after the next capture')
+    covered = {str(event) for event, game in (injuries.get('gameAvailability') or {}).items()    # games on the official report
+               if isinstance(game.get('rows'), list)}
     listed = {str(r['athleteId']) for r in injuries.get('rows') or [] if str(r.get('status')).lower() in SIT}
     for game in (injuries.get('gameAvailability') or {}).values():
         listed |= {str(r['athleteId']) for r in game.get('rows') or [] if str(r.get('status')).lower() in SIT}
     latest = {}
     for quote in _lines(root / f'data/nba-capture/alt-quotes/nba-2027-{eastern_date(now).isoformat()}.jsonl'):
         if quote.get('side') != 'over' or gates.when(quote['kickoff']) <= now or eastern_date(gates.when(quote['kickoff'])) != eastern_date(now):
+            continue
+        if str(quote['eventId']).split('-')[-1] not in covered:
             continue
         key = quote['athleteId'], quote['stat'], quote['line'], quote['book']
         if key not in latest or quote['retrievedAt'] > latest[key]['retrievedAt']:

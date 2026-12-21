@@ -57,6 +57,11 @@ class DataDrop(unittest.TestCase):
         gone = [quote('1', retrievedAt='2026-12-21T13:00:00Z'), quote('2')]
         self.assertEqual(self.names(gone, {'1': [12] * 10, '2': [12] * 10}), ['Player 2'])
 
+    def test_a_game_missing_from_the_official_report_is_left_out(self):
+        root = self.store([quote('1')], {'1': [12] * 10})
+        (root / 'data/nba-capture/injuries-current.json').write_text(json.dumps({'retrievedAt': '2026-12-21T13:41:00Z', 'rows': []}))
+        self.assertEqual(data_drop.nba(root, NOW), [])
+
     def test_it_stops_when_the_injury_report_is_old(self):
         root = self.store([quote('1')], {'1': [12] * 10})
         (root / 'data/nba-capture/injuries-current.json').write_text(json.dumps({'retrievedAt': '2026-12-20T13:00:00Z'}))

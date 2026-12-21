@@ -55,6 +55,7 @@ class OneSwipe(unittest.TestCase):
         self.assertIsNone(self.state(posts=[card]))                                       # came in after the card
         self.rail('NBA-reviewed-1')
         self.assertIsNone(self.state(posts=[dict(card, error='refused')]))
+        self.assertEqual(self.state(posts=[card]), 'waits')                                # queued with no slips: not both
         self.assertIsNone(self.state(posts=[dict(card, sentAt='2026-12-22T15:40:05Z')]))  # it went out without its slips
         self.assertEqual(self.state(posts=[dict(card, cancelledAt='x')]), 'waits')
         self.assertIsNone(self.state(now=gates.when('2026-12-22T16:00:00Z')))             # the card never went out

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The card for our weekly series: 10 for 10, I Tested It, The Trash Can, Test Kitchen and holiday posts.
+"""The card for our weekly series: 10 for 10, The Trash Can, Test Kitchen and holiday posts.
 
 One order slip on the rail with a title, an optional big number and up to eight rows (owner, Dec 21: data posts, things
 we tested, holiday themes).
 
   run.sh py scripts/series_card.py --spec PATH --out PNG
-  ... then scripts/event_post.py --key i-tested-it:DATE --text-file TXT --image PNG --channel recaps [--go]
+  ... then scripts/event_post.py --key trash-can:DATE --text-file TXT --image PNG --channel recaps [--go]
 
 Spec JSON:
-  {"title": "I tested it", "line": "He's hit 5 straight. Bet it.", "tag": "Week 1", "day": "2026-12-22" (optional),
+  {"title": "The Trash Can", "line": "Plays we cut, and what they did", "tag": "Week 1", "day": "2026-12-22" (optional),
    "big": "351-286", "big_note": "at real prices, 1u each", "big_right": "-20.1u", "big_right_note": "the bill",
    "heads": ["By stat", "Record"], "rows": [{"name": "Assists", "detail": "54-35", "right": "+6.2u", "good": true}],
    "foot": "A streak is not a reason."}
