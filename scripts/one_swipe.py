@@ -36,6 +36,8 @@ def state(play, kickoff, log_book, now, root=None):
     if card:
         if not on or card.get('error'):
             return None
+        if card.get('bufferPostId') and not card.get('swipeImages'):
+            return None                  # the card went out without its slips, so its plays still need a post
         if card.get('sentAt'):
             return 'carried'
         late = min(gates.when(card.get('dueAt') or rail['due']) + SLACK, kickoff - timedelta(minutes=30))

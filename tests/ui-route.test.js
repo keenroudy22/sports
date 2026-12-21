@@ -10,6 +10,7 @@ test('Today shortcuts keep their scroll destination through the app router', () 
   }
   assert.deepEqual(M.resolve('#cbb-picks'),{view:'today',anchor:'cbb-picks',league:'CBB'});
   assert.equal(M.resolve('#not-a-posted-ticket').anchor,undefined);
+  for (const hash of ['#copy', '#tail']) assert.deepEqual(M.resolve(hash), { view: 'copy' });
 });
 
 test('legacy route table lands on an equivalent preview view', () => {

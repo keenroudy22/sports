@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""The card for our weekly series: Never Sent Back, the Taste Test, The Trash Can, Test Kitchen and holiday posts.
+"""The card for our weekly series: 10 for 10, I Tested It, The Trash Can, Test Kitchen and holiday posts.
 
 One order slip on the rail with a title, an optional big number and up to eight rows (owner, Dec 21: data posts, things
 we tested, holiday themes).
 
   run.sh py scripts/series_card.py --spec PATH --out PNG
-  ... then scripts/event_post.py --key taste-test:DATE --text-file TXT --image PNG --channel recaps [--go]
+  ... then scripts/event_post.py --key i-tested-it:DATE --text-file TXT --image PNG --channel recaps [--go]
 
 Spec JSON:
-  {"title": "The Taste Test", "line": "Bet every player who hit five straight?", "tag": "Week 1", "day": "2026-12-22" (optional),
+  {"title": "I tested it", "line": "He's hit 5 straight. Bet it.", "tag": "Week 1", "day": "2026-12-22" (optional),
    "big": "351-286", "big_note": "at real prices, 1u each", "big_right": "-20.1u", "big_right_note": "the bill",
    "heads": ["By stat", "Record"], "rows": [{"name": "Assists", "detail": "54-35", "right": "+6.2u", "good": true}],
    "foot": "A streak is not a reason."}
@@ -67,7 +67,7 @@ def card(p, now):
         s += out.text(sc.IN1, y + 56, left.upper(), 40, INK_SOFT, tracking=1)
         s += out.text(sc.IN2, y + 56, right.upper(), 40, INK_SOFT, anchor='end', tracking=1)
     first = y + 76
-    each = min(150, (sc.PERF - 14 - first) / max(1, len(rows)))
+    each = min(150 if any(r.get('detail') for r in rows) else 210, (sc.PERF - 14 - first) / max(1, len(rows)))
     if each < 112:
         raise ValueError('Too many rows under the big number')
     for i, row in enumerate(rows):
@@ -84,11 +84,15 @@ def card(p, now):
             s += kit.initials_badge(out, cx, cy, r, kit.initials(name), kit.CHARCOAL[0])
             indent = 112
         tally = say(row.get('right')).upper().replace('U', 'u') if str(row.get('right') or '')[:1] in '-+' else str(row.get('right') or '').upper()
-        room = sc.IN2 - sc.IN1 - indent - width(tally, 54) - 24
-        s += out.text(sc.IN1 + indent, cy - 6, name.upper(), fit(name.upper(), 54, room), INK)
         detail = str(row.get('detail') or '').replace(' -', f' {MINUS}')
-        s += out.text(sc.IN1 + indent, cy + 44, detail, fit(detail, 42, room, 'd', 600, floor=40), INK_SOFT, 'd', 600)
-        s += out.text(sc.IN2, cy + 16, tally, 54, GOOD if row.get('good') else INK, anchor='end')
+        size = 54 if detail else 76         # a row with no second line is one big line
+        room = sc.IN2 - sc.IN1 - indent - width(tally, size) - 24
+        s += out.text(sc.IN1 + indent, cy - 6 if detail else cy + size * .36, name.upper(), fit(name.upper(), size, room), INK)
+        if detail:
+            if width(detail, 40, 'd', 600) > room + 60:   # it sits lower than the number, so it may run a little under it
+                raise ValueError(f'Shorten the second line under {name}')
+            s += out.text(sc.IN1 + indent, cy + 44, detail, fit(detail, 42, room, 'd', 600, floor=40), INK_SOFT, 'd', 600)
+        s += out.text(sc.IN2, cy + size * .36, tally, size, GOOD if row.get('good') else INK, anchor='end')
     s += (f'<line x1="{sc.X1 + 30}" y1="{sc.PERF}" x2="{sc.X2 - 30}" y2="{sc.PERF}" stroke="{INK_SOFT}" stroke-width="3" '
           f'stroke-dasharray="3 11" stroke-linecap="round"/>')
     foot = str(p['foot']).upper()

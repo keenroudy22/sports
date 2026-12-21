@@ -59,8 +59,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   about five posts a day: the Chef's Pick alone, one swipe with every straight, one ticket, one series or data post, and
   the morning recap. Every play still reaches the site and Discord the moment it is ready. A straight the swipe cannot
   carry posts by itself.
-- **The week's series:** Never Sent Back (lines hit in ten straight games, bettable tonight; data, never a play), The
-  Taste Test (betting advice tested at real prices), The Trash Can (plays we cut and what happened, hits and misses),
+- **The week's series:** 10 for 10 (lines hit in ten straight games, bettable tonight; data, never a play),
+  I Tested It (betting advice tested at real prices), The Trash Can (plays we cut and what happened, hits and misses),
   Test Kitchen (a new sport's paper record after 25 graded), and the holiday idea. Full names, one or two hashtags. A
   series under 100 views three times in a row gets dropped. No videos.
 - **Where the card comes from (owner, Dec 16 audit):** tested spots first. A tested spot that passes pick_check posts

@@ -590,6 +590,7 @@
           league: params.get('sport') ? params.get('sport').toUpperCase() : null, ...(a === 'trials' ? { legacy: true } : {}) };
       case 'climb': return { view: 'climb' };
       case 'join': return { view: 'join' };
+      case 'copy': case 'tail': return { view: 'copy' };
       case 'lab': return { view: 'record', tab: 'official', anchor: null, league: null, legacy: true };
       case 'results': return { view: 'record', tab: 'official', league: params.get('sport') ? params.get('sport').toUpperCase() : null, legacy: true };
       case 'model': return { view: 'record', tab: 'model', legacy: true };
@@ -631,7 +632,7 @@
     return null;
   };
   /* Five destinations (owner, Nov 30): Today, Results, Climb, Players, Join. Games and matchups open from Today. */
-  const TAB_OF = { today: 'today', pick: 'today', games: 'games', game: 'games', team: 'games', research: 'players', player: 'players',
+  const TAB_OF = { today: 'today', copy: 'today', pick: 'today', games: 'games', game: 'games', team: 'games', research: 'players', player: 'players',
     'first-quarter': 'players', record: 'record', vegas: 'record', climb: 'climb', join: 'join', more: 'join', ticket: 'join', bonuses: 'join' };
   MORE_PAGES.forEach(p => { TAB_OF[p] = 'join'; });
   TAB_OF.lab = 'record';
@@ -1018,6 +1019,17 @@
   /* A ticket can mix NBA and football, so each leg's sport comes from its own game. */
   const legLeague = leg => String(leg?.gameId || '').split('-')[0] || leg?.league || '';
   const ticketSports = pick => { const all = [...new Set((pick.legs || []).map(legLeague).filter(Boolean))]; return all.length > 1 ? all.join(' + ') : ''; };
+  /* One play as plain words, to paste in a group chat or look up at another book. */
+  const playWords = pick => {
+    const vm = pickVM(pick), price = `${odd(pick.odds)}${vm.book ? ` ${vm.book}` : ''}`;
+    if (vm.kind === 'best') {
+      const parts = betParts(pick, gameOf(pick)), prop = parts.kind === 'prop';
+      const unit = prop ? STAT_WORD[C.marketKey(pick)] || LIVE_WORD[pick.market] || '' : '';
+      return prop ? `${parts.name} ${parts.bet.toLowerCase().replace('anytime td', 'anytime TD')}${unit ? ` ${unit}` : ''} (${price})` : `${niceTitle(pick.displayTitle || pick.title || '')} (${price})`;
+    }
+    return [`${niceTitle(pick.displayTitle || pick.title || '').replace(/ · [+−-]\d+$/, '')} (${price})`,
+      ...(pick.legs || []).map(leg => `• ${niceTitle(typeof leg === 'string' ? leg : leg.title || leg.displayTitle || leg.selection || '')}`)].join('\n');
+  };
   const playCard = (pick, opts = {}) => {
     const vm = pickVM(pick), g = gameOf(pick), parts = betParts(pick, g), best = vm.kind === 'best', info = pick.ladder || {};
     const league = pick.league || String(pick.gameId || '').split('-')[0];
@@ -1030,9 +1042,9 @@
     const game = g && g.away && g.home ? `${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}` : best ? pick.matchup || '' : ticketSports(pick) || pick.matchup || (pick.community && pick.displayTitle) || '';
     const name = best ? parts.name : vm.kind === 'climb' ? `Step ${info.step || ''}`.trim() : `${vm.legs.length}-leg ticket`;
     const bet = best ? parts.kind === 'other' ? '' : parts.bet : '';
-    const why = best && !pick.result ? reasonOf(pick, hold) : '';
+    const why = best && !pick.result && !opts.copy ? reasonOf(pick, hold) : '';
     const more = why && pick.reviewed && Array.isArray(pick.case) ? pick.case.slice(0, 4) : [];
-    const bars = best && !pick.result && !hold ? strip(pick.hitStrip || stripOf(pick), pick.line, String(pick.direction || '').toLowerCase()) : '';
+    const bars = best && !pick.result && !hold && !opts.copy ? strip(pick.hitStrip || stripOf(pick), pick.line, String(pick.direction || '').toLowerCase()) : '';
     const stake = vm.kind === 'climb' ? isNum(info.stake) ? money(info.stake) : '' : isChefPick(pick) || /\du$/.test(tierOf(pick, vm)) ? '' : `${C.stakeOf(pick)}u`;
     const action = betAction(pick, hold, true);
     const live = liveLine(pick), beside = [now, betNote(pick, action)].filter(Boolean).join(' ');
@@ -1044,7 +1056,7 @@
       ${vm.legs.length ? `<ul class="pk-legs">${(pick.legs || []).map(leg => { const [a, b] = legParts(leg); return `<li>${typeof leg === 'string' ? '' : legArt(leg, legLeague(leg) || league)}<span>${esc(a)}</span>${b ? `<b>${esc(b)}</b>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${why || bars || more.length ? `<div class="pk-body">${why ? `<p class="pk-why">${esc(why)}</p>` : ''}${bars}${more.length ? `<details class="pk-more" data-box="why:${esc(pick.id)}"><summary>${more.length} more ${more.length === 1 ? 'reason' : 'reasons'}</summary><ul>${more.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
       ${live || (beside ? `<p class="pk-now">${esc(beside)}</p>` : '')}
-      ${pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">${vm.href.startsWith('#') ? 'Full breakdown' : 'See the ticket'} <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
+      ${opts.copy ? `<div class="pk-foot">${action}<button type="button" class="pk-copy" data-copy-bet="${esc(playWords(pick))}">Copy the ${best ? 'play' : 'ticket'}</button></div>` : pick.result ? '' : `<div class="pk-foot">${action}<a href="${esc(vm.href)}">${vm.href.startsWith('#') ? 'Full breakdown' : 'See the ticket'} <span aria-hidden="true">›</span></a></div>`}${stampFor(pick.result)}</article>`;
   };
   const playCards = (rows, opts = {}) => `<div${opts.id ? ` id="${esc(opts.id)}"` : ''} class="pks">${rows.map(p => playCard(p, opts)).join('')}</div>`;
   const emptyRail = (note, id = '', compact = false) => `<section${id ? ` id="${esc(id)}"` : ''} class="decision-empty${compact ? ' is-compact' : ''}" aria-label="No best bet yet"><div class="decision-empty-head"><span>No official pick</span><h3>Nothing forced.</h3></div><p>${note}</p></section>`;
@@ -1285,6 +1297,7 @@
     const summary = said ? `${said[0].toUpperCase()}${said.slice(1)}.` : postedToday ? 'Today’s posted plays are below.' : none;
     return `<section class="kt-lede"><p class="date">${esc(C.dayLabel(todayISO()))}</p><h1>Today’s card</h1><p class="today-summary">${esc(summary)}</p>${state.league === 'ALL' ? '' : `<p class="kt-sport-hint">${esc(LEAGUE_NAME[state.league])} only · <a href="#today?sport=ALL">See all sports ›</a></p>`}</section>
       ${recordStrip(last, since, season)}
+      ${cards.length ? ktLink('#copy', 'Copy the card to your book') : ''}
       ${cards.length ? playCards(cards, { id: 'today-card', lines }) : done.length ? '' : emptyRail(postedToday ? 'No open entry right now. Earlier posted plays and their original prices remain below and in the record.' : 'Today’s games and the latest results are below.', 'today-card', true)}
       ${done.length ? `<section class="kt-sec kt-done" aria-labelledby="done-h"><h2 class="kt-head" id="done-h">Already settled today</h2>${playCards(done, { lines })}</section>` : ''}
       ${later.length ? `<section class="kt-sec kt-rest kt-bets" aria-labelledby="upcoming-bets-h"><h2 class="kt-head" id="upcoming-bets-h">Upcoming best bets</h2>${playCards(later, { lines })}</section>` : ''}`;
@@ -1428,6 +1441,29 @@
   };
 
   /* ---------- a single best bet ---------- */
+  /* Copy the card (owner, Dec 21: "a link so people could just copy them"). Only plays that can still be bet. */
+  const copyRows = (picks, now = Date.now()) => {
+    const rank = p => C.isParlay(p) || p.community ? 2 : isChefPick(p) ? 0 : 1;
+    return picks.filter(p => !p.result && Date.parse(p.kickoff) > now && C.dayOf(p.kickoff) === etDay() && !C.isLadder(p)
+      && p.status !== 'withdrawn' && !/before its post went out|^Pulled before posting:/.test(p.entryNote || '')
+      && !['Line moved', 'Pulled', 'Withdrawn'].includes(C.pickState(p, now).word)
+      && (p.community ? p.posted === true && (p.legs || []).some(leg => leg && leg.title) : C.countsPublic(p)))
+      .sort((a, b) => rank(a) - rank(b) || String(a.kickoff).localeCompare(String(b.kickoff)));
+  };
+  const copyPage = (rows, now = Date.now()) => {
+    const singles = rows.filter(p => !C.isParlay(p) && !p.community);
+    const all = singles.map(playWords).join('\n');
+    return `<section class="kt-lede"><a class="kt-back" href="#today">‹ Today</a><p class="date">${esc(C.dayLabel(etDay() + 'T16:00:00Z'))}</p><h1>Copy the card</h1>
+      <p class="today-summary">${rows.length ? 'Tap a DraftKings button and the bet is on your slip. On another book, copy it and find the same line. Check the price before you place it.' : 'Nothing left to copy today. New plays land here as soon as they post.'}</p>
+      ${singles.length > 1 ? `<button type="button" class="btn primary" data-copy-bet="${esc(`Kook'n, ${C.dayLabel(etDay() + 'T16:00:00Z')}\n${all}\nkeenkooks.com/#copy`)}">Copy all ${singles.length} straights</button>` : ''}</section>
+      ${rows.length ? playCards(rows, { copy: true }) : ''}`;
+  };
+  VIEWS.copy = async () => {
+    const today = await get('app/today.json');
+    indexGames(today); setPlayExtras(today);
+    const byId = new Map([...(today.picks || []), ...await allPicks().catch(() => [])].map(p => [p.id, p]));
+    return copyPage(copyRows([...byId.values()]));
+  };
   VIEWS.pick = async route => {
     const [today, board, catalog] = await Promise.all([get('app/today.json'), maybe('scoreboard.json'), lineData('ALL')]);
     indexGames(today); setPlayExtras(today);
@@ -2443,7 +2479,7 @@
     return null;
   };
   /* Recheck quote ages without interrupting input. */
-  const LIVE_VIEWS = new Set(['today', 'pick', 'games', 'game', 'team', 'research', 'record', 'climb', 'player', 'saved', 'ticket']);
+  const LIVE_VIEWS = new Set(['today', 'copy', 'pick', 'games', 'game', 'team', 'research', 'record', 'climb', 'player', 'saved', 'ticket']);
   const refreshPage = () => {
     if (document.hidden) return;
     const route = resolve(location.hash);

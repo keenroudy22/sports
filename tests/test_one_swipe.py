@@ -37,7 +37,7 @@ class OneSwipe(unittest.TestCase):
         self.assertEqual(self.state(), 'waits')
         self.rail('NBA-reviewed-1')
         self.assertEqual(self.state(), 'waits')
-        card = {'id': 'tonight:2026-12-22', 'bufferPostId': 'x', 'dueAt': '2026-12-22T15:40:00Z'}
+        card = {'id': 'tonight:2026-12-22', 'bufferPostId': 'x', 'dueAt': '2026-12-22T15:40:00Z', 'swipeImages': ['a']}
         self.assertEqual(self.state(posts=[card]), 'waits')                               # queued is not posted
         self.assertIsNone(self.state(posts=[card], now=gates.when('2026-12-22T16:11:00Z')))
         card['sentAt'] = '2026-12-22T15:40:05Z'
@@ -55,6 +55,7 @@ class OneSwipe(unittest.TestCase):
         self.assertIsNone(self.state(posts=[card]))                                       # came in after the card
         self.rail('NBA-reviewed-1')
         self.assertIsNone(self.state(posts=[dict(card, error='refused')]))
+        self.assertIsNone(self.state(posts=[dict(card, sentAt='2026-12-22T15:40:05Z')]))  # it went out without its slips
         self.assertEqual(self.state(posts=[dict(card, cancelledAt='x')]), 'waits')
         self.assertIsNone(self.state(now=gates.when('2026-12-22T16:00:00Z')))             # the card never went out
         early = one_swipe.state(PLAY, MORNING + timedelta(minutes=70), {'posts': []}, MORNING, Path('/nowhere'))

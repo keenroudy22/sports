@@ -1,4 +1,4 @@
-"""Never Sent Back: ten straight games, a price we really have, nobody ruled out (owner, Dec 21)."""
+"""10 for 10: ten straight games, a price we really have, nobody ruled out (owner, Dec 21)."""
 import json
 import sys
 import tempfile
@@ -17,7 +17,7 @@ NOW = datetime(2026, 12, 21, 15, 0, tzinfo=timezone.utc)
 
 def quote(who, line=9.5, **extra):
     return {'athleteId': who, 'name': f'Player {who}', 'stat': 'reb', 'line': line, 'side': 'over', 'odds': -300, 'book': 'DraftKings',
-            'kickoff': '2026-12-22T00:30:00Z', 'retrievedAt': '2026-12-21T14:00:00Z', 'teamAbbr': 'NY', **extra}
+            'eventId': '1', 'kickoff': '2026-12-22T00:30:00Z', 'retrievedAt': '2026-12-21T14:00:00Z', 'teamAbbr': 'NY', **extra}
 
 
 class DataDrop(unittest.TestCase):
@@ -32,7 +32,7 @@ class DataDrop(unittest.TestCase):
                               if n < len(values)]} for n in range(max(map(len, rebounds.values())))]
         (root / 'data/sport-box/nba-2027.jsonl').write_text('\n'.join(map(json.dumps, boxes)))
         (root / 'data/nba-capture/alt-quotes/nba-2027-2026-12-21.jsonl').write_text('\n'.join(map(json.dumps, quotes)))
-        (root / 'data/nba-capture/injuries-current.json').write_text(json.dumps({'gameAvailability': {'1': {'rows': [
+        (root / 'data/nba-capture/injuries-current.json').write_text(json.dumps({'retrievedAt': '2026-12-21T13:41:00Z', 'gameAvailability': {'1': {'rows': [
             {'athleteId': who, 'status': status} for who, status in listed]}}}))
         return root
 
@@ -54,6 +54,14 @@ class DataDrop(unittest.TestCase):
         quotes = [quote('1', 8.5, retrievedAt='2026-12-21T13:00:00Z'), quote('1', 9.5)]
         found = data_drop.nba(self.store(quotes, {'1': [12] * 10}), NOW)
         self.assertEqual([r['line'] for r in found], [9.5])
+        gone = [quote('1', retrievedAt='2026-12-21T13:00:00Z'), quote('2')]
+        self.assertEqual(self.names(gone, {'1': [12] * 10, '2': [12] * 10}), ['Player 2'])
+
+    def test_it_stops_when_the_injury_report_is_old(self):
+        root = self.store([quote('1')], {'1': [12] * 10})
+        (root / 'data/nba-capture/injuries-current.json').write_text(json.dumps({'retrievedAt': '2026-12-20T13:00:00Z'}))
+        with self.assertRaises(SystemExit):
+            data_drop.nba(root, NOW)
 
     def test_football_skips_a_player_on_the_injury_report(self):
         root = self.store([quote('1')], {'1': [12] * 10})

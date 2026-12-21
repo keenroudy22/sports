@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Never Sent Back: the lines that have hit in ten straight games and can be bet tonight (owner, Dec 21).
+"""10 for 10: the lines that have hit in ten straight games and can be bet tonight (owner, Dec 21).
 
 "Data post like I see people doing ... for every line thats hit 100% on the season ... that you can actually bet on ...
 long post with tons of player names itll pull in views because people search for them." It is data, not a play: nothing
@@ -8,7 +8,7 @@ prices, 351-286 for -20.1u from Nov 14 to Dec 20).
 
   run.sh py scripts/data_drop.py --league NBA               the list, its words and its card in work/data-drops
   run.sh py scripts/data_drop.py --league NFL --quotes PATH first quarter and full game, from a saved SharpAPI read
-  ... then scripts/event_post.py --key never-sent-back:DATE --text-file TXT --image PNG --channel recaps [--go]
+  ... then scripts/event_post.py --key 10-for-10:DATE --text-file TXT --image PNG --channel recaps [--go]
 
 A line makes the list only when every one of his last ten games cleared it, its price is a stored capture read in the last
 few hours, he has not been ruled out or listed doubtful or questionable, and he is not in one of today's plays (one player,
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN = 10                         # straight games
 SHORTEST, FRESH = -650, timedelta(hours=4)
 MOST_ROWS = 8
-NAME = 'NEVER SENT BACK'
+NAME = '10 FOR 10'
 WORDS = {'pts': 'points', 'reb': 'rebounds', 'ast': 'assists', 'recYds': 'receiving yards', 'rushYds': 'rushing yards',
          'rec': 'catches', 'passYds': 'passing yards', 'cmp': 'completions', 'att': 'pass attempts', 'car': 'carries'}
 SHORT = {'pts': 'pts', 'reb': 'reb', 'ast': 'ast', 'recYds': 'rec yds', 'rushYds': 'rush yds', 'rec': 'catches',
@@ -76,8 +76,10 @@ def nba(root, now):
             for player in box['players']:
                 if (player.get('stats') or {}).get('min'):
                     logs[str(player['id'])].append(player['stats'])
-    listed = set()
     injuries = json.loads((root / 'data/nba-capture/injuries-current.json').read_text(encoding='utf-8'))
+    if not injuries.get('retrievedAt') or now - gates.when(injuries['retrievedAt']) > FRESH:
+        raise SystemExit('The stored NBA injury report is missing or old; run this after the next capture')
+    listed = {str(r['athleteId']) for r in injuries.get('rows') or [] if str(r.get('status')).lower() in SIT}
     for game in (injuries.get('gameAvailability') or {}).values():
         listed |= {str(r['athleteId']) for r in game.get('rows') or [] if str(r.get('status')).lower() in SIT}
     latest = {}
@@ -87,12 +89,12 @@ def nba(root, now):
         key = quote['athleteId'], quote['stat'], quote['line'], quote['book']
         if key not in latest or quote['retrievedAt'] > latest[key]['retrievedAt']:
             latest[key] = quote
-    newest = {}                       # a line missing from the newest read of that market is off the board
-    for (who, stat, _, book), quote in latest.items():
-        newest[who, stat, book] = max(newest.get((who, stat, book), ''), quote['retrievedAt'])
+    newest = {}                       # a line or player missing from the newest read of that game's market is off the board
+    for (_, stat, _, book), quote in latest.items():
+        newest[quote['eventId'], stat, book] = max(newest.get((quote['eventId'], stat, book), ''), quote['retrievedAt'])
     out = []
     for (who, stat, _, book), quote in latest.items():
-        if quote['retrievedAt'] != newest[who, stat, book]:
+        if quote['retrievedAt'] != newest[quote['eventId'], stat, book]:
             continue
         if now - gates.when(quote['retrievedAt']) > FRESH or str(quote['athleteId']) in listed or quote['stat'] not in WORDS:
             continue
@@ -149,11 +151,23 @@ def nfl(root, now, quotes, status):
 def statuses(now):
     """Who is on the football injury report. Refuses when the report is not a current read."""
     ctx = gates.Stores().as_of(now)
-    checked = ((ctx.injury_health or {}).get('NFL') or {}).get('checkedAt')
-    if not ctx.injuries or not checked or now - gates.when(checked) > gates.INJURY_STALE:
+    health = (ctx.injury_health or {}).get('NFL') or {}
+    checked = health.get('checkedAt')
+    if (not ctx.injuries or health.get('status') != 'ok' or health.get('unidentified') or not checked
+            or now - gates.when(checked) > gates.INJURY_STALE):
         raise SystemExit('The stored NFL injury report is missing or old; run this after the next capture')
     listed = {str(who): row.get('status') for team in ctx.injuries.values() for who, row in team.items()}
     return listed.get
+
+
+def playing(now):
+    """Every player already in one of today's plays or tickets."""
+    import nba_trial_runtime
+    ctx = gates.Stores().as_of(now)
+    rows = [r for r in nba_trial_runtime.public_rows() if eastern_date(gates.when(r['kickoff'])) == eastern_date(now)]
+    rows += [r for r in ctx.first.values() if any(g in ctx.games and eastern_date(gates.when(ctx.games[g]['kickoff'])) == eastern_date(now)
+                                                  for g in r.get('gameIds') or [])]
+    return {str(leg.get('player')) for row in rows for leg in [row, *(row.get('legs') or [])] if isinstance(leg, dict) and leg.get('player')}
 
 
 def _plain(name):
@@ -168,7 +182,7 @@ def text(rows, league, limit=280):
     """As many names as fit, the season-perfect ones first."""
     import buffer_post
     import x_post
-    head = f'🍳 NEVER SENT BACK: {league} lines that hit 10 games in a row, up tonight\n\n'
+    head = f'🍳 10 FOR 10: {league} lines that hit 10 games in a row, up tonight\n\n'
     foot = f'\n\nStreaks end. #{league}'
     used = []
     for row in rows:
@@ -202,7 +216,7 @@ def main(argv=None, now=None):
     if args.league == 'NFL' and not args.quotes:
         parser.error('--league NFL needs --quotes')
     found = nba(args.root, now) if args.league == 'NBA' else nfl(args.root, now, json.loads(Path(args.quotes).read_text(encoding='utf-8')), statuses(now))
-    rows = pick_rows(found, {n.strip() for n in args.skip.split(',') if n.strip()})
+    rows = pick_rows(found, playing(now) | {n.strip() for n in args.skip.split(',') if n.strip()})
     for row in rows:
         print(f"{row['player']} {bet(row)} {row['odds']:+d} {row['book']} · {row['hits']} of {row['games']} · read {row['readAt'][:16]}")
     if len(rows) < 3:
@@ -214,7 +228,7 @@ def main(argv=None, now=None):
     photos = {r['athleteId']: pick_card.fetch_data_uri(pick_card.HEADSHOT.format(sport=sport, athlete=r['athleteId'])) for r in rows}
     folder = args.out or args.root / 'work/data-drops'
     folder.mkdir(parents=True, exist_ok=True)
-    stem = folder / f'never-sent-back-{sport}-{eastern_date(now).isoformat()}'
+    stem = folder / f'10-for-10-{sport}-{eastern_date(now).isoformat()}'
     pick_card.render(card(rows, now, photos).svg(), stem.with_suffix('.png'), size=(swipe_cards.W, swipe_cards.H))
     stem.with_suffix('.txt').write_text(text(rows, args.league) + '\n', encoding='utf-8')
     print(f"\n{text(rows, args.league)}\n\n{stem.with_suffix('.png')}")
