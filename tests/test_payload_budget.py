@@ -21,6 +21,7 @@ class PayloadBudgetTests(unittest.TestCase):
         (root / 'app-games.js').write_bytes(b'ok')
         (root / 'app-football-game.js').write_bytes(b'ok')
         (root / 'app-kvb.js').write_bytes(b'ok')
+        (root / 'app-copy.js').write_bytes(b'ok')
         (root / 'app-ticker.js').write_bytes(b'ok')
         app = root / 'data/app'
         (app / 'teams').mkdir(parents=True)

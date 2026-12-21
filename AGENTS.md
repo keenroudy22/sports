@@ -58,13 +58,13 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 - **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec). It is the engine (12-2, +16.2u Nov 29
   to Dec 15): one a day, only the best play, never forced. A player may repeat (Chef included) with a new reason.
 - **On X (owner, Dec 21: "just do the one post of swipes for all straights for that day. Chefs pick could be its own"):**
-  about five posts a day: the Chef's Pick alone, one swipe with every straight, one ticket, one series or data post, and
-  the morning recap. Every play still reaches the site and Discord the moment it is ready. A straight the swipe cannot
+  five posts a day at most ("limiting the amount of post is smart"): the morning recap, the Chef's Pick alone, one swipe
+  with every straight, the ticket (several are grouped in one post) and one data list. A big win or a holiday can add one. Every play still reaches the site and Discord the moment it is ready. A straight the swipe cannot
   carry posts by itself.
 - **The regulars (owner, Dec 21: "formatting and consistency is key", "not everything needs a graphic"):** the Chef's
   Pick with its record, three reasons and the one way it loses; hit rates for a big game, words only, counted with
-  tonight's lineup (who is out), never the whole season when the quarterback changed; and the day's menu, words only,
-  one bet per line with its odds and keenkooks.com/#copy. Data is reference, never a play. One bet or leg per line, a
+  tonight's lineup (who is out), never the whole season when the quarterback changed; and the straights swipe, whose
+  words list one bet per line with its odds and keenkooks.com/#copy. Data is reference, never a play. One bet or leg per line, a
   title a stranger gets at a glance, full names with their team, one or two hashtags. Holiday ideas from
   `docs/SEASONS.md`; a new sport's paper record after 25 graded. A series under 100 views three times in a row gets
   dropped. No videos.
