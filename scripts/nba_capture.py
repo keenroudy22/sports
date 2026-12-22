@@ -150,7 +150,7 @@ def append_changed(rows, root, key, *, keep_observations=False, prefix='nba', da
                 continue  # A delayed response must not roll the latest quote backward.
         if (prior is not None and observed > prior) or boxscores.content_hash(row) != boxscores.content_hash(previous):
             suffix = f"-{observed.astimezone(timezone.utc).date()}" if daily else ''
-            filename = f"{prefix}-{row['season']}{suffix}.jsonl"
+            filename = boxscores.room(root, f"{prefix}-{row['season']}{suffix}").name
             batches.setdefault(filename, []).append(row)
             latest[identity] = observed, row
     for filename, batch in sorted(batches.items()):

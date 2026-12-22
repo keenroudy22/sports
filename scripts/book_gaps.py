@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import football_pick_check as players
+import boxscores
 import gates
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,16 +55,14 @@ def upcoming(now, root=ROOT, within=WITHIN):
     """The newest stored capture of each game that kicks off soon (16 hours unless asked)."""
     latest = {}
     for league in ('nfl', 'cfb'):
-        path = Path(root) / 'data/prop-odds' / f'{league}-{players.season_of(now)}.jsonl'
-        if not path.exists():
-            continue
-        with path.open(encoding='utf-8') as lines:
-            for text in lines:
-                if not text.strip():
-                    continue
-                row = json.loads(text)
-                if timedelta() < gates.when(row['kickoff']) - now <= within and gates.when(row['retrievedAt']) <= now:
-                    latest[row['gameId']] = row
+        for path in boxscores.parts(Path(root) / 'data/prop-odds', f'{league}-{players.season_of(now)}'):
+            with path.open(encoding='utf-8') as lines:
+                for text in lines:
+                    if not text.strip():
+                        continue
+                    row = json.loads(text)
+                    if timedelta() < gates.when(row['kickoff']) - now <= within and gates.when(row['retrievedAt']) <= now:
+                        latest[row['gameId']] = row
     return latest
 
 

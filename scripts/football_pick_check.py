@@ -67,9 +67,8 @@ def log(games, who):
 
 def prices(league, season, name, now, root=ROOT):
     """The last stored price of every rung for his next game, at both books."""
-    path = Path(root) / 'data/prop-odds' / f'{league}-{season}.jsonl'
     latest = None
-    if path.exists():
+    for path in boxscores.parts(Path(root) / 'data/prop-odds', f'{league}-{season}'):
         for text in path.read_text(encoding='utf-8').splitlines():
             if not text.strip():
                 continue

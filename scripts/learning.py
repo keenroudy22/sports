@@ -136,7 +136,7 @@ def path_for(kind, season, root=STORE):
 
 
 def read(kind, season, root=STORE):
-    return boxscores.read_store(path_for(kind, season, root))
+    return [r for path in boxscores.parts(root, f'{kind}-{season}') for r in boxscores.read_store(path)]
 
 
 def append(kind, season, records, root=STORE):
@@ -147,7 +147,7 @@ def append(kind, season, records, root=STORE):
     problems = boxscores.verify(root) if root.exists() else []
     if problems:
         raise ValueError('refusing to append to a learning store whose recorded lines changed: ' + '; '.join(problems))
-    boxscores.append(path_for(kind, season, root), records)
+    boxscores.append(boxscores.room(root, f'{kind}-{season}'), records)
     boxscores.write_json(root / 'ledger.json', boxscores.ledger(root))
     return len(records)
 

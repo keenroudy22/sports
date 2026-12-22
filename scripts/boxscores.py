@@ -533,6 +533,26 @@ def fetch_game(league, event_id, fetch=fetch_json, clock=None):
 
 # ---------------------------------------------------------------- the store
 
+# GitHub refuses any file over 100 MiB, and one refused file blocks every push behind it (Dec 22).
+FILE_LIMIT = 90 * 1024 * 1024
+
+
+def room(root, base):
+    """The file new rows go to: the first part of `base` under FILE_LIMIT (base.jsonl, base.p02.jsonl, ...)."""
+    path, part = Path(root) / f'{base}.jsonl', 1
+    while path.exists() and path.stat().st_size >= FILE_LIMIT:
+        part += 1
+        path = Path(root) / f'{base}.p{part:02d}.jsonl'
+    return path
+
+
+def parts(root, base):
+    """Every existing file of `base`, oldest first, so later lines still win."""
+    first = Path(root) / f'{base}.jsonl'
+    rest = sorted(Path(root).glob(f'{base}.p[0-9][0-9].jsonl'))
+    return ([first] if first.exists() else []) + rest
+
+
 def store_path(league, season, root=STORE):
     return root / f'{league.lower()}-{season}.jsonl'
 

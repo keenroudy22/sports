@@ -199,7 +199,7 @@ def capture(slate, now, key, status, events=fetch_events, odds=fetch_odds, root=
         log(f"props: {game['away']['abbreviation']} @ {game['home']['abbreviation']} {len(books)} books, {counts} player lines; "
             f"credits used {usage.get('used')} remaining {usage.get('remaining')}")
     for season in sorted({r['season'] for r in written}):
-        boxscores.append(boxscores.store_path(written[0]['league'], season, root),
+        boxscores.append(boxscores.room(root, f"{written[0]['league'].lower()}-{season}"),
                          [r for r in written if r['season'] == season])
     return status
 
