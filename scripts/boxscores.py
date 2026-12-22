@@ -538,15 +538,18 @@ FILE_LIMIT = 90 * 1024 * 1024
 
 
 def room(root, base, adding=0):
-    """The file new rows go to: the first part of `base` (base.jsonl, base.p02.jsonl, ...) that stays under
-    FILE_LIMIT with `adding` more bytes."""
+    """The file new rows go to: the newest part of `base` (base.jsonl, base.p02.jsonl, ...) if `adding` more bytes keep
+    it under FILE_LIMIT, otherwise the next part. Never an older part, so file order stays time order."""
     if adding >= FILE_LIMIT:
         raise ValueError(f'{base}: one batch of {adding} bytes cannot fit in a file GitHub accepts')
-    path, part = Path(root) / f'{base}.jsonl', 1
-    while path.exists() and path.stat().st_size + adding >= FILE_LIMIT:
-        part += 1
-        path = Path(root) / f'{base}.p{part:02d}.jsonl'
-    return path
+    existing = parts(root, base)
+    newest = existing[-1] if existing else Path(root) / f'{base}.jsonl'
+    if not newest.exists() or newest.stat().st_size + adding < FILE_LIMIT:
+        return newest
+    number = int(newest.suffixes[-2][2:]) if newest.name != f'{base}.jsonl' else 1
+    if number + 1 > 99:   # readers sort by name, and p100 would sort before p99
+        raise ValueError(f'{base}: 99 parts are full; split the store by season before writing more')
+    return Path(root) / f'{base}.p{number + 1:02d}.jsonl'
 
 
 def size(records):

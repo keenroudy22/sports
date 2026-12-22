@@ -58,6 +58,14 @@ class Rollover(unittest.TestCase):
             self.assertEqual([r['n'] for r in learning.read('climb-offers', 2026, folder)], [0, 1, 2, 3, 4])
             self.assertEqual(boxscores.verify(Path(folder)), [])
 
+    def test_a_small_batch_after_a_rollover_never_goes_back_to_an_older_part(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / 'cfb-2026.jsonl').write_text('x' * 150 + '\n')
+            (Path(folder) / 'cfb-2026.p02.jsonl').write_text('y\n')
+            self.assertEqual(boxscores.room(folder, 'cfb-2026', 10).name, 'cfb-2026.p02.jsonl')
+            (Path(folder) / 'cfb-2026.p02.jsonl').write_text('y' * 290 + '\n')
+            self.assertEqual(boxscores.room(folder, 'cfb-2026', 10).name, 'cfb-2026.p03.jsonl')
+
 
 if __name__ == '__main__':
     unittest.main()
