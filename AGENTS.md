@@ -44,7 +44,7 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 
 ## 3. What we post
 - **The week without football (owner, Dec 16: "take lead and grow this community... More lottos. More fun. Blast
-  winnings. Be creative"):** in this order every day: Chef's Pick, Four on the Floor, Daily Double, the
+  winnings. Be creative"):** in this order every day: Chef's Pick, Four on the Floor, the
   player-alt lotto, then straights only if we like them (zero is fine).
   TNF and MNF get a one-game "Primetime Plate" of player alternates that add up; Sunday keeps its three windows and
   the Kitchen Crew; Saturday leans NBA as college football ends. Check NFL playoff and division stakes now.
@@ -75,12 +75,10 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   unless real news or a rule stops it (spots the operator cut on hit-rate judgment went 6-2; judgment-only passes
   were a coin flip). A play waits for the 11:30 report only when its case depends on an unresolved player; a team
   that has not filed or a Probable listing is no reason to wait. Decide every held play by 75 minutes before tip.
-- **Daily Double:** two solid legs from different games, each about -150 to -350, together -140 to +140, 0.25u. Never a near-lock padding a coin flip (owner, Dec 5).
-  Build it by elimination like the parlays and land as near -100 as the legs allow (owner, Dec 16). Player alternates,
-  team bets, any sport (owner, Dec 21: "literally anything"). Post it only when both legs stand on their own, not daily.
+- **Daily Double: paused (owner, Dec 22: "Daily doubles are ass").** Do not build or post one; its record stays as it is.
 - **Double Dip (owner, Dec 19: "3 -400 ish to where we get double back"):** three safe legs from three games, each
-  -300 to -500, together -130 to +130, 0.25u ($50 wins about $50). Two or three a week, on days the Daily Double has
-  no two good legs. Team moneylines, spreads and NBA points only: December's rebounds and assists at that price lost.
+  -300 to -500, together -130 to +130, 0.25u ($50 wins about $50). Two or three a week, only on days
+  three legs truly qualify. Team moneylines, spreads and NBA points only: December's rebounds and assists at that price lost.
   Each leg needs a reason it clears more than 80% of the time. Keep or drop it after 20 are graded.
 - **Parlays (owner, Dec 5):** 3 or 4 legs, +300 to +560, every leg about -115 to -275, one game per leg, 0.25u. Team
   moneylines and spreads lose the least per leg; a player leg needs its own reason. Saturday and Sunday: an early

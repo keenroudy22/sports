@@ -2,7 +2,6 @@
 
 The owner's standard, every day with games:
   - five straights, one of them the 2u Chef's Pick (the favorite of the five)
-  - one Daily Double near even money
   - one daily parlay of favorites (each leg -115 or shorter), +300 to +560
   - a Climb step only when a great one shows up (owner, Nov 30: not a priority)
   - Saturday and Sunday: one full-slate lotto, five or more legs at +1000 or longer; other days only when one shows up
@@ -176,10 +175,7 @@ def checklist(now=None):
             needed.append(f"{STRAIGHTS - len(card['straight'])} more straight(s) (have {len(card['straight'])} of {STRAIGHTS})")
         if not chef:
             needed.append("the Chef's Pick: the favorite of the five, 2u, \"chef\": true in its spec")
-        if not card['daily-double'] and not card['double-dip']:
-            needed.append('the Daily Double: two favorites near even money (stored_ticket.py --style daily-double), or on a '
-                          'day without two good legs the Double Dip: three team or points legs at -300 to -500 that '
-                          'together double the money (--style double-dip)')
+        # The Daily Double is paused (owner, Dec 22) and the Double Dip is optional, so neither is required.
         if not card['parlay'] and not (weekend and football):
             needed.append('the daily parlay: favorites only, +300 to +560, none of the straight players (stored_ticket.py)')
         if weekend and football and len(card['parlay']) < 3:
