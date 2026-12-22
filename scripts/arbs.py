@@ -162,6 +162,105 @@ def prop_arbs(record, now, name=None, minimum=MIN_ROI):
     return hits
 
 
+# Owner, Dec 22, after Adjatay Dabbs sat at 58.5 at FanDuel and 69.5 at DraftKings: "Whenever you see arbs let me
+# know." That gap was a middle, not an arb: over the low number, under the high one, and both win in between.
+COUNT_MARKETS = {'rec', 'car', 'att', 'cmp'}
+MIDDLE_WORST_PRICE = -130    # both sides no worse than this, so a miss costs little
+MIDDLE_YARDS_SHARE = 0.06    # a yards window at least 6% of the line (about 4 yards on a 65.5)
+MIDDLE_YARDS_MIN = 4
+
+
+def middle_window_ok(market, low, high):
+    window = high - low
+    if market in COUNT_MARKETS:
+        return window >= 1
+    return window >= max(MIDDLE_YARDS_MIN, MIDDLE_YARDS_SHARE * low)
+
+
+def prop_middles(record, now, name=None, books=('draftkings', 'fanduel')):
+    """FanDuel/DraftKings player lines far enough apart that over the low one and under the high one both win in
+    between. Never a guaranteed profit: outside the window one side loses. Equal $100 stakes on each side."""
+    if not fresh(record.get('retrievedAt'), now, RECORD_FRESH) or when(record['kickoff']) <= now:
+        return []
+    rows = {}
+    for key, book in (record.get('books') or {}).items():
+        if key not in books:
+            continue
+        for market, players in (book.get('markets') or {}).items():
+            for player, row in players.items():
+                line = row.get('line')
+                if isinstance(line, (int, float)) and float(line) % 1 == .5:
+                    rows.setdefault((market, player), []).append((key, book, float(line), row))
+    hits = []
+    for (market, player), quotes in rows.items():
+        for low_key, low_book, low, low_row in quotes:
+            for high_key, high_book, high, high_row in quotes:
+                if low_key == high_key or high <= low or not middle_window_ok(market, low, high):
+                    continue
+                over = middle_quote(low_key, low_book, 'over', low, low_row, record, now)
+                under = middle_quote(high_key, high_book, 'under', high, high_row, record, now)
+                if not over or not under:
+                    continue
+                prices = [q['price'] for q in (over, under) if q['price'] is not None]
+                # The DraftKings feed often carries only the over; never both prices missing, never an invented one.
+                if not prices or len(prices) < 2 and over['price'] is None or min(prices) < MIDDLE_WORST_PRICE:
+                    continue
+                wins = [100 * (decimal(p) - 1) for p in prices]
+                label = f'{player} {MARKETS.get(market, market)}' + (f' ({name})' if name else '')
+                hits.append({'kind': 'middle', 'gameId': record['gameId'], 'label': label, 'market': market,
+                             'low': low, 'high': high, 'first': over, 'second': under,
+                             'retrievedAt': record['retrievedAt'],
+                             'bothWin': round(sum(wins), 2) if len(wins) == 2 else None,
+                             'worstMiss': round(min(wins) - 100, 2) if len(wins) == 2 else None})
+    return hits
+
+
+def middle_quote(key, book, side, line, row, record, now):
+    """A side of a middle. A book entry without its own update time takes the capture's (already fresh) time.
+    A missing price stays None, and the alert says to check it in the app."""
+    own = row.get('updatedAt') or book.get('updatedAt')    # the quote's own time first, then the book's
+    updated = own or record.get('retrievedAt')
+    if not fresh(updated, now, QUOTE_FRESH if own else RECORD_FRESH):
+        return None
+    price = row.get(side)
+    return {'bookKey': key, 'book': book.get('title') or BOOK_NAMES.get(key, key), 'side': f'{side} {line:g}',
+            'price': int(price) if isinstance(price, (int, float)) else None, 'updatedAt': updated}
+
+
+BOOK_NAMES = {'draftkings': 'DraftKings', 'fanduel': 'FanDuel'}
+
+
+def scan_middles(root=ROOT, now=None):
+    now = now or datetime.now(timezone.utc)
+    names, hits = game_names(root), []
+    for row in latest_records(Path(root) / 'data' / 'prop-odds').values():
+        hits += prop_middles(row, now, names.get(row['gameId']))
+    # Fully priced middles first, then the widest window.
+    return sorted(hits, key=lambda h: (h['bothWin'] is None, -(h['high'] - h['low'])))
+
+
+def middle_message(hit):
+    low, high = hit['low'], hit['high']
+    first, last = int(low + .5), int(high - .5)
+    between = f'{first}' if first == last else f'{first} to {last}'
+    def price(q):
+        return f"{q['price']:+d}" if q['price'] is not None else '(price not in our feed: check the app)'
+    if hit['bothWin'] is not None:
+        payoff = (f"Lands {between}: both win, about +${hit['bothWin']:.0f}. Outside that, usually one wins and "
+                  f"one loses, about {'-' if hit['worstMiss'] < 0 else '+'}${abs(hit['worstMiss']):.0f} net.")
+    else:
+        payoff = (f"Lands {between}: both win. Outside that, usually one wins and one loses. "
+                  f"Skip it if the missing price is worse than {MIDDLE_WORST_PRICE}.")
+    locked = hit['worstMiss'] is not None and hit['worstMiss'] >= 0
+    head = ("⚡ KOOK'N ARB + MIDDLE — no loss at these prices, MOVE FAST" if locked else "🎯 KOOK'N MIDDLE — not an arb")
+    return (f"{head}\n{hit['label']}\n"
+            f"Over {low:g} {price(hit['first'])} at {hit['first']['book']} · $100\n"
+            f"Under {high:g} {price(hit['second'])} at {hit['second']['book']} · $100\n"
+            f"{payoff}\n"
+            "Valid only at these numbers or better. Check both apps and each book's void rules first. "
+            "Not an official Kook'n play.")
+
+
 def latest_records(folder):
     latest = {}
     for path in sorted(Path(folder).glob('*.jsonl')):

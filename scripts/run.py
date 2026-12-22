@@ -5464,6 +5464,10 @@ def mirror(args):
                 if arbs.fd_dk(hit):
                     alert(f"Arb: {hit['label']} {hit['roi']:.1f}%", arbs.message(hit),
                           click='https://keenkooks.com/#arbs', topic_env=POSTED_PLAY_TOPIC)
+            # A middle (lines far apart at the two books) pings the same way; alert() drops repeats for six hours.
+            for hit in arbs.scan_middles(ROOT, now)[:3]:
+                alert(f"Middle: {hit['label']} {hit['low']:g}/{hit['high']:g}", arbs.middle_message(hit),
+                      click='https://keenkooks.com/', topic_env=POSTED_PLAY_TOPIC)
         except Exception as error:
             log(f'arb phone ping unavailable ({type(error).__name__})')
     pending_finals = shadow_result.get('pendingFinals') or []

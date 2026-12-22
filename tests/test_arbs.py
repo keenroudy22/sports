@@ -71,6 +71,55 @@ class ScanTests(unittest.TestCase):
             'hardrockbet': book('Hard Rock Bet', markets={'rec': {'Kalif Raymond': {'line': 4, 'over': -145, 'under': 120}}})})
         self.assertEqual(arbs.prop_arbs(whole, NOW), [], 'a whole-number over/under can push and is not exhaustive')
 
+    def test_a_wide_fanduel_draftkings_gap_is_a_middle_never_an_arb(self):
+        base = {'gameId': 'CFB-1', 'kickoff': '2026-09-30T00:00:00Z', 'retrievedAt': '2026-09-29T17:59:00Z'}
+        record = dict(base, books={
+            'fanduel': {'markets': {'recYds': {'Adjatay Dabbs': {'line': 58.5, 'over': -114, 'under': -114}}}},
+            'draftkings': {'markets': {'recYds': {'Adjatay Dabbs': {'line': 69.5, 'over': -114}}}}})
+        hits = arbs.prop_middles(record, NOW)
+        self.assertEqual(len(hits), 1, 'over the low FanDuel line, under the high DraftKings line')
+        hit = hits[0]
+        self.assertEqual((hit['low'], hit['high']), (58.5, 69.5))
+        self.assertIsNone(hit['second']['price'], 'the DraftKings under is missing and is never invented')
+        text = arbs.middle_message(hit)
+        self.assertIn('not an arb', text)
+        self.assertIn('59 to 69', text)
+        self.assertIn('check the app', text)
+        self.assertEqual(arbs.prop_arbs(record, NOW), [])
+        priced = dict(base, books={
+            'fanduel': {'markets': {'rec': {'X': {'line': 4.5, 'over': -114, 'under': -114}}}},
+            'draftkings': {'markets': {'rec': {'X': {'line': 5.5, 'over': -110, 'under': -110}}}}})
+        hit = arbs.prop_middles(priced, NOW)[0]
+        self.assertIn('Lands 5: both win', arbs.middle_message(hit))
+        self.assertLess(hit['worstMiss'], 0)
+        self.assertIn('-$', arbs.middle_message(hit))
+        plus = dict(base, books={
+            'fanduel': {'markets': {'rec': {'X': {'line': 4.5, 'over': 120, 'under': -150}}}},
+            'draftkings': {'markets': {'rec': {'X': {'line': 5.5, 'over': -150, 'under': 120}}}}})
+        locked = arbs.middle_message(arbs.prop_middles(plus, NOW)[0])
+        self.assertIn('about +$20 net', locked)
+        self.assertIn('no loss at these prices', locked)
+        self.assertNotIn('not an arb', locked)
+        narrow = dict(base, books={
+            'fanduel': {'markets': {'recYds': {'X': {'line': 62.5, 'over': -114, 'under': -114}}}},
+            'draftkings': {'markets': {'recYds': {'X': {'line': 64.5, 'over': -114, 'under': -114}}}}})
+        self.assertEqual(arbs.prop_middles(narrow, NOW), [], 'a two-yard window is not worth two vigs')
+        pricey = dict(base, books={
+            'fanduel': {'markets': {'recYds': {'X': {'line': 58.5, 'over': -160, 'under': 120}}}},
+            'draftkings': {'markets': {'recYds': {'X': {'line': 69.5, 'over': -114, 'under': -114}}}}})
+        self.assertEqual(arbs.prop_middles(pricey, NOW), [])
+        other = dict(base, books={
+            'fanduel': {'markets': {'recYds': {'X': {'line': 58.5, 'over': -114, 'under': -114}}}},
+            'hardrockbet': {'markets': {'recYds': {'X': {'line': 69.5, 'over': -114, 'under': -114}}}}})
+        self.assertEqual(arbs.prop_middles(other, NOW), [], "only the owner's two books")
+        stale = dict(base, books={
+            'fanduel': {'markets': {'rec': {'X': {'line': 4.5, 'over': 120, 'under': -150,
+                                                    'updatedAt': '2026-09-29T17:20:00Z'}}}},
+            'draftkings': {'markets': {'rec': {'X': {'line': 5.5, 'over': -150, 'under': 120}}}}})
+        self.assertEqual(arbs.prop_middles(stale, NOW), [], "a quote's own old time keeps it out")
+        started = dict(record, kickoff='2026-09-29T17:00:00Z')
+        self.assertEqual(arbs.prop_middles(started, NOW), [])
+
     def test_started_or_stale_records_are_silent(self):
         record = {'gameId': 'NFL-1', 'kickoff': '2026-09-29T17:00:00Z', 'retrievedAt': '2026-09-29T17:59:00Z', 'books': {}}
         self.assertEqual(arbs.game_arbs(record, NOW), [])
