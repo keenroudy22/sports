@@ -62,6 +62,14 @@ class OneSwipe(unittest.TestCase):
         early = one_swipe.state(PLAY, MORNING + timedelta(minutes=70), {'posts': []}, MORNING, Path('/nowhere'))
         self.assertIsNone(early)                                                          # its game is too close
 
+    def test_a_play_with_no_slip_goes_alone_before_its_quote_runs_out(self):
+        # Dec 22 Mbadinga: released 9:38 AM, quote good to 11:38, held to 12:30 for a card that never came.
+        expires = '2026-12-22T16:38:00Z'
+        self.assertEqual(self.state(now=gates.when('2026-12-22T16:00:00Z'), expiresAt=expires), 'waits')
+        self.assertIsNone(self.state(now=gates.when('2026-12-22T16:14:00Z'), expiresAt=expires))
+        self.rail('NBA-reviewed-1')                     # on the card: the card carries it, quote or not
+        self.assertEqual(self.state(now=gates.when('2026-12-22T15:50:00Z'), expiresAt=expires), 'waits')
+
     def test_nothing_changes_before_the_start_day(self):
         now, kick = MORNING - timedelta(days=1), KICK - timedelta(days=1)
         self.assertIsNone(one_swipe.state(PLAY, kick, {'posts': []}, now, self.root))

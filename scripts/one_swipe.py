@@ -3,7 +3,9 @@ day. Chefs pick could be its own.").
 
 The site and Discord still get every play the moment it is ready. On X the Chef's Pick posts by itself, and the others
 wait for the day's card (play_rail.py). A play posts by itself after all when the card cannot carry it: no slips saved by
-12:30 PM Eastern, its game is close, it came in after the card went out, or the card failed. Nothing is ever left off X."""
+12:30 PM Eastern, its game is close, its saved quote is about to run out, it came in after the card went out, or the card
+failed. Nothing is ever left off X. (Dec 22: Mbadinga waited for a card that never came; by 12:30 his two-hour quote had
+run out and FanDuel had moved the line, so X refused him. A play with no slip now goes alone before its quote runs out.)"""
 from datetime import date, datetime, timedelta
 
 import gates
@@ -13,6 +15,7 @@ FROM = date(2026, 12, 22)
 CUT = (12, 30)                       # Eastern: no slips saved by now, so every play goes out alone
 ROOM = timedelta(minutes=75)         # before kickoff, for a play with no slip
 SLACK = timedelta(minutes=30)        # after the card was due, for a play with one
+QUOTE_ROOM = timedelta(minutes=25)   # before a play's saved quote runs out, for a play with no slip
 KINDS = ('play', 'nba-trial', 'cbb-pick')
 
 
@@ -43,7 +46,10 @@ def state(play, kickoff, log_book, now, root=None):
     if on:
         return 'waits' if now < min(gates.when(rail['due']) + SLACK, kickoff - timedelta(minutes=30)) else None
     cut = datetime(day.year, day.month, day.day, *CUT, tzinfo=gates.EASTERN)
-    return 'waits' if now < min(cut, kickoff - ROOM) else None
+    limit = min(cut, kickoff - ROOM)
+    if play.get('expiresAt'):
+        limit = min(limit, gates.when(play['expiresAt']) - QUOTE_ROOM)
+    return 'waits' if now < limit else None
 
 
 def quiet(entry, log_book, now):
