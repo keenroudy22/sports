@@ -145,6 +145,29 @@ def cap_refusal(candidate, now, loaded=None):
     return f'{day} already has {len(taken)} straights; five a day across every sport is the limit (owner, Nov 30)'
 
 
+def x_state(key, state, x_log, now):
+    """Where a posted play stands on X (Dec 22: Mbadinga was on the site and Discord but never reached X, and nobody
+    saw it). 'on X', 'X queued', 'X waits for the day's swipe', or 'NOT ON X' so it is seen the same morning."""
+    if state != 'posted':
+        return None
+    entries = [e for e in x_log.get('posts', []) if e.get('id') == key and not e.get('cancelledAt')]
+    if any(e.get('tweetId') or e.get('sentAt') for e in entries):
+        return 'on X'
+    if any(e.get('bufferPostId') for e in entries):
+        return 'X queued'
+    try:
+        import one_swipe
+        row, kickoff = one_swipe.known(key)
+        swipe = row and one_swipe.state(row, kickoff, x_log, now)
+        if swipe == 'carried':
+            return "on X in the day's swipe"
+        if swipe:
+            return "X waits for the day's swipe"
+    except Exception:  # read-only report
+        pass
+    return 'NOT ON X'
+
+
 def checklist(now=None):
     import receipts
     import x_post
@@ -153,10 +176,15 @@ def checklist(now=None):
     ctx, games, rows, results_games = context(now)
     card = {'straight': [], 'daily-double': [], 'double-dip': [], 'parlay': [], 'lotto': [], 'ladder': []}
     todays = []
+    try:
+        x_log = x_post.load_log()
+    except Exception:  # read-only report
+        x_log = {'posts': []}
     for key, row, kind in day_rows(rows, games, today):
         todays.append(row)
+        state = 'queued' if row.get('_pendingRelease') else 'posted'
         card[kind].append({'id': key, 'title': label(row), 'odds': row.get('odds'), 'riskUnits': row.get('riskUnits'),
-                           'state': 'queued' if row.get('_pendingRelease') else 'posted',
+                           'state': state, 'x': x_state(key, state, x_log, now),
                            'chef': row.get('dailyChef') is True})
     on = slate(games, today, now)
     football = any(on.get(league) for league in FOOTBALL)
@@ -206,8 +234,8 @@ def text(report):
     for kind, word in (('straight', 'Straights'), ('daily-double', 'Daily Double'), ('double-dip', 'Double Dip'), ('parlay', 'Parlay'),
                        ('lotto', 'Lotto'), ('ladder', 'Climb ticket today')):
         items = card.get(kind, [])
-        shown = '; '.join(f"{item['title']} {item['odds']:+d}" if isinstance(item.get('odds'), int) else item['title']
-                          for item in items) or 'none'
+        shown = '; '.join((f"{item['title']} {item['odds']:+d}" if isinstance(item.get('odds'), int) else item['title'])
+                          + (f" [{item['x']}]" if item.get('x') else '') for item in items) or 'none'
         count = f" {len(items)}/{STRAIGHTS}" if kind == 'straight' else ''
         lines.append(f"{word}{count}: {shown}")
     lines.append(f"Chef's Pick: {'named' if report['chef'] else 'not named yet'}")

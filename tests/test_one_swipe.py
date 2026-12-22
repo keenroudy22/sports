@@ -70,6 +70,21 @@ class OneSwipe(unittest.TestCase):
         self.rail('NBA-reviewed-1')                     # on the card: the card carries it, quote or not
         self.assertEqual(self.state(now=gates.when('2026-12-22T15:50:00Z'), expiresAt=expires), 'waits')
 
+    def test_the_checklist_says_where_each_posted_play_stands_on_x(self):
+        import daily_checklist
+        log = {'posts': [{'id': 'a', 'tweetId': '1'}, {'id': 'b', 'bufferPostId': 'q'},
+                         {'id': 'c', 'bufferPostId': 'q', 'cancelledAt': 'x'}]}
+        with mock.patch.object(one_swipe, 'known', return_value=(None, None)):
+            self.assertEqual(daily_checklist.x_state('a', 'posted', log, MORNING), 'on X')
+            self.assertEqual(daily_checklist.x_state('b', 'posted', log, MORNING), 'X queued')
+            self.assertEqual(daily_checklist.x_state('c', 'posted', log, MORNING), 'NOT ON X')
+            self.assertIsNone(daily_checklist.x_state('d', 'queued', log, MORNING))
+        with mock.patch.object(one_swipe, 'known', return_value=(PLAY, KICK)):
+            self.assertEqual(daily_checklist.x_state('d', 'posted', log, MORNING), "X waits for the day's swipe")
+        with mock.patch.object(one_swipe, 'known', return_value=(PLAY, KICK)), \
+                mock.patch.object(one_swipe, 'state', return_value='carried'):
+            self.assertEqual(daily_checklist.x_state('d', 'posted', log, MORNING), "on X in the day's swipe")
+
     def test_nothing_changes_before_the_start_day(self):
         now, kick = MORNING - timedelta(days=1), KICK - timedelta(days=1)
         self.assertIsNone(one_swipe.state(PLAY, kick, {'posts': []}, now, self.root))

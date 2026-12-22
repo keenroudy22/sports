@@ -4688,6 +4688,9 @@ def release_private(now, log=log, only=None, review_only=False, clock=time.monot
                 ctx.latest.pop(key, None)
             if row.get('discordSentAt') or row.get('publicPath'):
                 log(f'release: {key} X recovery closed; original public play retained: {refusal}')
+                # Dec 22: Mbadinga missed X with only a log line. A public play that cannot reach X is said out loud.
+                alert("Posted play missed X", f'{key} is public but will not go to X: {refusal}',
+                      topic_env=POSTED_PLAY_TOPIC)
             else:
                 log(f'release: {key} withdrawn before public release: {refusal}')
                 alert("Kook'n play withdrawn before release", f'{key}: {refusal}')
