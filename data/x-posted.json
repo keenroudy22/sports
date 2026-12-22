@@ -36088,7 +36088,7 @@
    "tweetId": "2132281930682945716",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-16T01:04:40Z",
+    "checkedAt": "2026-12-22T01:05:19Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b1f412d5f81751efe3dbb89",
     "postUrl": "https://x.com/1753110091912413184/status/2132281930682945716",
@@ -36103,9 +36103,10 @@
     "checkedAt": "2026-12-14T01:11:11Z",
     "state": "already-public"
    },
-   "metricsAttemptAt": "2026-12-16T01:04:40Z",
+   "metricsAttemptAt": "2026-12-22T01:05:19Z",
    "metricsAttempts": [
-    "2026-12-16T01:04:40Z"
+    "2026-12-16T01:04:40Z",
+    "2026-12-22T01:05:19Z"
    ],
    "metricsHistory": [
     {
@@ -36121,17 +36122,34 @@
      },
      "providerUpdatedAt": "2026-12-15T04:38:22.479Z",
      "followup": false
+    },
+    {
+     "at": "2026-12-22T01:05:19Z",
+     "checkpointHours": 168,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 5.38,
+      "reposts": 0,
+      "impressions": 279,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-21T21:39:32.630Z",
+     "followup": true
     }
    ],
    "metrics": {
     "reactions": 0,
     "comments": 0,
-    "engagementRate": 4.8,
+    "engagementRate": 5.38,
     "reposts": 0,
-    "impressions": 271,
+    "impressions": 279,
     "clicks": 0
    },
-   "metricsAt": "2026-12-16T01:04:40Z"
+   "metricsAt": "2026-12-22T01:05:19Z",
+   "metricsRefreshAttempts": [
+    "2026-12-22T01:05:19Z"
+   ]
   },
   {
    "id": "receipt:day:2026-12-13",
@@ -41332,7 +41350,7 @@
    "tweetId": "2134682064456671534",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-20T16:09:06Z",
+    "checkedAt": "2026-12-22T01:05:19Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b27f39d0a2e7b2b4278e600",
     "postUrl": "https://x.com/1753110091912413184/status/2134682064456671534",
@@ -41346,7 +41364,36 @@
       "mimeType": "image/png"
      }
     ]
-   }
+   },
+   "metricsAttemptAt": "2026-12-22T01:05:19Z",
+   "metricsAttempts": [
+    "2026-12-22T01:05:19Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-22T01:05:19Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 7.51,
+      "reposts": 0,
+      "impressions": 173,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-21T21:39:32.628Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 7.51,
+    "reposts": 0,
+    "impressions": 173,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-22T01:05:19Z"
   },
   {
    "id": "chef-record:2026-12-20",
@@ -41380,7 +41427,7 @@
    "tweetId": "2134698366730711269",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-20T17:15:28Z",
+    "checkedAt": "2026-12-22T01:05:19Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b280ba71ade8fa540ad1506",
     "postUrl": "https://x.com/1753110091912413184/status/2134698366730711269",
@@ -41390,7 +41437,36 @@
       "mimeType": "image/png"
      }
     ]
-   }
+   },
+   "metricsAttemptAt": "2026-12-22T01:05:19Z",
+   "metricsAttempts": [
+    "2026-12-22T01:05:19Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2026-12-22T01:05:19Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 1.25,
+      "reposts": 0,
+      "impressions": 160,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2026-12-21T21:39:32.628Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 1.25,
+    "reposts": 0,
+    "impressions": 160,
+    "clicks": 0
+   },
+   "metricsAt": "2026-12-22T01:05:19Z"
   },
   {
    "id": "NFL-2026-W15-goff-under-21-5-cmp-dk",
