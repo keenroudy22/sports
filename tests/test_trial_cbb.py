@@ -372,3 +372,26 @@ class CbbCheckTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReviewFixes(unittest.TestCase):
+    def test_a_different_school_with_a_longer_name_is_not_a_match(self):
+        import trial_picks
+        self.assertEqual(trial_picks.team_score('Michigan State', 'Michigan'), 0)
+        self.assertEqual(trial_picks.team_score('Kent State', 'Kennesaw State'), 0)
+        self.assertGreater(trial_picks.team_score('Michigan Wolverines', 'Michigan'), 0)
+        self.assertEqual(trial_picks.team_score('Michigan State Spartans', 'Michigan Wolverines'), 0)
+        self.assertEqual(trial_picks.team_score('St. Louis Blues', 'Saint Louis Blues'), 2)
+        self.assertEqual(trial_picks.team_score('Michigan St', 'Michigan'), 0)
+        self.assertEqual(trial_picks.team_score('Michigan St', 'Michigan State'), 2)
+
+    def test_two_players_with_one_name_stay_pending(self):
+        import trial_picks
+        pick = {'player': 'Jordan Smith', 'line': 10.5, 'side': 'over'}
+        self.assertEqual(trial_picks.prop_result(pick, ['points'], {'Jordan Smith': {'_ambiguous': True}}), (None, None))
+
+    def test_names_that_normalize_alike_stay_pending(self):
+        import trial_picks
+        pick = {'player': 'Jordan Smith Jr.', 'line': 10.5, 'side': 'over'}
+        players = {'Jordan Smith Jr.': {'points': 20.0}, 'Jordan Smith Jr': {'points': 2.0}}
+        self.assertEqual(trial_picks.prop_result(pick, ['points'], players), (None, None))

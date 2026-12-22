@@ -171,7 +171,13 @@ ALIASES = {'wolves': 'wolverhampton wanderers', 'spurs': 'tottenham hotspur', 'm
 def flat(text):
     text = unicodedata.normalize('NFKD', str(text or '')).encode('ascii', 'ignore').decode().lower().replace('&', ' and ')
     text = re.sub(r'[^a-z0-9]+', ' ', text).strip()
+    text = re.sub(r'\bsaint\b', 'st', text)      # "St. Louis" and "Saint Louis" read the same
+    text = re.sub(r'(?<=\w) st$', ' state', text)   # a trailing "St" is a school's "State": "Michigan St"
     return ALIASES.get(text, text)
+
+
+SCHOOL_WORDS = {'state', 'tech', 'southern', 'northern', 'eastern', 'western', 'central', 'a', 'm', 'am',
+                'international', 'christian', 'baptist', 'atlantic', 'pacific', 'coastal', 'poly', 'methodist'}
 
 
 def team_score(a, b):
@@ -181,6 +187,9 @@ def team_score(a, b):
         return 0
     if x == y:
         return 2
+    # "Michigan State" and "Michigan" share a word but are different schools: a school word on one side only is no match.
+    if (set(x.split()) ^ set(y.split())) & SCHOOL_WORDS:
+        return 0
     if f' {x} ' in f' {y} ' or f' {y} ' in f' {x} ':
         return 1
     return 1 if (set(x.split()) - COMMON) & (set(y.split()) - COMMON) else 0
@@ -304,7 +313,11 @@ def person(name):
 def find_player(name, players):
     """players: {display name: stats}. Exact, then first initial and last name when only one fits."""
     want = person(name)
-    flat_players = {person(k): v for k, v in players.items()}
+    flat_players = {}
+    for k, v in players.items():
+        key = person(k)
+        # two box names that read the same once normalized are ambiguous, never one overwriting the other
+        flat_players[key] = {'_ambiguous': True} if key in flat_players else v
     if want in flat_players:
         return flat_players[want]
     words = want.split()
@@ -357,10 +370,16 @@ def cbb_players(summary):
         box = sport_box.extract(summary, event_id, '', league='CBB')
     except (ValueError, KeyError, TypeError, IndexError):
         return {}
-    out = {}
+    out, seen = {}, set()
     for player in box['players']:
-        if player.get('name'):
-            out[player['name']] = {'_dnp': True} if player['dnp'] else dict(player['stats'])
+        name = player.get('name')
+        if not name:
+            continue
+        if name in seen:
+            out[name] = {'_ambiguous': True}   # two players share the name: never grade from the wrong one
+            continue
+        seen.add(name)
+        out[name] = {'_dnp': True} if player['dnp'] else dict(player['stats'])
     return out
 
 
@@ -369,6 +388,8 @@ PLAYERS = {'nhl': nhl_players, 'epl': soccer_players, 'cbb': cbb_players}
 
 def prop_result(pick, keys, players):
     stats = find_player(pick['player'], players)
+    if stats is not None and stats.get('_ambiguous'):
+        return None, None                       # stays pending for a person to settle by team
     if stats is None or stats.get('_dnp'):
         return 'void', None
     if any(k not in stats for k in keys):
