@@ -1,44 +1,44 @@
 {
- "at": "2026-12-15T13:33:47Z",
+ "at": "2026-12-22T13:49:00Z",
  "calibration": [
   {
    "current": 0.18,
    "heldOut": {
-    "current": -1798.53,
-    "k": -1798.53,
-    "raw": -1924.58
+    "current": -1528.86,
+    "k": -1529.07,
+    "raw": -1608.41
    },
-   "hitRate": 0.527,
+   "hitRate": 0.528,
    "kAll": 0.19,
-   "kTrain": 0.19,
+   "kTrain": 0.16,
    "meanRaw": 0.605,
-   "n": 5564,
+   "n": 5716,
    "segment": "CFB/prop",
-   "testFrom": "2026-11-07T00:00Z",
-   "testN": 2600,
-   "trainN": 2964,
-   "trainThrough": "2026-11-06T01:00Z"
+   "testFrom": "2026-11-11T00:00Z",
+   "testN": 2212,
+   "trainN": 3504,
+   "trainThrough": "2026-11-08T03:30Z"
   },
   {
    "current": 0.07,
    "heldOut": {
-    "current": -1888.9,
-    "k": -1889.32,
-    "raw": -2059.21
+    "current": -1993.06,
+    "k": -1993.25,
+    "raw": -2144.62
    },
    "hitRate": 0.51,
    "kAll": 0.07,
-   "kTrain": 0.1,
-   "meanRaw": 0.616,
-   "n": 7164,
+   "kTrain": 0.05,
+   "meanRaw": 0.615,
+   "n": 7786,
    "segment": "NFL/prop",
-   "testFrom": "2026-11-13T01:15Z",
-   "testN": 2725,
-   "trainN": 4439,
-   "trainThrough": "2026-11-10T01:15Z"
+   "testFrom": "2026-11-17T01:15Z",
+   "testN": 2877,
+   "trainN": 4909,
+   "trainThrough": "2026-11-16T01:20Z"
   }
  ],
- "candidates": 11474,
+ "candidates": 12038,
  "cardThemes": [
   {
    "category": "book",
@@ -49,8 +49,8 @@
   },
   {
    "category": "cashed",
-   "perThousand": 9.1,
-   "posts": 27,
+   "perThousand": 8.02,
+   "posts": 30,
    "smallSample": false,
    "theme": "legacy"
   },
@@ -63,15 +63,15 @@
   },
   {
    "category": "community",
-   "perThousand": 6.59,
-   "posts": 22,
+   "perThousand": 7.3,
+   "posts": 29,
    "smallSample": false,
    "theme": "legacy"
   },
   {
    "category": "hype",
-   "perThousand": 11.24,
-   "posts": 8,
+   "perThousand": 8.46,
+   "posts": 25,
    "smallSample": false,
    "theme": "legacy"
   },
@@ -84,22 +84,22 @@
   },
   {
    "category": "nba-trial",
-   "perThousand": 8.02,
-   "posts": 44,
+   "perThousand": 7.4,
+   "posts": 57,
    "smallSample": false,
    "theme": "legacy"
   },
   {
    "category": "play",
-   "perThousand": 4.41,
-   "posts": 101,
+   "perThousand": 4.24,
+   "posts": 116,
    "smallSample": false,
    "theme": "legacy"
   },
   {
    "category": "receipt",
-   "perThousand": 5.6,
-   "posts": 44,
+   "perThousand": 4.78,
+   "posts": 51,
    "smallSample": false,
    "theme": "legacy"
   },
@@ -125,1518 +125,14 @@
    "theme": "legacy"
   }
  ],
- "changes": [
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "evidence": {
-    "1069thefan.com": {
-     "facts": 8,
-     "rate": 0.88,
-     "verified": 7
-    },
-    "146.freechallenge.14.racing.cbssports.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "49ers.com": {
-     "facts": 9,
-     "rate": 0.89,
-     "verified": 8
-    },
-    "abc7.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "abcnews.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "abqjournal.com": {
-     "facts": 34,
-     "rate": 0.88,
-     "verified": 30
-    },
-    "accsports.com": {
-     "facts": 5,
-     "rate": 0.8,
-     "verified": 4
-    },
-    "actionnetwork.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "admin.theacc.com": {
-     "facts": 5,
-     "rate": 0.6,
-     "verified": 3
-    },
-    "ajc.com": {
-     "facts": 8,
-     "rate": 1.0,
-     "verified": 8
-    },
-    "amp.nfl.com": {
-     "facts": 8,
-     "rate": 0.62,
-     "verified": 5
-    },
-    "aol.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "appstatesports.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "arizonasports.com": {
-     "facts": 10,
-     "rate": 1.0,
-     "verified": 10
-    },
-    "arizonawildcats.com": {
-     "facts": 8,
-     "rate": 0.88,
-     "verified": 7
-    },
-    "astateredwolves.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "athlonsports.com": {
-     "facts": 1,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "atlantafalcons.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "attheroost.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "azcardinals.com": {
-     "facts": 7,
-     "rate": 0.86,
-     "verified": 6
-    },
-    "azdesertswarm.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "ballstatesports.com": {
-     "facts": 17,
-     "rate": 0.88,
-     "verified": 15
-    },
-    "baylorbears.com": {
-     "facts": 6,
-     "rate": 0.67,
-     "verified": 4
-    },
-    "bceagles.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "bengals.com": {
-     "facts": 13,
-     "rate": 0.77,
-     "verified": 10
-    },
-    "bgsufalcons.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "bigten.org": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "bluehens.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "boston.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "buffalobills.com": {
-     "facts": 16,
-     "rate": 1.0,
-     "verified": 16
-    },
-    "bythebelt.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "ca.sports.yahoo.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "cbssports.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "cfb-model-lab.vercel.app": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "chargers.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "chicagobears.com": {
-     "facts": 24,
-     "rate": 0.96,
-     "verified": 23
-    },
-    "chiefs.com": {
-     "facts": 19,
-     "rate": 0.42,
-     "verified": 8
-    },
-    "clemsontigers.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "clevelandbrowns.com": {
-     "facts": 9,
-     "rate": 0.78,
-     "verified": 7
-    },
-    "clickondetroit.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "cmuchippewas.com": {
-     "facts": 7,
-     "rate": 1.0,
-     "verified": 7
-    },
-    "colts.com": {
-     "facts": 10,
-     "rate": 0.8,
-     "verified": 8
-    },
-    "commanders.com": {
-     "facts": 12,
-     "rate": 0.75,
-     "verified": 9
-    },
-    "conferenceusa.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "conven.org": {
-     "facts": 7,
-     "rate": 1.0,
-     "verified": 7
-    },
-    "csurams.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "cubuffs.com": {
-     "facts": 3,
-     "rate": 0.67,
-     "verified": 2
-    },
-    "cuse.com": {
-     "facts": 4,
-     "rate": 0.75,
-     "verified": 3
-    },
-    "d1hg55pco9dr97.cloudfront.net": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "d1iubivivot1gj.cloudfront.net": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "d1tacpi2k4cwvj.cloudfront.net": {
-     "facts": 3,
-     "rate": 0.67,
-     "verified": 2
-    },
-    "d3h8hkdb4o069q.cloudfront.net": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "dailyillini.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "dailylobo.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "dallascowboys.com": {
-     "facts": 14,
-     "rate": 0.79,
-     "verified": 11
-    },
-    "data.clemsontigers.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "davecampbells.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "db5y6jlvyeaqj.cloudfront.net": {
-     "facts": 5,
-     "rate": 1.0,
-     "verified": 5
-    },
-    "denverbroncos.com": {
-     "facts": 10,
-     "rate": 0.9,
-     "verified": 9
-    },
-    "denvergazette.com": {
-     "facts": 10,
-     "rate": 1.0,
-     "verified": 10
-    },
-    "deseret.com": {
-     "facts": 8,
-     "rate": 1.0,
-     "verified": 8
-    },
-    "detroitlions.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "df5u1lzgdv707.cloudfront.net": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "ecupirates.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "espn.com": {
-     "facts": 10,
-     "rate": 1.0,
-     "verified": 10
-    },
-    "evanscutchmorepress.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "expressnews.com": {
-     "facts": 7,
-     "rate": 0.71,
-     "verified": 5
-    },
-    "fausports.com": {
-     "facts": 18,
-     "rate": 0.83,
-     "verified": 15
-    },
-    "fightingillini.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "fiusports.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "floridagators.com": {
-     "facts": 10,
-     "rate": 0.9,
-     "verified": 9
-    },
-    "fox11online.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "fox32chicago.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "fox34.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "gamedaynd.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "gazette.com": {
-     "facts": 4,
-     "rate": 0.75,
-     "verified": 3
-    },
-    "georgiadogs.com": {
-     "facts": 11,
-     "rate": 0.82,
-     "verified": 9
-    },
-    "georgiastatesports.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "giants.com": {
-     "facts": 18,
-     "rate": 0.94,
-     "verified": 17
-    },
-    "goairforcefalcons.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "goarmywestpoint.com": {
-     "facts": 5,
-     "rate": 1.0,
-     "verified": 5
-    },
-    "goaztecs.com": {
-     "facts": 6,
-     "rate": 0.83,
-     "verified": 5
-    },
-    "gobearcats.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "gobearkats.com": {
-     "facts": 9,
-     "rate": 1.0,
-     "verified": 9
-    },
-    "gobison.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "goblueraiders.com": {
-     "facts": 6,
-     "rate": 1.0,
-     "verified": 6
-    },
-    "gobulldogs.com": {
-     "facts": 6,
-     "rate": 0.67,
-     "verified": 4
-    },
-    "gocards.com": {
-     "facts": 4,
-     "rate": 0.5,
-     "verified": 2
-    },
-    "goccusports.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "goducks.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "goduke.com": {
-     "facts": 5,
-     "rate": 0.2,
-     "verified": 1
-    },
-    "gofrogs.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "goheels.com": {
-     "facts": 10,
-     "rate": 0.8,
-     "verified": 8
-    },
-    "gohuskies.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "golobos.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "gophersports.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "gopsusports.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "gotigersgo.com": {
-     "facts": 12,
-     "rate": 1.0,
-     "verified": 12
-    },
-    "gousfbulls.com": {
-     "facts": 17,
-     "rate": 0.76,
-     "verified": 13
-    },
-    "goutsa.com": {
-     "facts": 6,
-     "rate": 0.83,
-     "verified": 5
-    },
-    "gowyo.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "gozips.com": {
-     "facts": 8,
-     "rate": 0.62,
-     "verified": 5
-    },
-    "gseagles.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "hawkeyesports.com": {
-     "facts": 6,
-     "rate": 0.83,
-     "verified": 5
-    },
-    "hokiesports.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "hoosierhuddle.com": {
-     "facts": 6,
-     "rate": 0.83,
-     "verified": 5
-    },
-    "hornetsports.com": {
-     "facts": 5,
-     "rate": 1.0,
-     "verified": 5
-    },
-    "hottytoddy.com": {
-     "facts": 8,
-     "rate": 0.75,
-     "verified": 6
-    },
-    "houstonchronicle.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "houstontexans.com": {
-     "facts": 18,
-     "rate": 0.72,
-     "verified": 13
-    },
-    "huskers.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "insidethehall.com": {
-     "facts": 14,
-     "rate": 0.86,
-     "verified": 12
-    },
-    "iuhoosiers.com": {
-     "facts": 12,
-     "rate": 0.83,
-     "verified": 10
-    },
-    "jaguars.com": {
-     "facts": 13,
-     "rate": 0.92,
-     "verified": 12
-    },
-    "jaxstatesports.com": {
-     "facts": 12,
-     "rate": 1.0,
-     "verified": 12
-    },
-    "jmusports.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "kait8.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "kcci.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "kentstatesports.com": {
-     "facts": 13,
-     "rate": 0.92,
-     "verified": 12
-    },
-    "kolotv.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "kstatesports.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "ksuowls.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "kwqc.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "ky3.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "latechsports.com": {
-     "facts": 6,
-     "rate": 0.83,
-     "verified": 5
-    },
-    "latimes.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "libertyflames.com": {
-     "facts": 2,
-     "rate": 0.5,
-     "verified": 1
-    },
-    "manisteenews.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "march2thepod.substack.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "masslive.com": {
-     "facts": 1,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "meangreensports.com": {
-     "facts": 9,
-     "rate": 0.67,
-     "verified": 6
-    },
-    "media.nfl.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "mgoblue.com": {
-     "facts": 7,
-     "rate": 1.0,
-     "verified": 7
-    },
-    "miamidolphins.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "miamihurricanes.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "miamiredhawks.com": {
-     "facts": 17,
-     "rate": 1.0,
-     "verified": 17
-    },
-    "miamistudent.net": {
-     "facts": 5,
-     "rate": 1.0,
-     "verified": 5
-    },
-    "minutemancommand.com": {
-     "facts": 3,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "missouristatebears.com": {
-     "facts": 5,
-     "rate": 0.8,
-     "verified": 4
-    },
-    "mutigers.com": {
-     "facts": 4,
-     "rate": 0.5,
-     "verified": 2
-    },
-    "nationalfootballpost.com": {
-     "facts": 4,
-     "rate": 0.75,
-     "verified": 3
-    },
-    "navysports.com": {
-     "facts": 21,
-     "rate": 1.0,
-     "verified": 21
-    },
-    "nbcmiami.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "ncfootballnews.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "nevadawolfpack.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "neworleanssaints.com": {
-     "facts": 8,
-     "rate": 0.75,
-     "verified": 6
-    },
-    "newson6.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "newyorkjets.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "nfl.com": {
-     "facts": 18,
-     "rate": 0.83,
-     "verified": 15
-    },
-    "nmstatesports.com": {
-     "facts": 9,
-     "rate": 1.0,
-     "verified": 9
-    },
-    "nusports.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "odusports.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "ohiobobcats.com": {
-     "facts": 14,
-     "rate": 1.0,
-     "verified": 14
-    },
-    "okstate.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "olemisssports.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "on3.com": {
-     "facts": 64,
-     "rate": 0.81,
-     "verified": 52
-    },
-    "osubeavers.com": {
-     "facts": 5,
-     "rate": 0.6,
-     "verified": 3
-    },
-    "packers.com": {
-     "facts": 6,
-     "rate": 0.83,
-     "verified": 5
-    },
-    "panthers.com": {
-     "facts": 8,
-     "rate": 1.0,
-     "verified": 8
-    },
-    "patriots.com": {
-     "facts": 20,
-     "rate": 0.65,
-     "verified": 13
-    },
-    "philadelphiaeagles.com": {
-     "facts": 20,
-     "rate": 0.95,
-     "verified": 19
-    },
-    "phlsportsnow.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "pittsburghpanthers.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "pro.nfl.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "purduesports.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "ragincajuns.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "raiders.com": {
-     "facts": 6,
-     "rate": 0.67,
-     "verified": 4
-    },
-    "riceowls.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "rolltide.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "s3.us-east-2.amazonaws.com": {
-     "facts": 5,
-     "rate": 0.6,
-     "verified": 3
-    },
-    "seahawks.com": {
-     "facts": 22,
-     "rate": 0.86,
-     "verified": 19
-    },
-    "secsports.com": {
-     "facts": 1,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "seminoles.com": {
-     "facts": 1,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "sfgate.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "sgplab.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "sharpfootballanalysis.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "si.com": {
-     "facts": 129,
-     "rate": 0.89,
-     "verified": 115
-    },
-    "sicem365.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "site.api.espn.com": {
-     "facts": 11,
-     "rate": 1.0,
-     "verified": 11
-    },
-    "sjsuspartans.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "sltrib.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "smumustangs.com": {
-     "facts": 9,
-     "rate": 1.0,
-     "verified": 9
-    },
-    "soflobulls.com": {
-     "facts": 4,
-     "rate": 0.5,
-     "verified": 2
-    },
-    "soonersports.com": {
-     "facts": 14,
-     "rate": 1.0,
-     "verified": 14
-    },
-    "southernmiss.com": {
-     "facts": 7,
-     "rate": 0.86,
-     "verified": 6
-    },
-    "sports.ksl.com": {
-     "facts": 5,
-     "rate": 0.6,
-     "verified": 3
-    },
-    "sports.mynorthwest.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "sports.yahoo.com": {
-     "facts": 39,
-     "rate": 0.92,
-     "verified": 36
-    },
-    "sportsowl.io": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "staging-aws.sports.yahoo.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "startribune.com": {
-     "facts": 5,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "statenews.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "static.clubs.nfl.com": {
-     "facts": 1,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "steelers.com": {
-     "facts": 23,
-     "rate": 0.83,
-     "verified": 19
-    },
-    "storage.googleapis.com": {
-     "facts": 5,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "sunbeltsports.org": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "sundevildaily.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "supertalk.fm": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "techlunchpail.com": {
-     "facts": 3,
-     "rate": 0.67,
-     "verified": 2
-    },
-    "temple-news.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "tennesseetitans.com": {
-     "facts": 9,
-     "rate": 0.56,
-     "verified": 5
-    },
-    "texaslonghorns.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "texastech.com": {
-     "facts": 3,
-     "rate": 0.67,
-     "verified": 2
-    },
-    "theacc.com": {
-     "facts": 12,
-     "rate": 1.0,
-     "verified": 12
-    },
-    "theclemsoninsider.com": {
-     "facts": 7,
-     "rate": 1.0,
-     "verified": 7
-    },
-    "thedailyhoosier.com": {
-     "facts": 4,
-     "rate": 0.75,
-     "verified": 3
-    },
-    "thekeyplay.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "thepostathens.com": {
-     "facts": 9,
-     "rate": 1.0,
-     "verified": 9
-    },
-    "therams.com": {
-     "facts": 25,
-     "rate": 0.76,
-     "verified": 19
-    },
-    "thescore.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "thesundevils.com": {
-     "facts": 8,
-     "rate": 1.0,
-     "verified": 8
-    },
-    "tide1009.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "toledoblade.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "troytrojans.com": {
-     "facts": 10,
-     "rate": 1.0,
-     "verified": 10
-    },
-    "tucson.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "tulanegreenwave.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "tulsahurricane.com": {
-     "facts": 11,
-     "rate": 0.82,
-     "verified": 9
-    },
-    "txst.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "uabsports.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "ubbulls.com": {
-     "facts": 9,
-     "rate": 0.89,
-     "verified": 8
-    },
-    "ucfknights.com": {
-     "facts": 3,
-     "rate": 0.67,
-     "verified": 2
-    },
-    "uclabruins.com": {
-     "facts": 6,
-     "rate": 1.0,
-     "verified": 6
-    },
-    "uconnhuskies.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "uhcougars.com": {
-     "facts": 2,
-     "rate": 0.5,
-     "verified": 1
-    },
-    "ulmwarhawks.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "umassathletics.com": {
-     "facts": 6,
-     "rate": 1.0,
-     "verified": 6
-    },
-    "underdogdynasty.com": {
-     "facts": 10,
-     "rate": 0.9,
-     "verified": 9
-    },
-    "unlvrebels.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "usajaguars.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "usctrojans.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "usforacle.com": {
-     "facts": 2,
-     "rate": 0.5,
-     "verified": 1
-    },
-    "utahstateaggies.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "utahutes.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "utepminers.com": {
-     "facts": 5,
-     "rate": 0.8,
-     "verified": 4
-    },
-    "utrockets.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "utsports.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "vikings.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "virginiasports.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "wdrbwave.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "whsv.com": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "wjr.com": {
-     "facts": 2,
-     "rate": 1.0,
-     "verified": 2
-    },
-    "wkusports.com": {
-     "facts": 11,
-     "rate": 1.0,
-     "verified": 11
-    },
-    "wmubroncos.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
-    },
-    "wndu.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "woub.org": {
-     "facts": 4,
-     "rate": 1.0,
-     "verified": 4
-    },
-    "wsbtv.com": {
-     "facts": 1,
-     "rate": 1.0,
-     "verified": 1
-    },
-    "wvmetronews.com": {
-     "facts": 5,
-     "rate": 1.0,
-     "verified": 5
-    },
-    "wvusports.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    },
-    "www2.kusports.com": {
-     "facts": 3,
-     "rate": 1.0,
-     "verified": 3
-    }
-   },
-   "from": {
-    "avoidDomains": [
-     "goduke.com",
-     "startribune.com",
-     "storage.googleapis.com"
-    ],
-    "preferDomains": [
-     "si.com",
-     "on3.com",
-     "sports.yahoo.com",
-     "abqjournal.com",
-     "chicagobears.com",
-     "seahawks.com",
-     "philadelphiaeagles.com",
-     "fausports.com"
-    ]
-   },
-   "knob": "domains",
-   "segment": "researcher",
-   "to": {
-    "avoidDomains": [
-     "goduke.com",
-     "startribune.com",
-     "storage.googleapis.com"
-    ],
-    "preferDomains": [
-     "si.com",
-     "on3.com",
-     "sports.yahoo.com",
-     "abqjournal.com",
-     "chicagobears.com",
-     "steelers.com",
-     "seahawks.com",
-     "navysports.com"
-    ]
-   },
-   "why": "which sites the researcher cites keep checking out"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": null,
-    "clvN": 0,
-    "hitRate": 0.5183,
-    "losses": 303,
-    "n": 629,
-    "need": 0.5321,
-    "roi": -0.0259,
-    "roi80": {
-     "high": 0.022,
-     "low": -0.073,
-     "mean": -0.026,
-     "n": 629
-    },
-    "wins": 326
-   },
-   "from": 0.971,
-   "key": "trust:CFB/prop:rushYds",
-   "knob": "twoWay.trust",
-   "segment": "CFB/prop:rushYds",
-   "to": 0.958,
-   "undoKey": "trust:CFB/prop:rushYds",
-   "why": "CFB/prop:rushYds trust 0.97 to 0.96"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": -0.398,
-    "clvN": 103,
-    "hitRate": 0.5,
-    "losses": 51,
-    "n": 103,
-    "need": 0.4973,
-    "roi": 0.0065,
-    "roi80": {
-     "high": 0.124,
-     "low": -0.122,
-     "mean": 0.007,
-     "n": 103
-    },
-    "wins": 51
-   },
-   "from": 1.0,
-   "key": "trust:CFB/spread/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "CFB/spread/plus_money",
-   "to": 1.005,
-   "undoKey": "trust:CFB/spread/plus_money",
-   "why": "CFB/spread/plus_money trust 1.00 to 1.00"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": null,
-    "clvN": 0,
-    "hitRate": 0.7333,
-    "losses": 24,
-    "n": 90,
-    "need": 0.6958,
-    "roi": 0.0563,
-    "roi80": {
-     "high": 0.144,
-     "low": -0.038,
-     "mean": 0.056,
-     "n": 90
-    },
-    "wins": 66
-   },
-   "from": 1.035,
-   "key": "trust:NFL/moneyline",
-   "knob": "twoWay.trust",
-   "segment": "NFL/moneyline",
-   "to": 1.042,
-   "undoKey": "trust:NFL/moneyline",
-   "why": "NFL/moneyline trust 1.03 to 1.04"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": -0.333,
-    "clvN": 21,
-    "hitRate": 0.4286,
-    "losses": 12,
-    "n": 21,
-    "need": 0.4838,
-    "roi": -0.1148,
-    "roi80": {
-     "high": 0.182,
-     "low": -0.41,
-     "mean": -0.115,
-     "n": 21
-    },
-    "wins": 9
-   },
-   "from": 0.96,
-   "key": "trust:NFL/prop:car/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:car/plus_money",
-   "to": 0.972,
-   "undoKey": "trust:NFL/prop:car/plus_money",
-   "why": "NFL/prop:car/plus_money trust 0.96 to 0.97"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": 0.141,
-    "clvN": 198,
-    "hitRate": 0.4657,
-    "losses": 109,
-    "n": 204,
-    "need": 0.5286,
-    "roi": -0.1189,
-    "roi80": {
-     "high": -0.035,
-     "low": -0.203,
-     "mean": -0.119,
-     "n": 204
-    },
-    "wins": 95
-   },
-   "from": 0.904,
-   "key": "trust:NFL/prop:passYds",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:passYds",
-   "to": 0.863,
-   "undoKey": "trust:NFL/prop:passYds",
-   "why": "NFL/prop:passYds trust 0.90 to 0.86"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": -1.633,
-    "clvN": 30,
-    "hitRate": 0.6333,
-    "losses": 11,
-    "n": 30,
-    "need": 0.4918,
-    "roi": 0.2857,
-    "roi80": {
-     "high": 0.495,
-     "low": 0.077,
-     "mean": 0.286,
-     "n": 30
-    },
-    "wins": 19
-   },
-   "from": 1.087,
-   "key": "trust:NFL/prop:recYds/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:recYds/plus_money",
-   "to": 1.095,
-   "undoKey": "trust:NFL/prop:recYds/plus_money",
-   "why": "NFL/prop:recYds/plus_money trust 1.09 to 1.09"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": 0.05,
-    "clvN": 501,
-    "hitRate": 0.4455,
-    "losses": 280,
-    "n": 505,
-    "need": 0.5272,
-    "roi": -0.1541,
-    "roi80": {
-     "high": -0.103,
-     "low": -0.21,
-     "mean": -0.154,
-     "n": 505
-    },
-    "wins": 225
-   },
-   "from": 0.793,
-   "key": "trust:NFL/prop:rushYds",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:rushYds",
-   "to": 0.762,
-   "undoKey": "trust:NFL/prop:rushYds",
-   "why": "NFL/prop:rushYds trust 0.79 to 0.76"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": -0.071,
-    "clvN": 28,
-    "hitRate": 0.5,
-    "losses": 14,
-    "n": 28,
-    "need": 0.4996,
-    "roi": 0.0018,
-    "roi80": {
-     "high": 0.22,
-     "low": -0.214,
-     "mean": 0.002,
-     "n": 28
-    },
-    "wins": 14
-   },
-   "from": 0.989,
-   "key": "trust:NFL/total/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "NFL/total/plus_money",
-   "to": 1.001,
-   "undoKey": "trust:NFL/total/plus_money",
-   "why": "NFL/total/plus_money trust 0.99 to 1.00"
-  }
- ],
+ "changes": [],
  "changesToday": [
   {
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:37:11Z",
    "evidence": {
-    "added": 7194,
-    "hash": "8e076019a68447ca279c188d5c8e350b0e92aebfd71d54e8f51091a2a1c9a9dc",
-    "offered": 97015,
+    "added": 7257,
+    "hash": "fece4a0c5885dc9b8725590e33126ffa66626aa57e418610c3523994d7bf91a4",
+    "offered": 101731,
     "open": 0
    },
    "from": 0,
@@ -1648,7 +144,7 @@
    "why": "weekly stored pregame alternate offers versus official final boxes"
   },
   {
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:37:11Z",
    "evidence": {
     "1069thefan.com": {
      "facts": 8,
@@ -1686,9 +182,9 @@
      "verified": 4
     },
     "actionnetwork.com": {
-     "facts": 2,
+     "facts": 3,
      "rate": 1.0,
-     "verified": 2
+     "verified": 3
     },
     "admin.theacc.com": {
      "facts": 5,
@@ -1760,6 +256,11 @@
      "rate": 0.88,
      "verified": 15
     },
+    "baltimoreravens.com": {
+     "facts": 1,
+     "rate": 1.0,
+     "verified": 1
+    },
     "baylorbears.com": {
      "facts": 6,
      "rate": 0.67,
@@ -1794,6 +295,11 @@
      "facts": 3,
      "rate": 1.0,
      "verified": 3
+    },
+    "broncosports.com": {
+     "facts": 1,
+     "rate": 1.0,
+     "verified": 1
     },
     "buffalobills.com": {
      "facts": 16,
@@ -1855,10 +361,15 @@
      "rate": 1.0,
      "verified": 7
     },
+    "collegefootballplayoff.com": {
+     "facts": 2,
+     "rate": 1.0,
+     "verified": 2
+    },
     "colts.com": {
-     "facts": 10,
-     "rate": 0.8,
-     "verified": 8
+     "facts": 13,
+     "rate": 0.85,
+     "verified": 11
     },
     "commanders.com": {
      "facts": 12,
@@ -1956,9 +467,9 @@
      "verified": 8
     },
     "detroitlions.com": {
-     "facts": 4,
+     "facts": 5,
      "rate": 1.0,
-     "verified": 4
+     "verified": 5
     },
     "df5u1lzgdv707.cloudfront.net": {
      "facts": 3,
@@ -1971,9 +482,9 @@
      "verified": 2
     },
     "espn.com": {
-     "facts": 10,
+     "facts": 13,
      "rate": 1.0,
-     "verified": 10
+     "verified": 13
     },
     "evanscutchmorepress.com": {
      "facts": 3,
@@ -2061,9 +572,9 @@
      "verified": 5
     },
     "gobearcats.com": {
-     "facts": 3,
+     "facts": 4,
      "rate": 1.0,
-     "verified": 3
+     "verified": 4
     },
     "gobearkats.com": {
      "facts": 9,
@@ -2166,9 +677,9 @@
      "verified": 0
     },
     "hawkeyesports.com": {
-     "facts": 6,
-     "rate": 0.83,
-     "verified": 5
+     "facts": 7,
+     "rate": 0.86,
+     "verified": 6
     },
     "hokiesports.com": {
      "facts": 1,
@@ -2306,9 +817,9 @@
      "verified": 6
     },
     "media.nfl.com": {
-     "facts": 3,
+     "facts": 4,
      "rate": 1.0,
-     "verified": 3
+     "verified": 4
     },
     "mgoblue.com": {
      "facts": 7,
@@ -2426,9 +937,9 @@
      "verified": 2
     },
     "on3.com": {
-     "facts": 64,
-     "rate": 0.81,
-     "verified": 52
+     "facts": 65,
+     "rate": 0.82,
+     "verified": 53
     },
     "osubeavers.com": {
      "facts": 5,
@@ -2490,7 +1001,17 @@
      "rate": 1.0,
      "verified": 1
     },
+    "rockytopinsider.com": {
+     "facts": 1,
+     "rate": 1.0,
+     "verified": 1
+    },
     "rolltide.com": {
+     "facts": 6,
+     "rate": 0.17,
+     "verified": 1
+    },
+    "rotoballer.com": {
      "facts": 1,
      "rate": 1.0,
      "verified": 1
@@ -2531,9 +1052,9 @@
      "verified": 1
     },
     "si.com": {
-     "facts": 129,
+     "facts": 135,
      "rate": 0.89,
-     "verified": 115
+     "verified": 120
     },
     "sicem365.com": {
      "facts": 3,
@@ -2541,9 +1062,9 @@
      "verified": 3
     },
     "site.api.espn.com": {
-     "facts": 11,
+     "facts": 12,
      "rate": 1.0,
-     "verified": 11
+     "verified": 12
     },
     "sjsuspartans.com": {
      "facts": 1,
@@ -2586,9 +1107,14 @@
      "verified": 1
     },
     "sports.yahoo.com": {
-     "facts": 39,
-     "rate": 0.92,
-     "verified": 36
+     "facts": 40,
+     "rate": 0.93,
+     "verified": 37
+    },
+    "sportsbookreview.com": {
+     "facts": 1,
+     "rate": 1.0,
+     "verified": 1
     },
     "sportsowl.io": {
      "facts": 1,
@@ -2616,9 +1142,9 @@
      "verified": 0
     },
     "steelers.com": {
-     "facts": 23,
-     "rate": 0.83,
-     "verified": 19
+     "facts": 25,
+     "rate": 0.84,
+     "verified": 21
     },
     "storage.googleapis.com": {
      "facts": 5,
@@ -2656,14 +1182,14 @@
      "verified": 5
     },
     "texaslonghorns.com": {
-     "facts": 1,
+     "facts": 2,
      "rate": 1.0,
-     "verified": 1
+     "verified": 2
     },
     "texastech.com": {
-     "facts": 3,
-     "rate": 0.67,
-     "verified": 2
+     "facts": 4,
+     "rate": 0.75,
+     "verified": 3
     },
     "theacc.com": {
      "facts": 12,
@@ -2831,9 +1357,9 @@
      "verified": 2
     },
     "vikings.com": {
-     "facts": 2,
+     "facts": 5,
      "rate": 1.0,
-     "verified": 2
+     "verified": 5
     },
     "virginiasports.com": {
      "facts": 2,
@@ -2861,9 +1387,9 @@
      "verified": 11
     },
     "wmubroncos.com": {
-     "facts": 2,
-     "rate": 0.0,
-     "verified": 0
+     "facts": 3,
+     "rate": 0.33,
+     "verified": 1
     },
     "wndu.com": {
      "facts": 3,
@@ -2908,9 +1434,9 @@
      "sports.yahoo.com",
      "abqjournal.com",
      "chicagobears.com",
+     "steelers.com",
      "seahawks.com",
-     "philadelphiaeagles.com",
-     "fausports.com"
+     "navysports.com"
     ]
    },
    "knob": "domains",
@@ -2918,6 +1444,7 @@
    "to": {
     "avoidDomains": [
      "goduke.com",
+     "rolltide.com",
      "startribune.com",
      "storage.googleapis.com"
     ],
@@ -2926,8 +1453,8 @@
      "on3.com",
      "sports.yahoo.com",
      "abqjournal.com",
-     "chicagobears.com",
      "steelers.com",
+     "chicagobears.com",
      "seahawks.com",
      "navysports.com"
     ]
@@ -2935,236 +1462,198 @@
    "why": "which sites the researcher cites keep checking out"
   },
   {
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:37:11Z",
    "engine": "two-way",
    "evidence": {
     "clv": null,
     "clvN": 0,
-    "hitRate": 0.5183,
-    "losses": 303,
-    "n": 629,
-    "need": 0.5321,
-    "roi": -0.0259,
+    "hitRate": 0.2655,
+    "losses": 260,
+    "n": 354,
+    "need": 0.2967,
+    "roi": -0.0868,
+    "roi80": {
+     "high": 0.026,
+     "low": -0.206,
+     "mean": -0.087,
+     "n": 354
+    },
+    "wins": 94
+   },
+   "from": 0.887,
+   "key": "trust:CFB/moneyline/plus_money",
+   "knob": "twoWay.trust",
+   "segment": "CFB/moneyline/plus_money",
+   "to": 0.878,
+   "undoKey": "trust:CFB/moneyline/plus_money",
+   "why": "CFB/moneyline/plus_money trust 0.89 to 0.88"
+  },
+  {
+   "at": "2026-12-22T13:37:11Z",
+   "engine": "two-way",
+   "evidence": {
+    "clv": 0.036,
+    "clvN": 192,
+    "hitRate": 0.4767,
+    "losses": 101,
+    "n": 193,
+    "need": 0.5344,
+    "roi": -0.1076,
+    "roi80": {
+     "high": -0.018,
+     "low": -0.198,
+     "mean": -0.108,
+     "n": 193
+    },
+    "wins": 92
+   },
+   "from": 0.918,
+   "key": "trust:NFL/prop:att",
+   "knob": "twoWay.trust",
+   "segment": "NFL/prop:att",
+   "to": 0.879,
+   "undoKey": "trust:NFL/prop:att",
+   "why": "NFL/prop:att trust 0.92 to 0.88"
+  },
+  {
+   "at": "2026-12-22T13:37:11Z",
+   "engine": "two-way",
+   "evidence": {
+    "clv": 0.064,
+    "clvN": 299,
+    "hitRate": 0.4917,
+    "losses": 153,
+    "n": 301,
+    "need": 0.545,
+    "roi": -0.0989,
+    "roi80": {
+     "high": -0.03,
+     "low": -0.168,
+     "mean": -0.099,
+     "n": 301
+    },
+    "wins": 148
+   },
+   "from": 0.883,
+   "key": "trust:NFL/prop:car",
+   "knob": "twoWay.trust",
+   "segment": "NFL/prop:car",
+   "to": 0.868,
+   "undoKey": "trust:NFL/prop:car",
+   "why": "NFL/prop:car trust 0.88 to 0.87"
+  },
+  {
+   "at": "2026-12-22T13:37:11Z",
+   "engine": "two-way",
+   "evidence": {
+    "clv": 0.086,
+    "clvN": 187,
+    "hitRate": 0.5134,
+    "losses": 91,
+    "n": 187,
+    "need": 0.5403,
+    "roi": -0.0498,
+    "roi80": {
+     "high": 0.041,
+     "low": -0.135,
+     "mean": -0.05,
+     "n": 187
+    },
+    "wins": 96
+   },
+   "from": 1.02,
+   "key": "trust:NFL/prop:cmp",
+   "knob": "twoWay.trust",
+   "segment": "NFL/prop:cmp",
+   "to": 0.97,
+   "undoKey": "trust:NFL/prop:cmp",
+   "why": "NFL/prop:cmp trust 1.02 to 0.97"
+  },
+  {
+   "at": "2026-12-22T13:37:11Z",
+   "engine": "two-way",
+   "evidence": {
+    "clv": -0.096,
+    "clvN": 178,
+    "hitRate": 0.4167,
+    "losses": 105,
+    "n": 180,
+    "need": 0.4561,
+    "roi": -0.0883,
+    "roi80": {
+     "high": 0.023,
+     "low": -0.191,
+     "mean": -0.088,
+     "n": 180
+    },
+    "wins": 75
+   },
+   "from": 0.948,
+   "key": "trust:NFL/prop:rec/plus_money",
+   "knob": "twoWay.trust",
+   "segment": "NFL/prop:rec/plus_money",
+   "to": 0.904,
+   "undoKey": "trust:NFL/prop:rec/plus_money",
+   "why": "NFL/prop:rec/plus_money trust 0.95 to 0.90"
+  },
+  {
+   "at": "2026-12-22T13:37:11Z",
+   "engine": "two-way",
+   "evidence": {
+    "clv": 0.311,
+    "clvN": 1159,
+    "hitRate": 0.5141,
+    "losses": 567,
+    "n": 1167,
+    "need": 0.5271,
+    "roi": -0.0154,
     "roi80": {
      "high": 0.022,
-     "low": -0.073,
-     "mean": -0.026,
-     "n": 629
+     "low": -0.055,
+     "mean": -0.015,
+     "n": 1167
     },
-    "wins": 326
+    "wins": 600
    },
-   "from": 0.971,
-   "key": "trust:CFB/prop:rushYds",
+   "from": 0.957,
+   "key": "trust:NFL/prop:recYds",
    "knob": "twoWay.trust",
-   "segment": "CFB/prop:rushYds",
-   "to": 0.958,
-   "undoKey": "trust:CFB/prop:rushYds",
-   "why": "CFB/prop:rushYds trust 0.97 to 0.96"
+   "segment": "NFL/prop:recYds",
+   "to": 0.973,
+   "undoKey": "trust:NFL/prop:recYds",
+   "why": "NFL/prop:recYds trust 0.96 to 0.97"
   },
   {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
-    "clv": -0.398,
-    "clvN": 103,
-    "hitRate": 0.5,
-    "losses": 51,
-    "n": 103,
-    "need": 0.4973,
-    "roi": 0.0065,
-    "roi80": {
-     "high": 0.124,
-     "low": -0.122,
-     "mean": 0.007,
-     "n": 103
-    },
-    "wins": 51
+    "added": 0,
+    "hash": "3d01c3386207e26d87a6085ac9d78fedf1ff09153be3943c7d6f8d544c52cb5a",
+    "offered": 101731,
+    "open": 0
    },
-   "from": 1.0,
-   "key": "trust:CFB/spread/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "CFB/spread/plus_money",
-   "to": 1.005,
-   "undoKey": "trust:CFB/spread/plus_money",
-   "why": "CFB/spread/plus_money trust 1.00 to 1.00"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": null,
-    "clvN": 0,
-    "hitRate": 0.7333,
-    "losses": 24,
-    "n": 90,
-    "need": 0.6958,
-    "roi": 0.0563,
-    "roi80": {
-     "high": 0.144,
-     "low": -0.038,
-     "mean": 0.056,
-     "n": 90
-    },
-    "wins": 66
-   },
-   "from": 1.035,
-   "key": "trust:NFL/moneyline",
-   "knob": "twoWay.trust",
-   "segment": "NFL/moneyline",
-   "to": 1.042,
-   "undoKey": "trust:NFL/moneyline",
-   "why": "NFL/moneyline trust 1.03 to 1.04"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": -0.333,
-    "clvN": 21,
-    "hitRate": 0.4286,
-    "losses": 12,
-    "n": 21,
-    "need": 0.4838,
-    "roi": -0.1148,
-    "roi80": {
-     "high": 0.182,
-     "low": -0.41,
-     "mean": -0.115,
-     "n": 21
-    },
-    "wins": 9
-   },
-   "from": 0.96,
-   "key": "trust:NFL/prop:car/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:car/plus_money",
-   "to": 0.972,
-   "undoKey": "trust:NFL/prop:car/plus_money",
-   "why": "NFL/prop:car/plus_money trust 0.96 to 0.97"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": 0.141,
-    "clvN": 198,
-    "hitRate": 0.4657,
-    "losses": 109,
-    "n": 204,
-    "need": 0.5286,
-    "roi": -0.1189,
-    "roi80": {
-     "high": -0.035,
-     "low": -0.203,
-     "mean": -0.119,
-     "n": 204
-    },
-    "wins": 95
-   },
-   "from": 0.904,
-   "key": "trust:NFL/prop:passYds",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:passYds",
-   "to": 0.863,
-   "undoKey": "trust:NFL/prop:passYds",
-   "why": "NFL/prop:passYds trust 0.90 to 0.86"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": -1.633,
-    "clvN": 30,
-    "hitRate": 0.6333,
-    "losses": 11,
-    "n": 30,
-    "need": 0.4918,
-    "roi": 0.2857,
-    "roi80": {
-     "high": 0.495,
-     "low": 0.077,
-     "mean": 0.286,
-     "n": 30
-    },
-    "wins": 19
-   },
-   "from": 1.087,
-   "key": "trust:NFL/prop:recYds/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:recYds/plus_money",
-   "to": 1.095,
-   "undoKey": "trust:NFL/prop:recYds/plus_money",
-   "why": "NFL/prop:recYds/plus_money trust 1.09 to 1.09"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": 0.05,
-    "clvN": 501,
-    "hitRate": 0.4455,
-    "losses": 280,
-    "n": 505,
-    "need": 0.5272,
-    "roi": -0.1541,
-    "roi80": {
-     "high": -0.103,
-     "low": -0.21,
-     "mean": -0.154,
-     "n": 505
-    },
-    "wins": 225
-   },
-   "from": 0.793,
-   "key": "trust:NFL/prop:rushYds",
-   "knob": "twoWay.trust",
-   "segment": "NFL/prop:rushYds",
-   "to": 0.762,
-   "undoKey": "trust:NFL/prop:rushYds",
-   "why": "NFL/prop:rushYds trust 0.79 to 0.76"
-  },
-  {
-   "at": "2026-12-15T13:33:47Z",
-   "engine": "two-way",
-   "evidence": {
-    "clv": -0.071,
-    "clvN": 28,
-    "hitRate": 0.5,
-    "losses": 14,
-    "n": 28,
-    "need": 0.4996,
-    "roi": 0.0018,
-    "roi80": {
-     "high": 0.22,
-     "low": -0.214,
-     "mean": 0.002,
-     "n": 28
-    },
-    "wins": 14
-   },
-   "from": 0.989,
-   "key": "trust:NFL/total/plus_money",
-   "knob": "twoWay.trust",
-   "segment": "NFL/total/plus_money",
-   "to": 1.001,
-   "undoKey": "trust:NFL/total/plus_money",
-   "why": "NFL/total/plus_money trust 0.99 to 1.00"
+   "from": 0,
+   "fromOpen": [],
+   "knob": "ladderSegments",
+   "segment": "Climb/alternate-offers",
+   "to": 0,
+   "toOpen": [],
+   "why": "weekly stored pregame alternate offers versus official final boxes"
   }
  ],
  "climb": {
   "banked": 135,
   "open": null,
-  "run": 7,
-  "stake": 103.32,
-  "step": 4
+  "run": 8,
+  "stake": 50,
+  "step": 1
  },
  "climbValidation": {
-  "added": 7194,
-  "graded": 89230,
-  "offered": 97015,
+  "added": 0,
+  "graded": 93603,
+  "offered": 101731,
   "open": 0,
-  "segments": 438,
-  "unknown": 7785
+  "segments": 444,
+  "unknown": 8128
  },
  "direction": {
   "applied": [],
@@ -3184,15 +1673,15 @@
     "tightens": false,
     "to": 5,
     "trigger": {
-     "breakEven": 0.498,
-     "clv": 0.12,
-     "clvN": 43,
-     "hitRate": 0.47,
-     "loss": 35,
-     "n": 66,
+     "breakEven": 0.501,
+     "clv": 0.24,
+     "clvN": 46,
+     "hitRate": 0.5,
+     "loss": 36,
+     "n": 72,
      "push": 0,
-     "units": -4.49,
-     "win": 31
+     "units": -1.09,
+     "win": 36
     },
     "undo": "A new -8u slump over 60 cuts it again."
    },
@@ -3210,54 +1699,55 @@
     "tightens": false,
     "to": "standard",
     "trigger": {
-     "breakEven": 0.242,
+     "breakEven": 0.233,
      "clv": null,
      "clvN": 0,
-     "hitRate": 0.294,
-     "loss": 12,
-     "n": 17,
+     "hitRate": 0.25,
+     "loss": 15,
+     "n": 20,
      "push": 0,
-     "units": 1.06,
+     "units": 0.31,
      "win": 5
     },
     "undo": "A new cold run shortens them again."
    },
    {
-    "action": "The next Climb takes no leg from a segment that is paused or has a raised edge bar; the current rung band is unchanged; leg chance and prices stay at the ladder's own rules.",
+    "action": "Flag in the Monday review; the shrink already re-fits every week.",
     "expires": null,
-    "from": "standard",
-    "key": "climb",
-    "knob": "direction.climbPool",
-    "rule": "climb-strict",
-    "segment": "climb",
-    "sentence": "The next Climb uses the stricter leg pool: no leg from a paused or raised segment, with the current rung band unchanged (no Climb segment is paused or raised today, so today's pool is unchanged; the last two climbs lost at step 1 and 1). To undo, tell Codex: undo climb.",
-    "tightens": true,
-    "to": "strict",
-    "trigger": {
-     "climbs": [
-      {
-       "endedAt": "2026-11-22T03:36:33Z",
-       "id": "CFB-2026-W12-ladder-1121-c5s1-dk",
-       "lostAt": 1,
-       "run": 5
-      },
-      {
-       "endedAt": "2026-12-11T12:00:49Z",
-       "id": "NBA-2027-W0-ladder-1210-c6s1-dk",
-       "lostAt": 1,
-       "run": 6
-      }
-     ],
-     "heldBack": []
+    "from": {},
+    "key": "calibration",
+    "knob": "direction.calibrationFlags",
+    "notify": false,
+    "rule": "calibration-drift",
+    "segment": "calibration",
+    "sentence": "Calibration check: NFL pass yds said 51%, hit 45% in the 50-60% band (n 373).",
+    "tightens": false,
+    "to": {
+     "NFL/prop:passYds": {
+      "band": "50-60%",
+      "hit": 0.45,
+      "n": 373,
+      "said": 0.507
+     }
     },
-    "undo": "It ends when a climb reaches step 3."
+    "trigger": {
+     "flags": {
+      "NFL/prop:passYds": {
+       "band": "50-60%",
+       "hit": 0.45,
+       "n": 373,
+       "said": 0.507
+      }
+     }
+    },
+    "undo": "Automatic."
    }
   ],
   "pending": {
-   "climb": {
-    "sentence": "The next Climb uses the stricter leg pool: no leg from a paused or raised segment, with the current rung band unchanged (no Climb segment is paused or raised today, so today's pool is unchanged; the last two climbs lost at step 1 and 1). To undo, tell Codex: undo climb.",
-    "signature": "{\"rule\": \"climb-strict\", \"to\": \"strict\"}",
-    "week": "2026-W51"
+   "calibration": {
+    "sentence": "Calibration check: NFL pass yds said 51%, hit 45% in the 50-60% band (n 373).",
+    "signature": "{\"rule\": \"calibration-drift\", \"to\": {\"NFL/prop:passYds\": {\"band\": \"50-60%\", \"hit\": 0.45, \"n\": 373, \"said\": 0.507}}}",
+    "week": "2026-W52"
    }
   },
   "ping": "",
@@ -3266,7 +1756,7 @@
    "NFL totals: paused as a best bet since 2026-10-08 (research and shadow only); edge bar +8 since None"
   ]
  },
- "distinctCandidates": 8453,
+ "distinctCandidates": 8798,
  "engagementScorecard": {
   "byKind": {
    "announcement": {
@@ -3286,11 +1776,11 @@
     "smallSample": true
    },
    "cashed": {
-    "impressions": 1864,
+    "impressions": 1958,
     "interactions": 15,
-    "medianViews": 48.5,
-    "perThousand": 8.05,
-    "posts": 36,
+    "medianViews": 47,
+    "perThousand": 7.66,
+    "posts": 39,
     "smallSample": false
    },
    "cbb-pick": {
@@ -3302,11 +1792,11 @@
     "smallSample": true
    },
    "community": {
-    "impressions": 9428,
-    "interactions": 29,
-    "medianViews": 135.5,
-    "perThousand": 3.08,
-    "posts": 26,
+    "impressions": 10799,
+    "interactions": 42,
+    "medianViews": 153,
+    "perThousand": 3.89,
+    "posts": 33,
     "smallSample": false
    },
    "conversation": {
@@ -3318,35 +1808,35 @@
     "smallSample": true
    },
    "hype": {
-    "impressions": 997,
-    "interactions": 5,
-    "medianViews": 46,
-    "perThousand": 5.02,
-    "posts": 9,
+    "impressions": 3187,
+    "interactions": 15,
+    "medianViews": 71.0,
+    "perThousand": 4.71,
+    "posts": 26,
     "smallSample": false
    },
    "list": {
-    "impressions": 227,
+    "impressions": 276,
     "interactions": 1,
-    "medianViews": 113.5,
-    "perThousand": 4.41,
-    "posts": 2,
+    "medianViews": 49,
+    "perThousand": 3.62,
+    "posts": 3,
     "smallSample": true
    },
    "menu": {
-    "impressions": 2455,
-    "interactions": 7,
-    "medianViews": 149,
-    "perThousand": 2.85,
-    "posts": 17,
+    "impressions": 3408,
+    "interactions": 10,
+    "medianViews": 167.0,
+    "perThousand": 2.93,
+    "posts": 20,
     "smallSample": false
    },
    "nba-trial": {
-    "impressions": 10167,
-    "interactions": 73,
-    "medianViews": 205.5,
-    "perThousand": 7.18,
-    "posts": 44,
+    "impressions": 14636,
+    "interactions": 95,
+    "medianViews": 218,
+    "perThousand": 6.49,
+    "posts": 57,
     "smallSample": false
    },
    "news": {
@@ -3358,19 +1848,19 @@
     "smallSample": true
    },
    "play": {
-    "impressions": 21824,
-    "interactions": 77,
-    "medianViews": 185,
-    "perThousand": 3.53,
-    "posts": 101,
+    "impressions": 27475,
+    "interactions": 95,
+    "medianViews": 186.0,
+    "perThousand": 3.46,
+    "posts": 116,
     "smallSample": false
    },
    "receipt": {
-    "impressions": 3193,
+    "impressions": 3983,
     "interactions": 15,
-    "medianViews": 56.0,
-    "perThousand": 4.7,
-    "posts": 46,
+    "medianViews": 65,
+    "perThousand": 3.77,
+    "posts": 53,
     "smallSample": false
    },
    "repost": {
@@ -3398,10 +1888,10 @@
     "smallSample": false
    },
    "story": {
-    "impressions": 1485,
+    "impressions": 1512,
     "interactions": 1,
     "medianViews": 108,
-    "perThousand": 0.67,
+    "perThousand": 0.66,
     "posts": 13,
     "smallSample": false
    }
@@ -3432,35 +1922,35 @@
     "smallSample": false
    },
    "other": {
-    "impressions": 5637,
-    "interactions": 21,
-    "medianViews": 148.0,
-    "perThousand": 3.73,
-    "posts": 36,
+    "impressions": 7531,
+    "interactions": 29,
+    "medianViews": 135.0,
+    "perThousand": 3.85,
+    "posts": 46,
     "smallSample": false
    },
    "role": {
-    "impressions": 1889,
-    "interactions": 6,
-    "medianViews": 264.0,
-    "perThousand": 3.18,
-    "posts": 6,
-    "smallSample": true
+    "impressions": 3614,
+    "interactions": 13,
+    "medianViews": 356.5,
+    "perThousand": 3.6,
+    "posts": 8,
+    "smallSample": false
    },
    "stats": {
-    "impressions": 2452,
-    "interactions": 6,
-    "medianViews": 209.5,
-    "perThousand": 2.45,
-    "posts": 12,
+    "impressions": 4484,
+    "interactions": 9,
+    "medianViews": 212,
+    "perThousand": 2.01,
+    "posts": 15,
     "smallSample": false
    },
    "unknown": {
-    "impressions": 37039,
-    "interactions": 177,
-    "medianViews": 86,
-    "perThousand": 4.78,
-    "posts": 251,
+    "impressions": 46982,
+    "interactions": 225,
+    "medianViews": 95.5,
+    "perThousand": 4.79,
+    "posts": 302,
     "smallSample": false
    }
   },
@@ -3507,11 +1997,11 @@
    },
    {
     "category": "cashed",
-    "impressions": 1062,
+    "impressions": 1156,
     "interactions": 6,
-    "medianViews": 39,
-    "perThousand": 5.65,
-    "posts": 23,
+    "medianViews": 34.0,
+    "perThousand": 5.19,
+    "posts": 26,
     "smallSample": false,
     "theme": "ticket"
    },
@@ -3527,12 +2017,12 @@
    },
    {
     "category": "community",
-    "impressions": 676,
-    "interactions": 5,
-    "medianViews": 74,
-    "perThousand": 7.4,
-    "posts": 7,
-    "smallSample": true,
+    "impressions": 940,
+    "interactions": 7,
+    "medianViews": 92.5,
+    "perThousand": 7.45,
+    "posts": 8,
+    "smallSample": false,
     "theme": "legacy"
    },
    {
@@ -3557,11 +2047,11 @@
    },
    {
     "category": "community",
-    "impressions": 1855,
-    "interactions": 11,
+    "impressions": 2962,
+    "interactions": 22,
     "medianViews": 153.0,
-    "perThousand": 5.93,
-    "posts": 10,
+    "perThousand": 7.43,
+    "posts": 16,
     "smallSample": false,
     "theme": "ticket"
    },
@@ -3577,12 +2067,12 @@
    },
    {
     "category": "hype",
-    "impressions": 79,
-    "interactions": 0,
-    "medianViews": 22,
-    "perThousand": 0.0,
-    "posts": 3,
-    "smallSample": true,
+    "impressions": 2265,
+    "interactions": 10,
+    "medianViews": 70.0,
+    "perThousand": 4.42,
+    "posts": 20,
+    "smallSample": false,
     "theme": "event"
    },
    {
@@ -3597,21 +2087,21 @@
    },
    {
     "category": "hype",
-    "impressions": 46,
+    "impressions": 50,
     "interactions": 1,
-    "medianViews": 46,
-    "perThousand": 21.74,
+    "medianViews": 50,
+    "perThousand": 20.0,
     "posts": 1,
     "smallSample": true,
     "theme": "none"
    },
    {
     "category": "list",
-    "impressions": 227,
+    "impressions": 276,
     "interactions": 1,
-    "medianViews": 113.5,
-    "perThousand": 4.41,
-    "posts": 2,
+    "medianViews": 49,
+    "perThousand": 3.62,
+    "posts": 3,
     "smallSample": true,
     "theme": "none"
    },
@@ -3627,11 +2117,11 @@
    },
    {
     "category": "menu",
-    "impressions": 2146,
-    "interactions": 7,
-    "medianViews": 163,
-    "perThousand": 3.26,
-    "posts": 13,
+    "impressions": 3099,
+    "interactions": 10,
+    "medianViews": 183.0,
+    "perThousand": 3.23,
+    "posts": 16,
     "smallSample": false,
     "theme": "none"
    },
@@ -3647,11 +2137,11 @@
    },
    {
     "category": "nba-trial",
-    "impressions": 9526,
-    "interactions": 68,
-    "medianViews": 215.0,
-    "perThousand": 7.14,
-    "posts": 40,
+    "impressions": 13995,
+    "interactions": 90,
+    "medianViews": 224,
+    "perThousand": 6.43,
+    "posts": 53,
     "smallSample": false,
     "theme": "ticket"
    },
@@ -3677,11 +2167,11 @@
    },
    {
     "category": "play",
-    "impressions": 15649,
-    "interactions": 47,
-    "medianViews": 191.0,
-    "perThousand": 3.0,
-    "posts": 72,
+    "impressions": 21300,
+    "interactions": 65,
+    "medianViews": 190,
+    "perThousand": 3.05,
+    "posts": 87,
     "smallSample": false,
     "theme": "ticket"
    },
@@ -3707,11 +2197,11 @@
    },
    {
     "category": "receipt",
-    "impressions": 2262,
+    "impressions": 3052,
     "interactions": 9,
-    "medianViews": 59,
-    "perThousand": 3.98,
-    "posts": 31,
+    "medianViews": 68.0,
+    "perThousand": 2.95,
+    "posts": 38,
     "smallSample": false,
     "theme": "ticket"
    },
@@ -3777,95 +2267,95 @@
    },
    {
     "category": "story",
-    "impressions": 1485,
+    "impressions": 1512,
     "interactions": 1,
     "medianViews": 108,
-    "perThousand": 0.67,
+    "perThousand": 0.66,
     "posts": 13,
     "smallSample": false,
     "theme": "none"
    }
   ],
   "coverage": {
-   "confirmedLast30Days": 324,
-   "latestMetricsAt": "2026-12-15T01:04:58Z",
-   "measuredLast30Days": 201,
+   "confirmedLast30Days": 299,
+   "latestMetricsAt": "2026-12-22T01:05:19Z",
+   "measuredLast30Days": 245,
    "metricsStale": false,
-   "unmeasuredLast30Days": 123
+   "unmeasuredLast30Days": 54
   },
   "formula": "(likes + reposts + quotes + human replies + clicks) per 1,000 impressions",
-  "generatedAt": "2026-12-15T13:33:47.689107+00:00",
+  "generatedAt": "2026-12-22T13:49:00.315941+00:00",
   "last30ByKind": {
    "cashed": {
-    "impressions": 691,
+    "impressions": 612,
     "interactions": 4,
-    "medianViews": 25.5,
-    "perThousand": 5.79,
-    "posts": 16,
+    "medianViews": 40,
+    "perThousand": 6.54,
+    "posts": 11,
     "smallSample": false
    },
    "cbb-pick": {
-    "impressions": 730,
-    "interactions": 6,
-    "medianViews": 162,
-    "perThousand": 8.22,
-    "posts": 5,
+    "impressions": 568,
+    "interactions": 4,
+    "medianViews": 146.5,
+    "perThousand": 7.04,
+    "posts": 4,
     "smallSample": true
    },
    "community": {
-    "impressions": 1467,
-    "interactions": 7,
-    "medianViews": 113.5,
-    "perThousand": 4.77,
-    "posts": 8,
-    "smallSample": false
-   },
-   "hype": {
-    "impressions": 997,
-    "interactions": 5,
-    "medianViews": 46,
-    "perThousand": 5.02,
-    "posts": 9,
-    "smallSample": false
-   },
-   "list": {
-    "impressions": 227,
-    "interactions": 1,
-    "medianViews": 113.5,
-    "perThousand": 4.41,
-    "posts": 2,
-    "smallSample": true
-   },
-   "menu": {
-    "impressions": 2146,
-    "interactions": 7,
-    "medianViews": 163,
-    "perThousand": 3.26,
+    "impressions": 2395,
+    "interactions": 17,
+    "medianViews": 151,
+    "perThousand": 7.1,
     "posts": 13,
     "smallSample": false
    },
+   "hype": {
+    "impressions": 3187,
+    "interactions": 15,
+    "medianViews": 71.0,
+    "perThousand": 4.71,
+    "posts": 26,
+    "smallSample": false
+   },
+   "list": {
+    "impressions": 276,
+    "interactions": 1,
+    "medianViews": 49,
+    "perThousand": 3.62,
+    "posts": 3,
+    "smallSample": true
+   },
+   "menu": {
+    "impressions": 3099,
+    "interactions": 10,
+    "medianViews": 183.0,
+    "perThousand": 3.23,
+    "posts": 16,
+    "smallSample": false
+   },
    "nba-trial": {
-    "impressions": 10167,
-    "interactions": 73,
-    "medianViews": 205.5,
-    "perThousand": 7.18,
-    "posts": 44,
+    "impressions": 14636,
+    "interactions": 95,
+    "medianViews": 218,
+    "perThousand": 6.49,
+    "posts": 57,
     "smallSample": false
    },
    "play": {
-    "impressions": 12083,
-    "interactions": 27,
-    "medianViews": 189.0,
-    "perThousand": 2.23,
-    "posts": 54,
+    "impressions": 17051,
+    "interactions": 43,
+    "medianViews": 197,
+    "perThousand": 2.52,
+    "posts": 63,
     "smallSample": false
    },
    "receipt": {
-    "impressions": 1598,
-    "interactions": 3,
-    "medianViews": 64.5,
-    "perThousand": 1.88,
-    "posts": 20,
+    "impressions": 2153,
+    "interactions": 2,
+    "medianViews": 83.0,
+    "perThousand": 0.93,
+    "posts": 22,
     "smallSample": false
    },
    "repost": {
@@ -3877,11 +2367,11 @@
     "smallSample": true
    },
    "research": {
-    "impressions": 431,
+    "impressions": 304,
     "interactions": 3,
-    "medianViews": 91.5,
-    "perThousand": 6.96,
-    "posts": 4,
+    "medianViews": 56,
+    "perThousand": 9.87,
+    "posts": 3,
     "smallSample": true
    },
    "sheet": {
@@ -3893,29 +2383,29 @@
     "smallSample": true
    },
    "story": {
-    "impressions": 1485,
+    "impressions": 1512,
     "interactions": 1,
     "medianViews": 108,
-    "perThousand": 0.67,
+    "perThousand": 0.66,
     "posts": 13,
     "smallSample": false
    }
   },
   "last30Days": {
-   "impressions": 32910,
-   "interactions": 138,
-   "medianViews": 149.0,
-   "perThousand": 4.19,
-   "posts": 192,
+   "impressions": 46681,
+   "interactions": 196,
+   "medianViews": 163,
+   "perThousand": 4.2,
+   "posts": 235,
    "smallSample": false
   },
-  "measuredPosts": 352,
+  "measuredPosts": 418,
   "overall": {
-   "impressions": 58863,
-   "interactions": 254,
-   "medianViews": 117.5,
-   "perThousand": 4.32,
-   "posts": 352,
+   "impressions": 74457,
+   "interactions": 320,
+   "medianViews": 120.0,
+   "perThousand": 4.3,
+   "posts": 418,
    "smallSample": false
   }
  },
@@ -3937,16 +2427,16 @@
   },
   "best_quote_by_ev": {
    "clv": {
-    "high": -0.277,
-    "low": -0.606,
-    "mean": -0.434,
-    "n": 235
+    "high": -0.272,
+    "low": -0.612,
+    "mean": -0.443,
+    "n": 237
    },
-   "graded": 243,
+   "graded": 245,
    "record": {
-    "loss": 141,
+    "loss": 143,
     "push": 2,
-    "units": -53.25,
+    "units": -55.25,
     "win": 100
    }
   },
@@ -4022,17 +2512,17 @@
   },
   "held": {
    "clv": {
-    "high": -0.008,
-    "low": -0.118,
-    "mean": -0.064,
-    "n": 1517
+    "high": -0.011,
+    "low": -0.112,
+    "mean": -0.062,
+    "n": 1530
    },
-   "graded": 3253,
+   "graded": 3307,
    "record": {
-    "loss": 1536,
+    "loss": 1554,
     "push": 16,
-    "units": -90.17,
-    "win": 1701
+    "units": -77.99,
+    "win": 1737
    }
   },
   "lean_daily_cap": {
@@ -4067,17 +2557,17 @@
   },
   "lean_nothing_against": {
    "clv": {
-    "high": 0.183,
-    "low": -0.038,
-    "mean": 0.072,
-    "n": 554
+    "high": 0.196,
+    "low": -0.013,
+    "mean": 0.084,
+    "n": 571
    },
-   "graded": 559,
+   "graded": 576,
    "record": {
-    "loss": 280,
+    "loss": 294,
     "push": 2,
-    "units": -32.16,
-    "win": 277
+    "units": -43.61,
+    "win": 280
    }
   },
   "learned_pause": {
@@ -4132,47 +2622,47 @@
   },
   "one_book": {
    "clv": {
-    "high": 0.153,
-    "low": 0.027,
-    "mean": 0.088,
-    "n": 1910
+    "high": 0.139,
+    "low": 0.02,
+    "mean": 0.079,
+    "n": 2059
    },
-   "graded": 3578,
+   "graded": 3738,
    "record": {
-    "loss": 1739,
+    "loss": 1827,
     "push": 6,
-    "units": -253.77,
-    "win": 1833
+    "units": -280.13,
+    "win": 1905
    }
   },
   "plan_selection": {
    "clv": {
-    "high": 0.123,
-    "low": 0.038,
-    "mean": 0.085,
-    "n": 3248
+    "high": 0.115,
+    "low": 0.037,
+    "mean": 0.075,
+    "n": 3639
    },
-   "graded": 3393,
+   "graded": 3784,
    "record": {
-    "loss": 1741,
+    "loss": 1937,
     "push": 4,
-    "units": -311.1,
-    "win": 1648
+    "units": -338.95,
+    "win": 1843
    }
   },
   "player_overlap": {
    "clv": {
-    "high": 0.258,
-    "low": -0.174,
-    "mean": 0.039,
-    "n": 155
+    "high": 0.247,
+    "low": -0.165,
+    "mean": 0.025,
+    "n": 158
    },
-   "graded": 179,
+   "graded": 182,
    "record": {
     "loss": 77,
     "push": 0,
-    "units": 13.93,
-    "win": 102
+    "units": 16.54,
+    "win": 105
    }
   },
   "player_projection_sanity": {
@@ -4222,17 +2712,17 @@
   },
   "prop_injury_clear": {
    "clv": {
-    "high": 0.38,
-    "low": -0.34,
-    "mean": 0.0,
-    "n": 50
+    "high": 0.5,
+    "low": -0.183,
+    "mean": 0.15,
+    "n": 60
    },
-   "graded": 50,
+   "graded": 60,
    "record": {
-    "loss": 23,
+    "loss": 31,
     "push": 0,
-    "units": 1.5,
-    "win": 27
+    "units": -4.74,
+    "win": 29
    }
   },
   "prop_market_not_trailing": {
@@ -4252,17 +2742,17 @@
   },
   "prop_not_in_longshot": {
    "clv": {
-    "high": 0.205,
-    "low": -0.162,
-    "mean": 0.027,
-    "n": 185
+    "high": 0.197,
+    "low": -0.165,
+    "mean": 0.016,
+    "n": 188
    },
-   "graded": 220,
+   "graded": 223,
    "record": {
     "loss": 101,
     "push": 0,
-    "units": 5.56,
-    "win": 119
+    "units": 8.16,
+    "win": 122
    }
   },
   "prop_one_per_player": {
@@ -4312,17 +2802,17 @@
   },
   "prop_settled_role": {
    "clv": {
-    "high": 0.211,
-    "low": -0.239,
-    "mean": -0.009,
-    "n": 109
+    "high": 0.203,
+    "low": -0.203,
+    "mean": 0.0,
+    "n": 118
    },
-   "graded": 150,
+   "graded": 159,
    "record": {
-    "loss": 79,
+    "loss": 84,
     "push": 0,
-    "units": -17.12,
-    "win": 71
+    "units": -18.51,
+    "win": 75
    }
   },
   "prop_window_cap": {
@@ -4380,19 +2870,34 @@
     "win": 1
    }
   },
+  "stingy_over": {
+   "clv": {
+    "high": 0.219,
+    "low": -0.164,
+    "mean": 0.027,
+    "n": 73
+   },
+   "graded": 73,
+   "record": {
+    "loss": 44,
+    "push": 0,
+    "units": -18.47,
+    "win": 29
+   }
+  },
   "straight_price_margin": {
    "clv": {
-    "high": -0.189,
-    "low": -0.505,
-    "mean": -0.347,
-    "n": 95
+    "high": -0.196,
+    "low": -0.5,
+    "mean": -0.343,
+    "n": 102
    },
-   "graded": 102,
+   "graded": 109,
    "record": {
-    "loss": 57,
+    "loss": 62,
     "push": 0,
-    "units": -12.65,
-    "win": 45
+    "units": -15.73,
+    "win": 47
    }
   },
   "straight_price_pause": {
@@ -4481,7 +2986,7 @@
    }
   }
  },
- "graded": 11231,
+ "graded": 11783,
  "judge": {
   "argues against": {
    "clv": {
@@ -4500,32 +3005,32 @@
   },
   "published": {
    "clv": {
-    "high": 0.246,
-    "low": -0.159,
-    "mean": 0.043,
-    "n": 116
+    "high": 0.315,
+    "low": -0.122,
+    "mean": 0.092,
+    "n": 119
    },
-   "graded": 161,
+   "graded": 167,
    "record": {
-    "loss": 90,
+    "loss": 91,
     "push": 0,
-    "units": -20.06,
-    "win": 71
+    "units": -16.65,
+    "win": 76
    }
   },
   "rule of thumb": {
    "clv": {
-    "high": 0.029,
-    "low": -0.099,
-    "mean": -0.036,
-    "n": 1046
+    "high": 0.022,
+    "low": -0.094,
+    "mean": -0.035,
+    "n": 1057
    },
-   "graded": 2022,
+   "graded": 2072,
    "record": {
-    "loss": 943,
+    "loss": 960,
     "push": 12,
-    "units": -32.12,
-    "win": 1067
+    "units": -21.6,
+    "win": 1100
    }
   },
   "unsure": {
@@ -4551,377 +3056,377 @@
   "markets": [
    {
     "league": {
-     "brier": 0.24840006557355507,
-     "logLoss": 0.6899450544295194,
-     "n": 312,
-     "observed": 0.5256410256410257,
-     "predicted": 0.5268330069736507
+     "brier": 0.24744095497755966,
+     "logLoss": 0.6880072823616028,
+     "n": 258,
+     "observed": 0.5426356589147286,
+     "predicted": 0.5220910298743345
     },
-    "leagueK": 0.19,
+    "leagueK": 0.16,
     "marketK": 0.0,
     "pooled": {
-     "brier": 0.24900227259444876,
-     "logLoss": 0.6911503330871436,
-     "n": 312,
-     "observed": 0.5256410256410257,
-     "predicted": 0.5110423897010907
+     "brier": 0.24881535291930745,
+     "logLoss": 0.6907762873381099,
+     "n": 258,
+     "observed": 0.5426356589147286,
+     "predicted": 0.5083257650280155
     },
-    "pooledK": 0.078189,
+    "pooledK": 0.060302,
     "raw": {
-     "brier": 0.27301775962392844,
-     "logLoss": 0.8634299980459575,
-     "n": 312,
-     "observed": 0.5256410256410257,
-     "predicted": 0.6412263463907988
+     "brier": 0.26477019974789684,
+     "logLoss": 0.7822581130681762,
+     "n": 258,
+     "observed": 0.5426356589147286,
+     "predicted": 0.6380689332110753
     },
     "segment": "CFB/prop:passYds",
     "status": "keep league formula",
-    "testDays": 22,
-    "testFrom": "2026-11-07T00:00Z",
-    "testN": 312,
-    "trainDays": 32,
-    "trainN": 429,
-    "trainThrough": "2026-11-06T01:00Z"
+    "testDays": 24,
+    "testFrom": "2026-11-11T00:00Z",
+    "testN": 258,
+    "trainDays": 34,
+    "trainN": 496,
+    "trainThrough": "2026-11-08T03:30Z"
    },
    {
     "league": {
-     "brier": 0.24752637591546772,
-     "logLoss": 0.6881968122151783,
-     "n": 723,
-     "observed": 0.5449515905947441,
-     "predicted": 0.5217958557050854
+     "brier": 0.24737126811951637,
+     "logLoss": 0.6878840196188555,
+     "n": 620,
+     "observed": 0.5596774193548387,
+     "predicted": 0.5183906130013268
     },
-    "leagueK": 0.19,
-    "marketK": 0.19,
+    "leagueK": 0.16,
+    "marketK": 0.16,
     "pooled": {
-     "brier": 0.24752637591546772,
-     "logLoss": 0.6881968122151783,
-     "n": 723,
-     "observed": 0.5449515905947441,
-     "predicted": 0.5217958557050854
+     "brier": 0.24737126811951637,
+     "logLoss": 0.6878840196188555,
+     "n": 620,
+     "observed": 0.5596774193548387,
+     "predicted": 0.5183906130013268
     },
-    "pooledK": 0.19,
+    "pooledK": 0.16,
     "raw": {
-     "brier": 0.2542061980111284,
-     "logLoss": 0.7109774108303994,
-     "n": 723,
-     "observed": 0.5449515905947441,
-     "predicted": 0.6147150300267648
+     "brier": 0.25147241578219265,
+     "logLoss": 0.7040333652403742,
+     "n": 620,
+     "observed": 0.5596774193548387,
+     "predicted": 0.6149413312582928
     },
     "segment": "CFB/prop:rec",
     "status": "keep league formula",
-    "testDays": 22,
-    "testFrom": "2026-11-07T00:00Z",
-    "testN": 723,
-    "trainDays": 32,
-    "trainN": 679,
-    "trainThrough": "2026-11-06T01:00Z"
+    "testDays": 24,
+    "testFrom": "2026-11-11T00:00Z",
+    "testN": 620,
+    "trainDays": 34,
+    "trainN": 828,
+    "trainThrough": "2026-11-08T03:30Z"
    },
    {
     "league": {
-     "brier": 0.24944045620711466,
-     "logLoss": 0.6920250642811213,
-     "n": 920,
-     "observed": 0.5315217391304348,
-     "predicted": 0.5152798601287261
+     "brier": 0.24911845037922997,
+     "logLoss": 0.6913807962343165,
+     "n": 780,
+     "observed": 0.5358974358974359,
+     "predicted": 0.5135386556820773
     },
-    "leagueK": 0.19,
-    "marketK": 0.37,
+    "leagueK": 0.16,
+    "marketK": 0.33,
     "pooled": {
-     "brier": 0.2495368135041413,
-     "logLoss": 0.6922150422879441,
-     "n": 920,
-     "observed": 0.5315217391304348,
-     "predicted": 0.5265600078291938
+     "brier": 0.24884802514428223,
+     "logLoss": 0.6908300890441882,
+     "n": 780,
+     "observed": 0.5358974358974359,
+     "predicted": 0.5251357212081977
     },
-    "pooledK": 0.330265,
+    "pooledK": 0.297054,
     "raw": {
-     "brier": 0.25596262911662265,
-     "logLoss": 0.7067752881584762,
-     "n": 920,
-     "observed": 0.5315217391304348,
-     "predicted": 0.5804203164669793
+     "brier": 0.2544908791481727,
+     "logLoss": 0.7037144998763678,
+     "n": 780,
+     "observed": 0.5358974358974359,
+     "predicted": 0.5846165980129832
     },
     "segment": "CFB/prop:recYds",
-    "status": "keep league formula",
-    "testDays": 22,
-    "testFrom": "2026-11-07T00:00Z",
-    "testN": 920,
-    "trainDays": 32,
-    "trainN": 1059,
-    "trainThrough": "2026-11-06T01:00Z"
+    "status": "shadow candidate",
+    "testDays": 24,
+    "testFrom": "2026-11-11T00:00Z",
+    "testN": 780,
+    "trainDays": 34,
+    "trainN": 1248,
+    "trainThrough": "2026-11-08T03:30Z"
    },
    {
     "league": {
-     "brier": 0.2515008472648803,
-     "logLoss": 0.6961781084257622,
-     "n": 645,
-     "observed": 0.5162790697674419,
-     "predicted": 0.5213177162652268
+     "brier": 0.2516124946501306,
+     "logLoss": 0.696384359785432,
+     "n": 554,
+     "observed": 0.5036101083032491,
+     "predicted": 0.517974002045635
     },
-    "leagueK": 0.19,
-    "marketK": 0.27,
+    "leagueK": 0.16,
+    "marketK": 0.25,
     "pooled": {
-     "brier": 0.2522682932628689,
-     "logLoss": 0.6977563869003629,
-     "n": 645,
-     "observed": 0.5162790697674419,
-     "predicted": 0.5278389348473449
+     "brier": 0.252627063792743,
+     "logLoss": 0.6984424353286843,
+     "n": 554,
+     "observed": 0.5036101083032491,
+     "predicted": 0.5256224359518235
     },
-    "pooledK": 0.248122,
+    "pooledK": 0.228084,
     "raw": {
-     "brier": 0.27521690278133415,
-     "logLoss": 0.771887931102574,
-     "n": 645,
-     "observed": 0.5162790697674419,
-     "predicted": 0.6121985066590885
+     "brier": 0.2778424656701092,
+     "logLoss": 0.7645000408208613,
+     "n": 554,
+     "observed": 0.5036101083032491,
+     "predicted": 0.612337512785219
     },
     "segment": "CFB/prop:rushYds",
     "status": "keep league formula",
-    "testDays": 22,
-    "testFrom": "2026-11-07T00:00Z",
-    "testN": 645,
-    "trainDays": 32,
-    "trainN": 797,
-    "trainThrough": "2026-11-06T01:00Z"
+    "testDays": 24,
+    "testFrom": "2026-11-11T00:00Z",
+    "testN": 554,
+    "trainDays": 34,
+    "trainN": 932,
+    "trainThrough": "2026-11-08T03:30Z"
    },
    {
     "league": {
-     "brier": 0.25092370714166035,
-     "logLoss": 0.694994828298812,
-     "n": 127,
-     "observed": 0.4645669291338583,
-     "predicted": 0.511256245534836
+     "brier": 0.24990355364374636,
+     "logLoss": 0.6929539746334278,
+     "n": 138,
+     "observed": 0.5,
+     "predicted": 0.5057354795643643
     },
-    "leagueK": 0.1,
+    "leagueK": 0.05,
     "marketK": 0.0,
     "pooled": {
-     "brier": 0.2504767868991575,
-     "logLoss": 0.6941007416374759,
-     "n": 127,
-     "observed": 0.4645669291338583,
-     "predicted": 0.5064567374004796
+     "brier": 0.2499331197053726,
+     "logLoss": 0.6930133637886405,
+     "n": 138,
+     "observed": 0.5,
+     "predicted": 0.5031746196850726
     },
-    "pooledK": 0.057361,
+    "pooledK": 0.027675,
     "raw": {
-     "brier": 0.2787634482599089,
-     "logLoss": 0.7613275041876015,
-     "n": 127,
-     "observed": 0.4645669291338583,
-     "predicted": 0.6125624553483593
+     "brier": 0.26882370690739743,
+     "logLoss": 0.7364483927791573,
+     "n": 138,
+     "observed": 0.5,
+     "predicted": 0.6147095912872866
     },
     "segment": "NFL/prop:att",
-    "status": "shadow candidate",
-    "testDays": 21,
-    "testFrom": "2026-11-13T01:15Z",
-    "testN": 127,
-    "trainDays": 31,
-    "trainN": 223,
-    "trainThrough": "2026-11-10T01:15Z"
+    "status": "keep league formula",
+    "testDays": 23,
+    "testFrom": "2026-11-17T01:15Z",
+    "testN": 138,
+    "trainDays": 34,
+    "trainN": 242,
+    "trainThrough": "2026-11-16T01:20Z"
    },
    {
     "league": {
-     "brier": 0.2509143046791884,
-     "logLoss": 0.6949799056359091,
-     "n": 250,
-     "observed": 0.488,
-     "predicted": 0.5177778484163291
+     "brier": 0.2500765763300144,
+     "logLoss": 0.6933006539739345,
+     "n": 258,
+     "observed": 0.5116279069767442,
+     "predicted": 0.5086187911329662
     },
-    "leagueK": 0.1,
+    "leagueK": 0.05,
     "marketK": 0.0,
     "pooled": {
-     "brier": 0.2502713478995397,
-     "logLoss": 0.6936900837256672,
-     "n": 250,
-     "observed": 0.488,
-     "predicted": 0.5076190778927124
+     "brier": 0.2500026641492995,
+     "logLoss": 0.6931525239311748,
+     "n": 258,
+     "observed": 0.5116279069767442,
+     "predicted": 0.503479996419771
     },
-    "pooledK": 0.042857,
+    "pooledK": 0.020188,
     "raw": {
-     "brier": 0.30342568068321474,
-     "logLoss": 0.915998756647053,
-     "n": 250,
-     "observed": 0.488,
-     "predicted": 0.677778484163291
+     "brier": 0.2961311258580859,
+     "logLoss": 0.8981920483410433,
+     "n": 258,
+     "observed": 0.5116279069767442,
+     "predicted": 0.6723758226593232
     },
     "segment": "NFL/prop:car",
     "status": "shadow candidate",
-    "testDays": 20,
-    "testFrom": "2026-11-13T01:15Z",
-    "testN": 250,
-    "trainDays": 31,
-    "trainN": 400,
-    "trainThrough": "2026-11-10T01:15Z"
+    "testDays": 22,
+    "testFrom": "2026-11-17T01:15Z",
+    "testN": 258,
+    "trainDays": 34,
+    "trainN": 443,
+    "trainThrough": "2026-11-16T01:20Z"
    },
    {
     "league": {
-     "brier": 0.25157270060387493,
-     "logLoss": 0.6962933417351306,
-     "n": 130,
-     "observed": 0.4461538461538462,
-     "predicted": 0.5120966487982569
+     "brier": 0.2502111117691378,
+     "logLoss": 0.6935692384531852,
+     "n": 139,
+     "observed": 0.48201438848920863,
+     "predicted": 0.5059467948937487
     },
-    "leagueK": 0.1,
-    "marketK": 0.16,
+    "leagueK": 0.05,
+    "marketK": 0.02,
     "pooled": {
-     "brier": 0.25205378440193565,
-     "logLoss": 0.6972566443543412,
-     "n": 130,
-     "observed": 0.4461538461538462,
-     "predicted": 0.515199300703764
+     "brier": 0.25014278583188915,
+     "logLoss": 0.6934326831987445,
+     "n": 139,
+     "observed": 0.48201438848920863,
+     "predicted": 0.5043427970049761
     },
-    "pooledK": 0.125649,
+    "pooledK": 0.036514,
     "raw": {
-     "brier": 0.2874270160278588,
-     "logLoss": 0.7788700645180617,
-     "n": 130,
-     "observed": 0.4461538461538462,
-     "predicted": 0.6209664879825688
+     "brier": 0.27618393175899586,
+     "logLoss": 0.7528633217684649,
+     "n": 139,
+     "observed": 0.48201438848920863,
+     "predicted": 0.6189358978749747
     },
     "segment": "NFL/prop:cmp",
-    "status": "keep league formula",
-    "testDays": 21,
-    "testFrom": "2026-11-13T01:15Z",
-    "testN": 130,
-    "trainDays": 31,
-    "trainN": 224,
-    "trainThrough": "2026-11-10T01:15Z"
+    "status": "shadow candidate",
+    "testDays": 23,
+    "testFrom": "2026-11-17T01:15Z",
+    "testN": 139,
+    "trainDays": 34,
+    "trainN": 245,
+    "trainThrough": "2026-11-16T01:20Z"
    },
    {
     "league": {
-     "brier": 0.25057561607009204,
-     "logLoss": 0.6942967522091048,
-     "n": 127,
-     "observed": 0.4645669291338583,
-     "predicted": 0.5120119286347181
+     "brier": 0.2501741329351053,
+     "logLoss": 0.6934951092931354,
+     "n": 137,
+     "observed": 0.43795620437956206,
+     "predicted": 0.5059265365366235
     },
-    "leagueK": 0.1,
+    "leagueK": 0.05,
     "marketK": 0.0,
     "pooled": {
-     "brier": 0.25027736146447266,
-     "logLoss": 0.6937015230924922,
-     "n": 127,
-     "observed": 0.4645669291338583,
-     "predicted": 0.5069836794387895
+     "brier": 0.25008365890456496,
+     "logLoss": 0.6933144364015107,
+     "n": 137,
+     "observed": 0.43795620437956206,
+     "predicted": 0.5033170913451251
     },
-    "pooledK": 0.05814,
+    "pooledK": 0.027985,
     "raw": {
-     "brier": 0.27694534620872224,
-     "logLoss": 0.7523524233692352,
-     "n": 127,
-     "observed": 0.4645669291338583,
-     "predicted": 0.6201192863471807
+     "brier": 0.2747675284936061,
+     "logLoss": 0.746113241157069,
+     "n": 137,
+     "observed": 0.43795620437956206,
+     "predicted": 0.6185307307324689
     },
     "segment": "NFL/prop:passYds",
     "status": "shadow candidate",
-    "testDays": 21,
-    "testFrom": "2026-11-13T01:15Z",
-    "testN": 127,
-    "trainDays": 31,
-    "trainN": 216,
-    "trainThrough": "2026-11-10T01:15Z"
+    "testDays": 23,
+    "testFrom": "2026-11-17T01:15Z",
+    "testN": 137,
+    "trainDays": 34,
+    "trainN": 236,
+    "trainThrough": "2026-11-16T01:20Z"
    },
    {
     "league": {
-     "brier": 0.24974368676138758,
-     "logLoss": 0.6926337043246406,
-     "n": 850,
-     "observed": 0.5105882352941177,
-     "predicted": 0.5113510537752467
+     "brier": 0.24964809474699187,
+     "logLoss": 0.6924432315698844,
+     "n": 893,
+     "observed": 0.5218365061590146,
+     "predicted": 0.5054606716902396
     },
-    "leagueK": 0.1,
-    "marketK": 0.34,
+    "leagueK": 0.05,
+    "marketK": 0.29,
     "pooled": {
-     "brier": 0.250431617470622,
-     "logLoss": 0.6940145547177686,
-     "n": 850,
-     "observed": 0.5105882352941177,
-     "predicted": 0.5336731982975018
+     "brier": 0.24917825414527286,
+     "logLoss": 0.6914988490992238,
+     "n": 893,
+     "observed": 0.5218365061590146,
+     "predicted": 0.5273298929133036
     },
-    "pooledK": 0.296653,
+    "pooledK": 0.250243,
     "raw": {
-     "brier": 0.2658260580998658,
-     "logLoss": 0.7308613236494749,
-     "n": 850,
-     "observed": 0.5105882352941177,
-     "predicted": 0.6135105377524668
+     "brier": 0.26077324428930393,
+     "logLoss": 0.7190176776784855,
+     "n": 893,
+     "observed": 0.5218365061590146,
+     "predicted": 0.6092134338047901
     },
     "segment": "NFL/prop:rec",
-    "status": "keep league formula",
-    "testDays": 21,
-    "testFrom": "2026-11-13T01:15Z",
-    "testN": 850,
-    "trainDays": 31,
-    "trainN": 1361,
-    "trainThrough": "2026-11-10T01:15Z"
+    "status": "shadow candidate",
+    "testDays": 23,
+    "testFrom": "2026-11-17T01:15Z",
+    "testN": 893,
+    "trainDays": 34,
+    "trainN": 1511,
+    "trainThrough": "2026-11-16T01:20Z"
    },
    {
     "league": {
-     "brier": 0.24972602170822225,
-     "logLoss": 0.6925991818807875,
-     "n": 847,
-     "observed": 0.5218417945690673,
-     "predicted": 0.5108868496941932
+     "brier": 0.24966623692184323,
+     "logLoss": 0.6924795713153931,
+     "n": 892,
+     "observed": 0.531390134529148,
+     "predicted": 0.5052353185416348
     },
-    "leagueK": 0.1,
-    "marketK": 0.16,
+    "leagueK": 0.05,
+    "marketK": 0.07,
     "pooled": {
-     "brier": 0.2497174869749104,
-     "logLoss": 0.692582497527989,
-     "n": 847,
-     "observed": 0.5218417945690673,
-     "predicted": 0.5162377461623336
+     "brier": 0.24957268325683424,
+     "logLoss": 0.6922923629724974,
+     "n": 892,
+     "observed": 0.531390134529148,
+     "predicted": 0.5069817767690268
     },
-    "pooledK": 0.14915,
+    "pooledK": 0.06668,
     "raw": {
-     "brier": 0.26274477303221544,
-     "logLoss": 0.7217900223447082,
-     "n": 847,
-     "observed": 0.5218417945690673,
-     "predicted": 0.6088684969419316
+     "brier": 0.25851781357149695,
+     "logLoss": 0.712438373590489,
+     "n": 892,
+     "observed": 0.531390134529148,
+     "predicted": 0.6047063708326955
     },
     "segment": "NFL/prop:recYds",
     "status": "shadow candidate",
-    "testDays": 21,
-    "testFrom": "2026-11-13T01:15Z",
-    "testN": 847,
-    "trainDays": 31,
-    "trainN": 1359,
-    "trainThrough": "2026-11-10T01:15Z"
+    "testDays": 23,
+    "testFrom": "2026-11-17T01:15Z",
+    "testN": 892,
+    "trainDays": 34,
+    "trainN": 1507,
+    "trainThrough": "2026-11-16T01:20Z"
    },
    {
     "league": {
-     "brier": 0.2501840747421213,
-     "logLoss": 0.6935175307299783,
-     "n": 394,
-     "observed": 0.5,
-     "predicted": 0.5131621916483992
+     "brier": 0.2502059999830711,
+     "logLoss": 0.6935594754840313,
+     "n": 420,
+     "observed": 0.49047619047619045,
+     "predicted": 0.506409389854274
     },
-    "leagueK": 0.1,
+    "leagueK": 0.05,
     "marketK": 0.0,
     "pooled": {
-     "brier": 0.24999914043924545,
-     "logLoss": 0.6931455096892786,
-     "n": 394,
-     "observed": 0.5,
-     "predicted": 0.5041303948687444
+     "brier": 0.250046640617549,
+     "logLoss": 0.693240468196908,
+     "n": 420,
+     "observed": 0.49047619047619045,
+     "predicted": 0.5018759189817387
     },
-    "pooledK": 0.031381,
+    "pooledK": 0.014634,
     "raw": {
-     "brier": 0.2763429819752474,
-     "logLoss": 0.7719098607850386,
-     "n": 394,
-     "observed": 0.5,
-     "predicted": 0.6316219164839911
+     "brier": 0.2791793765494266,
+     "logLoss": 0.7781217025097252,
+     "n": 420,
+     "observed": 0.49047619047619045,
+     "predicted": 0.6281877970854787
     },
     "segment": "NFL/prop:rushYds",
     "status": "shadow candidate",
-    "testDays": 21,
-    "testFrom": "2026-11-13T01:15Z",
-    "testN": 394,
-    "trainDays": 31,
-    "trainN": 656,
-    "trainThrough": "2026-11-10T01:15Z"
+    "testDays": 23,
+    "testFrom": "2026-11-17T01:15Z",
+    "testN": 420,
+    "trainDays": 34,
+    "trainN": 725,
+    "trainThrough": "2026-11-16T01:20Z"
    }
   ]
  },
@@ -4933,8 +3438,28 @@
    "NFL/CFB": "player defense-vs-position and opponent-quality splits are active",
    "NHL": "scores and market collection only; no skater/goalie lean yet"
   },
-  "graded": 467,
+  "graded": 538,
   "groups": [
+   {
+    "clv": {
+     "high": 0.364,
+     "low": -0.114,
+     "mean": 0.114,
+     "n": 44
+    },
+    "defenseTier": "bottom-half defense",
+    "direction": "over",
+    "graded": 45,
+    "league": "NFL",
+    "market": "recYds",
+    "position": "players",
+    "record": {
+     "loss": 18,
+     "push": 0,
+     "units": 6.53,
+     "win": 27
+    }
+   },
    {
     "clv": {
      "high": 1.053,
@@ -4957,6 +3482,26 @@
    },
    {
     "clv": {
+     "high": 0.057,
+     "low": -0.057,
+     "mean": 0.0,
+     "n": 35
+    },
+    "defenseTier": "bottom-half defense",
+    "direction": "over",
+    "graded": 37,
+    "league": "NFL",
+    "market": "rec",
+    "position": "players",
+    "record": {
+     "loss": 15,
+     "push": 0,
+     "units": 2.79,
+     "win": 22
+    }
+   },
+   {
+    "clv": {
      "high": 0.133,
      "low": -0.067,
      "mean": 0.033,
@@ -4973,46 +3518,6 @@
      "push": 0,
      "units": 9.77,
      "win": 21
-    }
-   },
-   {
-    "clv": {
-     "high": 0.074,
-     "low": -0.074,
-     "mean": 0.0,
-     "n": 27
-    },
-    "defenseTier": "bottom-half defense",
-    "direction": "over",
-    "graded": 29,
-    "league": "NFL",
-    "market": "rec",
-    "position": "players",
-    "record": {
-     "loss": 13,
-     "push": 0,
-     "units": 0.29,
-     "win": 16
-    }
-   },
-   {
-    "clv": {
-     "high": 0.538,
-     "low": -0.115,
-     "mean": 0.192,
-     "n": 26
-    },
-    "defenseTier": "bottom-half defense",
-    "direction": "over",
-    "graded": 27,
-    "league": "NFL",
-    "market": "recYds",
-    "position": "players",
-    "record": {
-     "loss": 9,
-     "push": 0,
-     "units": 7.58,
-     "win": 18
     }
    },
    {
@@ -5077,6 +3582,26 @@
    },
    {
     "clv": {
+     "high": 0.15,
+     "low": 0.0,
+     "mean": 0.05,
+     "n": 20
+    },
+    "defenseTier": "top 10 defense",
+    "direction": "under",
+    "graded": 20,
+    "league": "NFL",
+    "market": "rec",
+    "position": "players",
+    "record": {
+     "loss": 9,
+     "push": 0,
+     "units": -1.32,
+     "win": 11
+    }
+   },
+   {
+    "clv": {
      "high": 1.167,
      "low": 0.333,
      "mean": 0.722,
@@ -5117,6 +3642,66 @@
    },
    {
     "clv": {
+     "high": 0.333,
+     "low": -1.333,
+     "mean": -0.5,
+     "n": 18
+    },
+    "defenseTier": "top 10 defense",
+    "direction": "under",
+    "graded": 18,
+    "league": "NFL",
+    "market": "recYds",
+    "position": "players",
+    "record": {
+     "loss": 10,
+     "push": 0,
+     "units": -2.73,
+     "win": 8
+    }
+   },
+   {
+    "clv": {
+     "high": 0.444,
+     "low": -0.167,
+     "mean": 0.111,
+     "n": 18
+    },
+    "defenseTier": "bottom-half defense",
+    "direction": "over",
+    "graded": 18,
+    "league": "NFL",
+    "market": "rushYds",
+    "position": "players",
+    "record": {
+     "loss": 13,
+     "push": 0,
+     "units": -8.4,
+     "win": 5
+    }
+   },
+   {
+    "clv": {
+     "high": 0.0,
+     "low": 0.0,
+     "mean": 0.0,
+     "n": 17
+    },
+    "defenseTier": "top 10 defense",
+    "direction": "under",
+    "graded": 17,
+    "league": "NFL",
+    "market": "car",
+    "position": "players",
+    "record": {
+     "loss": 6,
+     "push": 0,
+     "units": 3.12,
+     "win": 11
+    }
+   },
+   {
+    "clv": {
      "high": 0.667,
      "low": 0.067,
      "mean": 0.4,
@@ -5133,6 +3718,26 @@
      "push": 0,
      "units": 0.67,
      "win": 9
+    }
+   },
+   {
+    "clv": {
+     "high": -0.071,
+     "low": -0.643,
+     "mean": -0.357,
+     "n": 14
+    },
+    "defenseTier": "top 10 defense",
+    "direction": "under",
+    "graded": 14,
+    "league": "NFL",
+    "market": "rushYds",
+    "position": "players",
+    "record": {
+     "loss": 6,
+     "push": 0,
+     "units": 1.21,
+     "win": 8
     }
    },
    {
@@ -5173,26 +3778,6 @@
      "push": 0,
      "units": 0.21,
      "win": 7
-    }
-   },
-   {
-    "clv": {
-     "high": 0.462,
-     "low": -0.077,
-     "mean": 0.154,
-     "n": 13
-    },
-    "defenseTier": "bottom-half defense",
-    "direction": "over",
-    "graded": 13,
-    "league": "NFL",
-    "market": "rushYds",
-    "position": "players",
-    "record": {
-     "loss": 10,
-     "push": 0,
-     "units": -7.2,
-     "win": 3
     }
    },
    {
@@ -5297,46 +3882,6 @@
    },
    {
     "clv": {
-     "high": 0.818,
-     "low": -1.636,
-     "mean": -0.455,
-     "n": 11
-    },
-    "defenseTier": "top 10 defense",
-    "direction": "under",
-    "graded": 11,
-    "league": "NFL",
-    "market": "recYds",
-    "position": "players",
-    "record": {
-     "loss": 6,
-     "push": 0,
-     "units": -1.42,
-     "win": 5
-    }
-   },
-   {
-    "clv": {
-     "high": 0.273,
-     "low": 0.0,
-     "mean": 0.091,
-     "n": 11
-    },
-    "defenseTier": "top 10 defense",
-    "direction": "under",
-    "graded": 11,
-    "league": "NFL",
-    "market": "rec",
-    "position": "players",
-    "record": {
-     "loss": 6,
-     "push": 0,
-     "units": -2.7,
-     "win": 5
-    }
-   },
-   {
-    "clv": {
      "high": 1.364,
      "low": 0.273,
      "mean": 0.818,
@@ -5417,46 +3962,6 @@
    },
    {
     "clv": {
-     "high": -0.111,
-     "low": -0.889,
-     "mean": -0.444,
-     "n": 9
-    },
-    "defenseTier": "top 10 defense",
-    "direction": "under",
-    "graded": 9,
-    "league": "NFL",
-    "market": "rushYds",
-    "position": "players",
-    "record": {
-     "loss": 4,
-     "push": 0,
-     "units": 0.51,
-     "win": 5
-    }
-   },
-   {
-    "clv": {
-     "high": 0.0,
-     "low": 0.0,
-     "mean": 0.0,
-     "n": 9
-    },
-    "defenseTier": "top 10 defense",
-    "direction": "under",
-    "graded": 9,
-    "league": "NFL",
-    "market": "car",
-    "position": "players",
-    "record": {
-     "loss": 5,
-     "push": 0,
-     "units": -1.71,
-     "win": 4
-    }
-   },
-   {
-    "clv": {
      "high": 0.0,
      "low": 0.0,
      "mean": 0.0,
@@ -5473,6 +3978,66 @@
      "push": 0,
      "units": -0.13,
      "win": 4
+    }
+   },
+   {
+    "clv": {
+     "high": 0.667,
+     "low": 0.0,
+     "mean": 0.333,
+     "n": 6
+    },
+    "defenseTier": "top 10 defense",
+    "direction": "under",
+    "graded": 6,
+    "league": "NFL",
+    "market": "att",
+    "position": "players",
+    "record": {
+     "loss": 3,
+     "push": 0,
+     "units": -0.35,
+     "win": 3
+    }
+   },
+   {
+    "clv": {
+     "high": 2.4,
+     "low": -0.2,
+     "mean": 1.0,
+     "n": 5
+    },
+    "defenseTier": "bottom-half defense",
+    "direction": "over",
+    "graded": 5,
+    "league": "NFL",
+    "market": "passYds",
+    "position": "players",
+    "record": {
+     "loss": 2,
+     "push": 0,
+     "units": 0.67,
+     "win": 3
+    }
+   },
+   {
+    "clv": {
+     "high": 2.8,
+     "low": -1.6,
+     "mean": 0.6,
+     "n": 5
+    },
+    "defenseTier": "top 10 defense",
+    "direction": "under",
+    "graded": 5,
+    "league": "NFL",
+    "market": "passYds",
+    "position": "players",
+    "record": {
+     "loss": 4,
+     "push": 0,
+     "units": -3.11,
+     "win": 1
     }
    },
    {
@@ -5497,22 +4062,62 @@
    },
    {
     "clv": {
-     "high": 1.0,
+     "high": 0.0,
      "low": 0.0,
-     "mean": 0.5,
+     "mean": 0.0,
      "n": 4
     },
-    "defenseTier": "top 10 defense",
-    "direction": "under",
+    "defenseTier": "bottom-half defense",
+    "direction": "over",
+    "graded": 4,
+    "league": "NFL",
+    "market": "car",
+    "position": "players",
+    "record": {
+     "loss": 2,
+     "push": 0,
+     "units": -0.13,
+     "win": 2
+    }
+   },
+   {
+    "clv": {
+     "high": 0.0,
+     "low": -1.5,
+     "mean": -0.75,
+     "n": 4
+    },
+    "defenseTier": "bottom-half defense",
+    "direction": "over",
     "graded": 4,
     "league": "NFL",
     "market": "att",
     "position": "players",
     "record": {
-     "loss": 2,
+     "loss": 3,
      "push": 0,
-     "units": -0.31,
-     "win": 2
+     "units": -2.07,
+     "win": 1
+    }
+   },
+   {
+    "clv": {
+     "high": 0.75,
+     "low": 0.0,
+     "mean": 0.25,
+     "n": 4
+    },
+    "defenseTier": "bottom-half defense",
+    "direction": "over",
+    "graded": 4,
+    "league": "NFL",
+    "market": "cmp",
+    "position": "players",
+    "record": {
+     "loss": 3,
+     "push": 0,
+     "units": -2.23,
+     "win": 1
     }
    },
    {
@@ -5531,106 +4136,6 @@
     }
    },
    {
-    "clv": {
-     "high": 0.0,
-     "low": 0.0,
-     "mean": 0.0,
-     "n": 3
-    },
-    "defenseTier": "bottom-half defense",
-    "direction": "over",
-    "graded": 3,
-    "league": "NFL",
-    "market": "car",
-    "position": "players",
-    "record": {
-     "loss": 1,
-     "push": 0,
-     "units": 0.87,
-     "win": 2
-    }
-   },
-   {
-    "clv": {
-     "high": 0.0,
-     "low": -1.333,
-     "mean": -0.667,
-     "n": 3
-    },
-    "defenseTier": "bottom-half defense",
-    "direction": "over",
-    "graded": 3,
-    "league": "NFL",
-    "market": "att",
-    "position": "players",
-    "record": {
-     "loss": 2,
-     "push": 0,
-     "units": -1.07,
-     "win": 1
-    }
-   },
-   {
-    "clv": {
-     "high": 0.0,
-     "low": -1.0,
-     "mean": -0.333,
-     "n": 3
-    },
-    "defenseTier": "bottom-half defense",
-    "direction": "over",
-    "graded": 3,
-    "league": "NFL",
-    "market": "passYds",
-    "position": "players",
-    "record": {
-     "loss": 2,
-     "push": 0,
-     "units": -1.12,
-     "win": 1
-    }
-   },
-   {
-    "clv": {
-     "high": 0.0,
-     "low": 0.0,
-     "mean": 0.0,
-     "n": 3
-    },
-    "defenseTier": "bottom-half defense",
-    "direction": "over",
-    "graded": 3,
-    "league": "NFL",
-    "market": "cmp",
-    "position": "players",
-    "record": {
-     "loss": 3,
-     "push": 0,
-     "units": -3.0,
-     "win": 0
-    }
-   },
-   {
-    "clv": {
-     "high": 5.0,
-     "low": -2.667,
-     "mean": 0.333,
-     "n": 3
-    },
-    "defenseTier": "top 10 defense",
-    "direction": "under",
-    "graded": 3,
-    "league": "NFL",
-    "market": "passYds",
-    "position": "players",
-    "record": {
-     "loss": 3,
-     "push": 0,
-     "units": -3.0,
-     "win": 0
-    }
-   },
-   {
     "clv": null,
     "defenseTier": "bottom-half defense",
     "direction": "over",
@@ -5642,6 +4147,26 @@
      "loss": 0,
      "push": 0,
      "units": 2.42,
+     "win": 2
+    }
+   },
+   {
+    "clv": {
+     "high": 0.0,
+     "low": 0.0,
+     "mean": 0.0,
+     "n": 2
+    },
+    "defenseTier": "top 10 defense",
+    "direction": "under",
+    "graded": 2,
+    "league": "NFL",
+    "market": "cmp",
+    "position": "players",
+    "record": {
+     "loss": 0,
+     "push": 0,
+     "units": 1.66,
      "win": 2
     }
    },
@@ -5799,13 +4324,13 @@
  },
  "model": {
   "CFB v1": {
-   "closeTotalMiss": 12.27,
+   "closeTotalMiss": 12.25,
    "closerTotal": [
-    334,
-    395
+    340,
+    397
    ],
-   "games": 729,
-   "ourTotalMiss": 13.05
+   "games": 737,
+   "ourTotalMiss": 13.0
   },
   "CFB v2.0": {
    "closeTotalMiss": 12.3,
@@ -5817,22 +4342,22 @@
    "ourTotalMiss": 12.72
   },
   "CFB v2.1": {
-   "closeTotalMiss": 12.3,
+   "closeTotalMiss": 12.27,
    "closerTotal": [
-    199,
-    265
+    203,
+    269
    ],
-   "games": 466,
-   "ourTotalMiss": 12.99
+   "games": 474,
+   "ourTotalMiss": 12.93
   },
   "NFL v1": {
-   "closeTotalMiss": 10.46,
+   "closeTotalMiss": 10.22,
    "closerTotal": [
-    71,
-    122
+    77,
+    132
    ],
-   "games": 193,
-   "ourTotalMiss": 11.36
+   "games": 209,
+   "ourTotalMiss": 11.2
   },
   "NFL v2.0": {
    "closeTotalMiss": 10.1,
@@ -5844,36 +4369,36 @@
    "ourTotalMiss": 11.34
   },
   "NFL v2.1": {
-   "closeTotalMiss": 10.64,
+   "closeTotalMiss": 10.28,
    "closerTotal": [
-    51,
-    80
+    57,
+    90
    ],
-   "games": 131,
-   "ourTotalMiss": 11.29
+   "games": 147,
+   "ourTotalMiss": 11.01
   }
  },
  "postTimes": {
   "byHour": {
    "11 AM to 2 PM": {
-    "perThousand": 6.16,
-    "posts": 87
+    "perThousand": 5.61,
+    "posts": 100
    },
    "2 to 6 PM": {
-    "perThousand": 5.97,
-    "posts": 50
+    "perThousand": 5.84,
+    "posts": 57
    },
    "9 to 11 AM": {
-    "perThousand": 8.12,
-    "posts": 112
+    "perThousand": 7.9,
+    "posts": 127
    },
    "after 6 PM": {
-    "perThousand": 7.27,
-    "posts": 37
+    "perThousand": 7.7,
+    "posts": 44
    },
    "before 9 AM": {
-    "perThousand": 4.55,
-    "posts": 66
+    "perThousand": 4.22,
+    "posts": 90
    }
   },
   "byKind": {
@@ -5886,48 +4411,48 @@
     "posts": 1
    },
    "cashed": {
-    "perThousand": 9.56,
-    "posts": 36
+    "perThousand": 8.7,
+    "posts": 39
    },
    "cbb-pick": {
     "perThousand": 8.52,
     "posts": 5
    },
    "community": {
-    "perThousand": 8.82,
-    "posts": 26
+    "perThousand": 8.97,
+    "posts": 33
    },
    "conversation": {
     "perThousand": 22.6,
     "posts": 4
    },
    "hype": {
-    "perThousand": 12.41,
-    "posts": 9
+    "perThousand": 8.9,
+    "posts": 26
    },
    "list": {
-    "perThousand": 14.71,
-    "posts": 2
+    "perThousand": 9.8,
+    "posts": 3
    },
    "menu": {
-    "perThousand": 7.05,
-    "posts": 17
+    "perThousand": 6.38,
+    "posts": 20
    },
    "nba-trial": {
-    "perThousand": 8.02,
-    "posts": 44
+    "perThousand": 7.4,
+    "posts": 57
    },
    "news": {
     "perThousand": 0.0,
     "posts": 1
    },
    "play": {
-    "perThousand": 4.41,
-    "posts": 101
+    "perThousand": 4.24,
+    "posts": 116
    },
    "receipt": {
-    "perThousand": 5.35,
-    "posts": 46
+    "perThousand": 4.6,
+    "posts": 53
    },
    "repost": {
     "perThousand": 2.13,
@@ -5961,16 +4486,16 @@
    "posts": 27
   },
   "other": {
-   "perThousand": 4.22,
-   "posts": 36
+   "perThousand": 4.05,
+   "posts": 46
   },
   "role": {
-   "perThousand": 2.43,
-   "posts": 6
+   "perThousand": 3.13,
+   "posts": 8
   },
   "stats": {
-   "perThousand": 3.9,
-   "posts": 12
+   "perThousand": 3.26,
+   "posts": 15
   }
  },
  "researcher": {
@@ -6010,9 +4535,9 @@
    "verified": 4
   },
   "actionnetwork.com": {
-   "facts": 2,
+   "facts": 3,
    "rate": 1.0,
-   "verified": 2
+   "verified": 3
   },
   "admin.theacc.com": {
    "facts": 5,
@@ -6084,6 +4609,11 @@
    "rate": 0.88,
    "verified": 15
   },
+  "baltimoreravens.com": {
+   "facts": 1,
+   "rate": 1.0,
+   "verified": 1
+  },
   "baylorbears.com": {
    "facts": 6,
    "rate": 0.67,
@@ -6118,6 +4648,11 @@
    "facts": 3,
    "rate": 1.0,
    "verified": 3
+  },
+  "broncosports.com": {
+   "facts": 1,
+   "rate": 1.0,
+   "verified": 1
   },
   "buffalobills.com": {
    "facts": 16,
@@ -6179,10 +4714,15 @@
    "rate": 1.0,
    "verified": 7
   },
+  "collegefootballplayoff.com": {
+   "facts": 2,
+   "rate": 1.0,
+   "verified": 2
+  },
   "colts.com": {
-   "facts": 10,
-   "rate": 0.8,
-   "verified": 8
+   "facts": 13,
+   "rate": 0.85,
+   "verified": 11
   },
   "commanders.com": {
    "facts": 12,
@@ -6280,9 +4820,9 @@
    "verified": 8
   },
   "detroitlions.com": {
-   "facts": 4,
+   "facts": 5,
    "rate": 1.0,
-   "verified": 4
+   "verified": 5
   },
   "df5u1lzgdv707.cloudfront.net": {
    "facts": 3,
@@ -6295,9 +4835,9 @@
    "verified": 2
   },
   "espn.com": {
-   "facts": 10,
+   "facts": 13,
    "rate": 1.0,
-   "verified": 10
+   "verified": 13
   },
   "evanscutchmorepress.com": {
    "facts": 3,
@@ -6385,9 +4925,9 @@
    "verified": 5
   },
   "gobearcats.com": {
-   "facts": 3,
+   "facts": 4,
    "rate": 1.0,
-   "verified": 3
+   "verified": 4
   },
   "gobearkats.com": {
    "facts": 9,
@@ -6490,9 +5030,9 @@
    "verified": 0
   },
   "hawkeyesports.com": {
-   "facts": 6,
-   "rate": 0.83,
-   "verified": 5
+   "facts": 7,
+   "rate": 0.86,
+   "verified": 6
   },
   "hokiesports.com": {
    "facts": 1,
@@ -6630,9 +5170,9 @@
    "verified": 6
   },
   "media.nfl.com": {
-   "facts": 3,
+   "facts": 4,
    "rate": 1.0,
-   "verified": 3
+   "verified": 4
   },
   "mgoblue.com": {
    "facts": 7,
@@ -6750,9 +5290,9 @@
    "verified": 2
   },
   "on3.com": {
-   "facts": 64,
-   "rate": 0.81,
-   "verified": 52
+   "facts": 65,
+   "rate": 0.82,
+   "verified": 53
   },
   "osubeavers.com": {
    "facts": 5,
@@ -6814,7 +5354,17 @@
    "rate": 1.0,
    "verified": 1
   },
+  "rockytopinsider.com": {
+   "facts": 1,
+   "rate": 1.0,
+   "verified": 1
+  },
   "rolltide.com": {
+   "facts": 6,
+   "rate": 0.17,
+   "verified": 1
+  },
+  "rotoballer.com": {
    "facts": 1,
    "rate": 1.0,
    "verified": 1
@@ -6855,9 +5405,9 @@
    "verified": 1
   },
   "si.com": {
-   "facts": 129,
+   "facts": 135,
    "rate": 0.89,
-   "verified": 115
+   "verified": 120
   },
   "sicem365.com": {
    "facts": 3,
@@ -6865,9 +5415,9 @@
    "verified": 3
   },
   "site.api.espn.com": {
-   "facts": 11,
+   "facts": 12,
    "rate": 1.0,
-   "verified": 11
+   "verified": 12
   },
   "sjsuspartans.com": {
    "facts": 1,
@@ -6910,9 +5460,14 @@
    "verified": 1
   },
   "sports.yahoo.com": {
-   "facts": 39,
-   "rate": 0.92,
-   "verified": 36
+   "facts": 40,
+   "rate": 0.93,
+   "verified": 37
+  },
+  "sportsbookreview.com": {
+   "facts": 1,
+   "rate": 1.0,
+   "verified": 1
   },
   "sportsowl.io": {
    "facts": 1,
@@ -6940,9 +5495,9 @@
    "verified": 0
   },
   "steelers.com": {
-   "facts": 23,
-   "rate": 0.83,
-   "verified": 19
+   "facts": 25,
+   "rate": 0.84,
+   "verified": 21
   },
   "storage.googleapis.com": {
    "facts": 5,
@@ -6980,14 +5535,14 @@
    "verified": 5
   },
   "texaslonghorns.com": {
-   "facts": 1,
+   "facts": 2,
    "rate": 1.0,
-   "verified": 1
+   "verified": 2
   },
   "texastech.com": {
-   "facts": 3,
-   "rate": 0.67,
-   "verified": 2
+   "facts": 4,
+   "rate": 0.75,
+   "verified": 3
   },
   "theacc.com": {
    "facts": 12,
@@ -7155,9 +5710,9 @@
    "verified": 2
   },
   "vikings.com": {
-   "facts": 2,
+   "facts": 5,
    "rate": 1.0,
-   "verified": 2
+   "verified": 5
   },
   "virginiasports.com": {
    "facts": 2,
@@ -7185,9 +5740,9 @@
    "verified": 11
   },
   "wmubroncos.com": {
-   "facts": 2,
-   "rate": 0.0,
-   "verified": 0
+   "facts": 3,
+   "rate": 0.33,
+   "verified": 1
   },
   "wndu.com": {
    "facts": 3,
@@ -7223,13 +5778,13 @@
  "resultsShadows": [
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
-    "after": 8449,
-    "before": 11465,
-    "duplicatesRemoved": 3016
+    "after": 8794,
+    "before": 12029,
+    "duplicatesRemoved": 3235
    },
-   "id": "results-shadow:2026-12-15:R0",
+   "id": "results-shadow:2026-12-22:R0",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R0",
@@ -7237,7 +5792,7 @@
   },
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
     "candidateTotals": 715,
     "results": {
@@ -7266,7 +5821,7 @@
     },
     "withQuoteTime": 668
    },
-   "id": "results-shadow:2026-12-15:R1",
+   "id": "results-shadow:2026-12-22:R1",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R1",
@@ -7274,7 +5829,7 @@
   },
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
     "publicCardChanged": false,
     "publishedNflTotals": {
@@ -7301,7 +5856,7 @@
      "hitRate": 0.524
     }
    },
-   "id": "results-shadow:2026-12-15:R2",
+   "id": "results-shadow:2026-12-22:R2",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R2",
@@ -7309,157 +5864,157 @@
   },
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
     "markets": [
      {
       "betterHeldOut": false,
-      "heldOutMarket": -216.262,
-      "heldOutPooled": -215.271,
-      "heldOutRaw": -262.443,
+      "heldOutMarket": -178.832,
+      "heldOutPooled": -177.407,
+      "heldOutRaw": -199.48,
       "k": 0.0,
       "market": "CFB/prop:passYds",
-      "n": 741,
+      "n": 754,
       "pooledK": 0.18,
       "ready": true,
-      "testN": 312,
-      "trainN": 429
+      "testN": 258,
+      "trainN": 496
      },
      {
-      "betterHeldOut": true,
-      "heldOutMarket": -497.566,
-      "heldOutPooled": -497.699,
-      "heldOutRaw": -514.037,
-      "k": 0.19,
+      "betterHeldOut": false,
+      "heldOutMarket": -426.488,
+      "heldOutPooled": -426.175,
+      "heldOutRaw": -436.501,
+      "k": 0.16,
       "market": "CFB/prop:rec",
-      "n": 1402,
+      "n": 1448,
       "pooledK": 0.18,
       "ready": true,
-      "testN": 723,
-      "trainN": 679
-     },
-     {
-      "betterHeldOut": false,
-      "heldOutMarket": -637.034,
-      "heldOutPooled": -636.681,
-      "heldOutRaw": -650.233,
-      "k": 0.37,
-      "market": "CFB/prop:recYds",
-      "n": 1979,
-      "pooledK": 0.18,
-      "ready": true,
-      "testN": 920,
-      "trainN": 1059
-     },
-     {
-      "betterHeldOut": false,
-      "heldOutMarket": -450.49,
-      "heldOutPooled": -448.88,
-      "heldOutRaw": -497.868,
-      "k": 0.27,
-      "market": "CFB/prop:rushYds",
-      "n": 1442,
-      "pooledK": 0.18,
-      "ready": true,
-      "testN": 645,
-      "trainN": 797
+      "testN": 620,
+      "trainN": 828
      },
      {
       "betterHeldOut": true,
-      "heldOutMarket": -88.03,
-      "heldOutPooled": -88.182,
-      "heldOutRaw": -96.689,
+      "heldOutMarket": -538.848,
+      "heldOutPooled": -539.171,
+      "heldOutRaw": -548.897,
+      "k": 0.33,
+      "market": "CFB/prop:recYds",
+      "n": 2028,
+      "pooledK": 0.18,
+      "ready": true,
+      "testN": 780,
+      "trainN": 1248
+     },
+     {
+      "betterHeldOut": false,
+      "heldOutMarket": -387.354,
+      "heldOutPooled": -386.108,
+      "heldOutRaw": -423.533,
+      "k": 0.25,
+      "market": "CFB/prop:rushYds",
+      "n": 1486,
+      "pooledK": 0.18,
+      "ready": true,
+      "testN": 554,
+      "trainN": 932
+     },
+     {
+      "betterHeldOut": false,
+      "heldOutMarket": -95.654,
+      "heldOutPooled": -95.625,
+      "heldOutRaw": -101.63,
       "k": 0.0,
       "market": "NFL/prop:att",
-      "n": 350,
+      "n": 380,
       "pooledK": 0.07,
       "ready": true,
-      "testN": 127,
-      "trainN": 223
+      "testN": 138,
+      "trainN": 242
      },
      {
       "betterHeldOut": true,
-      "heldOutMarket": -176.059,
-      "heldOutPooled": -176.414,
-      "heldOutRaw": -234.527,
+      "heldOutMarket": -180.218,
+      "heldOutPooled": -180.313,
+      "heldOutRaw": -233.203,
       "k": 0.0,
       "market": "NFL/prop:car",
-      "n": 650,
+      "n": 701,
       "pooledK": 0.07,
       "ready": true,
-      "testN": 254,
-      "trainN": 396
-     },
-     {
-      "betterHeldOut": false,
-      "heldOutMarket": -90.824,
-      "heldOutPooled": -90.382,
-      "heldOutRaw": -101.253,
-      "k": 0.16,
-      "market": "NFL/prop:cmp",
-      "n": 354,
-      "pooledK": 0.07,
-      "ready": true,
-      "testN": 130,
-      "trainN": 224
+      "testN": 260,
+      "trainN": 441
      },
      {
       "betterHeldOut": true,
-      "heldOutMarket": -88.03,
-      "heldOutPooled": -88.119,
-      "heldOutRaw": -95.549,
+      "heldOutMarket": -96.367,
+      "heldOutPooled": -96.439,
+      "heldOutRaw": -104.648,
+      "k": 0.02,
+      "market": "NFL/prop:cmp",
+      "n": 384,
+      "pooledK": 0.07,
+      "ready": true,
+      "testN": 139,
+      "trainN": 245
+     },
+     {
+      "betterHeldOut": true,
+      "heldOutMarket": -94.961,
+      "heldOutPooled": -95.036,
+      "heldOutRaw": -102.218,
       "k": 0.0,
       "market": "NFL/prop:passYds",
-      "n": 343,
+      "n": 373,
       "pooledK": 0.07,
       "ready": true,
-      "testN": 127,
-      "trainN": 216
+      "testN": 137,
+      "trainN": 236
+     },
+     {
+      "betterHeldOut": true,
+      "heldOutMarket": -617.663,
+      "heldOutPooled": -618.147,
+      "heldOutRaw": -642.083,
+      "k": 0.29,
+      "market": "NFL/prop:rec",
+      "n": 2404,
+      "pooledK": 0.07,
+      "ready": true,
+      "testN": 893,
+      "trainN": 1511
      },
      {
       "betterHeldOut": false,
-      "heldOutMarket": -590.541,
-      "heldOutPooled": -588.797,
-      "heldOutRaw": -621.232,
-      "k": 0.34,
-      "market": "NFL/prop:rec",
-      "n": 2211,
-      "pooledK": 0.07,
-      "ready": true,
-      "testN": 850,
-      "trainN": 1361
-     },
-     {
-      "betterHeldOut": true,
-      "heldOutMarket": -586.633,
-      "heldOutPooled": -586.71,
-      "heldOutRaw": -611.356,
-      "k": 0.16,
+      "heldOutMarket": -617.493,
+      "heldOutPooled": -617.493,
+      "heldOutRaw": -635.495,
+      "k": 0.07,
       "market": "NFL/prop:recYds",
-      "n": 2206,
+      "n": 2399,
       "pooledK": 0.07,
       "ready": true,
-      "testN": 847,
-      "trainN": 1359
+      "testN": 892,
+      "trainN": 1507
      },
      {
       "betterHeldOut": true,
-      "heldOutMarket": -273.1,
-      "heldOutPooled": -273.157,
-      "heldOutRaw": -304.132,
+      "heldOutMarket": -291.122,
+      "heldOutPooled": -291.395,
+      "heldOutRaw": -326.811,
       "k": 0.0,
       "market": "NFL/prop:rushYds",
-      "n": 1050,
+      "n": 1145,
       "pooledK": 0.07,
       "ready": true,
-      "testN": 394,
-      "trainN": 656
+      "testN": 420,
+      "trainN": 725
      }
     ],
     "minimumPerMarket": 300,
     "publicCalibrationChanged": false
    },
-   "id": "results-shadow:2026-12-15:R3",
+   "id": "results-shadow:2026-12-22:R3",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R3",
@@ -7467,9 +6022,9 @@
   },
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
-    "available": 7502,
+    "available": 7847,
     "freshnessGateChanged": false,
     "gamesOver6h": {
      "closingLine": {
@@ -7492,24 +6047,24 @@
     "missing": 947,
     "propsOver3h": {
      "closingLine": {
-      "beat": 110,
+      "beat": 111,
       "interval": {
-       "high": 0.255,
+       "high": 0.269,
        "low": 0.035,
-       "mean": 0.141,
-       "n": 482
+       "mean": 0.145,
+       "n": 484
       },
-      "lost": 93,
-      "n": 482,
+      "lost": 94,
+      "n": 484,
       "tied": 279
      },
-     "graded": 756,
-     "loss": 376,
+     "graded": 759,
+     "loss": 378,
      "push": 0,
-     "win": 380
+     "win": 381
     }
    },
-   "id": "results-shadow:2026-12-15:R4",
+   "id": "results-shadow:2026-12-22:R4",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R4",
@@ -7517,15 +6072,15 @@
   },
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
-    "alternateRows": 0,
+    "alternateRows": 218,
     "defaultChanged": false,
     "mainLinesChanged": 0,
     "trendsDefaultChanged": false,
-    "wouldHide": 0
+    "wouldHide": 161
    },
-   "id": "results-shadow:2026-12-15:R5",
+   "id": "results-shadow:2026-12-22:R5",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R5",
@@ -7533,20 +6088,20 @@
   },
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
     "budgetChanged": false,
     "publishedClosingLine": {
-     "beat": 25,
+     "beat": 27,
      "interval": {
-      "high": 0.257,
-      "low": -0.18,
-      "mean": 0.041,
-      "n": 111
+      "high": 0.303,
+      "low": -0.127,
+      "mean": 0.092,
+      "n": 114
      },
      "lost": 30,
-     "n": 111,
-     "tied": 56
+     "n": 114,
+     "tied": 57
     },
     "requestsMade": 0,
     "successBar": {
@@ -7554,7 +6109,7 @@
      "plays": 60
     }
    },
-   "id": "results-shadow:2026-12-15:R6",
+   "id": "results-shadow:2026-12-22:R6",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R6",
@@ -7562,23 +6117,23 @@
   },
   {
    "action": "observe",
-   "at": "2026-12-15T13:33:47Z",
+   "at": "2026-12-22T13:49:00Z",
    "evidence": {
     "headlineChanged": false,
     "publishedClosingLine": {
-     "beat": 25,
+     "beat": 27,
      "interval": {
-      "high": 0.257,
-      "low": -0.18,
-      "mean": 0.041,
-      "n": 111
+      "high": 0.303,
+      "low": -0.127,
+      "mean": 0.092,
+      "n": 114
      },
      "lost": 30,
-     "n": 111,
-     "tied": 56
+     "n": 114,
+     "tied": 57
     }
    },
-   "id": "results-shadow:2026-12-15:R7",
+   "id": "results-shadow:2026-12-22:R7",
    "meteredRequests": 0,
    "mode": "silent",
    "proposal": "R7",
@@ -7809,12 +6364,12 @@
    "paused": false,
    "published": {
     "clv": null,
-    "graded": 5,
+    "graded": 8,
     "record": {
      "loss": 4,
      "push": 0,
-     "units": -3.12,
-     "win": 1
+     "units": -0.46,
+     "win": 4
     }
    },
    "segment": "CFB/prop:rushYds",
@@ -8180,14 +6735,14 @@
      "high": 0.0,
      "low": 0.0,
      "mean": 0.0,
-     "n": 1
+     "n": 2
     },
-    "graded": 1,
+    "graded": 2,
     "record": {
      "loss": 1,
      "push": 0,
-     "units": -1.0,
-     "win": 0
+     "units": -0.14,
+     "win": 1
     }
    },
    "segment": "NFL/prop:cmp",
@@ -8245,15 +6800,15 @@
    "published": {
     "clv": {
      "high": 5.0,
-     "low": 5.0,
-     "mean": 5.0,
-     "n": 1
+     "low": 4.0,
+     "mean": 4.5,
+     "n": 2
     },
-    "graded": 1,
+    "graded": 2,
     "record": {
-     "loss": 0,
+     "loss": 1,
      "push": 0,
-     "units": 0.88,
+     "units": -0.12,
      "win": 1
     }
    },
@@ -8347,17 +6902,17 @@
    "paused": false,
    "published": {
     "clv": {
-     "high": 1.4,
-     "low": -0.267,
-     "mean": 0.6,
-     "n": 15
+     "high": 1.5,
+     "low": -0.062,
+     "mean": 0.688,
+     "n": 16
     },
-    "graded": 16,
+    "graded": 17,
     "record": {
      "loss": 5,
      "push": 0,
-     "units": 5.19,
-     "win": 11
+     "units": 6.07,
+     "win": 12
     }
    },
    "segment": "NFL/prop:recYds",
@@ -8567,7 +7122,7 @@
   }
  ],
  "tickets": {
-  "graded": 36,
+  "graded": 41,
   "groups": [
    {
     "construction": "all alternates",
@@ -8575,27 +7130,27 @@
     "lane": "Climb",
     "legs": 2,
     "record": {
-     "loss": 4,
+     "loss": 3,
      "push": 0,
      "void": 0,
-     "win": 5
+     "win": 6
     },
-    "units": -2.09,
+    "units": 0.91,
     "unitsKnown": 9
    },
    {
     "construction": "all alternates",
-    "graded": 5,
+    "graded": 6,
     "lane": "Climb",
     "legs": 1,
     "record": {
      "loss": 2,
      "push": 0,
      "void": 0,
-     "win": 3
+     "win": 4
     },
-    "units": 0.53,
-    "unitsKnown": 5
+    "units": 0.61,
+    "unitsKnown": 6
    },
    {
     "construction": "all alternates",
@@ -8627,6 +7182,20 @@
    },
    {
     "construction": "mixed alternates",
+    "graded": 3,
+    "lane": "Fun ticket",
+    "legs": 4,
+    "record": {
+     "loss": 2,
+     "push": 0,
+     "void": 0,
+     "win": 1
+    },
+    "units": 0.47,
+    "unitsKnown": 3
+   },
+   {
+    "construction": "all alternates",
     "graded": 2,
     "lane": "Fun ticket",
     "legs": 3,
@@ -8643,15 +7212,29 @@
     "construction": "mixed alternates",
     "graded": 2,
     "lane": "Fun ticket",
-    "legs": 4,
+    "legs": 3,
+    "record": {
+     "loss": 2,
+     "push": 0,
+     "void": 0,
+     "win": 0
+    },
+    "units": -0.5,
+    "unitsKnown": 2
+   },
+   {
+    "construction": "main lines",
+    "graded": 1,
+    "lane": "Climb",
+    "legs": 1,
     "record": {
      "loss": 1,
      "push": 0,
      "void": 0,
-     "win": 1
+     "win": 0
     },
-    "units": 0.72,
-    "unitsKnown": 2
+    "units": -5.46,
+    "unitsKnown": 1
    },
    {
     "construction": "main lines",
@@ -8665,20 +7248,6 @@
      "win": 1
     },
     "units": 0.18,
-    "unitsKnown": 1
-   },
-   {
-    "construction": "all alternates",
-    "graded": 1,
-    "lane": "Fun ticket",
-    "legs": 3,
-    "record": {
-     "loss": 1,
-     "push": 0,
-     "void": 0,
-     "win": 0
-    },
-    "units": -0.25,
     "unitsKnown": 1
    },
    {
@@ -8752,6 +7321,20 @@
     "unitsKnown": 1
    },
    {
+    "construction": "main lines",
+    "graded": 1,
+    "lane": "Fun ticket",
+    "legs": 6,
+    "record": {
+     "loss": 1,
+     "push": 0,
+     "void": 0,
+     "win": 0
+    },
+    "units": -0.25,
+    "unitsKnown": 1
+   },
+   {
     "construction": "mixed alternates",
     "graded": 1,
     "lane": "Fun ticket",
@@ -8810,638 +7393,224 @@
   ]
  },
  "twoWay": {
-  "applied": [
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": null,
-     "clvN": 0,
-     "hitRate": 0.5183,
-     "losses": 303,
-     "n": 629,
-     "need": 0.5321,
-     "roi": -0.0259,
-     "roi80": {
-      "high": 0.022,
-      "low": -0.073,
-      "mean": -0.026,
-      "n": 629
-     },
-     "wins": 326
-    },
-    "from": 0.971,
-    "key": "trust:CFB/prop:rushYds",
-    "knob": "twoWay.trust",
-    "segment": "CFB/prop:rushYds",
-    "to": 0.958,
-    "undoKey": "trust:CFB/prop:rushYds",
-    "why": "CFB/prop:rushYds trust 0.97 to 0.96"
-   },
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": -0.398,
-     "clvN": 103,
-     "hitRate": 0.5,
-     "losses": 51,
-     "n": 103,
-     "need": 0.4973,
-     "roi": 0.0065,
-     "roi80": {
-      "high": 0.124,
-      "low": -0.122,
-      "mean": 0.007,
-      "n": 103
-     },
-     "wins": 51
-    },
-    "from": 1.0,
-    "key": "trust:CFB/spread/plus_money",
-    "knob": "twoWay.trust",
-    "segment": "CFB/spread/plus_money",
-    "to": 1.005,
-    "undoKey": "trust:CFB/spread/plus_money",
-    "why": "CFB/spread/plus_money trust 1.00 to 1.00"
-   },
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": null,
-     "clvN": 0,
-     "hitRate": 0.7333,
-     "losses": 24,
-     "n": 90,
-     "need": 0.6958,
-     "roi": 0.0563,
-     "roi80": {
-      "high": 0.144,
-      "low": -0.038,
-      "mean": 0.056,
-      "n": 90
-     },
-     "wins": 66
-    },
-    "from": 1.035,
-    "key": "trust:NFL/moneyline",
-    "knob": "twoWay.trust",
-    "segment": "NFL/moneyline",
-    "to": 1.042,
-    "undoKey": "trust:NFL/moneyline",
-    "why": "NFL/moneyline trust 1.03 to 1.04"
-   },
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": -0.333,
-     "clvN": 21,
-     "hitRate": 0.4286,
-     "losses": 12,
-     "n": 21,
-     "need": 0.4838,
-     "roi": -0.1148,
-     "roi80": {
-      "high": 0.182,
-      "low": -0.41,
-      "mean": -0.115,
-      "n": 21
-     },
-     "wins": 9
-    },
-    "from": 0.96,
-    "key": "trust:NFL/prop:car/plus_money",
-    "knob": "twoWay.trust",
-    "segment": "NFL/prop:car/plus_money",
-    "to": 0.972,
-    "undoKey": "trust:NFL/prop:car/plus_money",
-    "why": "NFL/prop:car/plus_money trust 0.96 to 0.97"
-   },
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": 0.141,
-     "clvN": 198,
-     "hitRate": 0.4657,
-     "losses": 109,
-     "n": 204,
-     "need": 0.5286,
-     "roi": -0.1189,
-     "roi80": {
-      "high": -0.035,
-      "low": -0.203,
-      "mean": -0.119,
-      "n": 204
-     },
-     "wins": 95
-    },
-    "from": 0.904,
-    "key": "trust:NFL/prop:passYds",
-    "knob": "twoWay.trust",
-    "segment": "NFL/prop:passYds",
-    "to": 0.863,
-    "undoKey": "trust:NFL/prop:passYds",
-    "why": "NFL/prop:passYds trust 0.90 to 0.86"
-   },
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": -1.633,
-     "clvN": 30,
-     "hitRate": 0.6333,
-     "losses": 11,
-     "n": 30,
-     "need": 0.4918,
-     "roi": 0.2857,
-     "roi80": {
-      "high": 0.495,
-      "low": 0.077,
-      "mean": 0.286,
-      "n": 30
-     },
-     "wins": 19
-    },
-    "from": 1.087,
-    "key": "trust:NFL/prop:recYds/plus_money",
-    "knob": "twoWay.trust",
-    "segment": "NFL/prop:recYds/plus_money",
-    "to": 1.095,
-    "undoKey": "trust:NFL/prop:recYds/plus_money",
-    "why": "NFL/prop:recYds/plus_money trust 1.09 to 1.09"
-   },
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": 0.05,
-     "clvN": 501,
-     "hitRate": 0.4455,
-     "losses": 280,
-     "n": 505,
-     "need": 0.5272,
-     "roi": -0.1541,
-     "roi80": {
-      "high": -0.103,
-      "low": -0.21,
-      "mean": -0.154,
-      "n": 505
-     },
-     "wins": 225
-    },
-    "from": 0.793,
-    "key": "trust:NFL/prop:rushYds",
-    "knob": "twoWay.trust",
-    "segment": "NFL/prop:rushYds",
-    "to": 0.762,
-    "undoKey": "trust:NFL/prop:rushYds",
-    "why": "NFL/prop:rushYds trust 0.79 to 0.76"
-   },
-   {
-    "at": "2026-12-15T13:33:47Z",
-    "engine": "two-way",
-    "evidence": {
-     "clv": -0.071,
-     "clvN": 28,
-     "hitRate": 0.5,
-     "losses": 14,
-     "n": 28,
-     "need": 0.4996,
-     "roi": 0.0018,
-     "roi80": {
-      "high": 0.22,
-      "low": -0.214,
-      "mean": 0.002,
-      "n": 28
-     },
-     "wins": 14
-    },
-    "from": 0.989,
-    "key": "trust:NFL/total/plus_money",
-    "knob": "twoWay.trust",
-    "segment": "NFL/total/plus_money",
-    "to": 1.001,
-    "undoKey": "trust:NFL/total/plus_money",
-    "why": "NFL/total/plus_money trust 0.99 to 1.00"
-   }
-  ],
+  "applied": [],
   "disabled": false,
   "pending": {
-   "trust:CFB/moneyline/plus_money": {
-    "direction": -1,
-    "firstSeenAt": "2026-12-15T13:33:47Z",
-    "sentence": "CFB/moneyline/plus_money trust 0.89 to 0.88",
-    "week": "2026-W51"
+   "trust:CFB/prop:passYds": {
+    "direction": 1,
+    "firstSeenAt": "2026-12-22T13:37:11Z",
+    "sentence": "CFB/prop:passYds trust 0.88 to 0.89",
+    "week": "2026-W52"
    },
-   "trust:CFB/prop:recYds": {
-    "direction": -1,
-    "firstSeenAt": "2026-12-15T13:33:47Z",
-    "sentence": "CFB/prop:recYds trust 1.01 to 1.01",
-    "week": "2026-W51"
+   "trust:CFB/prop:rec": {
+    "direction": 1,
+    "firstSeenAt": "2026-12-22T13:37:11Z",
+    "sentence": "CFB/prop:rec trust 0.96 to 0.97",
+    "week": "2026-W52"
    },
-   "trust:NFL/prop:att": {
-    "direction": -1,
-    "firstSeenAt": "2026-12-15T13:33:47Z",
-    "sentence": "NFL/prop:att trust 0.92 to 0.89",
-    "week": "2026-W51"
-   },
-   "trust:NFL/prop:car": {
-    "direction": -1,
-    "firstSeenAt": "2026-12-15T13:33:47Z",
-    "sentence": "NFL/prop:car trust 0.88 to 0.87",
-    "week": "2026-W51"
+   "trust:CFB/prop:rushYds": {
+    "direction": 1,
+    "firstSeenAt": "2026-12-22T13:37:11Z",
+    "sentence": "CFB/prop:rushYds trust 0.96 to 0.97",
+    "week": "2026-W52"
    },
    "trust:NFL/prop:cmp": {
     "direction": -1,
-    "firstSeenAt": "2026-12-15T13:33:47Z",
-    "sentence": "NFL/prop:cmp trust 1.02 to 0.97",
-    "week": "2026-W51"
+    "firstSeenAt": "2026-12-22T13:49:00Z",
+    "sentence": "NFL/prop:cmp trust 0.97 to 0.94",
+    "week": "2026-W52"
    },
-   "trust:NFL/prop:rec/plus_money": {
+   "trust:NFL/prop:passYds": {
     "direction": -1,
-    "firstSeenAt": "2026-12-15T13:33:47Z",
-    "sentence": "NFL/prop:rec/plus_money trust 0.95 to 0.90",
-    "week": "2026-W51"
+    "firstSeenAt": "2026-12-22T13:37:11Z",
+    "sentence": "NFL/prop:passYds trust 0.86 to 0.84",
+    "week": "2026-W52"
    },
-   "trust:NFL/prop:recYds": {
+   "trust:NFL/prop:rec": {
     "direction": 1,
-    "firstSeenAt": "2026-12-15T13:33:47Z",
-    "sentence": "NFL/prop:recYds trust 0.96 to 0.98",
-    "week": "2026-W51"
+    "firstSeenAt": "2026-12-22T13:37:11Z",
+    "sentence": "NFL/prop:rec trust 0.96 to 0.97",
+    "week": "2026-W52"
    }
   },
   "signals": [
    {
-    "direction": -1,
+    "direction": 1,
     "evidence": {
      "clv": null,
      "clvN": 0,
-     "hitRate": 0.2655,
-     "losses": 260,
-     "n": 354,
-     "need": 0.2967,
-     "roi": -0.0868,
+     "hitRate": 0.4906,
+     "losses": 190,
+     "n": 373,
+     "need": 0.5317,
+     "roi": -0.0772,
+     "roi80": {
+      "high": -0.012,
+      "low": -0.138,
+      "mean": -0.077,
+      "n": 373
+     },
+     "wins": 183
+    },
+    "key": "trust:CFB/prop:passYds",
+    "kind": "trust",
+    "segment": "CFB/prop:passYds",
+    "sentence": "CFB/prop:passYds trust 0.88 to 0.89",
+    "value": 0.89
+   },
+   {
+    "direction": 1,
+    "evidence": {
+     "clv": null,
+     "clvN": 0,
+     "hitRate": 0.5552,
+     "losses": 149,
+     "n": 335,
+     "need": 0.5693,
+     "roi": -0.0203,
+     "roi80": {
+      "high": 0.045,
+      "low": -0.08,
+      "mean": -0.02,
+      "n": 335
+     },
+     "wins": 186
+    },
+    "key": "trust:CFB/prop:rec",
+    "kind": "trust",
+    "segment": "CFB/prop:rec",
+    "sentence": "CFB/prop:rec trust 0.96 to 0.97",
+    "value": 0.972
+   },
+   {
+    "direction": 1,
+    "evidence": {
+     "clv": null,
+     "clvN": 0,
+     "hitRate": 0.5211,
+     "losses": 306,
+     "n": 639,
+     "need": 0.5321,
+     "roi": -0.0205,
      "roi80": {
       "high": 0.026,
-      "low": -0.206,
-      "mean": -0.087,
-      "n": 354
+      "low": -0.068,
+      "mean": -0.02,
+      "n": 639
      },
-     "wins": 94
-    },
-    "key": "trust:CFB/moneyline/plus_money",
-    "kind": "trust",
-    "segment": "CFB/moneyline/plus_money",
-    "sentence": "CFB/moneyline/plus_money trust 0.89 to 0.88",
-    "value": 0.878
-   },
-   {
-    "direction": -1,
-    "evidence": {
-     "clv": null,
-     "clvN": 0,
-     "hitRate": 0.5333,
-     "losses": 301,
-     "n": 645,
-     "need": 0.5308,
-     "roi": 0.0041,
-     "roi80": {
-      "high": 0.054,
-      "low": -0.04,
-      "mean": 0.004,
-      "n": 645
-     },
-     "wins": 344
-    },
-    "key": "trust:CFB/prop:recYds",
-    "kind": "trust",
-    "segment": "CFB/prop:recYds",
-    "sentence": "CFB/prop:recYds trust 1.01 to 1.01",
-    "value": 1.007
-   },
-   {
-    "direction": -1,
-    "evidence": {
-     "clv": null,
-     "clvN": 0,
-     "hitRate": 0.5183,
-     "losses": 303,
-     "n": 629,
-     "need": 0.5321,
-     "roi": -0.0259,
-     "roi80": {
-      "high": 0.022,
-      "low": -0.073,
-      "mean": -0.026,
-      "n": 629
-     },
-     "wins": 326
+     "wins": 333
     },
     "key": "trust:CFB/prop:rushYds",
     "kind": "trust",
     "segment": "CFB/prop:rushYds",
-    "sentence": "CFB/prop:rushYds trust 0.97 to 0.96",
-    "value": 0.958
-   },
-   {
-    "direction": 1,
-    "evidence": {
-     "clv": -0.398,
-     "clvN": 103,
-     "hitRate": 0.5,
-     "losses": 51,
-     "n": 103,
-     "need": 0.4973,
-     "roi": 0.0065,
-     "roi80": {
-      "high": 0.124,
-      "low": -0.122,
-      "mean": 0.007,
-      "n": 103
-     },
-     "wins": 51
-    },
-    "key": "trust:CFB/spread/plus_money",
-    "kind": "trust",
-    "segment": "CFB/spread/plus_money",
-    "sentence": "CFB/spread/plus_money trust 1.00 to 1.00",
-    "value": 1.005
-   },
-   {
-    "direction": 1,
-    "evidence": {
-     "clv": null,
-     "clvN": 0,
-     "hitRate": 0.7333,
-     "losses": 24,
-     "n": 90,
-     "need": 0.6958,
-     "roi": 0.0563,
-     "roi80": {
-      "high": 0.144,
-      "low": -0.038,
-      "mean": 0.056,
-      "n": 90
-     },
-     "wins": 66
-    },
-    "key": "trust:NFL/moneyline",
-    "kind": "trust",
-    "segment": "NFL/moneyline",
-    "sentence": "NFL/moneyline trust 1.03 to 1.04",
-    "value": 1.042
+    "sentence": "CFB/prop:rushYds trust 0.96 to 0.97",
+    "value": 0.967
    },
    {
     "direction": -1,
     "evidence": {
-     "clv": 0.057,
-     "clvN": 176,
-     "hitRate": 0.4802,
-     "losses": 92,
-     "n": 177,
-     "need": 0.5346,
-     "roi": -0.1008,
+     "clv": 0.086,
+     "clvN": 187,
+     "hitRate": 0.5134,
+     "losses": 91,
+     "n": 187,
+     "need": 0.5403,
+     "roi": -0.0498,
      "roi80": {
-      "high": -0.01,
-      "low": -0.193,
-      "mean": -0.101,
-      "n": 177
+      "high": 0.041,
+      "low": -0.135,
+      "mean": -0.05,
+      "n": 187
      },
-     "wins": 85
-    },
-    "key": "trust:NFL/prop:att",
-    "kind": "trust",
-    "segment": "NFL/prop:att",
-    "sentence": "NFL/prop:att trust 0.92 to 0.89",
-    "value": 0.891
-   },
-   {
-    "direction": -1,
-    "evidence": {
-     "clv": 0.07,
-     "clvN": 273,
-     "hitRate": 0.4909,
-     "losses": 140,
-     "n": 275,
-     "need": 0.5454,
-     "roi": -0.0997,
-     "roi80": {
-      "high": -0.028,
-      "low": -0.172,
-      "mean": -0.1,
-      "n": 275
-     },
-     "wins": 135
-    },
-    "key": "trust:NFL/prop:car",
-    "kind": "trust",
-    "segment": "NFL/prop:car",
-    "sentence": "NFL/prop:car trust 0.88 to 0.87",
-    "value": 0.871
-   },
-   {
-    "direction": 1,
-    "evidence": {
-     "clv": -0.333,
-     "clvN": 21,
-     "hitRate": 0.4286,
-     "losses": 12,
-     "n": 21,
-     "need": 0.4838,
-     "roi": -0.1148,
-     "roi80": {
-      "high": 0.182,
-      "low": -0.41,
-      "mean": -0.115,
-      "n": 21
-     },
-     "wins": 9
-    },
-    "key": "trust:NFL/prop:car/plus_money",
-    "kind": "trust",
-    "segment": "NFL/prop:car/plus_money",
-    "sentence": "NFL/prop:car/plus_money trust 0.96 to 0.97",
-    "value": 0.972
-   },
-   {
-    "direction": -1,
-    "evidence": {
-     "clv": 0.082,
-     "clvN": 171,
-     "hitRate": 0.5263,
-     "losses": 81,
-     "n": 171,
-     "need": 0.5406,
-     "roi": -0.0257,
-     "roi80": {
-      "high": 0.071,
-      "low": -0.114,
-      "mean": -0.026,
-      "n": 171
-     },
-     "wins": 90
+     "wins": 96
     },
     "key": "trust:NFL/prop:cmp",
     "kind": "trust",
     "segment": "NFL/prop:cmp",
-    "sentence": "NFL/prop:cmp trust 1.02 to 0.97",
-    "value": 0.973
+    "sentence": "NFL/prop:cmp trust 0.97 to 0.94",
+    "value": 0.945
    },
    {
     "direction": -1,
     "evidence": {
-     "clv": 0.141,
-     "clvN": 198,
-     "hitRate": 0.4657,
-     "losses": 109,
-     "n": 204,
+     "clv": 0.2,
+     "clvN": 220,
+     "hitRate": 0.4602,
+     "losses": 122,
+     "n": 226,
      "need": 0.5286,
-     "roi": -0.1189,
+     "roi": -0.1293,
      "roi80": {
-      "high": -0.035,
-      "low": -0.203,
-      "mean": -0.119,
-      "n": 204
+      "high": -0.046,
+      "low": -0.205,
+      "mean": -0.129,
+      "n": 226
      },
-     "wins": 95
+     "wins": 104
     },
     "key": "trust:NFL/prop:passYds",
     "kind": "trust",
     "segment": "NFL/prop:passYds",
-    "sentence": "NFL/prop:passYds trust 0.90 to 0.86",
-    "value": 0.863
-   },
-   {
-    "direction": -1,
-    "evidence": {
-     "clv": -0.096,
-     "clvN": 178,
-     "hitRate": 0.4167,
-     "losses": 105,
-     "n": 180,
-     "need": 0.4561,
-     "roi": -0.0883,
-     "roi80": {
-      "high": 0.023,
-      "low": -0.191,
-      "mean": -0.088,
-      "n": 180
-     },
-     "wins": 75
-    },
-    "key": "trust:NFL/prop:rec/plus_money",
-    "kind": "trust",
-    "segment": "NFL/prop:rec/plus_money",
-    "sentence": "NFL/prop:rec/plus_money trust 0.95 to 0.90",
-    "value": 0.904
+    "sentence": "NFL/prop:passYds trust 0.86 to 0.84",
+    "value": 0.845
    },
    {
     "direction": 1,
     "evidence": {
-     "clv": 0.344,
-     "clvN": 1051,
-     "hitRate": 0.5165,
-     "losses": 512,
-     "n": 1059,
-     "need": 0.5269,
-     "roi": -0.0095,
+     "clv": 0.049,
+     "clvN": 780,
+     "hitRate": 0.5563,
+     "losses": 347,
+     "n": 782,
+     "need": 0.5659,
+     "roi": -0.0159,
      "roi80": {
-      "high": 0.031,
-      "low": -0.049,
-      "mean": -0.01,
-      "n": 1059
+      "high": 0.025,
+      "low": -0.056,
+      "mean": -0.016,
+      "n": 782
      },
-     "wins": 547
+     "wins": 435
     },
-    "key": "trust:NFL/prop:recYds",
+    "key": "trust:NFL/prop:rec",
     "kind": "trust",
-    "segment": "NFL/prop:recYds",
-    "sentence": "NFL/prop:recYds trust 0.96 to 0.98",
-    "value": 0.983
-   },
-   {
-    "direction": 1,
-    "evidence": {
-     "clv": -1.633,
-     "clvN": 30,
-     "hitRate": 0.6333,
-     "losses": 11,
-     "n": 30,
-     "need": 0.4918,
-     "roi": 0.2857,
-     "roi80": {
-      "high": 0.495,
-      "low": 0.077,
-      "mean": 0.286,
-      "n": 30
-     },
-     "wins": 19
-    },
-    "key": "trust:NFL/prop:recYds/plus_money",
-    "kind": "trust",
-    "segment": "NFL/prop:recYds/plus_money",
-    "sentence": "NFL/prop:recYds/plus_money trust 1.09 to 1.09",
-    "value": 1.095
-   },
-   {
-    "direction": -1,
-    "evidence": {
-     "clv": 0.05,
-     "clvN": 501,
-     "hitRate": 0.4455,
-     "losses": 280,
-     "n": 505,
-     "need": 0.5272,
-     "roi": -0.1541,
-     "roi80": {
-      "high": -0.103,
-      "low": -0.21,
-      "mean": -0.154,
-      "n": 505
-     },
-     "wins": 225
-    },
-    "key": "trust:NFL/prop:rushYds",
-    "kind": "trust",
-    "segment": "NFL/prop:rushYds",
-    "sentence": "NFL/prop:rushYds trust 0.79 to 0.76",
-    "value": 0.762
-   },
-   {
-    "direction": 1,
-    "evidence": {
-     "clv": -0.071,
-     "clvN": 28,
-     "hitRate": 0.5,
-     "losses": 14,
-     "n": 28,
-     "need": 0.4996,
-     "roi": 0.0018,
-     "roi80": {
-      "high": 0.22,
-      "low": -0.214,
-      "mean": 0.002,
-      "n": 28
-     },
-     "wins": 14
-    },
-    "key": "trust:NFL/total/plus_money",
-    "kind": "trust",
-    "segment": "NFL/total/plus_money",
-    "sentence": "NFL/total/plus_money trust 0.99 to 1.00",
-    "value": 1.001
+    "segment": "NFL/prop:rec",
+    "sentence": "NFL/prop:rec trust 0.96 to 0.97",
+    "value": 0.973
    }
   ]
  },
  "weekLanes": {
-  "NFL/prop:car": {
+  "CFB/prop:rushYds": {
+   "clv": null,
+   "graded": 3,
+   "record": {
+    "loss": 0,
+    "push": 0,
+    "units": 2.66,
+    "win": 3
+   }
+  },
+  "NFL/prop:cmp": {
    "clv": {
     "high": 0.0,
     "low": 0.0,
     "mean": 0.0,
+    "n": 1
+   },
+   "graded": 1,
+   "record": {
+    "loss": 0,
+    "push": 0,
+    "units": 0.86,
+    "win": 1
+   }
+  },
+  "NFL/prop:passYds": {
+   "clv": {
+    "high": 4.0,
+    "low": 4.0,
+    "mean": 4.0,
     "n": 1
    },
    "graded": 1,
@@ -9454,39 +7623,24 @@
   },
   "NFL/prop:rec/plus_money": {
    "clv": {
-    "high": 0.0,
-    "low": -0.667,
-    "mean": -0.333,
-    "n": 3
+    "high": -1.0,
+    "low": -1.0,
+    "mean": -1.0,
+    "n": 1
    },
-   "graded": 3,
+   "graded": 1,
    "record": {
-    "loss": 3,
+    "loss": 1,
     "push": 0,
-    "units": -3.0,
+    "units": -1.0,
     "win": 0
    }
   },
   "NFL/prop:recYds": {
    "clv": {
-    "high": -1.0,
-    "low": -2.0,
-    "mean": -1.5,
-    "n": 2
-   },
-   "graded": 2,
-   "record": {
-    "loss": 1,
-    "push": 0,
-    "units": -0.09,
-    "win": 1
-   }
-  },
-  "NFL/prop:rushYds": {
-   "clv": {
-    "high": 1.0,
-    "low": 1.0,
-    "mean": 1.0,
+    "high": 2.0,
+    "low": 2.0,
+    "mean": 2.0,
     "n": 1
    },
    "graded": 1,
