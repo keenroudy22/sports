@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T17:52:51Z",
+  "updatedAt": "2026-12-22T18:35:35Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -467,15 +467,6 @@
           "name": "Baltimore Ravens",
           "players": [
             {
-              "id": "4360939",
-              "name": "Rashod Bateman",
-              "position": "WR",
-              "status": "Out",
-              "injury": "Personal",
-              "reportedAt": "2026-12-22T16:20Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4360939/rashod-bateman"
-            },
-            {
               "id": "4601278",
               "name": "Nate Wiggins",
               "position": "CB",
@@ -519,6 +510,15 @@
               "injury": "Concussion",
               "reportedAt": "2026-12-22T01:04Z",
               "source": "https://www.espn.com/nfl/player/_/id/4430876/roger-rosengarten"
+            },
+            {
+              "id": "4360939",
+              "name": "Rashod Bateman",
+              "position": "WR",
+              "status": "Out",
+              "injury": "Personal",
+              "reportedAt": "2026-12-21T23:18Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4360939/rashod-bateman"
             },
             {
               "id": "3052743",
@@ -1387,12 +1387,21 @@
           "name": "Cincinnati Bengals",
           "players": [
             {
+              "id": "3915511",
+              "name": "Joe Burrow",
+              "position": "QB",
+              "status": "Questionable",
+              "injury": "Undisclosed",
+              "reportedAt": "2026-12-22T18:12Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3915511/joe-burrow"
+            },
+            {
               "id": "4362238",
               "name": "Chase Brown",
               "position": "RB",
               "status": "Questionable",
               "injury": "Ankle",
-              "reportedAt": "2026-12-22T15:32Z",
+              "reportedAt": "2026-12-22T18:04Z",
               "source": "https://www.espn.com/nfl/player/_/id/4362238/chase-brown"
             },
             {
@@ -1502,15 +1511,6 @@
               "injury": null,
               "reportedAt": "2026-12-21T02:47Z",
               "source": "https://www.espn.com/nfl/player/_/id/3116389/samaje-perine"
-            },
-            {
-              "id": "3915511",
-              "name": "Joe Burrow",
-              "position": "QB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-21T01:42Z",
-              "source": "https://www.espn.com/nfl/player/_/id/3915511/joe-burrow"
             },
             {
               "id": "4239993",
@@ -4837,6 +4837,15 @@
           "name": "New England Patriots",
           "players": [
             {
+              "id": "4432710",
+              "name": "TreVeyon Henderson",
+              "position": "RB",
+              "status": "Injured Reserve",
+              "injury": "Illness",
+              "reportedAt": "2026-12-22T17:43Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson"
+            },
+            {
               "id": "4431452",
               "name": "Drake Maye",
               "position": "QB",
@@ -4961,15 +4970,6 @@
               "injury": null,
               "reportedAt": "2026-12-21T23:53Z",
               "source": "https://www.espn.com/nfl/player/_/id/4427095/demario-douglas"
-            },
-            {
-              "id": "4432710",
-              "name": "TreVeyon Henderson",
-              "position": "RB",
-              "status": "Injured Reserve",
-              "injury": "Illness",
-              "reportedAt": "2026-12-20T18:50Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4432710/treveyon-henderson"
             },
             {
               "id": "4428072",
@@ -7366,14 +7366,6 @@
       },
       "changes": [
         {
-          "teamId": "9",
-          "name": "Aaron Banks",
-          "from": "Out",
-          "to": "Questionable",
-          "observedAt": "2026-12-22T15:26:17Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4242390/aaron-banks"
-        },
-        {
           "teamId": "34",
           "name": "Logan Hall",
           "from": "Out",
@@ -7764,11 +7756,19 @@
           "to": "Injured Reserve",
           "observedAt": "2026-12-22T17:52:51Z",
           "source": "https://www.espn.com/nfl/player/_/id/4870598/cj-allen"
+        },
+        {
+          "teamId": "4",
+          "name": "Joe Burrow",
+          "from": "Active",
+          "to": "Questionable",
+          "observedAt": "2026-12-22T18:35:35Z",
+          "source": "https://www.espn.com/nfl/player/_/id/3915511/joe-burrow"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-22T17:52:51Z",
-      "lastAttemptAt": "2026-12-22T17:52:51Z",
+      "checkedAt": "2026-12-22T18:35:35Z",
+      "lastAttemptAt": "2026-12-22T18:35:35Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-22T17:52:51Z",
-      "lastAttemptAt": "2026-12-22T17:52:51Z",
+      "checkedAt": "2026-12-22T18:35:35Z",
+      "lastAttemptAt": "2026-12-22T18:35:35Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
