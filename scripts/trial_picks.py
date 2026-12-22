@@ -1,4 +1,4 @@
-"""Private paper trial picks for the NHL and the Premier League: add, grade, report. Publishes nothing.
+"""Private paper trial picks for the NHL, the Premier League and college basketball: add, grade, report. Publishes nothing.
 
 Picks live in the private trial folder (scripts/trial_odds.py: ~/.config/keenroudy/trials, or KEENROUDY_TRIALS_DIR),
 never in the repository. Both files are append-only: picks.jsonl holds each pick as made, grades.jsonl one grade per
@@ -11,12 +11,19 @@ pick, written once.
           quote at the same book before the start; the grade says whether our price beat it.
   report  record, units at 1u a pick, and closing-line results by league and market.
   quotes  the stored current quotes for a game, to copy from when adding a pick.
+  check   college basketball research (scripts/trial_cbb_check.py): a player's last 10 games and minutes, how often
+          he cleared each stored line, and what the opponent allows. Reads the desk's stored ESPN boxes and finals,
+          plus one ESPN game-log request (--offline for none).
+
+College basketball (owner, Dec 22) is player props only. Grading reads ESPN's mens-college-basketball summary box
+48 hours after the start; a player ESPN lists as did-not-play, or who is not in the box at all, is void (no action).
 
 Examples:
   python scripts/trial_picks.py quotes --league nhl --game nhl_blackhawks_senators_2026-12-18_b2
   python scripts/trial_picks.py add --league nhl --game nhl_blackhawks_senators_2026-12-18_b2 --market total_goals \
       --side under --line 5.5 --odds -115 --book fanduel --reason "Both starters top-10 in save rate" \
       --fact "Ottawa allows 2.6 goals a game" --fact "Chicago 28th in shots"
+  python scripts/trial_picks.py check --player "Cooper Flagg" --game ncaab_duke_..._b2
 Stdlib only.
 """
 import argparse
@@ -49,6 +56,11 @@ MARKETS = {
     'epl': {'moneyline': 'result', 'total_goals': 'total', 'asian_handicap': 'handicap', 'both_teams_to_score': 'btts',
             'draw_no_bet': 'dnb', 'double_chance': 'double', 'player_shots': ('totalShots',),
             'player_shots_on_target': ('shotsOnTarget',), 'player_goals': ('totalGoals',), 'player_assists': ('goalAssists',)},
+    # College basketball stats as scripts/sport_box.py reads ESPN's box (pts, reb, ast, fg3m), summed for combos.
+    'cbb': {'player_points': ('pts',), 'player_rebounds': ('reb',), 'player_assists': ('ast',),
+            'player_made_threes': ('fg3m',), 'player_points_+_rebounds_+_assists': ('pts', 'reb', 'ast'),
+            'player_points_+_rebounds': ('pts', 'reb'), 'player_points_+_assists': ('pts', 'ast'),
+            'player_rebounds_+_assists': ('reb', 'ast')},
 }
 SIDES = {'winner': {'home', 'away'}, 'regulation': {'home', 'away', 'draw'}, 'result': {'home', 'away', 'draw'},
          'handicap': {'home', 'away'}, 'total': {'over', 'under'}, 'btts': {'yes', 'no'}, 'dnb': {'home', 'away'},
@@ -149,7 +161,8 @@ def add(root, now, league, game, market, side, odds, book, reason, facts, line=N
 # ---- results ---------------------------------------------------------------------------------------------------
 
 COMMON = {'fc', 'afc', 'cf', 'the', 'and', 'of', 'united', 'city', 'town', 'hotspur', 'albion', 'wanderers', 'athletic',
-          'hove', 'manchester', 'county', 'rovers', 'st', 'new', 'york', 'los', 'angeles', 'san', 'la', 'ny'}
+          'hove', 'manchester', 'county', 'rovers', 'st', 'new', 'york', 'los', 'angeles', 'san', 'la', 'ny',
+          'state', 'university', 'college', 'tech'}   # college names: Kent State is not Kennesaw State
 ALIASES = {'wolves': 'wolverhampton wanderers', 'spurs': 'tottenham hotspur', 'man city': 'manchester city',
            'man utd': 'manchester united', 'man united': 'manchester united', 'nottm forest': 'nottingham forest',
            'brighton': 'brighton and hove albion', 'newcastle': 'newcastle united', 'west ham': 'west ham united'}
@@ -335,9 +348,28 @@ def soccer_players(summary):
     return out
 
 
+def cbb_players(summary):
+    """{name: stats} from ESPN's college basketball summary, only once ESPN calls it final (scripts/sport_box.py checks
+    the event, the league and the stat columns). A player listed as did-not-play maps to {'_dnp': True}: void."""
+    import sport_box
+    try:
+        event_id = str((summary.get('header') or {}).get('id') or '')
+        box = sport_box.extract(summary, event_id, '', league='CBB')
+    except (ValueError, KeyError, TypeError, IndexError):
+        return {}
+    out = {}
+    for player in box['players']:
+        if player.get('name'):
+            out[player['name']] = {'_dnp': True} if player['dnp'] else dict(player['stats'])
+    return out
+
+
+PLAYERS = {'nhl': nhl_players, 'epl': soccer_players, 'cbb': cbb_players}
+
+
 def prop_result(pick, keys, players):
     stats = find_player(pick['player'], players)
-    if stats is None:
+    if stats is None or stats.get('_dnp'):
         return 'void', None
     if any(k not in stats for k in keys):
         return None, None
@@ -410,7 +442,8 @@ def grade(root, now, get=get_json, log=print):
             key = (sport, day)
             if key not in boards:
                 try:
-                    boards[key] = get(f'{ESPN}/{sport}/scoreboard?dates={day}').get('events') or []
+                    extra = trial_odds.LEAGUES[pick['league']].get('espnQuery', '')
+                    boards[key] = get(f'{ESPN}/{sport}/scoreboard?dates={day}{extra}').get('events') or []
                 except Exception as error:
                     log(f'grade: scoreboard {sport} {day} failed ({type(error).__name__})')
                     boards[key] = None
@@ -443,10 +476,13 @@ def grade(root, now, get=get_json, log=print):
                 except Exception as error:
                     log(f"grade: summary {event['id']} failed ({type(error).__name__})")
                     continue
-            players = (nhl_players if pick['league'] == 'nhl' else soccer_players)(summaries[event['id']])
+            players = PLAYERS[pick['league']](summaries[event['id']])
             if not players:
                 continue
             result, value = prop_result(pick, kind, players)
+            if result == 'void':
+                found = find_player(pick['player'], players)
+                note = "did not play" if found is not None else "not listed in the box score"
         else:
             result = team_result(pick, kind, score)
         if result is None:
@@ -493,7 +529,7 @@ def report(root):
 
 
 def format_report(data):
-    lines = ['Private NHL / Premier League paper trial (not public). 1u a pick.']
+    lines = ['Private NHL / Premier League / college basketball paper trial (not public). 1u a pick.']
     for (league, market), t in sorted(data['rows'].items(), key=lambda kv: (kv[0][0], kv[0][1] != 'all', kv[0][1])):
         label = f'{league.upper()} all' if market == 'all' else f'  {market}'
         roi = t['units'] / t['n'] * 100 if t['n'] else 0
@@ -513,7 +549,7 @@ def show_quotes(root, league, game, market=None):
 
 
 def main(argv=None, now=None):
-    parser = argparse.ArgumentParser(description='Private NHL/EPL paper trial picks')
+    parser = argparse.ArgumentParser(description='Private NHL/EPL/CBB paper trial picks')
     sub = parser.add_subparsers(dest='command', required=True)
     a = sub.add_parser('add')
     a.add_argument('--league', required=True)
@@ -532,6 +568,14 @@ def main(argv=None, now=None):
     q.add_argument('--league', required=True)
     q.add_argument('--game')
     q.add_argument('--market')
+    c = sub.add_parser('check', help='college basketball player research')
+    c.add_argument('--player', required=True)
+    c.add_argument('--game', help='a stored cbb game id: its lines and opponent are used')
+    c.add_argument('--market', help='with --line, a line that is not stored')
+    c.add_argument('--line', type=float)
+    c.add_argument('--opponent', help='opponent team name when no --game is given')
+    c.add_argument('--games', type=int, default=10)
+    c.add_argument('--offline', action='store_true', help='stored ESPN boxes only, no game-log request')
     args = parser.parse_args(argv)
     root = trial_odds.trials_dir()
     now = now or datetime.now(timezone.utc)
@@ -552,6 +596,9 @@ def main(argv=None, now=None):
     if args.command == 'report':
         print(format_report(report(root)))
         return 0
+    if args.command == 'check':
+        import trial_cbb_check
+        return trial_cbb_check.main(root, now, args)
     for row in show_quotes(root, args.league.lower(), args.game, args.market):
         print(f"{row['gameId']}  {row['book']:10} {row['market']:24} {row['side']:9} {row.get('player') or '':24} "
               f"{'' if row.get('line') is None else row['line']:>6} {row['odds']:>6}  {row['retrievedAt']}")

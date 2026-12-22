@@ -1,7 +1,8 @@
-"""Private paper trial: DraftKings and FanDuel pre-match prices for the NHL and the English Premier League.
+"""Private paper trial: DraftKings and FanDuel pre-match prices for the NHL, the Premier League and college basketball.
 
 Owner, December 18: capture real prices, log private picks, grade them against results and the closing price,
-publish nothing. After about 50 graded plays in a sport the owner decides whether it goes public.
+publish nothing. After about 50 graded plays in a sport the owner decides whether it goes public. Owner, December 22:
+men's college basketball (CBB) player props join the trial ("build the CBB player props but lets do testing").
 
 Everything this writes lives OUTSIDE the repository, in ~/.config/keenroudy/trials/<league>/ (override with
 KEENROUDY_TRIALS_DIR), so nothing reaches site/, data/ or the hosted build. Each league keeps one append-only
@@ -15,9 +16,16 @@ game lines for the whole league (a few pages), then one page of main-line player
 first, at most RUN_REQUESTS a run and GAP seconds apart (under twelve a minute; scripts/quota.py also counts every
 real request). The key comes from SHARP_API or SHARP_API_KEY, goes in a header and is never written or printed.
 
+College basketball has 50 to 100 games a day, so it is a capped league ('propGames'): it reads no game lines (college
+sides are paused), runs only after the NHL and Premier League props are read, and reads the props of at most
+propGames games a run, from whatever budget those leagues left. The games it reads rotate: never-read games first,
+then the ones read longest ago, soonest start breaking ties, so later runs reach the rest of the slate. Worst case a
+run spends 1 event list + propGames x PROP_PAGES = 17 requests on it, never more than the 40 the run is allowed.
+
 Usage:
   python scripts/trial_odds.py              capture games starting within 36 hours
   python scripts/trial_odds.py --probe      list the market types each book offers for the next game, write nothing
+  python scripts/trial_odds.py --probe --league cbb    the same for one league only
   python scripts/trial_odds.py --cron       what launchd runs: capture, except the overnight slot, which grades picks
 Stdlib only.
 """
@@ -51,6 +59,15 @@ LEAGUES = {
     'epl': {'code': 'epl', 'espn': 'soccer/eng.1',
             'lines': ('moneyline', 'total_goals', 'both_teams_to_score', 'asian_handicap', 'draw_no_bet', 'double_chance'),
             'props': ('player_shots', 'player_shots_on_target')},
+    # Men's college basketball. SharpAPI's league id is 'ncaab' (docs.sharpapi.io/api-reference/leagues, read
+    # 2026-12-22). The prop market types are the ones the NBA capture reads from the same feed
+    # (scripts/nba_player_props.py); a type a book does not offer simply returns no rows.
+    'cbb': {'code': 'ncaab', 'espn': 'basketball/mens-college-basketball', 'espnQuery': '&groups=50&limit=1000',
+            'lines': (),
+            'props': ('player_points', 'player_rebounds', 'player_assists', 'player_made_threes',
+                      'player_points_+_rebounds_+_assists', 'player_points_+_rebounds', 'player_points_+_assists',
+                      'player_rebounds_+_assists'),
+            'propGames': 8, 'window': timedelta(hours=18)},
 }
 
 
@@ -253,55 +270,94 @@ def confirmation(status, row):
     return (status.get('quotes') or {}).get(quote_key(row))
 
 
+def rotation(games, reads, cap):
+    """The games a capped league reads this run: never read first, then read longest ago, soonest start first."""
+    return sorted(games, key=lambda g: (reads.get(g, ''), games[g]['start'], g))[:cap]
+
+
 def capture(now, key, fetch, sleep=time.sleep, root=None, log=print, requests=RUN_REQUESTS, leagues=LEAGUES, clock=None):
-    """One run over both leagues. Returns the number of rows appended. clock() stamps each response (default: now)."""
+    """One run over every league. Returns the number of rows appended. clock() stamps each response (default: now).
+
+    Uncapped leagues (NHL, EPL) go first, exactly as before; a capped league ('propGames', CBB) reads its event list
+    and its rotated games only after their props, so it can never take their requests."""
     root = trials_dir() if root is None else Path(root)
     budget = Budget(fetch, key, requests, sleep=sleep, clock=clock)
-    plans, written = [], 0
-    try:
-        for league, spec in leagues.items():
-            league_dir = root / league
-            payload = budget.get('/events', league=spec['code'], sportsbook=','.join(BOOKS), status='upcoming', limit=PAGE)
-            games = window_games(payload.get('data') or [], now)
-            status = load_status(league_dir)
-            # Keep confirmations for three days after a start: grading reads them for the closing price.
-            status.pop('reads', None)
-            status['quotes'] = {k: v for k, v in (status.get('quotes') or {}).items()
-                                if parse_time(v.get('start') or stamp(now)) > now - timedelta(days=3)}
-            known = latest_quotes(read_rows(league_dir))
-            plans.append((league, spec, league_dir, games, status, known))
-            if not games:
-                log(f'trial {league}: no game inside 36 hours')
-                save_status(league_dir, status)
-                continue
-            rows, complete = paged(budget, LINE_PAGES, league=spec['code'], market=','.join(spec['lines']))
-            quotes = quotes_from(rows, games, spec['lines'], league, now)
-            fresh = changed(quotes, known)
-            append_rows(league_dir, fresh, now)
-            written += len(fresh)
-            if complete:
-                lines = set(spec['lines'])
-                confirm(status, quotes, lambda k: k[0] in games and k[2] in lines
-                        and budget.last_at < parse_time(games[k[0]]['start']), budget.last_at)
+    written = 0
+
+    def prepare(league, spec):
+        nonlocal written
+        league_dir = root / league
+        window = spec.get('window', WINDOW)
+        payload = budget.get('/events', league=spec['code'], sportsbook=','.join(BOOKS), status='upcoming', limit=PAGE)
+        games = window_games(payload.get('data') or [], now, window)
+        status = load_status(league_dir)
+        # Keep confirmations for three days after a start: grading reads them for the closing price.
+        status.pop('reads', None)
+        status['quotes'] = {k: v for k, v in (status.get('quotes') or {}).items()
+                            if parse_time(v.get('start') or stamp(now)) > now - timedelta(days=3)}
+        known = latest_quotes(read_rows(league_dir))
+        plan = (league, spec, league_dir, games, status, known)
+        if not games:
+            log(f'trial {league}: no game inside {int(window.total_seconds() // 3600)} hours')
             save_status(league_dir, status)
-            log(f'trial {league}: {len(games)} games, {len(quotes)} game-line quotes, {len(fresh)} new or moved'
-                + ('' if complete else ' (line pages cut short)'))
-        # Props one game at a time, soonest start first across both leagues.
-        queue = sorted(((g['start'], league, gid) for league, _, _, games, _, _ in plans for gid, g in games.items()))
+            return plan
+        if not spec['lines']:
+            save_status(league_dir, status)
+            log(f'trial {league}: {len(games)} games (props only)')
+            return plan
+        rows, complete = paged(budget, LINE_PAGES, league=spec['code'], market=','.join(spec['lines']))
+        quotes = quotes_from(rows, games, spec['lines'], league, now)
+        fresh = changed(quotes, known)
+        append_rows(league_dir, fresh, now)
+        written += len(fresh)
+        if complete:
+            lines = set(spec['lines'])
+            confirm(status, quotes, lambda k: k[0] in games and k[2] in lines
+                    and budget.last_at < parse_time(games[k[0]]['start']), budget.last_at)
+        save_status(league_dir, status)
+        log(f'trial {league}: {len(games)} games, {len(quotes)} game-line quotes, {len(fresh)} new or moved'
+            + ('' if complete else ' (line pages cut short)'))
+        return plan
+
+    def props(plan, gid):
+        nonlocal written
+        league, spec, league_dir, games, status, known = plan
+        rows, complete = paged(budget, PROP_PAGES, league=spec['code'], market=','.join(spec['props']), event_id=gid)
+        if not complete:
+            log(f'trial {league}: {gid} props cut short; kept what was read')
+        quotes = quotes_from(rows, games, spec['props'], league, now)
+        fresh = changed(quotes, known)
+        append_rows(league_dir, fresh, now)
+        written += len(fresh)
+        if complete and budget.last_at < parse_time(games[gid]['start']):
+            wanted = set(spec['props'])
+            confirm(status, quotes, lambda k: k[0] == gid and k[2] in wanted, budget.last_at)
+        save_status(league_dir, status)
+        return len(quotes)
+
+    try:
+        plans = [prepare(league, spec) for league, spec in leagues.items() if not spec.get('propGames')]
+        # Props one game at a time, soonest start first across the uncapped leagues.
+        queue = sorted(((g['start'], plan[0], gid) for plan in plans for gid, g in plan[3].items()))
         by_league = {p[0]: p for p in plans}
         for _, league, gid in queue:
-            _, spec, league_dir, games, status, known = by_league[league]
-            rows, complete = paged(budget, PROP_PAGES, league=spec['code'], market=','.join(spec['props']), event_id=gid)
-            if not complete:
-                log(f'trial {league}: {gid} props cut short; kept what was read')
-            quotes = quotes_from(rows, games, spec['props'], league, now)
-            fresh = changed(quotes, known)
-            append_rows(league_dir, fresh, now)
-            written += len(fresh)
-            if complete and budget.last_at < parse_time(games[gid]['start']):
-                props = set(spec['props'])
-                confirm(status, quotes, lambda k: k[0] == gid and k[2] in props, budget.last_at)
-            save_status(league_dir, status)
+            props(by_league[league], gid)
+        for league, spec in leagues.items():
+            if not spec.get('propGames'):
+                continue
+            plan = prepare(league, spec)
+            league_dir, games, status = plan[2], plan[3], plan[4]
+            reads = {g: t for g, t in (status.get('propReads') or {}).items() if g in games}
+            status['propReads'] = reads
+            chosen = rotation(games, reads, spec['propGames'])
+            if chosen:
+                log(f'trial {league}: props for {len(chosen)} of {len(games)} games this run')
+            for gid in chosen:
+                count = props(plan, gid)
+                reads[gid] = stamp(budget.last_at or now)
+                save_status(league_dir, status)
+                if not count:
+                    log(f'trial {league}: {gid} has no player props listed yet')
     except OutOfRequests:
         log(f'trial: request budget of {requests} used; the rest waits for the next run')
     except Exception as error:      # the key never reaches the log
@@ -310,16 +366,16 @@ def capture(now, key, fetch, sleep=time.sleep, root=None, log=print, requests=RU
     return written
 
 
-def probe(now, key, fetch, sleep=time.sleep, log=print, requests=RUN_REQUESTS, max_pages=14):
+def probe(now, key, fetch, sleep=time.sleep, log=print, requests=RUN_REQUESTS, max_pages=14, leagues=LEAGUES):
     """The market types each book lists for the next game in each league. Writes nothing."""
     budget = Budget(fetch, key, requests, sleep=sleep)
     found = {}
     try:
-        for league, spec in LEAGUES.items():
+        for league, spec in leagues.items():
             payload = budget.get('/events', league=spec['code'], sportsbook=','.join(BOOKS), status='upcoming', limit=PAGE)
-            games = window_games(payload.get('data') or [], now)
+            games = window_games(payload.get('data') or [], now, spec.get('window', WINDOW))
             if not games:
-                log(f'probe {league}: no game inside 36 hours')
+                log(f'probe {league}: no game inside the window')
                 continue
             gid = min(games, key=lambda g: games[g]['start'])
             types, cursor = {}, None
@@ -348,6 +404,7 @@ def api_key():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--probe', action='store_true')
+    parser.add_argument('--league', choices=sorted(LEAGUES), help='with --probe: only this league')
     parser.add_argument('--cron', action='store_true', help='capture, or grade in the overnight slot (2-4 AM local)')
     args = parser.parse_args(argv)
     now = datetime.now(timezone.utc)
@@ -360,7 +417,7 @@ def main(argv=None):
         return 0
     import sharp_odds
     if args.probe:
-        probe(now, key, sharp_odds.fetch)
+        probe(now, key, sharp_odds.fetch, leagues={args.league: LEAGUES[args.league]} if args.league else LEAGUES)
         return 0
     capture(now, key, sharp_odds.fetch)
     return 0

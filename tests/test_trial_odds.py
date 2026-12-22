@@ -80,8 +80,10 @@ class TrialCaptureTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_capture(self, feed, now=NOW, requests=40, clock=None):
+        # The NHL and Premier League as they were; college basketball has its own tests (test_trial_cbb.py).
+        leagues = {k: trial_odds.LEAGUES[k] for k in ('nhl', 'epl')}
         return trial_odds.capture(now, 'secret-key', feed, sleep=self.slept.append, root=self.root, log=lambda m: None,
-                                  requests=requests, clock=clock or (lambda: now))
+                                  requests=requests, clock=clock or (lambda: now), leagues=leagues)
 
     def stored(self, league):
         return trial_odds.read_rows(self.root / league)
