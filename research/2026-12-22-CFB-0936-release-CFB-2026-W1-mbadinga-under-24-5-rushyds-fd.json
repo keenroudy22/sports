@@ -1,0 +1,237 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-22T14:36:27Z",
+  "summary": "Released 1: David Mbadinga UNDER 24.5 rushing yards -114 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "5151112",
+      "market": "rushYds",
+      "line": 24.5,
+      "direction": "under",
+      "gameIds": [
+        "CFB-401874410"
+      ],
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 24.6,
+      "edge": "Price-checked chance 50.0% against the exact two-sided price; 53.3% needed at -114: -3.3 percentage points.",
+      "cutoff": "UNDER 24.5 at -114 or better; off the card at 24 or lower, or at -115 or worse at 24.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-21T23:15:20Z",
+      "quotedAt": "2026-12-22T14:35:38Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 9:35 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-22T16:36:02Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.498,
+        "chance": 0.5,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -3.3,
+        "evPerUnit": -0.062,
+        "snapshotAt": "2026-12-21T23:15:20Z",
+        "probabilitySpec": "aca0b862ed3a3629b8e5b99c13a124f6c30fa277f776ccfa9c1aae71f3ce5eb0",
+        "evaluatedAt": "2026-12-22T14:36:02Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.5,
+        "gap": -0.0,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Toledo Rockets at Georgia Southern Eagles",
+      "title": "David Mbadinga UNDER 24.5 rushing yards",
+      "id": "CFB-2026-W1-mbadinga-under-24-5-rushyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874410",
+        "https://www.espn.com/college-football/player/gamelog/_/id/5151112/david-mbadinga",
+        "https://utrockets.com/news/2026/12/21/football-mac-champion-toledo-rockets-meet-sun-belt-champion-georgia-southern-eagles-in-orlando",
+        "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-22T14:32:07+00:00",
+        "why": "I'm under on Georgia Southern's David Mbadinga. His carry share fell to 19% over the last three, and Toledo allows 101 rush yards a game.",
+        "role": "Georgia Southern is rotating its ball carriers. Mbadinga handled 7, 4 and 5 carries in the last three games and 24% of his running backs’ carries in the last two.",
+        "case": [
+          "The rotation has left Mbadinga at five carries or fewer in each of the last two games.",
+          "Toledo still has edge Andrew Zock, who recorded 23 tackles for loss this season."
+        ],
+        "risk": "If Toledo’s replacement quarterback gives Georgia Southern a lead, more late rushing attempts or one explosive run can clear 24.5.",
+        "sources": [
+          {
+            "kind": "role",
+            "url": "https://www.espn.com/college-football/player/gamelog/_/id/5151112/david-mbadinga",
+            "fact": "Last three games: 7, 4 and 5 carries for 21, 15 and 14 yards.",
+            "checkedAt": "2026-12-22T12:03:05Z"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://utrockets.com/news/2026/12/21/football-mac-champion-toledo-rockets-meet-sun-belt-champion-georgia-southern-eagles-in-orlando",
+            "fact": "Toledo confirms Andrew Zock will play, with 23 tackles for loss this season. Toledo allowed 101.2 rushing yards per game in the ESPN box-score aggregation.",
+            "checkedAt": "2026-12-22T12:03:05Z"
+          },
+          {
+            "kind": "availability",
+            "url": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "fact": "No bowl absence listed for Mbadinga or the Toledo run front. Toledo quarterback John Alan Richter and offensive coordinator Cris Reisert are gone.",
+            "checkedAt": "2026-12-22T12:03:05Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I'm under on Georgia Southern's David Mbadinga. His carry share fell to 19% over the last three, and Toledo allows 101 rush yards a game.",
+      "risk": "If Toledo’s replacement quarterback gives Georgia Southern a lead, more late rushing attempts or one explosive run can clear 24.5.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm under on Georgia Southern's David Mbadinga. His carry share fell to 19% over the last three, and Toledo allows 101 rush yards a game.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-22T14:36:02Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 24.5 rushing yards.",
+            "numbers": {
+              "values": [
+                34,
+                63,
+                21,
+                15,
+                14
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 24.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-05T00:00Z"
+          },
+          {
+            "text": "Last three games: 7, 4 and 5 carries for 21, 15 and 14 yards.",
+            "numbers": {},
+            "source": "https://www.espn.com/college-football/player/gamelog/_/id/5151112/david-mbadinga",
+            "time": "2026-12-22T12:03:05Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Book says 24.5. I say 24.6.",
+            "numbers": {
+              "projection": 24.6,
+              "line": 24.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-21T23:15:20Z"
+          },
+          {
+            "text": "If Toledo’s replacement quarterback gives Georgia Southern a lead, more late rushing attempts or one explosive run can clear 24.5.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-22T14:36:02Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Last three games: 7, 4 and 5 carries for 21, 15 and 14 yards.",
+            "numbers": {},
+            "source": "https://www.espn.com/college-football/player/gamelog/_/id/5151112/david-mbadinga",
+            "time": "2026-12-22T12:03:05Z"
+          },
+          {
+            "text": "No bowl absence listed for Mbadinga or the Toledo run front. Toledo quarterback John Alan Richter and offensive coordinator Cris Reisert are gone.",
+            "numbers": {},
+            "source": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "time": "2026-12-22T12:03:05Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 24.5,
+                "price": -114,
+                "time": "2026-12-22T14:35:38Z"
+              },
+              "now": {
+                "line": 24.5,
+                "price": -114,
+                "time": "2026-12-22T14:35:38Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 24.5,
+            "price": -114,
+            "time": "2026-12-22T14:35:38Z"
+          }
+        },
+        "ours": {
+          "projection": 24.6,
+          "line": 24.5,
+          "market": "rushYds",
+          "text": "I'm under on Georgia Southern's David Mbadinga. His carry share fell to 19% over the last three, and Toledo allows 101 rush yards a game.",
+          "snapshotAt": "2026-12-21T23:15:20Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "role",
+            "url": "https://www.espn.com/college-football/player/gamelog/_/id/5151112/david-mbadinga",
+            "time": "2026-12-22T12:03:05Z"
+          },
+          {
+            "label": "matchup",
+            "url": "https://utrockets.com/news/2026/12/21/football-mac-champion-toledo-rockets-meet-sun-belt-champion-georgia-southern-eagles-in-orlando",
+            "time": "2026-12-22T12:03:05Z"
+          },
+          {
+            "label": "availability",
+            "url": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "time": "2026-12-22T12:03:05Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874410",
+            "time": "2026-12-22T14:36:02Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/player/gamelog/_/id/5151112/david-mbadinga",
+            "time": "2026-12-22T14:36:02Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://utrockets.com/news/2026/12/21/football-mac-champion-toledo-rockets-meet-sun-belt-champion-georgia-southern-eagles-in-orlando",
+            "time": "2026-12-22T14:36:02Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "time": "2026-12-22T14:36:02Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-22T14:36:27Z"
+    }
+  ]
+}
