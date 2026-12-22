@@ -147,7 +147,7 @@ def append(kind, season, records, root=STORE):
     problems = boxscores.verify(root) if root.exists() else []
     if problems:
         raise ValueError('refusing to append to a learning store whose recorded lines changed: ' + '; '.join(problems))
-    boxscores.append(boxscores.room(root, f'{kind}-{season}'), records)
+    boxscores.append(boxscores.room(root, f'{kind}-{season}', boxscores.size(records)), records)
     boxscores.write_json(root / 'ledger.json', boxscores.ledger(root))
     return len(records)
 

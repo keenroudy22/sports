@@ -537,20 +537,29 @@ def fetch_game(league, event_id, fetch=fetch_json, clock=None):
 FILE_LIMIT = 90 * 1024 * 1024
 
 
-def room(root, base):
-    """The file new rows go to: the first part of `base` under FILE_LIMIT (base.jsonl, base.p02.jsonl, ...)."""
+def room(root, base, adding=0):
+    """The file new rows go to: the first part of `base` (base.jsonl, base.p02.jsonl, ...) that stays under
+    FILE_LIMIT with `adding` more bytes."""
+    if adding >= FILE_LIMIT:
+        raise ValueError(f'{base}: one batch of {adding} bytes cannot fit in a file GitHub accepts')
     path, part = Path(root) / f'{base}.jsonl', 1
-    while path.exists() and path.stat().st_size >= FILE_LIMIT:
+    while path.exists() and path.stat().st_size + adding >= FILE_LIMIT:
         part += 1
         path = Path(root) / f'{base}.p{part:02d}.jsonl'
     return path
 
 
+def size(records):
+    """The bytes `append` writes for these records."""
+    return sum(len(json.dumps(r, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')) + 1
+               for r in records)
+
+
 def parts(root, base):
     """Every existing file of `base`, oldest first, so later lines still win."""
     first = Path(root) / f'{base}.jsonl'
-    rest = sorted(Path(root).glob(f'{base}.p[0-9][0-9].jsonl'))
-    return ([first] if first.exists() else []) + rest
+    rest = [p for p in Path(root).glob(f'{base}.p*.jsonl') if re.fullmatch(r'p\d{2,}', p.suffixes[-2][1:])]
+    return ([first] if first.exists() else []) + sorted(rest, key=lambda p: int(p.suffixes[-2][2:]))
 
 
 def store_path(league, season, root=STORE):

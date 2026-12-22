@@ -150,11 +150,10 @@ def append_changed(rows, root, key, *, keep_observations=False, prefix='nba', da
                 continue  # A delayed response must not roll the latest quote backward.
         if (prior is not None and observed > prior) or boxscores.content_hash(row) != boxscores.content_hash(previous):
             suffix = f"-{observed.astimezone(timezone.utc).date()}" if daily else ''
-            filename = boxscores.room(root, f"{prefix}-{row['season']}{suffix}").name
-            batches.setdefault(filename, []).append(row)
+            batches.setdefault(f"{prefix}-{row['season']}{suffix}", []).append(row)
             latest[identity] = observed, row
-    for filename, batch in sorted(batches.items()):
-        boxscores.append(root / filename, batch)
+    for base, batch in sorted(batches.items()):
+        boxscores.append(boxscores.room(root, base, boxscores.size(batch)), batch)
     if batches:
         boxscores.write_json(root / 'ledger.json', boxscores.ledger(root))
     return sum(map(len, batches.values()))
