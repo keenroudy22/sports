@@ -104824,5 +104824,249 @@
         "publishedAt": "2026-12-21T17:16:08Z"
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-22T05:54:19Z",
+    "summary": "Research update for Dec 22: Settled 1: Jalen Buckley UNDER 92.5 rushing yards void. Nothing to close. Nothing published. Official final, team participation report and FanDuel player-prop rule reviewed",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "settled",
+        "favorite": false,
+        "modelLean": true,
+        "position": "RB",
+        "athleteId": "5085006",
+        "market": "rushYds",
+        "line": 92.5,
+        "direction": "under",
+        "gameIds": [
+          "CFB-401874408"
+        ],
+        "book": "FanDuel",
+        "odds": -112,
+        "projection": 85.2,
+        "edge": "Price-checked chance 50.7% against the exact two-sided price; 52.8% needed at -112: -2.1 percentage points.",
+        "cutoff": "UNDER 92.5 at -112 or better; off the card at 92 or lower, or at -113 or worse at 92.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-17T03:58:19Z",
+        "quotedAt": "2026-12-21T17:13:21Z",
+        "quoteType": "capture",
+        "quoteNote": "FanDuel's number and price from the 12:13 PM ET capture across 1 book; FanDuel is the only book with this market so far.",
+        "expiresAt": "2026-12-21T19:14:37Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.541,
+          "chance": 0.507,
+          "calibrated": true,
+          "calibration": 0.18,
+          "calibrationN": 5324,
+          "push": 0.0,
+          "breakEven": 0.528,
+          "edgePoints": -2.1,
+          "evPerUnit": -0.04,
+          "snapshotAt": "2026-12-17T03:58:19Z",
+          "probabilitySpec": "aca0b862ed3a3629b8e5b99c13a124f6c30fa277f776ccfa9c1aae71f3ce5eb0",
+          "evaluatedAt": "2026-12-21T17:14:37Z",
+          "fairChance": 0.5,
+          "anchoredChance": 0.507,
+          "gap": 0.7,
+          "calibrationFamily": "CFB/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Western Michigan Broncos at Texas State Bobcats",
+        "title": "Jalen Buckley UNDER 92.5 rushing yards",
+        "id": "CFB-2026-W1-buckley-under-92-5-rushyds-fd",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401874408",
+          "https://wmubroncos.com/sports/football/stats/2026",
+          "https://www.sportsbookreview.com/picks/college-football/western-michigan-vs-texas-state-prediction-famous-idaho-potato-bowl-2026/",
+          "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/326/schedule",
+          "https://www.actionnetwork.com/ncaaf/2026-college-football-bowl-news-tracker-opt-outs-transfer-portal-injuries-coaching-changes-updates"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-21T17:14:37Z",
+          "why": "I'm under on WMU's Jalen Buckley. Boise State's lead back needed 25 carries to get 86 on Texas State. Only one runner topped 92 all year.",
+          "risk": "Buckley has topped 120 in three straight, and Texas State is missing two pass rushers and a linebacker. A close game means 20 or more carries.",
+          "role": "Jalen Buckley is Western Michigan's lead back with 18 to 24 carries in each of his last six games. Cole Cabana takes about 10. He is active and off the opt-out lists.",
+          "case": [
+            "Texas State gives up 3.51 yards a carry and ranks 24th in the country in rushing yards allowed.",
+            "Texas State is favored by 13.5, up from 7.5, so Western Michigan may have to throw."
+          ],
+          "sources": [
+            {
+              "kind": "role",
+              "url": "https://wmubroncos.com/sports/football/stats/2026",
+              "fact": "Buckley has 1,098 rushing yards in 12 games, 91.5 a game, as the lead back.",
+              "checkedAt": "2026-12-21T17:14:37Z"
+            },
+            {
+              "kind": "matchup",
+              "url": "https://www.sportsbookreview.com/picks/college-football/western-michigan-vs-texas-state-prediction-famous-idaho-potato-bowl-2026/",
+              "fact": "Texas State allows 3.51 yards per carry, ranks 24th in rushing yards allowed and held Boise State to 117 yards on 40 carries. It opened a 7.5-point favorite and is now 13.5.",
+              "checkedAt": "2026-12-21T17:14:37Z"
+            },
+            {
+              "kind": "matchup",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/326/schedule",
+              "fact": "From the ESPN box scores: Boise State's Dylan Riley ran 25 times for 86 yards against Texas State, and Josiah Lucas (111) is the only runner over 92 against it in 12 games.",
+              "checkedAt": "2026-12-21T17:14:37Z"
+            },
+            {
+              "kind": "availability",
+              "url": "https://www.actionnetwork.com/ncaaf/2026-college-football-bowl-news-tracker-opt-outs-transfer-portal-injuries-coaching-changes-updates",
+              "fact": "Buckley is not among Western Michigan's portal, opt-out or injury entries for the bowl.",
+              "checkedAt": "2026-12-21T17:14:37Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I'm under on WMU's Jalen Buckley. Boise State's lead back needed 25 carries to get 86 on Texas State. Only one runner topped 92 all year.",
+        "risk": "Buckley has topped 120 in three straight, and Texas State is missing two pass rushers and a linebacker. A close game means 20 or more carries.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I'm under on WMU's Jalen Buckley. Boise State's lead back needed 25 carries to get 86 on Texas State. Only one runner topped 92 all year.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-21T17:14:37Z"
+            },
+            {
+              "text": "Book says 92.5. I say 85.2.",
+              "numbers": {
+                "projection": 85.2,
+                "line": 92.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-17T03:58:19Z"
+            },
+            {
+              "text": "Buckley has 1,098 rushing yards in 12 games, 91.5 a game, as the lead back.",
+              "numbers": {},
+              "source": "https://wmubroncos.com/sports/football/stats/2026",
+              "time": "2026-12-21T17:14:37Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "2 of his last 5 games finished under 92.5 rushing yards.",
+              "numbers": {
+                "values": [
+                  92,
+                  77,
+                  121,
+                  140,
+                  126
+                ],
+                "hits": 2,
+                "games": 5,
+                "line": 92.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-11-25T00:00Z"
+            },
+            {
+              "text": "Buckley has topped 120 in three straight, and Texas State is missing two pass rushers and a linebacker. A close game means 20 or more carries.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-21T17:14:37Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Buckley has 1,098 rushing yards in 12 games, 91.5 a game, as the lead back.",
+              "numbers": {},
+              "source": "https://wmubroncos.com/sports/football/stats/2026",
+              "time": "2026-12-21T17:14:37Z"
+            },
+            {
+              "text": "Buckley is not among Western Michigan's portal, opt-out or injury entries for the bowl.",
+              "numbers": {},
+              "source": "https://www.actionnetwork.com/ncaaf/2026-college-football-bowl-news-tracker-opt-outs-transfer-portal-injuries-coaching-changes-updates",
+              "time": "2026-12-21T17:14:37Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": null,
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 92.5,
+                  "price": -112,
+                  "time": "2026-12-21T17:13:21Z"
+                },
+                "now": {
+                  "line": 92.5,
+                  "price": -112,
+                  "time": "2026-12-21T17:13:21Z"
+                }
+              }
+            },
+            "best": {
+              "book": "FanDuel",
+              "line": 92.5,
+              "price": -112,
+              "time": "2026-12-21T17:13:21Z"
+            }
+          },
+          "ours": {
+            "projection": 85.2,
+            "line": 92.5,
+            "market": "rushYds",
+            "text": "I'm under on WMU's Jalen Buckley. Boise State's lead back needed 25 carries to get 86 on Texas State. Only one runner topped 92 all year.",
+            "snapshotAt": "2026-12-17T03:58:19Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "role",
+              "url": "https://wmubroncos.com/sports/football/stats/2026",
+              "time": "2026-12-21T17:14:37Z"
+            },
+            {
+              "label": "matchup",
+              "url": "https://www.sportsbookreview.com/picks/college-football/western-michigan-vs-texas-state-prediction-famous-idaho-potato-bowl-2026/",
+              "time": "2026-12-21T17:14:37Z"
+            },
+            {
+              "label": "matchup",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/326/schedule",
+              "time": "2026-12-21T17:14:37Z"
+            },
+            {
+              "label": "availability",
+              "url": "https://www.actionnetwork.com/ncaaf/2026-college-football-bowl-news-tracker-opt-outs-transfer-portal-injuries-coaching-changes-updates",
+              "time": "2026-12-21T17:14:37Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401874408",
+              "time": "2026-12-21T17:14:37Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": true,
+        "publishedAt": "2026-12-21T17:16:08Z",
+        "result": "void",
+        "settledAt": "2026-12-22T05:54:19Z",
+        "actual": "Jalen Buckley did not play",
+        "resultSource": "https://wmubroncos.com/sports/football/stats/2026/texas-state-university/boxscore/17204",
+        "settlementReason": "Ruled out before kickoff and absent from Western Michigan\u2019s official participation list. FanDuel requires a qualifying snap for the offensive player prop.",
+        "settlementReviewSources": [
+          "https://wmubroncos.com/sports/football/stats/2026/texas-state-university/boxscore/17204",
+          "https://www.rotowire.com/cfootball/headlines/jalen-buckley-injury-ruled-out-versus-texas-state-243285",
+          "https://fanduelgroup.my.site.com/hc/s/article/Betting-football-with-FanDuel"
+        ]
+      }
+    ]
   }
 ]
