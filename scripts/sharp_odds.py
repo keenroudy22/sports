@@ -448,7 +448,7 @@ def capture(slate, now, key, fetch=fetch, sleep=time.sleep, root=STORE, log=prin
             record = {'league': league, 'gameId': game['id'], 'season': game.get('season'), 'kickoff': game['kickoff'],
                       'retrievedAt': boxscores.stamp(captured_at), 'source': f'{BASE}/odds (key withheld)', 'books': books}
             record['hash'] = boxscores.content_hash(record)
-            boxscores.append(boxscores.store_path(league, game['season'], root), [record])
+            boxscores.append(boxscores.room(root, f"{league.lower()}-{game['season']}", boxscores.size([record])), [record])
             latest[game['id']] = record
             written += 1
         counted = sum(len(p) for b in by_game.values() for m in b.values() for p in m.values())

@@ -325,7 +325,8 @@ def capture(slate, now, key, status, fetch=fetch, root=STORE, log=print):
             record['hash'] = boxscores.content_hash(record)
             written.append(record)
         for season in sorted({r['season'] for r in written}):
-            boxscores.append(boxscores.store_path(league, season, root), [r for r in written if r['season'] == season])
+            batch = [r for r in written if r['season'] == season]
+            boxscores.append(boxscores.room(root, f'{league.lower()}-{season}', boxscores.size(batch)), batch)
         log(f"{league}: {len(pairs)} games matched, {len(written)} changed, {len(unmatched)} not on the slate; "
             f"credits used {usage.get('used')} remaining {usage.get('remaining')}")
         if unmatched:
