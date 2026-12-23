@@ -43004,10 +43004,12 @@
     "slipLink": true
    },
    "slipUrl": "https://sportsbook.draftkings.com/event/35229645?outcomes=0QA399636976%232414896065_13L42648Q1-1582761298Q20",
-   "bufferUncertain": {
+   "bufferReconciled": {
     "at": "2026-12-23T18:02:01Z",
     "error": "createPost outcome unknown: URLError",
-    "needs": "reconcile against the Buffer queue before any retry"
+    "needs": "reconcile against the Buffer queue before any retry",
+    "checkedAt": "2026-12-23T18:12:48Z",
+    "result": "not in Buffer (scheduled, sending, sent, error); safe to send once"
    }
   },
   {
