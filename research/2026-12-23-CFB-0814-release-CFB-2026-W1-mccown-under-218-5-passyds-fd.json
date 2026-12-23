@@ -1,0 +1,312 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-23T13:14:42Z",
+  "summary": "Released 1: Owen McCown UNDER 218.5 passing yards -114 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "QB",
+      "athleteId": "4775136",
+      "market": "passYds",
+      "line": 218.5,
+      "direction": "under",
+      "gameIds": [
+        "CFB-401874413"
+      ],
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 184.2,
+      "edge": "Price-checked chance 52.2% against the exact two-sided price; 53.3% needed at -114: -1.1 percentage points.",
+      "cutoff": "UNDER 218.5 at -114 or better; off the card at 218 or lower, or at -115 or worse at 218.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-18T20:45:15Z",
+      "quotedAt": "2026-12-23T12:17:34Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 7:17 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-23T15:10:18Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 2,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.623,
+        "chance": 0.522,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -1.1,
+        "evPerUnit": -0.02,
+        "snapshotAt": "2026-12-18T20:45:15Z",
+        "probabilitySpec": "e0a1b980bdc3579c59263360309d82d8be9a7633ce6816ead06a15e569d5ed8d",
+        "evaluatedAt": "2026-12-23T13:10:18Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.522,
+        "gap": 2.2,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "UTSA Roadrunners at Air Force Falcons",
+      "title": "Owen McCown UNDER 218.5 passing yards",
+      "id": "CFB-2026-W1-mccown-under-218-5-passyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874413",
+        "https://goutsa.com/news/2026/12/21/utsa-set-for-lockheed-martin-armed-forces-bowl-matchup-with-air-force",
+        "https://www.cfbstats.com/2026/player/706/1177364/passing/gamelog.html",
+        "https://www.ncaa.com/news/football/article/2026-12-13/1-number-know-about-every-2026-college-football-bowl-team",
+        "https://www.tigerdroppings.com/ncaa-football/stats/?direction=desc&phase=defense&season=2026&sort=OpponentPassingYards&table=defense-total",
+        "https://api.weather.gov/gridpoints/FWD/68,101/forecast/hourly",
+        "https://www.denvergazette.com/2026/12/22/assistant-jake-campbell-also-heading-to-san-jose-st-air-force-notes/",
+        "https://www.newstribune.com/news/2026/dec/23/utsa-chasing-history-against-air-force-in-armed-forces-bowl/",
+        "https://www.underdogdynasty.com/american-conference/48755/2026-armed-forces-bowl-preview-utsa-roadrunners-vs-air-force-falcons"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-23T13:05:50Z",
+        "why": "I’m under on UTSA’s Owen McCown. A 15 mph wind and Air Force’s ball control put a squeeze on his passing yards.",
+        "risk": "An early Air Force lead forces UTSA to throw more than its usual 29.8 attempts a game.",
+        "role": "McCown is UTSA’s starting QB. Rick Bowie remains the bowl play caller. McCown averaged 29.8 attempts over 13 games.",
+        "case": [
+          "Air Force held opponents to 161.4 passing yards per game while leaning on a run-first offense.",
+          "McCown finished below this number in 8 of 13 games for UTSA."
+        ],
+        "beats": "An early Air Force lead pushes him above his usual 29.8 throws.",
+        "sources": [
+          {
+            "kind": "team",
+            "url": "https://goutsa.com/news/2026/12/21/utsa-set-for-lockheed-martin-armed-forces-bowl-matchup-with-air-force",
+            "fact": "UTSA confirmed its first meeting with Air Force at 4:30 p.m. Central and that Jess Loepp will be interim head coach.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          },
+          {
+            "kind": "gamelog",
+            "url": "https://www.cfbstats.com/2026/player/706/1177364/passing/gamelog.html",
+            "fact": "McCown attempted 387 passes across 13 games, averaged 29.8 attempts and finished below 218.5 yards in 8 of 13 games.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          },
+          {
+            "kind": "team",
+            "url": "https://www.ncaa.com/news/football/article/2026-12-13/1-number-know-about-every-2026-college-football-bowl-team",
+            "fact": "Air Force led the country with 335.9 rushing yards per game.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          },
+          {
+            "kind": "stats",
+            "url": "https://www.tigerdroppings.com/ncaa-football/stats/?direction=desc&phase=defense&season=2026&sort=OpponentPassingYards&table=defense-total",
+            "fact": "Air Force allowed 1,937 passing yards in 12 games (161.4 per game), matching the stored game logs.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          },
+          {
+            "kind": "weather",
+            "url": "https://api.weather.gov/gridpoints/FWD/68,101/forecast/hourly",
+            "fact": "NWS forecasts 15 mph NNW wind for the 4 p.m. Central hour in Fort Worth.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          },
+          {
+            "kind": "beat",
+            "url": "https://www.denvergazette.com/2026/12/22/assistant-jake-campbell-also-heading-to-san-jose-st-air-force-notes/",
+            "fact": "Air Force linebacker Blake Fletcher and quarterback Kemper Hodges are reported out.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          },
+          {
+            "kind": "beat",
+            "url": "https://www.newstribune.com/news/2026/dec/23/utsa-chasing-history-against-air-force-in-armed-forces-bowl/",
+            "fact": "Air Force coach Troy Calhoun expects Jon Ashford, Jerome Drain and Rocco Conti to return.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          },
+          {
+            "kind": "beat",
+            "url": "https://www.underdogdynasty.com/american-conference/48755/2026-armed-forces-bowl-preview-utsa-roadrunners-vs-air-force-falcons",
+            "fact": "UTSA offensive coordinator Rick Bowie is staying for the game. Air Force averaged 36:38 of possession.",
+            "checkedAt": "2026-12-23T13:05:50Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "dailyChef": true,
+      "why": "I’m under on UTSA’s Owen McCown. A 15 mph wind and Air Force’s ball control put a squeeze on his passing yards.",
+      "risk": "An early Air Force lead forces UTSA to throw more than its usual 29.8 attempts a game.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m under on UTSA’s Owen McCown. A 15 mph wind and Air Force’s ball control put a squeeze on his passing yards.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "text": "Book says 218.5. I say 184.2.",
+            "numbers": {
+              "projection": 184.2,
+              "line": 218.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-18T20:45:15Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 218.5 passing yards.",
+            "numbers": {
+              "values": [
+                265,
+                85,
+                112,
+                353,
+                169
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 218.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-06T01:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "An early Air Force lead forces UTSA to throw more than its usual 29.8 attempts a game.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-23T13:10:18Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "College injury news is thin; no verified status report is stored.",
+            "numbers": {},
+            "source": null,
+            "time": null
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 218.5,
+                "price": -114,
+                "time": "2026-12-23T12:17:34Z"
+              },
+              "now": {
+                "line": 218.5,
+                "price": -114,
+                "time": "2026-12-23T12:17:34Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 218.5,
+            "price": -114,
+            "time": "2026-12-23T12:17:34Z"
+          }
+        },
+        "ours": {
+          "projection": 184.2,
+          "line": 218.5,
+          "market": "passYds",
+          "text": "I’m under on UTSA’s Owen McCown. A 15 mph wind and Air Force’s ball control put a squeeze on his passing yards.",
+          "snapshotAt": "2026-12-18T20:45:15Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "team",
+            "url": "https://goutsa.com/news/2026/12/21/utsa-set-for-lockheed-martin-armed-forces-bowl-matchup-with-air-force",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "gamelog",
+            "url": "https://www.cfbstats.com/2026/player/706/1177364/passing/gamelog.html",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "team",
+            "url": "https://www.ncaa.com/news/football/article/2026-12-13/1-number-know-about-every-2026-college-football-bowl-team",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "stats",
+            "url": "https://www.tigerdroppings.com/ncaa-football/stats/?direction=desc&phase=defense&season=2026&sort=OpponentPassingYards&table=defense-total",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "weather",
+            "url": "https://api.weather.gov/gridpoints/FWD/68,101/forecast/hourly",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "beat",
+            "url": "https://www.denvergazette.com/2026/12/22/assistant-jake-campbell-also-heading-to-san-jose-st-air-force-notes/",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "beat",
+            "url": "https://www.newstribune.com/news/2026/dec/23/utsa-chasing-history-against-air-force-in-armed-forces-bowl/",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "beat",
+            "url": "https://www.underdogdynasty.com/american-conference/48755/2026-armed-forces-bowl-preview-utsa-roadrunners-vs-air-force-falcons",
+            "time": "2026-12-23T13:05:50Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874413",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://goutsa.com/news/2026/12/21/utsa-set-for-lockheed-martin-armed-forces-bowl-matchup-with-air-force",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.cfbstats.com/2026/player/706/1177364/passing/gamelog.html",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.ncaa.com/news/football/article/2026-12-13/1-number-know-about-every-2026-college-football-bowl-team",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.tigerdroppings.com/ncaa-football/stats/?direction=desc&phase=defense&season=2026&sort=OpponentPassingYards&table=defense-total",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://api.weather.gov/gridpoints/FWD/68,101/forecast/hourly",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.denvergazette.com/2026/12/22/assistant-jake-campbell-also-heading-to-san-jose-st-air-force-notes/",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.newstribune.com/news/2026/dec/23/utsa-chasing-history-against-air-force-in-armed-forces-bowl/",
+            "time": "2026-12-23T13:10:18Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.underdogdynasty.com/american-conference/48755/2026-armed-forces-bowl-preview-utsa-roadrunners-vs-air-force-falcons",
+            "time": "2026-12-23T13:10:18Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-23T13:14:42Z"
+    }
+  ]
+}
