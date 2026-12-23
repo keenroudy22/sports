@@ -68,6 +68,22 @@ class NBAPlayerPropTests(unittest.TestCase):
         self.assertEqual(q[0]['line'],19.5);self.assertEqual(q[0]['book'],'DraftKings')
         self.assertEqual(n.fold(rows[:1],[g],r,NOW)[0],[])
         self.assertEqual(n.fold(rows+[dict(rows[0],odds_american=-115)],[g],r,NOW)[0],[])
+    def test_a_build_reads_each_teams_roster_once(self):
+        g,r,rows,boxes=fixture();q,_=n.fold(rows,[g],r,NOW)
+        many={(str(i),):(None,dict(q[0],stat=stat,book=book)) for i,(stat,book) in enumerate(
+            (stat,book) for stat in ('pts','reb','ast') for book in ('DraftKings','FanDuel'))}
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);(root/'rosters').mkdir()
+            boxscores.write_json(root/'slate.json',{'retrievedAt':STAMP,'games':[g]})
+            boxscores.write_json(root/'rosters'/f"{q[0]['team']}.json",{'retrievedAt':STAMP,'players':[]})
+            real=Path.read_text;reads=[]
+            def counted(path,*a,**k):
+                if path.parent.name=='rosters':reads.append(path.name)
+                return real(path,*a,**k)
+            with patch('nba_capture.latest_quotes',return_value=many),patch.object(Path,'read_text',counted):
+                built=n.build(NOW,root,boxes=boxes,limit=None)
+        self.assertEqual(built['availableRows'],6)
+        self.assertEqual(reads,[f"{q[0]['team']}.json"])
     def test_ambiguous_wrong_event_stale_roster_and_bad_prices_block(self):
         g,r,rows,_=fixture()
         for field,value in [('league','nfl'),('is_live',True),('is_active',False),('line',float('nan')),

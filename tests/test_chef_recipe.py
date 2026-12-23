@@ -46,6 +46,12 @@ class ChefRecipeTests(unittest.TestCase):
         self.assertIsNone(chef_recipe.key_for('nba-1'))
         self.assertIsNone(chef_recipe.picture(None))
 
+    def test_a_football_chefs_pick_finds_its_recipe_from_its_plain_card(self):
+        guid = 'CFB-2026-W1-mccown-under-218-5-passyds-fd'
+        drawn = chef_recipe.key_for(guid.lower() + chef_recipe.CHEF)       # what the website draws (daily_potd.card_key)
+        self.assertEqual(chef_recipe.key_for(chef_recipe.card_key(guid, guid)), drawn)
+        self.assertEqual(chef_recipe.card_key('NBA-1', 'nba-1-potd'), 'nba-1-potd')
+
     def test_a_failed_lookup_leaves_the_post_with_its_one_card(self):
         with mock.patch('buffer_post.live_card_url', side_effect=OSError('down')):
             self.assertIsNone(chef_recipe.picture('nba-1-potd'))

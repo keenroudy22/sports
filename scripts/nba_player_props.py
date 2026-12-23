@@ -611,6 +611,10 @@ def build(now, root=STORE, boxes=None, limit=60, *, _forward_capture=False):
         try:return json.loads(path.read_text())
         except (OSError,ValueError):return fallback
     slate=read(root/'slate.json',{});injury=read(root/'injuries-current.json',{})
+    rosters={}      # each team's roster is read once a build, not once for every quote (about 25 seconds a build, Dec 23)
+    def roster_of(team):
+        if team not in rosters:rosters[team]=read(root/'rosters'/f"{team}.json",{})
+        return rosters[team]
     if boxes is None:
         boxes=[r for p in (ROOT/'data/sport-box').glob('nba-*.jsonl') for r in boxscores.read_store(p)]
     quotes = {key: row for key, (_, row) in nba_capture.latest_quotes(root/'player-quotes',
@@ -622,10 +626,17 @@ def build(now, root=STORE, boxes=None, limit=60, *, _forward_capture=False):
         tracking=nba_opportunities.observations(root,now) if not _forward_capture else {}
     except (OSError,ValueError,KeyError,TypeError):
         tracking={}  # Unavailable supplementary tracking cannot alter frozen forecasts.
+    # Each quote only needs its own player's games and the other book at its own line. Walking every box score and
+    # every quote again for each row took most of a website build (Dec 23).
+    played,same_line={},{}
+    for b in nba_roles.available_boxes(boxes,now):
+        for athlete in {p.get('id') for p in b.get('players',[])}:played.setdefault(athlete,[]).append(b)
+    line_key=lambda r:(r['eventId'],r['athleteId'],r['stat'],r['line'])
+    for other in quotes.values():same_line.setdefault(line_key(other),[]).append(other)
     out=[]
     for q in quotes.values():
         if q['eventId'] not in games or not fresh(q.get('sourceAt'),now) or not fresh(q.get('retrievedAt'),now):continue
-        g=games[q['eventId']];own=read(root/'rosters'/f"{q['team']}.json",{})
+        g=games[q['eventId']];own=roster_of(q['team'])
         game_rows,team_holds=nba_capture.availability_for_game(injury,g,now)
         holds={r['athleteId']:r['status'] for r in game_rows if nba_capture.player_hold(r.get('status'))}
         p=[p for p in own.get('players',[]) if p['id']==q['athleteId']]
@@ -646,13 +657,12 @@ def build(now, root=STORE, boxes=None, limit=60, *, _forward_capture=False):
               or q['season']!=g['season'] or boxscores.instant(q['kickoff'])!=boxscores.instant(g['kickoff'])):
             reason='Current roster verification needed'
         fair=espn_props.implied(q['over'])/(espn_props.implied(q['over'])+espn_props.implied(q['under']))
-        peers=[other for other in quotes.values() if other['book']!=q['book']
-               and all(other[k]==q[k] for k in ('eventId','athleteId','stat','line'))
-               and fresh(other.get('sourceAt'),now)]
+        peers=[other for other in same_line[line_key(q)] if other['book']!=q['book'] and fresh(other.get('sourceAt'),now)]
         if any(abs(fair-espn_props.implied(o['over'])/(espn_props.implied(o['over'])+espn_props.implied(o['under'])))>=.15 for o in peers):
             reason='Books disagree sharply at this exact line; price needs review'
-        logs=history(boxes,q['athleteId'],now)
-        current_role, current_hold = nba_roles.current_role(q, boxes, now)
+        own_games=played.get(q['athleteId'],[])
+        logs=history(own_games,q['athleteId'],now)
+        current_role, current_hold = nba_roles.current_role(q, own_games, now)
         projection=None
         if not reason:projection,reason=forecast(logs,q['team'],q['season'],q['stat'])
         projection,role_review,role_hold=nba_roles.apply(projection,q,role_reviews.get((q['eventId'],q['athleteId'])),now)

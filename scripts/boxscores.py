@@ -139,7 +139,8 @@ def instant(value):
     # timezone and discard only unsupported sub-microsecond digits. SharpAPI
     # started returning nine fractional digits for NBA quote clocks; treating
     # those valid timestamps as malformed made every fresh prop look stale.
-    text = re.sub(r'(\.\d{6})\d+(?=[+-]\d\d:\d\d$)', r'\1', text)
+    if '.' in text:
+        text = re.sub(r'(\.\d{6})\d+(?=[+-]\d\d:\d\d$)', r'\1', text)
     return datetime.fromisoformat(text)
 
 

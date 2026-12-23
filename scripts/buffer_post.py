@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import feed
 import gates
+import daily_potd
 import one_swipe
 import pick_card
 import quota
@@ -1057,10 +1058,10 @@ def schedule(plans, channel_id, log_book, now, key=None, send=http_send, opener=
             if wait:
                 log(f'buffer: {guid} waits: its swipe images are not live yet')
                 continue
-        if image and str(card_key).endswith('-potd'):
+        if image and (str(card_key).endswith('-potd') or (kind == 'play' and daily_potd.LABEL in text)):
             # The Chef's Pick carries its recipe as a second picture when the website has it up; it never waits for it.
             import chef_recipe
-            recipe = chef_recipe.picture(card_key, opener)
+            recipe = chef_recipe.picture(chef_recipe.card_key(guid, card_key), opener)
             swipe = [image, recipe] if recipe else []
         if guid.startswith('tonight:'):
             # The day's card carries its plays as slips when the website has them all up.

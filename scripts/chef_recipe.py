@@ -157,6 +157,13 @@ def render_due(plays, folder, log_book, now, record=None, log=print):
     return out
 
 
+def card_key(guid, posted):
+    """The name the recipe hangs on. A basketball Chef's Pick posts with its own "-potd" card; a football one posts
+    with its plain card, so its recipe was drawn and never attached (Dec 23, McCown). The website draws a recipe only
+    for the Chef's Pick, so any other play simply has none to find."""
+    return posted if key_for(posted) else str(guid).lower() + CHEF
+
+
 def picture(card_key, opener=None):
     """The recipe's live address for a Chef's Pick card, or None."""
     key = key_for(card_key)
