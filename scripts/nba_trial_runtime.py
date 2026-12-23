@@ -645,11 +645,13 @@ def retryable_cancelled(entry,now):
 
 PAST_DUE_REJECTION = 'Buffer createPost refused: Scheduled time must be in the future'
 LENGTH_REJECTION = 'Buffer createPost refused: Invalid post: Twitter / X posts cannot exceed 280 characters.'
+NOT_IN_BUFFER = 'Buffer queue and sent posts checked after a lost answer: this post was never created'
+RETRY_PREFIX = {PAST_DUE_REJECTION: 'past-due:', LENGTH_REJECTION: 'caption-length:', NOT_IN_BUFFER: 'not-in-buffer:'}
 
 
 def record_past_due_rejection(guid, now, root=nba_trial.STORE, *, source=PAST_DUE_REJECTION):
- """Keep Buffer's definite rejection alongside the original create intent."""
- if source not in (PAST_DUE_REJECTION, LENGTH_REJECTION):
+ """Keep Buffer's definite answer alongside the original create intent."""
+ if source not in RETRY_PREFIX:
   return False
  attempts = [row for row in rows(root) if row.get('type') == 'send-attempt' and row['id'] == guid]
  if len(attempts) != 1 or boxscores.instant(attempts[0]['retrievedAt']) > now:
@@ -672,12 +674,11 @@ def reserve_delivery(guid,now,root=nba_trial.STORE,cancelled=None):
  if not cancelled and len(attempts) == 1 and any(
      row.get('type') == 'send-rejected' and row['id'] == guid
      and row.get('attemptAt') == attempts[0]['retrievedAt']
-     and row.get('source') in (PAST_DUE_REJECTION, LENGTH_REJECTION)
+     and row.get('source') in RETRY_PREFIX
      and boxscores.instant(attempts[0]['retrievedAt']) <= boxscores.instant(row['retrievedAt']) <= now
      for row in saved):
   reason = next(row['source'] for row in saved if row.get('type')=='send-rejected' and row['id']==guid)
-  prefix = 'past-due:' if reason == PAST_DUE_REJECTION else 'caption-length:'
-  retry = prefix + attempts[0]['retrievedAt']
+  retry = RETRY_PREFIX[reason] + attempts[0]['retrievedAt']
  if attempts and (not retry or any(r.get('retryOf')==retry for r in attempts)):return False
  if cancelled and not retry:return False
  play=next((r for r in saved if r.get('type')=='publish' and r['id']==guid),None)

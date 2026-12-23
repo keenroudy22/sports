@@ -1603,9 +1603,68 @@ def record_sent_evidence(entry, post, now, source='Buffer Sent API'):
     return entry['mediaReceipt']
 
 
+RECENT = ('query($org: OrganizationId!, $ids: [ChannelId!]) { posts(first: 50, input: {organizationId: $org, filter: {channelIds: $ids}, '      # every status
+          'sort: [{field: dueAt, direction: desc}]}) '
+          '{ edges { node { id status dueAt text } } } }')
+LOST_WAIT = timedelta(minutes=5)     # between looks for a post whose answer was lost
+LOST_PROOF = timedelta(minutes=20)   # and two empty looks, the last this long after: a post it had made would be out by then
+PRICED = re.compile(r'\([+-]\d+, [^)]+\)')
+
+
+def resolve_lost_answers(log_book, now, key=None, send=http_send, log=print):
+    """Find out what became of a post whose createPost answer was lost (Dec 23: Harden sat off X for hours).
+
+    Buffer has it: keep its post ID and never send again. Two looks at least five minutes apart, the
+    last 20 minutes or more after the attempt, reach back past it and find nothing with this text or this bet: an NBA
+    play records that finding, which allows one more try. Anything less certain stays held for a person."""
+    waiting = []
+    for entry in log_book.get('posts', []):
+        lost = entry.get('bufferUncertain') or {}
+        if not lost.get('at') or lost.get('replaces') or any(entry.get(k) for k in (
+                'bufferPostId', 'sentAt', 'cancelledAt', 'deletedAt', 'error', 'typefullyDelivery')):
+            continue
+        if now - gates.when(lost.get('checkedAt') or lost['at']) >= LOST_WAIT:
+            waiting.append((entry, lost))
+    if not waiting:
+        return
+    try:
+        channel = x_channel(key, send)
+        rows = [edge['node'] for edge in (graphql(RECENT, {'org': organization_id(key, send), 'ids': [channel['id']]},
+                                                  key=key, send=send).get('posts') or {})['edges']]
+        dues = [gates.when(row['dueAt']) for row in rows if row.get('dueAt')]
+    except (BufferError, KeyError, TypeError, ValueError) as error:
+        log(f'buffer: could not look for a post whose answer was lost: {error}')
+        return
+    import nba_trial_runtime
+    for entry, lost in waiting:
+        lost['checkedAt'] = gates.stamp(now)
+        text = entry.get('queuedText') or ''
+        ours = [row for row in rows if not row.get('dueAt')      # never an older post that used the same words
+                or gates.when(row['dueAt']) >= gates.when(lost['at']) - timedelta(minutes=10)]
+        same = [row for row in ours if text and x_post.text_hash(row.get('text') or '') == x_post.text_hash(text)]
+        bets = [line.strip() for line in text.splitlines() if PRICED.search(line)]
+        close = [row for row in ours if any(bet in (row.get('text') or '') for bet in bets)]
+        if len(same) == 1 and same[0].get('dueAt'):
+            entry.update(bufferPostId=same[0]['id'], dueAt=same[0]['dueAt'], textHash=x_post.text_hash(text))
+            for flag in ('nbaDiscordOnly', 'cbbDiscordOnly'):
+                if entry.get(flag):
+                    entry[flag] = False
+            entry['bufferReconciled'] = dict(entry.pop('bufferUncertain'), result='found in Buffer')
+            log(f"buffer: {entry['id']} was in Buffer all along; its answer was lost")
+            continue
+        empty = not same and not close and bets and dues and min(dues) < gates.when(lost['at']) - timedelta(hours=1)
+        lost['emptyChecks'] = lost.get('emptyChecks', 0) + 1 if empty else 0
+        if (lost['emptyChecks'] >= 2 and now - gates.when(lost['at']) >= LOST_PROOF
+                and entry.get('kind') == 'buffer:nba-trial' and entry.get('nbaDiscordOnly')
+                and nba_trial_runtime.record_past_due_rejection(entry['id'], now, source=nba_trial_runtime.NOT_IN_BUFFER)):
+            entry['bufferReconciled'] = dict(entry.pop('bufferUncertain'), result='not in Buffer; one more try allowed')
+            log(f"buffer: {entry['id']} never reached Buffer; the next pass may send it once more")
+
+
 def reconcile(log_book, now, key=None, send=http_send, log=print):
     """Ask Buffer what became of each post whose time has passed, once: the X link when it went out, the
     message when it failed. Returns the entries that failed, for the run to raise."""
+    resolve_lost_answers(log_book, now, key=key, send=send, log=log)
     failed = audit_pending_style(log_book, now, key=key, send=send, log=log)
     for entry in log_book.get('posts', []):
         import nba_editorial

@@ -189,6 +189,16 @@ class TrialRuntimeTests(unittest.TestCase):
   self.assertFalse(rt.reserve_delivery(play['id'],NOW,self.root))
   self.assertTrue(rt.rows(self.root)[-1]['retryOf'].startswith('caption-length:'))
 
+ def test_a_post_proven_missing_from_buffer_can_retry_once(self):
+  play={**offer(),'eventId':'NBA-1','direction':'under'}
+  nt.record_publish(play,NOW,self.root,preview_sent='2026-10-09T22:00:00Z')
+  self.assertTrue(rt.reserve_delivery(play['id'],NOW,self.root))
+  self.assertFalse(rt.reserve_delivery(play['id'],NOW,self.root))
+  self.assertTrue(rt.record_past_due_rejection(play['id'],NOW,self.root,source=rt.NOT_IN_BUFFER))
+  self.assertTrue(rt.reserve_delivery(play['id'],NOW,self.root))
+  self.assertFalse(rt.reserve_delivery(play['id'],NOW,self.root))
+  self.assertTrue(rt.rows(self.root)[-1]['retryOf'].startswith('not-in-buffer:'))
+
  def test_render_restores_a_confirmed_current_attachment_before_enforcing_history(self):
   play={'id':'NBA-Reviewed-Player','publishedAt':boxscores.stamp(NOW),'marketType':'player'}
   book={'posts':[{'id':play['id'],'cardKey':'nba-reviewed-player','sentAt':boxscores.stamp(NOW)}]}
