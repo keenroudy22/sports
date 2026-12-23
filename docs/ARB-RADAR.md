@@ -12,7 +12,7 @@ complementary outcomes and calculates equal-return stakes when every guard passe
 - At least 1% locked return after stakes are rounded to cents.
 - Pregame only in the first release. Live prices move too quickly for the free capture cadence.
 
-Different spreads or totals may create a middle, but they are not called guaranteed arbitrage. Player-prop middles at FanDuel and DraftKings (owner, Dec 22) ping the owner's phone with the run's arb check: a window of at least 4 yards and 6% of the line, or one catch, carry, attempt or completion, both prices no worse than -130. A price missing from the feed (often the DraftKings under) is never invented; the ping says to check the app. Account-specific odds
+Different spreads or totals may create a middle, but they are not called guaranteed arbitrage. Ordinary middles do not ping the phone (owner, Dec 23); only a pair with both prices known and no loss at any result does. The scan still reads player-prop middles at FanDuel and DraftKings (owner, Dec 22) with these limits: a window of at least 4 yards and 6% of the line, or one catch, carry, attempt or completion, both prices no worse than -130. A price missing from the feed (often the DraftKings under) is never invented. Account-specific odds
 boosts are not visible in normal feeds; use `python scripts/arbs.py boost +298 50 -195` to compare a true equal-profit
 hedge with a break-even-downside free roll. Every alert says to verify the event, line, limit and settlement rules in
 both apps before placing either side.

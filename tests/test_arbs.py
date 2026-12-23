@@ -1,6 +1,6 @@
 import sys
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
@@ -125,6 +125,29 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(arbs.game_arbs(record, NOW), [])
         record.update(kickoff='2026-09-30T00:00:00Z', retrievedAt='2026-09-29T17:00:00Z')
         self.assertEqual(arbs.game_arbs(record, NOW), [])
+
+
+class NoLossMiddles(unittest.TestCase):
+    def scan(self, over, under, low=50.5, high=60.5):
+        from unittest import mock
+        def book(line, **prices):
+            return {'updatedAt': arbs.stamp(NOW) if hasattr(arbs, 'stamp') else NOW.isoformat(),
+                    'markets': {'recYds': {'A Player': {'line': line, **prices}}}}
+        record = {'gameId': 'g', 'kickoff': (NOW + timedelta(hours=3)).isoformat(), 'retrievedAt': NOW.isoformat(),
+                  'books': {'draftkings': book(low, over=over), 'fanduel': book(high, under=under)}}
+        with mock.patch.object(arbs, 'latest_records', return_value={'g': record}), \
+                mock.patch.object(arbs, 'game_names', return_value={}):
+            return arbs.no_loss_middles('.', NOW)
+
+    def test_only_a_pair_that_cannot_lose_pings(self):
+        self.assertEqual(self.scan(-110, -110), [])            # an ordinary middle
+        self.assertEqual(self.scan(-459, 492), [])            # 0.995%: never rounded up to the 1% floor
+        self.assertEqual(self.scan(-110, None), [])            # a missing price is never assumed
+        for over, under, low, high in ((-125, 200, 50.5, 60.5), (-150, 200, 50.5, 60.5), (110, 110, 50.5, 51.5)):
+            hit = self.scan(over, under, low, high)[0]
+            for stake, price in ((hit['firstStake'], over), (hit['secondStake'], under)):
+                self.assertGreater(stake * arbs.decimal(price), hit['firstStake'] + hit['secondStake'])
+            self.assertIn('either way', arbs.no_loss_message(hit))
 
 
 if __name__ == '__main__':

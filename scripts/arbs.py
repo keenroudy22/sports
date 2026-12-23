@@ -177,7 +177,7 @@ def middle_window_ok(market, low, high):
     return window >= max(MIDDLE_YARDS_MIN, MIDDLE_YARDS_SHARE * low)
 
 
-def prop_middles(record, now, name=None, books=('draftkings', 'fanduel')):
+def prop_middles(record, now, name=None, books=('draftkings', 'fanduel'), worst=MIDDLE_WORST_PRICE, any_window=False):
     """FanDuel/DraftKings player lines far enough apart that over the low one and under the high one both win in
     between. Never a guaranteed profit: outside the window one side loses. Equal $100 stakes on each side."""
     if not fresh(record.get('retrievedAt'), now, RECORD_FRESH) or when(record['kickoff']) <= now:
@@ -195,7 +195,7 @@ def prop_middles(record, now, name=None, books=('draftkings', 'fanduel')):
     for (market, player), quotes in rows.items():
         for low_key, low_book, low, low_row in quotes:
             for high_key, high_book, high, high_row in quotes:
-                if low_key == high_key or high <= low or not middle_window_ok(market, low, high):
+                if low_key == high_key or high <= low or not (any_window or middle_window_ok(market, low, high)):
                     continue
                 over = middle_quote(low_key, low_book, 'over', low, low_row, record, now)
                 under = middle_quote(high_key, high_book, 'under', high, high_row, record, now)
@@ -203,7 +203,7 @@ def prop_middles(record, now, name=None, books=('draftkings', 'fanduel')):
                     continue
                 prices = [q['price'] for q in (over, under) if q['price'] is not None]
                 # The DraftKings feed often carries only the over; never both prices missing, never an invented one.
-                if not prices or len(prices) < 2 and over['price'] is None or min(prices) < MIDDLE_WORST_PRICE:
+                if not prices or len(prices) < 2 and over['price'] is None or worst is not None and min(prices) < worst:
                     continue
                 wins = [100 * (decimal(p) - 1) for p in prices]
                 label = f'{player} {MARKETS.get(market, market)}' + (f' ({name})' if name else '')
@@ -230,13 +230,39 @@ def middle_quote(key, book, side, line, row, record, now):
 BOOK_NAMES = {'draftkings': 'DraftKings', 'fanduel': 'FanDuel'}
 
 
-def scan_middles(root=ROOT, now=None):
+def scan_middles(root=ROOT, now=None, **limits):
     now = now or datetime.now(timezone.utc)
     names, hits = game_names(root), []
     for row in latest_records(Path(root) / 'data' / 'prop-odds').values():
-        hits += prop_middles(row, now, names.get(row['gameId']))
+        hits += prop_middles(row, now, names.get(row['gameId']), **limits)
     # Fully priced middles first, then the widest window.
     return sorted(hits, key=lambda h: (h['bothWin'] is None, -(h['high'] - h['low'])))
+
+
+def no_loss_middles(root, now):
+    """Pairs across two different lines that lock a profit wherever the player lands, best first. The stakes are
+    split so either side returns the same, so neither the middle's price cap nor its window size applies."""
+    hits = []
+    for hit in scan_middles(root, now, worst=None, any_window=True):
+        if hit['first']['price'] is None or hit['second']['price'] is None:
+            continue
+        split = allocation(hit['first']['price'], hit['second']['price'])
+        # The promise in the alert is never rounded up: judge the real return, then drop any part of a cent.
+        locked = min(split['firstStake'] * decimal(hit['first']['price']),
+                     split['secondStake'] * decimal(hit['second']['price'])) - split['firstStake'] - split['secondStake']
+        if 100 * locked / REFERENCE_STAKE >= MIN_ROI:
+            hits.append({**hit, **split, 'profit': math.floor(locked * 100 + 1e-6) / 100})
+    return sorted(hits, key=lambda hit: -hit['roi'])
+
+
+def no_loss_message(hit):
+    low, high = hit['low'], hit['high']
+    return (f"⚡ KOOK'N ARB: MOVE FAST\n{hit['label']}\n"
+            f"Over {low:g} {hit['first']['price']:+d} at {hit['first']['book']} · ${hit['firstStake']:.2f}\n"
+            f"Under {high:g} {hit['second']['price']:+d} at {hit['second']['book']} · ${hit['secondStake']:.2f}\n"
+            f"Up at least ${hit['profit']:.2f} either way, more if he lands between {low:g} and {high:g}.\n"
+            "Place both or neither. Valid only at these numbers or better. Check both apps and each book's void rules "
+            "first. Not an official Kook'n play.")
 
 
 def middle_message(hit):
