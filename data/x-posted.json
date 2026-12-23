@@ -42960,7 +42960,7 @@
     "checkedAt": "2026-12-23T13:23:32Z",
     "state": "clear"
    },
-   "slipCheckedAt": "2026-12-23T17:03:33Z",
+   "slipCheckedAt": "2026-12-23T18:02:01Z",
    "deliveryCheckedAt": "2026-12-23T13:37:27Z",
    "sentAt": "2026-12-23T13:26:31.270Z",
    "link": "https://x.com/1753110091912413184/status/2135728759122628832",
@@ -43003,7 +43003,12 @@
     "beforeX": true,
     "slipLink": true
    },
-   "slipUrl": "https://sportsbook.draftkings.com/event/35229645?outcomes=0QA399636976%232414896065_13L42648Q1-1582761298Q20"
+   "slipUrl": "https://sportsbook.draftkings.com/event/35229645?outcomes=0QA399636976%232414896065_13L42648Q1-1582761298Q20",
+   "bufferUncertain": {
+    "at": "2026-12-23T18:02:01Z",
+    "error": "createPost outcome unknown: URLError",
+    "needs": "reconcile against the Buffer queue before any retry"
+   }
   },
   {
    "id": "community:personal-ticket:four-on-the-floor-2026-12-23",
