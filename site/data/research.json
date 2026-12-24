@@ -106193,5 +106193,398 @@
         "units": 1.754
       }
     ]
+  },
+  {
+    "league": "NFL",
+    "publishedAt": "2026-12-24T12:09:14Z",
+    "summary": "Released 1: Tanner McKee OVER 173.5 passing yards -113 at DraftKings.",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "active",
+        "favorite": false,
+        "modelLean": true,
+        "position": "QB",
+        "athleteId": "4685201",
+        "market": "passYds",
+        "line": 173.5,
+        "direction": "over",
+        "gameIds": [
+          "NFL-401873140"
+        ],
+        "book": "DraftKings",
+        "odds": -113,
+        "projection": 204.0,
+        "edge": "Price-checked chance 51.1% against the exact two-sided price; 53.1% needed at -113: -2.0 percentage points.",
+        "cutoff": "OVER 173.5 at -113 or better; off the card at 174+, or at -114 or worse at 173.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-24T02:20:24Z",
+        "quotedAt": "2026-12-24T12:05:54Z",
+        "quoteType": "capture",
+        "quoteNote": "DraftKings's number and price from the 7:05 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+        "expiresAt": "2026-12-24T14:06:32Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 2,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.651,
+          "chance": 0.511,
+          "calibrated": true,
+          "calibration": 0.07,
+          "calibrationN": 6065,
+          "push": 0.0,
+          "breakEven": 0.531,
+          "edgePoints": -2.0,
+          "evPerUnit": -0.038,
+          "snapshotAt": "2026-12-24T02:20:24Z",
+          "probabilitySpec": "4f3ecd0d808fe8a17989458a817fe7849949e11932250a60066d20b9425277e8",
+          "evaluatedAt": "2026-12-24T12:06:32Z",
+          "fairChance": 0.502,
+          "anchoredChance": 0.511,
+          "gap": 0.8,
+          "calibrationFamily": "NFL/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "Houston Texans at Philadelphia Eagles",
+        "title": "Tanner McKee OVER 173.5 passing yards",
+        "id": "NFL-2026-W16-mckee-over-173-5-passyds-dk",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/nfl/game/_/gameId/401873140",
+          "https://www.philadelphiaeagles.com/news/texans-vs-eagles-injury-report-2026-week-16-christmas-eve",
+          "https://www.nfl.com/players/tanner-mckee/stats/logs/",
+          "https://www.philadelphiaeagles.com/news/tanner-mckee-will-start-thursday-vs-texans-eagles-qb-jalen-hurts-joe-milton-cole-payton"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-24T12:04:55Z",
+          "why": "I\u2019m over on Philadelphia\u2019s Tanner McKee. With 2 backs out, I\u2019m looking for the 34-plus throws he had in each start.",
+          "risk": "The Texans\u2019 pass rush stalls drives or the rain cuts Philadelphia\u2019s downfield passing.",
+          "role": "Philadelphia named Tanner McKee its starter after Joe Milton\u2019s ankle injury. Saquon Barkley and Will Shipley are out, and Dallas Goedert is available.",
+          "case": [
+            "McKee reached 215, 211 and 212 passing yards as a starter this year. His two lower totals came in relief.",
+            "Dallas Goedert returns after missing 3 games, giving McKee another short target against pressure."
+          ],
+          "beats": "Houston pressure or rain keeps McKee below the 34 throws he had in every start.",
+          "sources": [
+            {
+              "kind": "team",
+              "url": "https://www.philadelphiaeagles.com/news/texans-vs-eagles-injury-report-2026-week-16-christmas-eve",
+              "fact": "McKee will start. Two (2) running backs Barkley and Shipley are out. Goedert is available after missing 3 games.",
+              "checkedAt": "2026-12-24T12:04:55Z"
+            },
+            {
+              "kind": "gamelog",
+              "url": "https://www.nfl.com/players/tanner-mckee/stats/logs/",
+              "fact": "McKee threw 45, 35 and 34 passes for 215, 211 and 212 yards in three starts.",
+              "checkedAt": "2026-12-24T12:04:55Z"
+            },
+            {
+              "kind": "team",
+              "url": "https://www.philadelphiaeagles.com/news/tanner-mckee-will-start-thursday-vs-texans-eagles-qb-jalen-hurts-joe-milton-cole-payton",
+              "fact": "Sirianni confirmed McKee as the starter following Milton\u2019s injury.",
+              "checkedAt": "2026-12-24T12:04:55Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "dailyChef": true,
+        "why": "I\u2019m over on Philadelphia\u2019s Tanner McKee. With 2 backs out, I\u2019m looking for the 34-plus throws he had in each start.",
+        "risk": "The Texans\u2019 pass rush stalls drives or the rain cuts Philadelphia\u2019s downfield passing.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I\u2019m over on Philadelphia\u2019s Tanner McKee. With 2 backs out, I\u2019m looking for the 34-plus throws he had in each start.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-24T12:06:32Z"
+            },
+            {
+              "text": "Book says 173.5. I say 204.",
+              "numbers": {
+                "projection": 204.0,
+                "line": 173.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-24T02:20:24Z"
+            },
+            {
+              "text": "3 of his last 5 games finished over 173.5 passing yards.",
+              "numbers": {
+                "values": [
+                  215,
+                  211,
+                  212,
+                  47,
+                  19
+                ],
+                "hits": 3,
+                "games": 5,
+                "line": 173.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-12-19T22:00Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Joe Milton III (QB, PHI) is listed Injured Reserve, Ankle",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/player/_/id/4360698/joe-milton-iii",
+              "time": "2026-12-23T21:47Z"
+            },
+            {
+              "text": "The Texans\u2019 pass rush stalls drives or the rain cuts Philadelphia\u2019s downfield passing.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-24T12:06:32Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "Joe Milton III (QB, PHI) is listed Injured Reserve, Ankle",
+              "numbers": {},
+              "source": "https://www.espn.com/nfl/player/_/id/4360698/joe-milton-iii",
+              "time": "2026-12-23T21:47Z"
+            },
+            {
+              "text": "Riq Woolen (PHI) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4245185/riq-woolen",
+              "time": "2026-12-23T23:06Z"
+            },
+            {
+              "text": "Jalen Carter (PHI) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4685759/jalen-carter",
+              "time": "2026-12-23T22:54Z"
+            },
+            {
+              "text": "Darius Cooper (PHI) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4715355/darius-cooper",
+              "time": "2026-12-23T21:19Z"
+            },
+            {
+              "text": "Will Shipley (PHI) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4431545/will-shipley",
+              "time": "2026-12-23T21:06Z"
+            },
+            {
+              "text": "Kelee Ringo (PHI) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4428992/kelee-ringo",
+              "time": "2026-12-22T12:23Z"
+            },
+            {
+              "text": "Jonathan Jones (PHI) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/2971027/jonathan-jones",
+              "time": "2026-12-22T00:26Z"
+            },
+            {
+              "text": "Ed Ingram (HOU) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4242227/ed-ingram",
+              "time": "2026-12-24T01:03Z"
+            },
+            {
+              "text": "Tommy Togiai (HOU) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4361366/tommy-togiai",
+              "time": "2026-12-24T00:21Z"
+            },
+            {
+              "text": "Henry To'oTo'o (HOU) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4426350/henry-tootoo",
+              "time": "2026-12-24T00:14Z"
+            },
+            {
+              "text": "Marlin Klein (HOU) is listed Out.",
+              "numbers": {
+                "status": "Out"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4695705/marlin-klein",
+              "time": "2026-12-24T00:11Z"
+            },
+            {
+              "text": "Tank Dell (HOU) is listed Questionable.",
+              "numbers": {
+                "status": "Questionable"
+              },
+              "source": "https://www.espn.com/nfl/player/_/id/4366031/tank-dell",
+              "time": "2026-12-23T22:27Z"
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 173.5,
+                  "price": -113,
+                  "time": "2026-12-24T12:05:54Z"
+                },
+                "now": {
+                  "line": 173.5,
+                  "price": -113,
+                  "time": "2026-12-24T12:05:54Z"
+                }
+              },
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 174.5,
+                  "price": -113,
+                  "time": "2026-12-24T12:05:54Z"
+                },
+                "now": {
+                  "line": 174.5,
+                  "price": -113,
+                  "time": "2026-12-24T12:05:54Z"
+                }
+              }
+            },
+            "best": {
+              "book": "DraftKings",
+              "line": 173.5,
+              "price": -113,
+              "time": "2026-12-24T12:05:54Z"
+            }
+          },
+          "ours": {
+            "projection": 204.0,
+            "line": 173.5,
+            "market": "passYds",
+            "text": "I\u2019m over on Philadelphia\u2019s Tanner McKee. He\u2019s back as the starter with 2 backs out, and he threw 34 or more times in each start.",
+            "snapshotAt": "2026-12-24T02:20:24Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "injury",
+              "url": "https://www.espn.com/nfl/player/_/id/4360698/joe-milton-iii",
+              "time": "2026-12-23T21:47Z"
+            },
+            {
+              "label": "team",
+              "url": "https://www.philadelphiaeagles.com/news/texans-vs-eagles-injury-report-2026-week-16-christmas-eve",
+              "time": "2026-12-24T12:04:55Z"
+            },
+            {
+              "label": "gamelog",
+              "url": "https://www.nfl.com/players/tanner-mckee/stats/logs/",
+              "time": "2026-12-24T12:04:55Z"
+            },
+            {
+              "label": "team",
+              "url": "https://www.philadelphiaeagles.com/news/tanner-mckee-will-start-thursday-vs-texans-eagles-qb-jalen-hurts-joe-milton-cole-payton",
+              "time": "2026-12-24T12:04:55Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4245185/riq-woolen",
+              "time": "2026-12-23T23:06Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4685759/jalen-carter",
+              "time": "2026-12-23T22:54Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4715355/darius-cooper",
+              "time": "2026-12-23T21:19Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4431545/will-shipley",
+              "time": "2026-12-23T21:06Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4428992/kelee-ringo",
+              "time": "2026-12-22T12:23Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/2971027/jonathan-jones",
+              "time": "2026-12-22T00:26Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4242227/ed-ingram",
+              "time": "2026-12-24T01:03Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4361366/tommy-togiai",
+              "time": "2026-12-24T00:21Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4426350/henry-tootoo",
+              "time": "2026-12-24T00:14Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4695705/marlin-klein",
+              "time": "2026-12-24T00:11Z"
+            },
+            {
+              "label": "ESPN injury report",
+              "url": "https://www.espn.com/nfl/player/_/id/4366031/tank-dell",
+              "time": "2026-12-23T22:27Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/nfl/game/_/gameId/401873140",
+              "time": "2026-12-24T12:06:32Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.philadelphiaeagles.com/news/texans-vs-eagles-injury-report-2026-week-16-christmas-eve",
+              "time": "2026-12-24T12:06:32Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.nfl.com/players/tanner-mckee/stats/logs/",
+              "time": "2026-12-24T12:06:32Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.philadelphiaeagles.com/news/tanner-mckee-will-start-thursday-vs-texans-eagles-qb-jalen-hurts-joe-milton-cole-payton",
+              "time": "2026-12-24T12:06:32Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": false,
+        "publishedAt": "2026-12-24T12:09:14Z"
+      }
+    ]
   }
 ]
