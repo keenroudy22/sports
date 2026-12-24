@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-24T03:02:39Z",
+  "updatedAt": "2026-12-24T03:54:26Z",
   "timeZone": "America/Indianapolis",
   "leagues": {
     "NBA": {
@@ -13,15 +13,15 @@
         "picks": false
       },
       "coverageNote": "NBA Today has team projections, player research and a separate record of posted NBA picks.",
-      "lastAttemptAt": "2026-12-24T03:02:39Z",
+      "lastAttemptAt": "2026-12-24T03:54:26Z",
       "requestedWindow": {
         "from": "2026-12-23",
         "through": "2026-12-25",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-24T03:02:39Z",
-      "lastSuccessfulAt": "2026-12-24T03:02:39Z",
+      "checkedAt": "2026-12-24T03:54:26Z",
+      "lastSuccessfulAt": "2026-12-24T03:54:26Z",
       "error": null,
       "window": {
         "from": "2026-12-23",
@@ -77,7 +77,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910172/pistons-hawks"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910173",
@@ -118,7 +118,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910173/hornets-magic"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910174",
@@ -159,7 +159,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910174/cavaliers-wizards"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910175",
@@ -172,10 +172,10 @@
           "kickoff": "2026-12-24T00:30:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "4:06 - OT",
+          "status": "final",
+          "statusDetail": "Final/OT",
           "period": 5,
-          "clock": "4:06",
+          "clock": "0.0",
           "teams": {
             "home": {
               "id": "2",
@@ -193,14 +193,14 @@
             }
           },
           "scores": {
-            "home": 90,
-            "away": 93
+            "home": 107,
+            "away": 104
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game?gameId=401910175"
+            "url": "https://www.espn.com/nba/game/_/gameId/401910175/trail-blazers-celtics"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910176",
@@ -213,10 +213,10 @@
           "kickoff": "2026-12-24T00:30:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "1:13 - 4th",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 4,
-          "clock": "1:13",
+          "clock": "12:00",
           "teams": {
             "home": {
               "id": "17",
@@ -234,14 +234,14 @@
             }
           },
           "scores": {
-            "home": 84,
-            "away": 92
+            "home": 90,
+            "away": 94
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game?gameId=401910176"
+            "url": "https://www.espn.com/nba/game/_/gameId/401910176/spurs-nets"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910177",
@@ -257,7 +257,7 @@
           "status": "final",
           "statusDetail": "Final",
           "period": 4,
-          "clock": "0.0",
+          "clock": "12:00",
           "teams": {
             "home": {
               "id": "14",
@@ -282,7 +282,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910177/bulls-heat"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910178",
@@ -323,7 +323,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910178/jazz-knicks"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910179",
@@ -336,10 +336,10 @@
           "kickoff": "2026-12-24T00:30:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "2:55 - 4th",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 4,
-          "clock": "2:55",
+          "clock": "12:00",
           "teams": {
             "home": {
               "id": "20",
@@ -357,14 +357,14 @@
             }
           },
           "scores": {
-            "home": 91,
-            "away": 116
+            "home": 97,
+            "away": 124
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game?gameId=401910179"
+            "url": "https://www.espn.com/nba/game/_/gameId/401910179/rockets-76ers"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910180",
@@ -377,10 +377,10 @@
           "kickoff": "2026-12-24T01:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "8.4 - 3rd",
-          "period": 3,
-          "clock": "8.4",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 4,
+          "clock": "12:00",
           "teams": {
             "home": {
               "id": "29",
@@ -398,14 +398,14 @@
             }
           },
           "scores": {
-            "home": 106,
-            "away": 76
+            "home": 141,
+            "away": 104
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game?gameId=401910180"
+            "url": "https://www.espn.com/nba/game/_/gameId/401910180/raptors-grizzlies"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910181",
@@ -418,10 +418,10 @@
           "kickoff": "2026-12-24T01:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "8:36 - 4th",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 4,
-          "clock": "8:36",
+          "clock": "12:00",
           "teams": {
             "home": {
               "id": "15",
@@ -439,14 +439,14 @@
             }
           },
           "scores": {
-            "home": 77,
-            "away": 90
+            "home": 96,
+            "away": 104
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game?gameId=401910181"
+            "url": "https://www.espn.com/nba/game/_/gameId/401910181/timberwolves-bucks"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910182",
@@ -459,10 +459,10 @@
           "kickoff": "2026-12-24T01:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "7:44 - 4th",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 4,
-          "clock": "7:44",
+          "clock": "12:00",
           "teams": {
             "home": {
               "id": "3",
@@ -480,14 +480,14 @@
             }
           },
           "scores": {
-            "home": 86,
-            "away": 89
+            "home": 98,
+            "away": 108
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game?gameId=401910182"
+            "url": "https://www.espn.com/nba/game/_/gameId/401910182/thunder-pelicans"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910183",
@@ -501,9 +501,9 @@
           "timeConfirmed": true,
           "neutral": false,
           "status": "in_progress",
-          "statusDetail": "2:27 - 2nd",
-          "period": 2,
-          "clock": "2:27",
+          "statusDetail": "1:04 - 3rd",
+          "period": 3,
+          "clock": "1:04",
           "teams": {
             "home": {
               "id": "21",
@@ -521,14 +521,14 @@
             }
           },
           "scores": {
-            "home": 47,
-            "away": 42
+            "home": 64,
+            "away": 86
           },
           "source": {
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game?gameId=401910183"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910184",
@@ -541,10 +541,10 @@
           "kickoff": "2026-12-24T03:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "12/23 - 10:00 PM EST",
-          "period": 0,
-          "clock": "0.0",
+          "status": "in_progress",
+          "statusDetail": "6:20 - 2nd",
+          "period": 2,
+          "clock": "6:20",
           "teams": {
             "home": {
               "id": "13",
@@ -562,14 +562,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 48,
+            "away": 53
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game/_/gameId/401910184/nuggets-lakers"
+            "url": "https://www.espn.com/nba/game?gameId=401910184"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910185",
@@ -582,10 +582,10 @@
           "kickoff": "2026-12-24T03:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "12/23 - 10:00 PM EST",
-          "period": 0,
-          "clock": "0.0",
+          "status": "in_progress",
+          "statusDetail": "7:57 - 2nd",
+          "period": 2,
+          "clock": "7:57",
           "teams": {
             "home": {
               "id": "23",
@@ -603,14 +603,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 31,
+            "away": 36
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game/_/gameId/401910185/mavericks-kings"
+            "url": "https://www.espn.com/nba/game?gameId=401910185"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401910186",
@@ -623,10 +623,10 @@
           "kickoff": "2026-12-24T03:30:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "12/23 - 10:30 PM EST",
-          "period": 0,
-          "clock": "0.0",
+          "status": "in_progress",
+          "statusDetail": "5:06 - 1st",
+          "period": 1,
+          "clock": "5:06",
           "teams": {
             "home": {
               "id": "12",
@@ -644,14 +644,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 15,
+            "away": 13
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game/_/gameId/401910186/warriors-clippers"
+            "url": "https://www.espn.com/nba/game?gameId=401910186"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401909097",
@@ -692,7 +692,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909097/spurs-knicks"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401909098",
@@ -733,7 +733,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909098/heat-celtics"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401909099",
@@ -774,7 +774,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909099/76ers-lakers"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401909100",
@@ -815,7 +815,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909100/thunder-timberwolves"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "NBA-401909101",
@@ -856,7 +856,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909101/nuggets-warriors"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         }
       ]
     },
@@ -870,15 +870,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-24T03:02:39Z",
+      "lastAttemptAt": "2026-12-24T03:54:26Z",
       "requestedWindow": {
         "from": "2026-12-23",
         "through": "2026-12-25",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-24T03:02:39Z",
-      "lastSuccessfulAt": "2026-12-24T03:02:39Z",
+      "checkedAt": "2026-12-24T03:54:26Z",
+      "lastSuccessfulAt": "2026-12-24T03:54:26Z",
       "error": null,
       "window": {
         "from": "2026-12-23",
@@ -906,15 +906,15 @@
         "picks": true
       },
       "coverageNote": "CBB sourced desk picks have their own original-term record. Team score projections and sheets remain research.",
-      "lastAttemptAt": "2026-12-24T03:02:39Z",
+      "lastAttemptAt": "2026-12-24T03:54:26Z",
       "requestedWindow": {
         "from": "2026-12-23",
         "through": "2026-12-25",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-24T03:02:39Z",
-      "lastSuccessfulAt": "2026-12-24T03:02:39Z",
+      "checkedAt": "2026-12-24T03:54:26Z",
+      "lastSuccessfulAt": "2026-12-24T03:54:26Z",
       "error": null,
       "window": {
         "from": "2026-12-23",
@@ -970,7 +970,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920874/njit-wagner"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401928827",
@@ -1011,7 +1011,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928827/ohio-robert-morris"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401920578",
@@ -1052,7 +1052,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920578/georgetown-uconn"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401929173",
@@ -1093,7 +1093,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929173/new-mexico-boise-st"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401917589",
@@ -1134,7 +1134,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917589/santa-clara-oregon-st"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401920576",
@@ -1175,7 +1175,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920576/marquette-butler"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401911194",
@@ -1216,7 +1216,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911194/se-louisiana-dayton"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401920863",
@@ -1257,7 +1257,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920863/wvu-tech-marshall"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401920577",
@@ -1270,10 +1270,10 @@
           "kickoff": "2026-12-24T01:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "5:24 - 2nd",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 2,
-          "clock": "5:24",
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "2550",
@@ -1291,14 +1291,14 @@
             }
           },
           "scores": {
-            "home": 55,
-            "away": 69
+            "home": 68,
+            "away": 75
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401920577"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920577/st-johns-seton-hall"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         },
         {
           "id": "CBB-401921738",
@@ -1311,10 +1311,10 @@
           "kickoff": "2026-12-24T01:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "0:28 - 2nd",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 2,
-          "clock": "0:28",
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "9",
@@ -1337,9 +1337,9 @@
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921738"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921738/idaho-arizona-st"
           },
-          "updatedAt": "2026-12-24T03:02:39Z"
+          "updatedAt": "2026-12-24T03:54:26Z"
         }
       ]
     },
@@ -1353,15 +1353,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-24T03:02:39Z",
+      "lastAttemptAt": "2026-12-24T03:54:26Z",
       "requestedWindow": {
         "from": "2026-12-23",
         "through": "2026-12-25",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-24T03:02:39Z",
-      "lastSuccessfulAt": "2026-12-24T03:02:39Z",
+      "checkedAt": "2026-12-24T03:54:26Z",
+      "lastSuccessfulAt": "2026-12-24T03:54:26Z",
       "error": null,
       "window": {
         "from": "2026-12-23",
@@ -1389,15 +1389,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-24T03:02:39Z",
+      "lastAttemptAt": "2026-12-24T03:54:26Z",
       "requestedWindow": {
         "from": "2026-12-23",
         "through": "2026-12-25",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-24T03:02:39Z",
-      "lastSuccessfulAt": "2026-12-24T03:02:39Z",
+      "checkedAt": "2026-12-24T03:54:26Z",
+      "lastSuccessfulAt": "2026-12-24T03:54:26Z",
       "error": null,
       "window": {
         "from": "2026-12-23",
@@ -1425,15 +1425,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-24T03:02:39Z",
+      "lastAttemptAt": "2026-12-24T03:54:26Z",
       "requestedWindow": {
         "from": "2026-12-23",
         "through": "2026-12-25",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-24T03:02:39Z",
-      "lastSuccessfulAt": "2026-12-24T03:02:39Z",
+      "checkedAt": "2026-12-24T03:54:26Z",
+      "lastSuccessfulAt": "2026-12-24T03:54:26Z",
       "error": null,
       "window": {
         "from": "2026-12-23",
@@ -1461,15 +1461,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-24T03:02:39Z",
+      "lastAttemptAt": "2026-12-24T03:54:26Z",
       "requestedWindow": {
         "from": "2026-12-23",
         "through": "2026-12-25",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-24T03:02:39Z",
-      "lastSuccessfulAt": "2026-12-24T03:02:39Z",
+      "checkedAt": "2026-12-24T03:54:26Z",
+      "lastSuccessfulAt": "2026-12-24T03:54:26Z",
       "error": null,
       "window": {
         "from": "2026-12-23",
