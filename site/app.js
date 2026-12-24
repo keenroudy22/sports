@@ -2199,7 +2199,7 @@
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
   const GAMES_ASSET = 'app-games.js?v=sha256-4ce6aa87de64';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-b56a9821b177';
-  const TICKER_ASSET = 'app-ticker.js?v=sha256-c19291deaffd';
+  const TICKER_ASSET = 'app-ticker.js?v=sha256-0ea03dcb681b';
   const COPY_ASSET = 'app-copy.js?v=sha256-d02c0a0d13a5';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
   const RESEARCH_CSS = 'research.css?v=sha256-b7bb2917f5bb';
