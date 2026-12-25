@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T03:36:59Z",
+  "updatedAt": "2026-12-25T08:23:21Z",
   "timeZone": "America/Indianapolis",
   "leagues": {
     "NBA": {
@@ -13,28 +13,28 @@
         "picks": false
       },
       "coverageNote": "NBA Today has team projections, player research and a separate record of posted NBA picks.",
-      "lastAttemptAt": "2026-12-25T03:36:59Z",
+      "lastAttemptAt": "2026-12-25T08:23:21Z",
       "requestedWindow": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-25T03:36:59Z",
-      "lastSuccessfulAt": "2026-12-25T03:36:59Z",
+      "checkedAt": "2026-12-25T08:23:21Z",
+      "lastSuccessfulAt": "2026-12-25T08:23:21Z",
       "error": null,
       "window": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "source": {
         "name": "ESPN",
-        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261224&limit=100",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=100",
         "urls": [
-          "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261224&limit=100",
           "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=100",
-          "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100"
+          "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100",
+          "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=100"
         ]
       },
       "games": [
@@ -77,7 +77,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909097/spurs-knicks"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401909098",
@@ -118,7 +118,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909098/heat-celtics"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401909099",
@@ -159,7 +159,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909099/76ers-lakers"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401909100",
@@ -200,7 +200,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909100/thunder-timberwolves"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401909101",
@@ -241,7 +241,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401909101/nuggets-warriors"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910187",
@@ -282,7 +282,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910187/trail-blazers-wizards"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910188",
@@ -323,7 +323,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910188/hornets-hawks"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910189",
@@ -364,7 +364,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910189/pacers-jazz"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910190",
@@ -405,7 +405,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910190/pelicans-nets"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910191",
@@ -446,7 +446,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910191/raptors-magic"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910192",
@@ -487,7 +487,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910192/pistons-bulls"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910193",
@@ -528,7 +528,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910193/suns-mavericks"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NBA-401910194",
@@ -569,7 +569,499 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910194/grizzlies-clippers"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910195",
+          "providerId": "401910195",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T20:30:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 3:30 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "10",
+              "name": "Houston Rockets",
+              "shortName": "Rockets",
+              "abbreviation": "HOU",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/hou.png"
+            },
+            "away": {
+              "id": "25",
+              "name": "Oklahoma City Thunder",
+              "shortName": "Thunder",
+              "abbreviation": "OKC",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/okc.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910195/thunder-rockets"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910196",
+          "providerId": "401910196",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T23:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 6:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "5",
+              "name": "Cleveland Cavaliers",
+              "shortName": "Cavaliers",
+              "abbreviation": "CLE",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/cle.png"
+            },
+            "away": {
+              "id": "27",
+              "name": "Washington Wizards",
+              "shortName": "Wizards",
+              "abbreviation": "WSH",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/wsh.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910196/wizards-cavaliers"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910197",
+          "providerId": "401910197",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T23:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 6:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "14",
+              "name": "Miami Heat",
+              "shortName": "Heat",
+              "abbreviation": "MIA",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mia.png"
+            },
+            "away": {
+              "id": "30",
+              "name": "Charlotte Hornets",
+              "shortName": "Hornets",
+              "abbreviation": "CHA",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/cha.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910197/hornets-heat"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910198",
+          "providerId": "401910198",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T23:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 6:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "18",
+              "name": "New York Knicks",
+              "shortName": "Knicks",
+              "abbreviation": "NY",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ny.png"
+            },
+            "away": {
+              "id": "17",
+              "name": "Brooklyn Nets",
+              "shortName": "Nets",
+              "abbreviation": "BKN",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bkn.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910198/nets-knicks"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910199",
+          "providerId": "401910199",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T23:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 6:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "19",
+              "name": "Orlando Magic",
+              "shortName": "Magic",
+              "abbreviation": "ORL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/orl.png"
+            },
+            "away": {
+              "id": "15",
+              "name": "Milwaukee Bucks",
+              "shortName": "Bucks",
+              "abbreviation": "MIL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mil.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910199/bucks-magic"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910200",
+          "providerId": "401910200",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T23:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 6:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "23",
+              "name": "Sacramento Kings",
+              "shortName": "Kings",
+              "abbreviation": "SAC",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/sac.png"
+            },
+            "away": {
+              "id": "26",
+              "name": "Utah Jazz",
+              "shortName": "Jazz",
+              "abbreviation": "UTAH",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/utah.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910200/jazz-kings"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910201",
+          "providerId": "401910201",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T00:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 7:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "8",
+              "name": "Detroit Pistons",
+              "shortName": "Pistons",
+              "abbreviation": "DET",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/det.png"
+            },
+            "away": {
+              "id": "22",
+              "name": "Portland Trail Blazers",
+              "shortName": "Trail Blazers",
+              "abbreviation": "POR",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/por.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910201/trail-blazers-pistons"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910202",
+          "providerId": "401910202",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T00:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 7:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "24",
+              "name": "San Antonio Spurs",
+              "shortName": "Spurs",
+              "abbreviation": "SA",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/sa.png"
+            },
+            "away": {
+              "id": "1",
+              "name": "Atlanta Hawks",
+              "shortName": "Hawks",
+              "abbreviation": "ATL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/atl.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910202/hawks-spurs"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910203",
+          "providerId": "401910203",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T01:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 8:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "7",
+              "name": "Denver Nuggets",
+              "shortName": "Nuggets",
+              "abbreviation": "DEN",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/den.png"
+            },
+            "away": {
+              "id": "11",
+              "name": "Indiana Pacers",
+              "shortName": "Pacers",
+              "abbreviation": "IND",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ind.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910203/pacers-nuggets"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910204",
+          "providerId": "401910204",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T01:30:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 8:30 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "9",
+              "name": "Golden State Warriors",
+              "shortName": "Warriors",
+              "abbreviation": "GS",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/gs.png"
+            },
+            "away": {
+              "id": "16",
+              "name": "Minnesota Timberwolves",
+              "shortName": "Timberwolves",
+              "abbreviation": "MIN",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/min.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910204/timberwolves-warriors"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910205",
+          "providerId": "401910205",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T02:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 9:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "12",
+              "name": "LA Clippers",
+              "shortName": "Clippers",
+              "abbreviation": "LAC",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lac.png"
+            },
+            "away": {
+              "id": "20",
+              "name": "Philadelphia 76ers",
+              "shortName": "76ers",
+              "abbreviation": "PHI",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phi.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910205/76ers-clippers"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NBA-401910206",
+          "providerId": "401910206",
+          "league": "NBA",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T02:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 9:00 PM EST",
+          "period": 0,
+          "clock": "0.0",
+          "teams": {
+            "home": {
+              "id": "13",
+              "name": "Los Angeles Lakers",
+              "shortName": "Lakers",
+              "abbreviation": "LAL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lal.png"
+            },
+            "away": {
+              "id": "29",
+              "name": "Memphis Grizzlies",
+              "shortName": "Grizzlies",
+              "abbreviation": "MEM",
+              "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/mem.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nba/game/_/gameId/401910206/grizzlies-lakers"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
         }
       ]
     },
@@ -583,28 +1075,28 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-25T03:36:59Z",
+      "lastAttemptAt": "2026-12-25T08:23:21Z",
       "requestedWindow": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-25T03:36:59Z",
-      "lastSuccessfulAt": "2026-12-25T03:36:59Z",
+      "checkedAt": "2026-12-25T08:23:21Z",
+      "lastSuccessfulAt": "2026-12-25T08:23:21Z",
       "error": null,
       "window": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "source": {
         "name": "ESPN",
-        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261224&limit=100",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261225&limit=100",
         "urls": [
-          "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261224&limit=100",
           "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261225&limit=100",
-          "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261226&limit=100"
+          "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261226&limit=100",
+          "https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/scoreboard?dates=20261227&limit=100"
         ]
       },
       "games": []
@@ -619,31 +1111,196 @@
         "picks": true
       },
       "coverageNote": "CBB sourced desk picks have their own original-term record. Team score projections and sheets remain research.",
-      "lastAttemptAt": "2026-12-25T03:36:59Z",
+      "lastAttemptAt": "2026-12-25T08:23:21Z",
       "requestedWindow": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-25T03:36:59Z",
-      "lastSuccessfulAt": "2026-12-25T03:36:59Z",
+      "checkedAt": "2026-12-25T08:23:21Z",
+      "lastSuccessfulAt": "2026-12-25T08:23:21Z",
       "error": null,
       "window": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "source": {
         "name": "ESPN",
-        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261224&groups=50&limit=1000",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261225&groups=50&limit=1000",
         "urls": [
-          "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261224&groups=50&limit=1000",
           "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261225&groups=50&limit=1000",
-          "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261226&groups=50&limit=1000"
+          "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261226&groups=50&limit=1000",
+          "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261227&groups=50&limit=1000"
         ]
       },
-      "games": []
+      "games": [
+        {
+          "id": "CBB-401925784",
+          "providerId": "401925784",
+          "league": "CBB",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T19:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 2:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "2184",
+              "name": "Duquesne Dukes",
+              "shortName": "Duquesne",
+              "abbreviation": "DUQ",
+              "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2184.png"
+            },
+            "away": {
+              "id": "128438",
+              "name": "Cleary University Cougars",
+              "shortName": "Cleary",
+              "abbreviation": "CLRY",
+              "logo": "https://a.espncdn.com/guid/ad886e65-a9d3-39df-8582-59e796abdf30/logos/default.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925784/cleary-duquesne"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "CBB-401911260",
+          "providerId": "401911260",
+          "league": "CBB",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T20:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 3:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "139",
+              "name": "Saint Louis Billikens",
+              "shortName": "Saint Louis",
+              "abbreviation": "SLU",
+              "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/139.png"
+            },
+            "away": {
+              "id": "2880",
+              "name": "Missouri Baptist Spartans",
+              "shortName": "Missouri Bapt",
+              "abbreviation": "MOBU",
+              "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2880.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911260/missouri-bapt-saint-louis"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "CBB-401928799",
+          "providerId": "401928799",
+          "league": "CBB",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T20:30:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 3:30 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "2534",
+              "name": "Sam Houston Bearkats",
+              "shortName": "Sam Houston",
+              "abbreviation": "SHSU",
+              "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2534.png"
+            },
+            "away": {
+              "id": "3158",
+              "name": "Our Lady of the Lake Saints",
+              "shortName": "Lady of Lake",
+              "abbreviation": "OLLU",
+              "logo": null
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928799/lady-of-lake-sam-houston"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "CBB-401920083",
+          "providerId": "401920083",
+          "league": "CBB",
+          "sport": "basketball",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T21:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 4:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "2244",
+              "name": "George Mason Patriots",
+              "shortName": "George Mason",
+              "abbreviation": "GMU",
+              "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2244.png"
+            },
+            "away": {
+              "id": "14632",
+              "name": "McDaniel Green Terror",
+              "shortName": "McDaniel",
+              "abbreviation": "MCD",
+              "logo": null
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920083/mcdaniel-george-mason"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        }
+      ]
     },
     "MLB": {
       "league": "MLB",
@@ -655,28 +1312,28 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-25T03:36:59Z",
+      "lastAttemptAt": "2026-12-25T08:23:21Z",
       "requestedWindow": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-25T03:36:59Z",
-      "lastSuccessfulAt": "2026-12-25T03:36:59Z",
+      "checkedAt": "2026-12-25T08:23:21Z",
+      "lastSuccessfulAt": "2026-12-25T08:23:21Z",
       "error": null,
       "window": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "source": {
         "name": "ESPN",
-        "url": "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261224&limit=100",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261225&limit=100",
         "urls": [
-          "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261224&limit=100",
           "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261225&limit=100",
-          "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261226&limit=100"
+          "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261226&limit=100",
+          "https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=20261227&limit=100"
         ]
       },
       "games": []
@@ -691,28 +1348,28 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-25T03:36:59Z",
+      "lastAttemptAt": "2026-12-25T08:23:21Z",
       "requestedWindow": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-25T03:36:59Z",
-      "lastSuccessfulAt": "2026-12-25T03:36:59Z",
+      "checkedAt": "2026-12-25T08:23:21Z",
+      "lastSuccessfulAt": "2026-12-25T08:23:21Z",
       "error": null,
       "window": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "source": {
         "name": "ESPN",
-        "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261224&limit=100",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261225&limit=100",
         "urls": [
-          "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261224&limit=100",
           "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261225&limit=100",
-          "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261226&limit=100"
+          "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261226&limit=100",
+          "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261227&limit=100"
         ]
       },
       "games": [
@@ -755,7 +1412,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401892994/lightning-panthers"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401892995",
@@ -796,7 +1453,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401892995/islanders-bruins"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401892996",
@@ -837,7 +1494,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401892996/devils-sabres"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401892997",
@@ -878,7 +1535,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401892997/maple-leafs-canadiens"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401892999",
@@ -919,7 +1576,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401892999/penguins-hurricanes"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401893000",
@@ -960,7 +1617,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893000/red-wings-predators"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401893001",
@@ -1001,7 +1658,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893001/jets-wild"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401892998",
@@ -1042,7 +1699,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401892998/blue-jackets-capitals"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401893002",
@@ -1083,7 +1740,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893002/canucks-flames"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401893003",
@@ -1124,7 +1781,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893003/mammoth-kings"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "NHL-401893004",
@@ -1165,7 +1822,294 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893004/golden-knights-sharks"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NHL-401893005",
+          "providerId": "401893005",
+          "league": "NHL",
+          "sport": "hockey",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T20:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 3:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "4",
+              "name": "Chicago Blackhawks",
+              "shortName": "Blackhawks",
+              "abbreviation": "CHI",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/chi.png"
+            },
+            "away": {
+              "id": "15",
+              "name": "Philadelphia Flyers",
+              "shortName": "Flyers",
+              "abbreviation": "PHI",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/phi.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893005/flyers-blackhawks"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NHL-401893007",
+          "providerId": "401893007",
+          "league": "NHL",
+          "sport": "hockey",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T22:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 5:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "19",
+              "name": "St. Louis Blues",
+              "shortName": "Blues",
+              "abbreviation": "STL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/stl.png"
+            },
+            "away": {
+              "id": "13",
+              "name": "New York Rangers",
+              "shortName": "Rangers",
+              "abbreviation": "NYR",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyr.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893007/rangers-blues"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NHL-401893006",
+          "providerId": "401893006",
+          "league": "NHL",
+          "sport": "hockey",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T23:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 6:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "29",
+              "name": "Columbus Blue Jackets",
+              "shortName": "Blue Jackets",
+              "abbreviation": "CBJ",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cbj.png"
+            },
+            "away": {
+              "id": "6",
+              "name": "Edmonton Oilers",
+              "shortName": "Oilers",
+              "abbreviation": "EDM",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/edm.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893006/oilers-blue-jackets"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NHL-401893008",
+          "providerId": "401893008",
+          "league": "NHL",
+          "sport": "hockey",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T00:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 7:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "10",
+              "name": "Montreal Canadiens",
+              "shortName": "Canadiens",
+              "abbreviation": "MTL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/mtl.png"
+            },
+            "away": {
+              "id": "9",
+              "name": "Dallas Stars",
+              "shortName": "Stars",
+              "abbreviation": "DAL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/dal.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893008/stars-canadiens"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NHL-401893009",
+          "providerId": "401893009",
+          "league": "NHL",
+          "sport": "hockey",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T00:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 7:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "11",
+              "name": "New Jersey Devils",
+              "shortName": "Devils",
+              "abbreviation": "NJ",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nj.png"
+            },
+            "away": {
+              "id": "1",
+              "name": "Boston Bruins",
+              "shortName": "Bruins",
+              "abbreviation": "BOS",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/bos.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893009/bruins-devils"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NHL-401893010",
+          "providerId": "401893010",
+          "league": "NHL",
+          "sport": "hockey",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T00:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 7:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "12",
+              "name": "New York Islanders",
+              "shortName": "Islanders",
+              "abbreviation": "NYI",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyi.png"
+            },
+            "away": {
+              "id": "14",
+              "name": "Ottawa Senators",
+              "shortName": "Senators",
+              "abbreviation": "OTT",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/ott.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893010/senators-islanders"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "NHL-401893011",
+          "providerId": "401893011",
+          "league": "NHL",
+          "sport": "hockey",
+          "season": 2027,
+          "seasonType": "regular-season",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-28T01:00:00Z",
+          "timeConfirmed": true,
+          "neutral": false,
+          "status": "scheduled",
+          "statusDetail": "12/27 - 8:00 PM EST",
+          "period": 0,
+          "clock": "0:00",
+          "teams": {
+            "home": {
+              "id": "25",
+              "name": "Anaheim Ducks",
+              "shortName": "Ducks",
+              "abbreviation": "ANA",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/ana.png"
+            },
+            "away": {
+              "id": "17",
+              "name": "Colorado Avalanche",
+              "shortName": "Avalanche",
+              "abbreviation": "COL",
+              "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/col.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893011/avalanche-ducks"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
         }
       ]
     },
@@ -1179,28 +2123,28 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-25T03:36:59Z",
+      "lastAttemptAt": "2026-12-25T08:23:21Z",
       "requestedWindow": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-25T03:36:59Z",
-      "lastSuccessfulAt": "2026-12-25T03:36:59Z",
+      "checkedAt": "2026-12-25T08:23:21Z",
+      "lastSuccessfulAt": "2026-12-25T08:23:21Z",
       "error": null,
       "window": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "source": {
         "name": "ESPN",
-        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261224&limit=100",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261225&limit=100",
         "urls": [
-          "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261224&limit=100",
           "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261225&limit=100",
-          "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=100"
+          "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=100",
+          "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261227&limit=100"
         ]
       },
       "games": [
@@ -1243,7 +2187,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878737/leeds-united-aston-villa"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "EPL-401878731",
@@ -1284,7 +2228,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878731/afc-bournemouth-tottenham-hotspur"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "EPL-401878734",
@@ -1325,7 +2269,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878734/brighton-hove-albion-fulham"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "EPL-401879196",
@@ -1366,7 +2310,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879196/brentford-ipswich-town"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "EPL-401879197",
@@ -1407,7 +2351,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879197/sunderland-everton"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "EPL-401878733",
@@ -1448,7 +2392,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878733/liverpool-hull-city"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
         },
         {
           "id": "EPL-401878732",
@@ -1489,7 +2433,130 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878732/manchester-city-newcastle-united"
           },
-          "updatedAt": "2026-12-25T03:36:59Z"
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "EPL-401878736",
+          "providerId": "401878736",
+          "league": "EPL",
+          "sport": "soccer",
+          "season": 2026,
+          "seasonType": "2026-27-english-premier-league",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T14:00:00Z",
+          "timeConfirmed": true,
+          "neutral": null,
+          "status": "scheduled",
+          "statusDetail": "Scheduled",
+          "period": null,
+          "clock": "0'",
+          "teams": {
+            "home": {
+              "id": "388",
+              "name": "Coventry City",
+              "shortName": "Coventry",
+              "abbreviation": "COV",
+              "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png"
+            },
+            "away": {
+              "id": "363",
+              "name": "Chelsea",
+              "shortName": "Chelsea",
+              "abbreviation": "CHE",
+              "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401878736/chelsea-coventry-city"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "EPL-401879195",
+          "providerId": "401879195",
+          "league": "EPL",
+          "sport": "soccer",
+          "season": 2026,
+          "seasonType": "2026-27-english-premier-league",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T16:30:00Z",
+          "timeConfirmed": true,
+          "neutral": null,
+          "status": "scheduled",
+          "statusDetail": "Scheduled",
+          "period": null,
+          "clock": "0'",
+          "teams": {
+            "home": {
+              "id": "360",
+              "name": "Manchester United",
+              "shortName": "Man Utd",
+              "abbreviation": "MAN",
+              "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png"
+            },
+            "away": {
+              "id": "393",
+              "name": "Nottingham Forest",
+              "shortName": "Nottm Forest",
+              "abbreviation": "NFO",
+              "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401879195/nottingham-forest-manchester-united"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
+        },
+        {
+          "id": "EPL-401878735",
+          "providerId": "401878735",
+          "league": "EPL",
+          "sport": "soccer",
+          "season": 2026,
+          "seasonType": "2026-27-english-premier-league",
+          "date": "2026-12-27",
+          "kickoff": "2026-12-27T19:00:00Z",
+          "timeConfirmed": true,
+          "neutral": null,
+          "status": "scheduled",
+          "statusDetail": "Scheduled",
+          "period": null,
+          "clock": "0'",
+          "teams": {
+            "home": {
+              "id": "384",
+              "name": "Crystal Palace",
+              "shortName": "C Palace",
+              "abbreviation": "CRY",
+              "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png"
+            },
+            "away": {
+              "id": "359",
+              "name": "Arsenal",
+              "shortName": "Arsenal",
+              "abbreviation": "ARS",
+              "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+            }
+          },
+          "scores": {
+            "home": null,
+            "away": null
+          },
+          "source": {
+            "name": "ESPN",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401878735/arsenal-crystal-palace"
+          },
+          "updatedAt": "2026-12-25T08:23:21Z"
         }
       ]
     },
@@ -1503,28 +2570,28 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-25T03:36:59Z",
+      "lastAttemptAt": "2026-12-25T08:23:21Z",
       "requestedWindow": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-25T03:36:59Z",
-      "lastSuccessfulAt": "2026-12-25T03:36:59Z",
+      "checkedAt": "2026-12-25T08:23:21Z",
+      "lastSuccessfulAt": "2026-12-25T08:23:21Z",
       "error": null,
       "window": {
-        "from": "2026-12-24",
-        "through": "2026-12-26",
+        "from": "2026-12-25",
+        "through": "2026-12-27",
         "timeZone": "America/Indianapolis"
       },
       "source": {
         "name": "ESPN",
-        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261224&limit=100",
+        "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261225&limit=100",
         "urls": [
-          "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261224&limit=100",
           "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261225&limit=100",
-          "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261226&limit=100"
+          "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261226&limit=100",
+          "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261227&limit=100"
         ]
       },
       "games": []
