@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T12:10:52Z",
+  "updatedAt": "2026-12-25T15:10:04Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -2307,6 +2307,15 @@
           "name": "Detroit Lions",
           "players": [
             {
+              "id": "4035270",
+              "name": "Devin Cochran",
+              "position": "OT",
+              "status": "Questionable",
+              "injury": "Knee - Meniscus",
+              "reportedAt": "2026-12-25T13:16Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran"
+            },
+            {
               "id": "4566092",
               "name": "Ennis Rakestraw Jr.",
               "position": "CB",
@@ -2404,15 +2413,6 @@
               "injury": "Knee",
               "reportedAt": "2026-12-22T01:03Z",
               "source": "https://www.espn.com/nfl/player/_/id/5081450/blake-miller"
-            },
-            {
-              "id": "4035270",
-              "name": "Devin Cochran",
-              "position": "OT",
-              "status": "Out",
-              "injury": "Knee - Meniscus",
-              "reportedAt": "2026-12-21T17:15Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran"
             },
             {
               "id": "4430027",
@@ -7367,14 +7367,6 @@
       "changes": [
         {
           "teamId": "9",
-          "name": "Kamal Hadden",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-24T21:38:01Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4427356/kamal-hadden"
-        },
-        {
-          "teamId": "9",
           "name": "Brandon Cisse",
           "from": "Doubtful",
           "to": "Out",
@@ -7764,11 +7756,19 @@
           "to": "Active",
           "observedAt": "2026-12-25T02:22:42Z",
           "source": "https://www.espn.com/nfl/player/_/id/4242205/klavon-chaisson"
+        },
+        {
+          "teamId": "8",
+          "name": "Devin Cochran",
+          "from": "Out",
+          "to": "Questionable",
+          "observedAt": "2026-12-25T15:10:04Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4035270/devin-cochran"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-25T12:10:52Z",
-      "lastAttemptAt": "2026-12-25T12:10:52Z",
+      "checkedAt": "2026-12-25T15:10:04Z",
+      "lastAttemptAt": "2026-12-25T15:10:04Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-25T12:10:52Z",
-      "lastAttemptAt": "2026-12-25T12:10:52Z",
+      "checkedAt": "2026-12-25T15:10:04Z",
+      "lastAttemptAt": "2026-12-25T15:10:04Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
