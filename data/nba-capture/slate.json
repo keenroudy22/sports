@@ -1,27 +1,27 @@
 {
  "games": [
   {
-   "clock": "0.0",
+   "clock": "12:00",
    "date": "2026-12-25",
    "id": "NBA-401909097",
    "kickoff": "2026-12-25T17:00:00Z",
    "league": "NBA",
    "neutral": false,
-   "period": 0,
+   "period": 3,
    "providerId": "401909097",
    "scores": {
-    "away": null,
-    "home": null
+    "away": 54,
+    "home": 42
    },
    "season": 2027,
    "seasonType": "regular-season",
    "source": {
     "name": "ESPN",
-    "url": "https://www.espn.com/nba/game/_/gameId/401909097/spurs-knicks"
+    "url": "https://www.espn.com/nba/game?gameId=401909097"
    },
    "sport": "basketball",
-   "status": "scheduled",
-   "statusDetail": "12/25 - 12:00 PM EST",
+   "status": "in_progress",
+   "statusDetail": "12:00 - 3rd",
    "teams": {
     "away": {
      "abbreviation": "SA",
@@ -39,7 +39,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -80,7 +80,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -121,7 +121,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -162,7 +162,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -203,7 +203,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -244,7 +244,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -285,7 +285,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -326,7 +326,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -367,7 +367,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -408,7 +408,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -449,7 +449,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -490,7 +490,7 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   },
   {
    "clock": "0.0",
@@ -531,11 +531,11 @@
     }
    },
    "timeConfirmed": true,
-   "updatedAt": "2026-12-25T16:45:08Z"
+   "updatedAt": "2026-12-25T18:30:08Z"
   }
  ],
  "league": "NBA",
- "retrievedAt": "2026-12-25T16:45:10Z",
+ "retrievedAt": "2026-12-25T18:30:10Z",
  "sources": [
   "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=100",
   "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100"
