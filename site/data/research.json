@@ -106817,5 +106817,250 @@
         "publishedAt": "2026-12-24T13:01:59Z"
       }
     ]
+  },
+  {
+    "league": "CFB",
+    "publishedAt": "2026-12-25T03:28:53Z",
+    "targetWeek": 1,
+    "summary": "Research update for Dec 24: Settled 1: Stone Saunders UNDER 167.5 passing yards loss. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+    "takeaways": [],
+    "props": [
+      {
+        "status": "settled",
+        "favorite": false,
+        "modelLean": true,
+        "position": "QB",
+        "athleteId": "5141664",
+        "market": "passYds",
+        "line": 167.5,
+        "direction": "under",
+        "gameIds": [
+          "CFB-401874416"
+        ],
+        "book": "FanDuel",
+        "odds": -114,
+        "projection": 173.0,
+        "edge": "Price-checked chance 49.6% against the exact two-sided price; 53.3% needed at -114: -3.6 percentage points.",
+        "cutoff": "UNDER 167.5 at -114 or better; off the card at 167 or lower, or at -115 or worse at 167.5.",
+        "modelVersion": "v2.1",
+        "snapshotAt": "2026-12-24T08:26:26Z",
+        "quotedAt": "2026-12-24T12:55:38Z",
+        "quoteType": "capture",
+        "quoteNote": "FanDuel's number and price from the 7:55 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+        "expiresAt": "2026-12-24T15:01:37Z",
+        "selectionPolicy": "2026-10-19-1u-2u",
+        "lane": "best_bet",
+        "riskUnits": 1,
+        "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+        "probabilityAtPublication": {
+          "rawChance": 0.479,
+          "chance": 0.496,
+          "calibrated": true,
+          "calibration": 0.18,
+          "calibrationN": 5324,
+          "push": 0.0,
+          "breakEven": 0.533,
+          "edgePoints": -3.6,
+          "evPerUnit": -0.068,
+          "snapshotAt": "2026-12-24T08:26:26Z",
+          "probabilitySpec": "e0a1b980bdc3579c59263360309d82d8be9a7633ce6816ead06a15e569d5ed8d",
+          "evaluatedAt": "2026-12-24T13:01:37Z",
+          "fairChance": 0.5,
+          "anchoredChance": 0.496,
+          "gap": -0.4,
+          "calibrationFamily": "CFB/prop",
+          "calibrationMethod": "neutral-centered-held-out"
+        },
+        "matchup": "San Diego State Aztecs at UNLV Rebels",
+        "title": "Stone Saunders UNDER 167.5 passing yards",
+        "id": "CFB-2026-W1-saunders-under-167-5-passyds-fd",
+        "confidence": 2,
+        "sources": [
+          "https://www.espn.com/college-football/game/_/gameId/401874416",
+          "https://goaztecs.com/news/2026/12/16/san-diego-state-returns-to-sheraton-hawaii-bowl-to-face-unlv-on-christmas-eve",
+          "https://www.footballdb.com/players/stone-saunders-saund0045/gamelogs/2026",
+          "https://www.scarletstandard.com/2026/12/19/unlv-elias-rudolph-transfer-portal-hawaii-bowl-2026/"
+        ],
+        "selectionMethod": "sourced-football-prop-v1",
+        "sourceReview": {
+          "reviewer": "kookn-desk",
+          "reviewedAt": "2026-12-24T12:03:55Z",
+          "why": "I\u2019m under on San Diego State\u2019s Stone Saunders. With 3 pass catchers expected out, I\u2019m counting on the Aztecs to lean on the run.",
+          "risk": "An early UNLV lead forces Saunders into a pass-heavy game against a front missing Elias Rudolph.",
+          "role": "Stone Saunders took over at quarterback and has six starts for San Diego State. The team expects to be without Jaylon Hawkins, Jordan Napier, Jackson Ford and Kalan Ellis.",
+          "case": [
+            "Saunders had 113 and 83 passing yards in his last two games on 25 and 20 attempts.",
+            "San Diego State can lean on Javion Kinnard and Lucky Sutton, who combined for 1,641 rushing yards."
+          ],
+          "sources": [
+            {
+              "kind": "team",
+              "url": "https://goaztecs.com/news/2026/12/16/san-diego-state-returns-to-sheraton-hawaii-bowl-to-face-unlv-on-christmas-eve",
+              "fact": "Saunders has six starts. SDSU expects four offensive absences, including Hawkins, Napier, Ford and Ellis. Kinnard and Sutton combined for 1,641 rushing yards. The four expected absences include 3 pass catchers.",
+              "checkedAt": "2026-12-24T12:03:55Z"
+            },
+            {
+              "kind": "gamelog",
+              "url": "https://www.footballdb.com/players/stone-saunders-saund0045/gamelogs/2026",
+              "fact": "Saunders had 113 and 83 passing yards on 25 and 20 attempts in his last two games.",
+              "checkedAt": "2026-12-24T12:03:55Z"
+            },
+            {
+              "kind": "beat",
+              "url": "https://www.scarletstandard.com/2026/12/19/unlv-elias-rudolph-transfer-portal-hawaii-bowl-2026/",
+              "fact": "UNLV coach Dan Mullen confirmed Elias Rudolph is out.",
+              "checkedAt": "2026-12-24T12:03:55Z"
+            }
+          ],
+          "method": "sourced-football-prop-v1"
+        },
+        "why": "I\u2019m under on San Diego State\u2019s Stone Saunders. With 3 pass catchers expected out, I\u2019m counting on the Aztecs to lean on the run.",
+        "risk": "An early UNLV lead forces Saunders into a pass-heavy game against a front missing Elias Rudolph.",
+        "dossier": {
+          "reasons": [
+            {
+              "text": "I\u2019m under on San Diego State\u2019s Stone Saunders. With 3 pass catchers expected out, I\u2019m counting on the Aztecs to lean on the run.",
+              "numbers": {},
+              "source": "Game box scores or verified report",
+              "time": "2026-12-24T13:01:37Z"
+            },
+            {
+              "text": "3 of his last 5 games finished under 167.5 passing yards.",
+              "numbers": {
+                "values": [
+                  102,
+                  180,
+                  227,
+                  113,
+                  83
+                ],
+                "hits": 3,
+                "games": 5,
+                "line": 167.5
+              },
+              "source": "ESPN box scores",
+              "time": "2026-12-05T01:00Z"
+            },
+            {
+              "text": "Saunders has six starts. SDSU expects four offensive absences, including Hawkins, Napier, Ford and Ellis. Kinnard and Sutton combined for 1,641 rushing yards. The four expected absences include 3 pass catchers.",
+              "numbers": {},
+              "source": "https://goaztecs.com/news/2026/12/16/san-diego-state-returns-to-sheraton-hawaii-bowl-to-face-unlv-on-christmas-eve",
+              "time": "2026-12-24T12:03:55Z"
+            }
+          ],
+          "risks": [
+            {
+              "text": "Book says 167.5. I say 173.",
+              "numbers": {
+                "projection": 173.0,
+                "line": 167.5
+              },
+              "source": "Kook'n projection",
+              "time": "2026-12-24T08:26:26Z"
+            },
+            {
+              "text": "An early UNLV lead forces Saunders into a pass-heavy game against a front missing Elias Rudolph.",
+              "numbers": {},
+              "source": "Published risk note",
+              "time": "2026-12-24T13:01:37Z"
+            }
+          ],
+          "reports": [
+            {
+              "text": "College injury news is thin; no verified status report is stored.",
+              "numbers": {},
+              "source": null,
+              "time": null
+            }
+          ],
+          "weather": null,
+          "line": {
+            "books": {
+              "DraftKings": null,
+              "FanDuel": {
+                "open": null,
+                "firstCaptured": {
+                  "line": 167.5,
+                  "price": -114,
+                  "time": "2026-12-24T12:55:38Z"
+                },
+                "now": {
+                  "line": 167.5,
+                  "price": -114,
+                  "time": "2026-12-24T12:55:38Z"
+                }
+              }
+            },
+            "best": {
+              "book": "FanDuel",
+              "line": 167.5,
+              "price": -114,
+              "time": "2026-12-24T12:55:38Z"
+            }
+          },
+          "ours": {
+            "projection": 173.0,
+            "line": 167.5,
+            "market": "passYds",
+            "text": "I\u2019m under on San Diego State\u2019s Stone Saunders. With 3 pass catchers expected out, I\u2019m counting on the Aztecs to lean on the run.",
+            "snapshotAt": "2026-12-24T08:26:26Z"
+          },
+          "history": null,
+          "sources": [
+            {
+              "label": "team",
+              "url": "https://goaztecs.com/news/2026/12/16/san-diego-state-returns-to-sheraton-hawaii-bowl-to-face-unlv-on-christmas-eve",
+              "time": "2026-12-24T12:03:55Z"
+            },
+            {
+              "label": "gamelog",
+              "url": "https://www.footballdb.com/players/stone-saunders-saund0045/gamelogs/2026",
+              "time": "2026-12-24T12:03:55Z"
+            },
+            {
+              "label": "beat",
+              "url": "https://www.scarletstandard.com/2026/12/19/unlv-elias-rudolph-transfer-portal-hawaii-bowl-2026/",
+              "time": "2026-12-24T12:03:55Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.espn.com/college-football/game/_/gameId/401874416",
+              "time": "2026-12-24T13:01:37Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://goaztecs.com/news/2026/12/16/san-diego-state-returns-to-sheraton-hawaii-bowl-to-face-unlv-on-christmas-eve",
+              "time": "2026-12-24T13:01:37Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.footballdb.com/players/stone-saunders-saund0045/gamelogs/2026",
+              "time": "2026-12-24T13:01:37Z"
+            },
+            {
+              "label": "Published source",
+              "url": "https://www.scarletstandard.com/2026/12/19/unlv-elias-rudolph-transfer-portal-hawaii-bowl-2026/",
+              "time": "2026-12-24T13:01:37Z"
+            }
+          ],
+          "partial": false
+        },
+        "jurisdictionVerified": true,
+        "publishedAt": "2026-12-24T13:01:59Z",
+        "result": "loss",
+        "actual": "Stone Saunders: 188 passing yards",
+        "settledAt": "2026-12-25T03:28:53Z",
+        "resultSource": "https://www.espn.com/college-football/boxscore/_/gameId/401874416",
+        "actualValue": 188,
+        "settlementStats": {
+          "car": 4,
+          "rushYds": 6,
+          "cmp": 14,
+          "att": 27,
+          "passYds": 188
+        },
+        "units": -1
+      }
+    ]
   }
 ]
