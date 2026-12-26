@@ -1,0 +1,225 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-26T12:08:59Z",
+  "summary": "Released 1: Carlos Del Rio-Wilson UNDER 156.5 passing yards -114 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "QB",
+      "athleteId": "4432691",
+      "market": "passYds",
+      "line": 156.5,
+      "direction": "under",
+      "gameIds": [
+        "CFB-401874420"
+      ],
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 120.0,
+      "edge": "Price-checked chance 53.5% against the exact two-sided price; 53.3% needed at -114: +0.2 percentage points.",
+      "cutoff": "UNDER 156.5 at -114 or better; off the card at 156 or lower, or at -115 or worse at 156.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-24T08:26:26Z",
+      "quotedAt": "2026-12-26T11:45:12Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 6:45 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-26T14:07:22Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.695,
+        "chance": 0.535,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": 0.2,
+        "evPerUnit": 0.004,
+        "snapshotAt": "2026-12-24T08:26:26Z",
+        "probabilitySpec": "e0a1b980bdc3579c59263360309d82d8be9a7633ce6816ead06a15e569d5ed8d",
+        "evaluatedAt": "2026-12-26T12:07:22Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.535,
+        "gap": 3.5,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Marshall Thundering Herd at Central Michigan Chippewas",
+      "title": "Carlos Del Rio-Wilson UNDER 156.5 passing yards",
+      "id": "CFB-2026-W1-rio-wilson-under-156-5-passyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874420",
+        "https://cmuchippewas.com/news/2026/12/24/football-preview-bowl-much-more-than-a-game-for-chippewas",
+        "https://herdzone.com/news/2026/12/24/marshall-football-takes-on-cmu-in-68-ventures-bowl-on-saturday",
+        "https://media.bowlseason.com/schedule/game-notes/2026-central-michigan-bowl-guide.pdf#page=19"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-26T12:03:59Z",
+        "why": "I’m under on Marshall’s Carlos Del Rio-Wilson. Zion Turner’s 810 pass yards show how much work Marshall gives its other QB.",
+        "risk": "If Marshall falls behind and sticks with Del Rio-Wilson, extra attempts can get him over.",
+        "role": "The Central Michigan scouting report describes Marshall using Del Rio-Wilson and Zion Turner.",
+        "case": [
+          "Central Michigan allowed 158.8 passing yards per game, second fewest in the country.",
+          "Del Rio-Wilson completed 60.7 percent of his passes this season."
+        ],
+        "sources": [
+          {
+            "kind": "team",
+            "url": "https://cmuchippewas.com/news/2026/12/24/football-preview-bowl-much-more-than-a-game-for-chippewas",
+            "fact": "Central Michigan says Marshall uses 2 quarterbacks. Del Rio-Wilson completed 60.7 percent of his passes, and Zion Turner threw for 810 yards.",
+            "checkedAt": "2026-12-26T12:03:59Z"
+          },
+          {
+            "kind": "team",
+            "url": "https://herdzone.com/news/2026/12/24/marshall-football-takes-on-cmu-in-68-ventures-bowl-on-saturday",
+            "fact": "Marshall officially previews its 5:30 p.m. ET bowl against Central Michigan.",
+            "checkedAt": "2026-12-26T12:03:59Z"
+          },
+          {
+            "kind": "team",
+            "url": "https://media.bowlseason.com/schedule/game-notes/2026-central-michigan-bowl-guide.pdf#page=19",
+            "fact": "Central Michigan allowed 158.8 passing yards per game, second fewest nationally.",
+            "checkedAt": "2026-12-26T12:03:59Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I’m under on Marshall’s Carlos Del Rio-Wilson. Zion Turner’s 810 pass yards show how much work Marshall gives its other QB.",
+      "risk": "If Marshall falls behind and sticks with Del Rio-Wilson, extra attempts can get him over.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m under on Marshall’s Carlos Del Rio-Wilson. Zion Turner’s 810 pass yards show how much work Marshall gives its other QB.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-26T12:07:22Z"
+          },
+          {
+            "text": "Book says 156.5. I say 120.",
+            "numbers": {
+              "projection": 120.0,
+              "line": 156.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-24T08:26:26Z"
+          },
+          {
+            "text": "4 of his last 5 games finished under 156.5 passing yards.",
+            "numbers": {
+              "values": [
+                37,
+                66,
+                106,
+                199,
+                83
+              ],
+              "hits": 4,
+              "games": 5,
+              "line": 156.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-28T18:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "If Marshall falls behind and sticks with Del Rio-Wilson, extra attempts can get him over.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-26T12:07:22Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "College injury news is thin; no verified status report is stored.",
+            "numbers": {},
+            "source": null,
+            "time": null
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 156.5,
+                "price": -114,
+                "time": "2026-12-26T11:45:12Z"
+              },
+              "now": {
+                "line": 156.5,
+                "price": -114,
+                "time": "2026-12-26T11:45:12Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 156.5,
+            "price": -114,
+            "time": "2026-12-26T11:45:12Z"
+          }
+        },
+        "ours": {
+          "projection": 120.0,
+          "line": 156.5,
+          "market": "passYds",
+          "text": "I’m under on Marshall’s Carlos Del Rio-Wilson. Zion Turner’s 810 pass yards show how much work Marshall gives its other QB.",
+          "snapshotAt": "2026-12-24T08:26:26Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "team",
+            "url": "https://cmuchippewas.com/news/2026/12/24/football-preview-bowl-much-more-than-a-game-for-chippewas",
+            "time": "2026-12-26T12:03:59Z"
+          },
+          {
+            "label": "team",
+            "url": "https://herdzone.com/news/2026/12/24/marshall-football-takes-on-cmu-in-68-ventures-bowl-on-saturday",
+            "time": "2026-12-26T12:03:59Z"
+          },
+          {
+            "label": "team",
+            "url": "https://media.bowlseason.com/schedule/game-notes/2026-central-michigan-bowl-guide.pdf#page=19",
+            "time": "2026-12-26T12:03:59Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874420",
+            "time": "2026-12-26T12:07:22Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://cmuchippewas.com/news/2026/12/24/football-preview-bowl-much-more-than-a-game-for-chippewas",
+            "time": "2026-12-26T12:07:22Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://herdzone.com/news/2026/12/24/marshall-football-takes-on-cmu-in-68-ventures-bowl-on-saturday",
+            "time": "2026-12-26T12:07:22Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://media.bowlseason.com/schedule/game-notes/2026-central-michigan-bowl-guide.pdf#page=19",
+            "time": "2026-12-26T12:07:22Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-26T12:08:59Z"
+    }
+  ]
+}
