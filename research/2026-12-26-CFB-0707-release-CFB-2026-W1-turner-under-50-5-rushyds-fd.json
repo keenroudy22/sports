@@ -1,0 +1,225 @@
+{
+  "league": "CFB",
+  "publishedAt": "2026-12-26T12:07:41Z",
+  "summary": "Released 1: Ja'Kyrian Turner UNDER 50.5 rushing yards -114 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "5141677",
+      "market": "rushYds",
+      "line": 50.5,
+      "direction": "under",
+      "gameIds": [
+        "CFB-401874418"
+      ],
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 39.0,
+      "edge": "Price-checked chance 52.5% against the exact two-sided price; 53.3% needed at -114: -0.8 percentage points.",
+      "cutoff": "UNDER 50.5 at -114 or better; off the card at 50 or lower, or at -115 or worse at 50.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-25T03:41:37Z",
+      "quotedAt": "2026-12-26T11:45:12Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 6:45 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2026-12-26T14:07:11Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.637,
+        "chance": 0.525,
+        "calibrated": true,
+        "calibration": 0.18,
+        "calibrationN": 5324,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -0.8,
+        "evPerUnit": -0.015,
+        "snapshotAt": "2026-12-25T03:41:37Z",
+        "probabilitySpec": "aca0b862ed3a3629b8e5b99c13a124f6c30fa277f776ccfa9c1aae71f3ce5eb0",
+        "evaluatedAt": "2026-12-26T12:07:11Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.525,
+        "gap": 2.5,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "James Madison Dukes at Pittsburgh Panthers",
+      "title": "Ja'Kyrian Turner UNDER 50.5 rushing yards",
+      "id": "CFB-2026-W1-turner-under-50-5-rushyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874418",
+        "https://www.si.com/college/pittsburgh/football/pitt-panthers-make-numerous-depth-chart-changes-fenway-bowl",
+        "https://www.statiqsports.com/projections/cfb/ja-kyrian-turner?market=rushing_yards",
+        "https://pittsburghpanthers.com/news/2026/12/21/football-game-week-pitt-faces-james-madison-in-wasabi-fenway-bowl"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-26T12:03:59Z",
+        "why": "I'm under on Pitt's Ja'Kyrian Turner. With 2 starting interior linemen out, I see fewer clean lanes against James Madison.",
+        "risk": "A bigger share with Pitt's other backs out gives Turner enough carries to beat the under.",
+        "role": "Turner averaged 10.8 carries in six games and had 14 in the finale. Damon Ferguson and La’Vell Wright missed the finale.",
+        "case": [
+          "Pitt lost 2 starting interior linemen before the bowl, BJ Williams and Ryan Carretta.",
+          "Turner ran for 42, 8 and 73 yards in his last three appearances."
+        ],
+        "sources": [
+          {
+            "kind": "beat",
+            "url": "https://www.si.com/college/pittsburgh/football/pitt-panthers-make-numerous-depth-chart-changes-fenway-bowl",
+            "fact": "Pitt lost 2 starting interior linemen when center Ryan Carretta and right guard BJ Williams entered the portal.",
+            "checkedAt": "2026-12-26T12:03:59Z"
+          },
+          {
+            "kind": "gamelog",
+            "url": "https://www.statiqsports.com/projections/cfb/ja-kyrian-turner?market=rushing_yards",
+            "fact": "Turner averaged 10.8 carries per appearance and went over 51.5 in two of six. His last three rushing totals were 42, 8 and 73.",
+            "checkedAt": "2026-12-26T12:03:59Z"
+          },
+          {
+            "kind": "team",
+            "url": "https://pittsburghpanthers.com/news/2026/12/21/football-game-week-pitt-faces-james-madison-in-wasabi-fenway-bowl",
+            "fact": "Fenway Bowl at 2 p.m. is the first Pitt–JMU meeting.",
+            "checkedAt": "2026-12-26T12:03:59Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I'm under on Pitt's Ja'Kyrian Turner. With 2 starting interior linemen out, I see fewer clean lanes against James Madison.",
+      "risk": "A bigger share with Pitt's other backs out gives Turner enough carries to beat the under.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I'm under on Pitt's Ja'Kyrian Turner. With 2 starting interior linemen out, I see fewer clean lanes against James Madison.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-26T12:07:11Z"
+          },
+          {
+            "text": "Book says 50.5. I say 39.",
+            "numbers": {
+              "projection": 39.0,
+              "line": 50.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-25T03:41:37Z"
+          },
+          {
+            "text": "3 of his last 5 games finished under 50.5 rushing yards.",
+            "numbers": {
+              "values": [
+                65,
+                27,
+                42,
+                8,
+                73
+              ],
+              "hits": 3,
+              "games": 5,
+              "line": 50.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-29T00:30Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "A bigger share with Pitt's other backs out gives Turner enough carries to beat the under.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-26T12:07:11Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "College injury news is thin; no verified status report is stored.",
+            "numbers": {},
+            "source": null,
+            "time": null
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": null,
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 50.5,
+                "price": -114,
+                "time": "2026-12-26T11:45:12Z"
+              },
+              "now": {
+                "line": 50.5,
+                "price": -114,
+                "time": "2026-12-26T11:45:12Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 50.5,
+            "price": -114,
+            "time": "2026-12-26T11:45:12Z"
+          }
+        },
+        "ours": {
+          "projection": 39.0,
+          "line": 50.5,
+          "market": "rushYds",
+          "text": "I'm under on Pitt's Ja'Kyrian Turner. With 2 starting interior linemen out, I see fewer clean lanes against James Madison.",
+          "snapshotAt": "2026-12-25T03:41:37Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "beat",
+            "url": "https://www.si.com/college/pittsburgh/football/pitt-panthers-make-numerous-depth-chart-changes-fenway-bowl",
+            "time": "2026-12-26T12:03:59Z"
+          },
+          {
+            "label": "gamelog",
+            "url": "https://www.statiqsports.com/projections/cfb/ja-kyrian-turner?market=rushing_yards",
+            "time": "2026-12-26T12:03:59Z"
+          },
+          {
+            "label": "team",
+            "url": "https://pittsburghpanthers.com/news/2026/12/21/football-game-week-pitt-faces-james-madison-in-wasabi-fenway-bowl",
+            "time": "2026-12-26T12:03:59Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874418",
+            "time": "2026-12-26T12:07:11Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.si.com/college/pittsburgh/football/pitt-panthers-make-numerous-depth-chart-changes-fenway-bowl",
+            "time": "2026-12-26T12:07:11Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.statiqsports.com/projections/cfb/ja-kyrian-turner?market=rushing_yards",
+            "time": "2026-12-26T12:07:11Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://pittsburghpanthers.com/news/2026/12/21/football-game-week-pitt-faces-james-madison-in-wasabi-fenway-bowl",
+            "time": "2026-12-26T12:07:11Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2026-12-26T12:07:41Z"
+    }
+  ]
+}
