@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-26T11:48:21Z",
+  "updatedAt": "2026-12-26T14:47:33Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
-    "lines": 223,
+    "lines": 225,
     "current": 0,
-    "references": 0
+    "references": 2
   },
   "lines": [
     {
@@ -13050,6 +13050,132 @@
           "source": "https://www.espn.com/nfl/game/_/gameId/401873140",
           "marketWindow": "Full game",
           "cutoff": "OVER 173.5 at -113 or better; off the card at 174+, or at -114 or worse at 173.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401874418",
+      "player": "Ja'Kyrian Turner",
+      "athleteId": null,
+      "position": "RB",
+      "reportId": "CFB-2026-W1-turner-under-50-5-rushyds-fd",
+      "identityVerified": false,
+      "direction": "UNDER",
+      "line": 50.5,
+      "market": "rushing yards",
+      "book": "FanDuel",
+      "odds": -114,
+      "observedAt": "2026-12-26T11:45:12Z",
+      "expiresAt": "2026-12-26T14:07:11Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401874418",
+      "marketWindow": "Full game",
+      "cutoff": "UNDER 50.5 at -114 or better; off the card at 50 or lower, or at -115 or worse at 50.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2026-12-26T11:45:12Z",
+      "kickoff": "2026-12-26T19:00Z",
+      "status": "reference",
+      "quoteStatus": "reference",
+      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "builderEligible": false,
+      "title": "Ja'Kyrian Turner UNDER 50.5 rushing yards",
+      "id": "line-53aeb2e9a51aace6b650",
+      "observations": [
+        {
+          "line": 50.5,
+          "odds": -114,
+          "observedAt": "2026-12-26T11:45:12Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874418",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401874418",
+          "player": "Ja'Kyrian Turner",
+          "athleteId": null,
+          "position": "RB",
+          "reportId": "CFB-2026-W1-turner-under-50-5-rushyds-fd",
+          "identityVerified": false,
+          "direction": "UNDER",
+          "line": 50.5,
+          "market": "rushing yards",
+          "book": "FanDuel",
+          "odds": -114,
+          "observedAt": "2026-12-26T11:45:12Z",
+          "expiresAt": "2026-12-26T14:07:11Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874418",
+          "marketWindow": "Full game",
+          "cutoff": "UNDER 50.5 at -114 or better; off the card at 50 or lower, or at -115 or worse at 50.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401874420",
+      "player": "Carlos Del Rio-Wilson",
+      "athleteId": null,
+      "position": "QB",
+      "reportId": "CFB-2026-W1-rio-wilson-under-156-5-passyds-fd",
+      "identityVerified": false,
+      "direction": "UNDER",
+      "line": 156.5,
+      "market": "passing yards",
+      "book": "FanDuel",
+      "odds": -114,
+      "observedAt": "2026-12-26T11:45:12Z",
+      "expiresAt": "2026-12-26T14:07:22Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401874420",
+      "marketWindow": "Full game",
+      "cutoff": "UNDER 156.5 at -114 or better; off the card at 156 or lower, or at -115 or worse at 156.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2026-12-26T11:45:12Z",
+      "kickoff": "2026-12-26T22:30Z",
+      "status": "reference",
+      "quoteStatus": "reference",
+      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "builderEligible": false,
+      "title": "Carlos Del Rio-Wilson UNDER 156.5 passing yards",
+      "id": "line-9c1f4388491abeaeb668",
+      "observations": [
+        {
+          "line": 156.5,
+          "odds": -114,
+          "observedAt": "2026-12-26T11:45:12Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874420",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401874420",
+          "player": "Carlos Del Rio-Wilson",
+          "athleteId": null,
+          "position": "QB",
+          "reportId": "CFB-2026-W1-rio-wilson-under-156-5-passyds-fd",
+          "identityVerified": false,
+          "direction": "UNDER",
+          "line": 156.5,
+          "market": "passing yards",
+          "book": "FanDuel",
+          "odds": -114,
+          "observedAt": "2026-12-26T11:45:12Z",
+          "expiresAt": "2026-12-26T14:07:22Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874420",
+          "marketWindow": "Full game",
+          "cutoff": "UNDER 156.5 at -114 or better; off the card at 156 or lower, or at -115 or worse at 156.5.",
           "quoteType": "source reference"
         }
       ]
