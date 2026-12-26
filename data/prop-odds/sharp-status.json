@@ -1,7 +1,7 @@
 {
- "at": "2026-12-26T11:45:08Z",
+ "at": "2026-12-26T13:30:08Z",
  "attempted": {
-  "CFB-401874417": "2026-12-26T11:45:08Z",
+  "CFB-401874417": "2026-12-26T13:30:08Z",
   "CFB-401874418": "2026-12-26T08:23:29Z",
   "CFB-401874419": "2026-12-26T08:23:29Z",
   "CFB-401874420": "2026-12-26T08:23:29Z",
@@ -16,7 +16,7 @@
   "NFL-401873151": "2026-12-25T21:40:11Z"
  },
  "confirmed": {
-  "CFB-401874417": "2026-12-26T11:46:33Z",
+  "CFB-401874417": "2026-12-26T13:31:05Z",
   "CFB-401874418": "2026-12-26T08:26:56Z",
   "CFB-401874419": "2026-12-26T08:26:56Z",
   "CFB-401874420": "2026-12-26T08:26:56Z",
@@ -33,7 +33,7 @@
  "leagues": {
   "CFB": {
    "books": {
-    "draftkings": 838,
+    "draftkings": 865,
     "fanduel": 577
    },
    "eventsListed": 33,
@@ -43,7 +43,7 @@
     "1st_half_anytime_touchdown_scorer": 42,
     "1st_half_player_passing_yards": 12,
     "1st_half_player_receiving_yards": 21,
-    "1st_half_player_rushing_yards": 20,
+    "1st_half_player_rushing_yards": 22,
     "1st_half_player_touchdowns": 42,
     "1st_quarter_anytime_touchdown_scorer": 42,
     "1st_quarter_player_receiving_yards": 5,
@@ -73,16 +73,16 @@
     "player_rushing_attempts": 4,
     "player_rushing_yards": 140,
     "player_rushing_yards_combo_": 26,
-    "player_rushing_yards_either_": 19,
+    "player_rushing_yards_either_": 22,
     "player_rushing_yards_h2h_moneyline": 4,
     "player_rushing_yards_h2h_spread": 4,
-    "player_touchdowns": 85,
-    "player_touchdowns_combo_": 112,
-    "player_touchdowns_either_": 114,
+    "player_touchdowns": 87,
+    "player_touchdowns_combo_": 122,
+    "player_touchdowns_either_": 124,
     "point_spread": 188
    },
    "requestsLeft": 0,
-   "rows": 1415,
+   "rows": 1442,
    "slateGames": [
     "Virginia Cavaliers at Northwestern Wildcats 2026-12-26T17:00Z",
     "James Madison Dukes at Pittsburgh Panthers 2026-12-26T19:00Z",
@@ -283,7 +283,7 @@
       "gemini": "NCAAF-2612282200-DUK-ARI-S",
       "goldrush": "31834905",
       "hardrock": "5679316005149606276",
-      "kalshi": "KXNCAAF1H-26DEC28DUKEARIZ",
+      "kalshi": "KXNCAAFFIRSTTDTEAM-26DEC28DUKEARIZ",
       "ladbrokes": "533590e0-2d4d-45e5-b5b8-d78e4957d568",
       "ladbrokes_uk": "lduk-260416025",
       "lowvig": "491201208",
@@ -454,7 +454,7 @@
       "gemini": "NCAAF-2612291900-ECU-SCU-M",
       "goldrush": "31834915",
       "hardrock": "1186236505033671065",
-      "kalshi": "KXNCAAF1H-26DEC29ECUSCAR",
+      "kalshi": "KXNCAAFFIRSTTDTEAM-26DEC29ECUSCAR",
       "ladbrokes": "446bf623-e1d2-4ac3-8cdc-94d109255bbc",
       "ladbrokes_uk": "lduk-260416028",
       "lowvig": "491201209",
@@ -606,7 +606,7 @@
       "gemini": "NCAAF-2612292230-OKST-CLE-S",
       "goldrush": "31834899",
       "hardrock": "839424149354054051",
-      "kalshi": "KXNCAAFTOTAL-26DEC29OKSTCLEM",
+      "kalshi": "KXNCAAFSPREAD-26DEC29OKSTCLEM",
       "ladbrokes": "c8193f2a-52ab-4854-ade1-aaad475b4754",
       "ladbrokes_uk": "lduk-260416029",
       "lowvig": "491201210",
@@ -1094,7 +1094,7 @@
       "gemini": "NCAAF-2612302000-PSU-KEN-M",
       "goldrush": "31834895",
       "hardrock": "3045430953009873293",
-      "kalshi": "KXNCAAFTOTAL-26DEC30PSUUK",
+      "kalshi": "KXNCAAFFIRSTTDTEAM-26DEC30PSUUK",
       "ladbrokes": "fc98ee81-b760-406c-9c73-d980ceee3ae7",
       "ladbrokes_uk": "lduk-260416229",
       "lowvig": "491201213",
@@ -1216,7 +1216,7 @@
       "gemini": "NCAAF-2612310030-MIA-UTA-M",
       "goldrush": "31968200",
       "hardrock": "2571971346844221842",
-      "kalshi": "KXNCAAF1HTOTAL-26DEC30MIAUTAH",
+      "kalshi": "KXNCAAF1HTEAMTOTAL-26DEC30MIAUTAH",
       "ladbrokes": "36d290dc-52a6-48cc-a03d-d26b56be8d6d",
       "ladbrokes_uk": "lduk-260673824",
       "lowvig": "491201153",
@@ -1442,7 +1442,7 @@
       "gemini": "NCAAF-2612311700-FLA-NEB-M",
       "goldrush": "31835126",
       "hardrock": "1684165189079007639",
-      "kalshi": "KXNCAAFTOTAL-26DEC31FLANEB",
+      "kalshi": "KXNCAAF1H-26DEC31FLANEB",
       "ladbrokes": "a18dcdc8-2df4-45f4-a8a9-5b0b3a073e74",
       "ladbrokes_uk": "lduk-260416235",
       "lowvig": "491201214",
@@ -1688,7 +1688,7 @@
       "polymarket_us": "cfb-usc-miss-2026-12-31",
       "prophetx": "1704803541",
       "rebet": "sr:match:76881382",
-      "robinhood": "160ccae5-5c69-4bf6-b2c6-ad2ffecaafa0",
+      "robinhood": "9b2be34d-8ac7-470e-b915-f12f005e1958",
       "saba": "139879928",
       "sbobet": "11052003",
       "sleeper": "sleeper_1367998025225494528",
@@ -1811,7 +1811,7 @@
       "prizepicks_flex": "prizepicks_209824",
       "prophetx": "1704803545",
       "rebet": "sr:match:76881384",
-      "robinhood": "2c9c49fc-8618-4928-96b3-12de8ca73439",
+      "robinhood": "186357ac-362f-4b60-a56f-b4829d8b8873",
       "saba": "139942713",
       "sbobet": "11052004",
       "sleeper": "sleeper_1367998025242271744",
@@ -1922,7 +1922,6 @@
      "type": "fixture"
     }
    ]
-  },
-  "NFL": {}
+  }
  }
 }
