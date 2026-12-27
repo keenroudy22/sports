@@ -1,0 +1,199 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-27T12:41:26Z",
+  "summary": "Released 1: Early-slate parlay at DraftKings +325 at DraftKings.",
+  "takeaways": [],
+  "parlays": [
+    {
+      "id": "NFL-2026-12-27-fun-9d6d170abfcf",
+      "title": "Early-slate parlay at DraftKings",
+      "status": "active",
+      "favorite": false,
+      "parlayType": "longshot",
+      "parlayStyle": "stored-fun",
+      "selectionMethod": "stored-price-ticket-v1",
+      "riskUnits": 0.25,
+      "legs": [
+        {
+          "id": "stored-NFL-401873151-4569618-recYds-39.5-over",
+          "title": "Garrett Wilson 40+ receiving yards",
+          "gameId": "NFL-401873151",
+          "athleteId": "4569618",
+          "player": "Garrett Wilson",
+          "market": "recYds",
+          "direction": "over",
+          "line": 39.5,
+          "odds": -228,
+          "book": "DraftKings",
+          "kickoff": "2026-12-27T18:00Z",
+          "observedAt": "2026-12-27T11:56:54Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Wilson has cleared 39.5 yards in 10 of 13 games, had 44 in the first Patriots meeting, and Geno Smith starts."
+        },
+        {
+          "id": "stored-NFL-401873149-5083076-recYds-39.5-over",
+          "title": "Harold Fannin Jr. 40+ receiving yards",
+          "gameId": "NFL-401873149",
+          "athleteId": "5083076",
+          "player": "Harold Fannin Jr.",
+          "market": "recYds",
+          "direction": "over",
+          "line": 39.5,
+          "odds": -251,
+          "book": "DraftKings",
+          "kickoff": "2026-12-27T18:00Z",
+          "observedAt": "2026-12-27T11:56:54Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "Fannin has cleared 39.5 yards in eight straight, and Ravens corner Nate Wiggins is out."
+        },
+        {
+          "id": "stored-NFL-401873144-4685472-recYds-49.5-over",
+          "title": "Tetairoa McMillan 50+ receiving yards",
+          "gameId": "NFL-401873144",
+          "athleteId": "4685472",
+          "player": "Tetairoa McMillan",
+          "market": "recYds",
+          "direction": "over",
+          "line": 49.5,
+          "odds": -258,
+          "book": "DraftKings",
+          "kickoff": "2026-12-27T18:00Z",
+          "observedAt": "2026-12-27T12:31:44Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "McMillan has cleared 49.5 yards in 11 of 14, and Darren Waller is doubtful with Jalen Coker questionable."
+        },
+        {
+          "id": "stored-NFL-401873148-4361307-recYds-49.5-over",
+          "title": "Trey McBride 50+ receiving yards",
+          "gameId": "NFL-401873148",
+          "athleteId": "4361307",
+          "player": "Trey McBride",
+          "market": "recYds",
+          "direction": "over",
+          "line": 49.5,
+          "odds": -192,
+          "book": "DraftKings",
+          "kickoff": "2026-12-27T18:00Z",
+          "observedAt": "2026-12-27T11:56:54Z",
+          "marketWindow": "Full game",
+          "alternate": true,
+          "reason": "McBride drew 11 targets last week and has cleared 49.5 yards in 11 of 14 games."
+        }
+      ],
+      "book": "DraftKings",
+      "odds": 325,
+      "gameIds": [
+        "NFL-401873151",
+        "NFL-401873149",
+        "NFL-401873144",
+        "NFL-401873148"
+      ],
+      "firstKickoff": "2026-12-27T18:00:00Z",
+      "quotedAt": "2026-12-27T11:56:54Z",
+      "admittedAt": "2026-12-27T12:39:26Z",
+      "quoteType": "capture",
+      "priceEstimated": true,
+      "expiresAt": "2026-12-27T14:39:26Z",
+      "confidence": 1,
+      "why": "Four top targets at lower numbers than their usual lines, one from each 1:00 game. All four have cleared their number in at least 10 games this season.",
+      "risk": "Baltimore held Harold Fannin Jr. to 9 yards on 3 targets in October. A repeat ends the ticket.",
+      "correlation": "One leg per game; the price multiplies the stored leg prices.",
+      "edge": "For fun: 4 legs from different games at DraftKings, priced from the stored leg prices and multiplied to +325. A 0.25u ticket, tracked apart from the straights.",
+      "cutoff": "Each leg is checked against the latest capture before it posts.",
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873144",
+        "https://www.espn.com/nfl/game/_/gameId/401873148",
+        "https://www.espn.com/nfl/game/_/gameId/401873149",
+        "https://www.espn.com/nfl/game/_/gameId/401873151"
+      ],
+      "slateWindow": "early",
+      "jurisdictionVerified": false,
+      "dossier": {
+        "reasons": [
+          {
+            "text": "Four top targets at lower numbers than their usual lines, one from each 1:00 game. All four have cleared their number in at least 10 games this season.",
+            "numbers": {},
+            "source": "Published ticket detail",
+            "time": "2026-12-27T12:39:26Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Baltimore held Harold Fannin Jr. to 9 yards on 3 targets in October. A repeat ends the ticket.",
+            "numbers": {},
+            "source": "Published ticket risk",
+            "time": "2026-12-27T12:39:26Z"
+          }
+        ],
+        "reports": [],
+        "weather": null,
+        "line": {
+          "legs": [
+            {
+              "gameId": "NFL-401873151",
+              "title": "Garrett Wilson 40+ receiving yards",
+              "line": 39.5,
+              "price": -228,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873149",
+              "title": "Harold Fannin Jr. 40+ receiving yards",
+              "line": 39.5,
+              "price": -251,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873144",
+              "title": "Tetairoa McMillan 50+ receiving yards",
+              "line": 49.5,
+              "price": -258,
+              "book": "DraftKings"
+            },
+            {
+              "gameId": "NFL-401873148",
+              "title": "Trey McBride 50+ receiving yards",
+              "line": 49.5,
+              "price": -192,
+              "book": "DraftKings"
+            }
+          ],
+          "best": {
+            "book": "DraftKings",
+            "price": 325,
+            "time": "2026-12-27T11:56:54Z"
+          }
+        },
+        "ours": null,
+        "history": null,
+        "sources": [
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873144",
+            "time": "2026-12-27T12:39:26Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873148",
+            "time": "2026-12-27T12:39:26Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873149",
+            "time": "2026-12-27T12:39:26Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873151",
+            "time": "2026-12-27T12:39:26Z"
+          }
+        ],
+        "partial": true
+      },
+      "publishedAt": "2026-12-27T12:41:26Z"
+    }
+  ]
+}
