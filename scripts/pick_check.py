@@ -282,5 +282,5 @@ if __name__ == '__main__':
         print(text(found))
     else:
         import football_pick_check
-        football = football_pick_check.check(who) if who else None
+        football = football_pick_check.check(who, played=football_pick_check.played_events) if who else None
         print(football_pick_check.text(football) if football else 'No current NBA, NFL or CFB line for that player')

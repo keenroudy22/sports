@@ -67,6 +67,50 @@ class FootballPickCheck(unittest.TestCase):
         self.assertEqual(check.check('7', NOW, self.root)['player'], 'Kyren Williams')
         self.assertIsNone(check.check('4040', NOW, self.root))
 
+    def blanked(self, played, team='1'):
+        path = self.root / 'data/boxscores/nfl-2026.jsonl'
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        rows[2]['players'] = [p for p in rows[2]['players'] if p['id'] != '7']
+        if team != '1':
+            rows[2]['home']['id'] = team
+        path.write_text(''.join(json.dumps(r) + '\n' for r in rows))
+        return check.check('Kyren Williams', NOW, self.root, played=played)
+
+    def test_a_game_he_played_without_a_stat_is_a_zero_not_a_missing_game(self):
+        report = self.blanked(lambda league, athlete, season: {'0', '1', '2', '3'} if athlete == '7' else set())
+        self.assertEqual([g['stats'].get('rushYds') or 0 for g in report['games']], [90, 80, 0, 14])
+        words = check.text(report, self.root)
+        self.assertIn('Played without a single stat on', words)
+        self.assertIn('won 2 of 4', words)
+
+    def test_a_game_he_missed_stays_out(self):
+        report = self.blanked(lambda *a: {'0', '1', '3'})
+        self.assertEqual(len(report['games']), 3)
+        self.assertNotIn('without a single stat', check.text(report, self.root))
+
+    def test_a_game_for_another_team_is_not_guessed(self):
+        self.assertEqual(len(self.blanked(lambda *a: {'0', '1', '2', '3'}, team='77')['games']), 3)
+
+    def test_an_unreadable_list_of_games_is_said_out_loud(self):
+        self.assertIn('Could not check for games', check.text(self.blanked(lambda *a: None), self.root))
+
+    def test_a_game_he_was_scratched_from_is_not_played(self):
+        events = [{'eventId': '1'}, {'eventId': '2', 'didNotPlay': True}, {'eventId': '3', 'didNotDress': True}]
+        real, check.boxscores.fetch_json = check.boxscores.fetch_json, lambda url, attempts=1: {
+            'seasonTypes': [{'categories': [{'events': events}, {}]}]}
+        self.addCleanup(setattr, check.boxscores, 'fetch_json', real)
+        self.assertEqual(check.played_events('nfl', '7', 2026), {'1'})
+        check.boxscores.fetch_json = lambda url, attempts=1: {'seasonTypes': []}
+        self.assertIsNone(check.played_events('nfl', '7', 2026))
+
+    def test_a_zero_after_a_trade_counts_for_the_new_team(self):
+        side = lambda number, home, players: {'eventId': number, 'kickoff': stamp(NOW - timedelta(days=30 - int(number))),
+                                              'home': {'id': home, 'abbreviation': 'A'}, 'away': {'id': '9', 'abbreviation': 'B'},
+                                              'players': players}
+        me = lambda team: [{'id': '7', 'name': 'Kyren Williams', 'team': team, 'recYds': 40}]
+        games = [side('1', '1', me('1')), side('2', '3', []), side('3', '3', me('3'))]
+        self.assertEqual([g['blank'] for g in check.log(games, '7', {'1', '2', '3'})], [False, True, False])
+
     def test_an_unknown_name_says_nothing(self):
         self.assertIsNone(check.check('Nobody Atall', NOW, self.root))
 

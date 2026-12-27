@@ -46,13 +46,42 @@ def season_of(now):
     return now.year if now.month > 2 else now.year - 1
 
 
-def log(games, who):
-    """His games this season, oldest first: the box line, the opponent and his share of the backs' carries."""
+def played_events(league, athlete, season):
+    """ESPN's list of the games he appeared in, by event id; None when it cannot be read.
+
+    The box score leaves out a receiver nobody threw to, so Devaughn Vele's zero on Dec 20 looked like a game he never
+    played and 12 of 14 read as 12 of 13 (Dec 27)."""
+    sport = 'nfl' if league == 'nfl' else 'college-football'
+    try:
+        found = boxscores.fetch_json('https://site.api.espn.com/apis/common/v3/sports/football/'
+                                     f'{sport}/athletes/{athlete}/gamelog?season={season}', attempts=1)
+        events = {str(event['eventId']) for kind in found['seasonTypes'] for group in kind['categories']
+                  for event in group.get('events') or []
+                  if not event.get('didNotPlay') and not event.get('didNotDress')}
+        return events or None   # he has box lines, so an empty answer is a failed one
+    except Exception:   # any bad answer means "not checked", which text() says out loud
+        return None
+
+
+def log(games, who, played=()):
+    """His games this season, oldest first: the box line, the opponent and his share of the backs' carries.
+
+    `played` holds event ids he appeared in; one with no box line of his own counts as a game of zeros."""
     out = []
+    his = [p for g in games for p in g['players'] if str(p.get('id')) == who] if played else []
     for game in games:
         # A number is an ID. Letters only: a player the box score left unnamed must not answer to every number.
         me = next((p for p in game['players'] if str(p.get('id')) == who
                    or (plain(who) and plain(p.get('name')) == plain(who))), None)
+        blank = me is None and str(game['eventId']) in played
+        if blank:
+            # The side he was on: a team he has a box line for this season. Neither or both (a trade) means no guess.
+            teams = {str(side['id']) for side in (game['home'], game['away'])}
+            mine = {str(p.get('team')): p for p in his if str(p.get('team')) in teams}
+            if len(mine) != 1:
+                continue
+            known = next(iter(mine.values()))
+            me = {'id': known.get('id'), 'name': known.get('name'), 'team': known.get('team')}
         if me is None:
             continue
         sides = [game['home'], game['away']]
@@ -61,7 +90,7 @@ def log(games, who):
                     if str(p.get('team')) == str(me.get('team')) and (p.get('att') or 0) < 5)
         out.append({'kickoff': game['kickoff'], 'against': other.get('abbreviation'), 'againstId': str(other.get('id')),
                     'stats': me, 'id': str(me.get('id')), 'name': me.get('name'), 'team': str(me.get('team')),
-                    'backCarries': backs})
+                    'backCarries': backs, 'blank': blank})
     return out
 
 
@@ -123,13 +152,18 @@ def gap(report, stat):
             'at the lower number won about 65% this season, so find out what the slow book missed.' for row in found]
 
 
-def check(who, now=None, root=ROOT):
+def check(who, now=None, root=ROOT, played=None):
+    """`played(league, athlete, season)` finds the games he played without a stat; left out, only box lines count."""
     now = now or datetime.now(timezone.utc)
     season = season_of(now)
     for league in ('nfl', 'cfb'):
-        games = log(finals(league, season, root), str(who))
+        stored = finals(league, season, root)
+        games = log(stored, str(who))
         if not games:
             continue
+        events = played(league, games[-1]['id'], season) if played else ()
+        if events:
+            games = log(stored, games[-1]['id'], events)
         me = games[-1]
         name = next((g['name'] for g in reversed(games) if g['name']), who)
         quoted, rungs = prices(league, season, name, now, root)
@@ -139,7 +173,7 @@ def check(who, now=None, root=ROOT):
         carries = sum(g['stats'].get('car') or 0 for g in games)
         report = {'player': name, 'athleteId': me['id'], 'league': league.upper(), 'games': games,
                   'kickoff': (quoted or {}).get('kickoff'), 'gameId': (quoted or {}).get('gameId'),
-                  'readAt': (quoted or {}).get('retrievedAt'), 'rungs': rungs,
+                  'readAt': (quoted or {}).get('retrievedAt'), 'rungs': rungs, 'zerosUnchecked': events is None,
                   # A quarterback's runs are not part of the backs' split, so he has no share to warn about.
                   'carryShare': (round(100 * mine / backs) if backs and carries >= 4 * len(games)
                                  and sum(g['stats'].get('att') or 0 for g in games) < 5 * len(games) else None)}
@@ -178,6 +212,11 @@ def text(report, root=ROOT):
         head += f" · {'vs ' + against + ', ' if against else ''}{kick:%a %-I:%M %p} ET · prices read " \
                 f"{gates.when(report['readAt']).astimezone(gates.EASTERN):%a %-I:%M %p}"
     out = [head, *('WATCH OUT: ' + warning for warning in report['warnings'])]
+    blanks = [f"{gates.when(g['kickoff']).astimezone(gates.EASTERN):%b %-d}" for g in games if g['blank']]
+    if blanks:
+        out.append(f"Played without a single stat on {', '.join(blanks)}. Those games count as zeros below.")
+    if report['zerosUnchecked']:
+        out.append('Could not check for games he played without a stat, so the counts below may be too kind.')
     if report['carryShare'] is not None:
         out.append(f"Share of his team's running back carries, last two games: {report['carryShare']}%")
     shown = [stat for stat in STATS if any(r['stat'] == stat for r in report['rungs'])
