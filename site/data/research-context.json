@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T11:50:37Z",
+  "updatedAt": "2026-12-27T15:01:19Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -467,6 +467,15 @@
           "name": "Baltimore Ravens",
           "players": [
             {
+              "id": "3916387",
+              "name": "Lamar Jackson",
+              "position": "QB",
+              "status": "Injured Reserve",
+              "injury": "Thumb",
+              "reportedAt": "2026-12-27T13:06Z",
+              "source": "https://www.espn.com/nfl/player/_/id/3916387/lamar-jackson"
+            },
+            {
               "id": "4877203",
               "name": "Gage Larvadain",
               "position": "WR",
@@ -681,15 +690,6 @@
               "injury": null,
               "reportedAt": "2026-12-21T17:03Z",
               "source": "https://www.espn.com/nfl/player/_/id/4685526/adam-randall"
-            },
-            {
-              "id": "2969961",
-              "name": "Rayshawn Jenkins",
-              "position": "S",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-21T17:03Z",
-              "source": "https://www.espn.com/nfl/player/_/id/2969961/rayshawn-jenkins"
             }
           ]
         },
@@ -1157,6 +1157,15 @@
           "name": "Chicago Bears",
           "players": [
             {
+              "id": "4608686",
+              "name": "Kyle Monangai",
+              "position": "RB",
+              "status": "Doubtful",
+              "injury": "Knee - MCL",
+              "reportedAt": "2026-12-27T14:33Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4608686/kyle-monangai"
+            },
+            {
               "id": "4426386",
               "name": "Roschon Johnson",
               "position": "RB",
@@ -1182,15 +1191,6 @@
               "injury": null,
               "reportedAt": "2026-12-26T16:06Z",
               "source": "https://www.espn.com/nfl/player/_/id/4685504/sam-roush"
-            },
-            {
-              "id": "4608686",
-              "name": "Kyle Monangai",
-              "position": "RB",
-              "status": "Questionable",
-              "injury": "Knee",
-              "reportedAt": "2026-12-25T22:55Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4608686/kyle-monangai"
             },
             {
               "id": "4723086",
@@ -4837,6 +4837,15 @@
           "name": "New England Patriots",
           "players": [
             {
+              "id": "4431452",
+              "name": "Drake Maye",
+              "position": "QB",
+              "status": "Out",
+              "injury": "Lower Leg",
+              "reportedAt": "2026-12-27T12:49Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye"
+            },
+            {
               "id": "4039505",
               "name": "Reggie Gilliam",
               "position": "FB",
@@ -4880,15 +4889,6 @@
               "injury": "Knee",
               "reportedAt": "2026-12-25T21:19Z",
               "source": "https://www.espn.com/nfl/player/_/id/4569173/rhamondre-stevenson"
-            },
-            {
-              "id": "4431452",
-              "name": "Drake Maye",
-              "position": "QB",
-              "status": "Out",
-              "injury": "Lower Leg",
-              "reportedAt": "2026-12-25T17:22Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4431452/drake-maye"
             },
             {
               "id": "4240391",
@@ -6677,6 +6677,15 @@
           "name": "Tampa Bay Buccaneers",
           "players": [
             {
+              "id": "4596448",
+              "name": "Bucky Irving",
+              "position": "RB",
+              "status": "Out",
+              "injury": "Personal",
+              "reportedAt": "2026-12-27T12:17Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4596448/bucky-irving"
+            },
+            {
               "id": "3043107",
               "name": "Alex Anzalone",
               "position": "LB",
@@ -6702,15 +6711,6 @@
               "injury": null,
               "reportedAt": "2026-12-25T21:12Z",
               "source": "https://www.espn.com/nfl/player/_/id/4430871/sean-tucker"
-            },
-            {
-              "id": "4596448",
-              "name": "Bucky Irving",
-              "position": "RB",
-              "status": "Out",
-              "injury": "Personal",
-              "reportedAt": "2026-12-25T20:58Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4596448/bucky-irving"
             },
             {
               "id": "4421446",
@@ -7367,14 +7367,6 @@
       "changes": [
         {
           "teamId": "26",
-          "name": "Bobby Hart",
-          "from": "Active",
-          "to": "Out",
-          "observedAt": "2026-12-26T02:22:10Z",
-          "source": "https://www.espn.com/nfl/player/_/id/2576789/bobby-hart"
-        },
-        {
-          "teamId": "26",
           "name": "Deven Eastern",
           "from": "Active",
           "to": "Out",
@@ -7764,11 +7756,19 @@
           "to": "Questionable",
           "observedAt": "2026-12-27T02:28:55Z",
           "source": "https://www.espn.com/nfl/player/_/id/2980080/deatrich-wise-jr"
+        },
+        {
+          "teamId": "3",
+          "name": "Kyle Monangai",
+          "from": "Questionable",
+          "to": "Doubtful",
+          "observedAt": "2026-12-27T15:01:19Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4608686/kyle-monangai"
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-27T11:50:37Z",
-      "lastAttemptAt": "2026-12-27T11:50:37Z",
+      "checkedAt": "2026-12-27T15:01:19Z",
+      "lastAttemptAt": "2026-12-27T15:01:19Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-27T11:50:37Z",
-      "lastAttemptAt": "2026-12-27T11:50:37Z",
+      "checkedAt": "2026-12-27T15:01:19Z",
+      "lastAttemptAt": "2026-12-27T15:01:19Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
