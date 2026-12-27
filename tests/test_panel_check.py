@@ -81,6 +81,51 @@ class PanelCheckTest(unittest.TestCase):
             p.AGY, p.GEMINI_PROJECT = saved
         self.assertEqual(seen['cmd'][seen['cmd'].index('--project') + 1], 'Kinnon - Testing')
 
+    def test_the_player_is_read_from_the_leg(self):
+        self.assertEqual(p.player_of('Deni Avdija over 7.5 rebounds, DraftKings -103'), 'Deni Avdija')
+        self.assertEqual(p.player_of('LEG 2: Jeremiyah Love UNDER 60.5 rushing yards'), 'Jeremiyah Love')
+        self.assertEqual(p.player_of('Oregon moneyline -240, FanDuel'), '')
+
+    def checklist(self, answer, facts='Deni Avdija is OUT with a sore knee.', found=''):
+        base = {name: 'not_stated' for name in p.CHECKLIST}
+        seen = []
+
+        def choose(system, user, schema, **options):
+            seen.append(user)
+            return {**base, 'quote': '', **answer}
+        lines = p.run_checklist(['Deni Avdija over 7.5 rebounds'], facts, choose=choose, gather=lambda leg: found)
+        return p.parse(lines, 1)[1], seen
+
+    def test_checklist_cuts_only_on_a_line_it_can_quote(self):
+        self.assertEqual(self.checklist({})[0][0], 'OK')
+        cut = self.checklist({'player_out': 'stated', 'quote': 'Deni Avdija is OUT with a sore knee.'})[0]
+        self.assertEqual(cut[0], 'CUT')
+        self.assertIn('sore knee', cut[1])
+        self.assertEqual(self.checklist({'player_out': 'stated', 'quote': 'Avdija was scratched tonight.'})[0][0], 'UNSURE')
+        self.assertEqual(self.checklist({'player_benched': 'stated'})[0][0], 'UNSURE')
+
+    def test_checklist_reads_the_lookup_and_never_clears_without_facts(self):
+        verdict, seen = self.checklist({}, facts='', found='Minutes last games: [32, 44, 34]')
+        self.assertEqual(verdict[0], 'OK')
+        self.assertIn('Minutes last games', seen[0])
+        verdict, seen = self.checklist({}, facts='', found='')
+        self.assertEqual((verdict[0], seen), ('UNSURE', []))
+
+    def test_no_current_line_is_never_ok(self):
+        verdict, seen = self.checklist({}, found=p.NO_LINE + ' for that player')
+        self.assertEqual((verdict[0], seen), ('UNSURE', []))
+        self.assertIn(p.NO_LINE, (Path(p.__file__).with_name('pick_check.py')).read_text(encoding='utf-8'))
+
+    def test_a_teammates_injury_never_cuts_him(self):
+        facts = 'Deni Avdija is available. His teammate is OUT with a sore knee.'
+        verdict = self.checklist({'player_out': 'stated', 'quote': 'His teammate is OUT with a sore knee.'}, facts)[0]
+        self.assertEqual(verdict[0], 'UNSURE')
+
+    def test_a_failed_lookup_is_empty_not_fatal(self):
+        def boom(*args, **kwargs):
+            raise p.subprocess.TimeoutExpired('x', 1)
+        self.assertEqual(p.look_up('Deni Avdija over 7.5 rebounds', runner=boom), '')
+
     def test_web_and_facts_prompts_differ(self):
         self.assertIn('web sources', p.prompt(LEGS, '', True))
         self.assertIn('ONLY the facts', p.prompt(LEGS, 'facts', False))
