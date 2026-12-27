@@ -1,0 +1,252 @@
+{
+ "day": "2026-12-27",
+ "due": "2026-12-27T15:46:00Z",
+ "savedAt": "2026-12-27T14:01:35Z",
+ "sources": {
+  "NBA-reviewed-401910204-4997536-reb-under-dk": [
+   "https://keelstats.com/nba/defense/forwards/timberwolves",
+   "https://www.basketball-reference.com/teams/MIN/2027.html"
+  ],
+  "NBA-reviewed-401910201-4683021-reb-over-dk": [
+   "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4683021/gamelog?season=2027",
+   "https://keelstats.com/nba/defense/forwards/pistons"
+  ],
+  "NFL-2026-W16-jeanty-over-37-5-recyds-dk": [
+   "https://www.raiders.com/news/keys-to-the-game-eliminating-errors-controlling-pace-essential-for-raiders-to-top-titans",
+   "https://www.nfl.com/teams/tennessee-titans/stats"
+  ]
+ },
+ "cards": [
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910204-4997536-reb-under-dk",
+    "league": "NBA",
+    "athleteId": "4997536",
+    "player": "Gui Santos",
+    "colors": [
+     "#fdb927",
+     "#1d428a"
+    ],
+    "chef": true,
+    "bet": "under 4.5 rebounds",
+    "side": "under",
+    "line": 4.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 8,
+      "opp": "NO"
+     },
+     {
+      "value": 1,
+      "opp": "DEN"
+     },
+     {
+      "value": 1,
+      "opp": "CLE"
+     },
+     {
+      "value": 2,
+      "opp": "MEM"
+     },
+     {
+      "value": 2,
+      "opp": "IND"
+     },
+     {
+      "value": 4,
+      "opp": "TOR"
+     },
+     {
+      "value": 5,
+      "opp": "MIL"
+     },
+     {
+      "value": 3,
+      "opp": "DAL"
+     },
+     {
+      "value": 1,
+      "opp": "LAC"
+     },
+     {
+      "value": 6,
+      "opp": "DEN"
+     }
+    ],
+    "odds": -119,
+    "book": "DraftKings",
+    "units": 2,
+    "matchup": "Timberwolves at Warriors",
+    "short": "MIN at GS",
+    "starts": "8:30 PM",
+    "reasons": [
+     "Minnesota gives up 18.1 boards a game to forwards, third fewest in the NBA.",
+     "Rudy Gobert grabs 4.2 offensive boards a game for Minnesota, cutting into Golden State’s chances on defense."
+    ],
+    "when": "SUN, DEC 27",
+    "place": [
+     1,
+     3
+    ],
+    "published": "2026-12-27T16:00:00Z"
+   },
+   "key": "plays-2026-12-27-f46663c67c-1"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NFL-2026-W16-jeanty-over-37-5-recyds-dk",
+    "league": "NFL",
+    "athleteId": "4890973",
+    "player": "Ashton Jeanty",
+    "colors": [
+     "#000000",
+     "#a5acaf"
+    ],
+    "chef": false,
+    "bet": "over 37.5 receiving yards",
+    "side": "over",
+    "line": 37.5,
+    "stat": "receiving yards",
+    "games": [
+     {
+      "value": 50,
+      "opp": "NE"
+     },
+     {
+      "value": 36,
+      "opp": "BUF"
+     },
+     {
+      "value": 61,
+      "opp": "LAR"
+     },
+     {
+      "value": 64,
+      "opp": "NYJ"
+     },
+     {
+      "value": -5,
+      "opp": "SF"
+     },
+     {
+      "value": 46,
+      "opp": "SEA"
+     },
+     {
+      "value": 90,
+      "opp": "DEN"
+     },
+     {
+      "value": 66,
+      "opp": "CLE"
+     },
+     {
+      "value": 29,
+      "opp": "LAC"
+     },
+     {
+      "value": 86,
+      "opp": "DEN"
+     }
+    ],
+    "odds": -109,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Titans at Raiders",
+    "short": "TEN at LV",
+    "starts": "4:05 PM",
+    "reasons": [
+     "The Raiders give Ashton Jeanty a passing role on screens and checkdowns.",
+     "The Titans’ defense gives up 8.2 yards per pass attempt."
+    ],
+    "when": "SUN, DEC 27",
+    "place": [
+     2,
+     3
+    ],
+    "published": "2026-12-27T16:00:00Z"
+   },
+   "key": "plays-2026-12-27-f46663c67c-2"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910201-4683021-reb-over-dk",
+    "league": "NBA",
+    "athleteId": "4683021",
+    "player": "Deni Avdija",
+    "colors": [
+     "#e03a3e",
+     "#000000"
+    ],
+    "chef": false,
+    "bet": "over 7.5 rebounds",
+    "side": "over",
+    "line": 7.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 8,
+      "opp": "UTAH"
+     },
+     {
+      "value": 9,
+      "opp": "MEM"
+     },
+     {
+      "value": 9,
+      "opp": "DAL"
+     },
+     {
+      "value": 8,
+      "opp": "ATL"
+     },
+     {
+      "value": 3,
+      "opp": "DEN"
+     },
+     {
+      "value": 10,
+      "opp": "IND"
+     },
+     {
+      "value": 12,
+      "opp": "CHA"
+     },
+     {
+      "value": 6,
+      "opp": "BKN"
+     },
+     {
+      "value": 12,
+      "opp": "BOS"
+     },
+     {
+      "value": 6,
+      "opp": "WSH"
+     }
+    ],
+    "odds": -103,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Trail Blazers at Pistons",
+    "short": "POR at DET",
+    "starts": "7 PM",
+    "reasons": [
+     "Deni Avdija’s share of Portland’s boards rose from 15% to 19% over his last 5 games.",
+     "Detroit gives up 21.6 boards a game to forwards, fifth most in the NBA."
+    ],
+    "when": "SUN, DEC 27",
+    "place": [
+     3,
+     3
+    ],
+    "published": "2026-12-27T16:00:00Z"
+   },
+   "key": "plays-2026-12-27-f46663c67c-3"
+  }
+ ]
+}
