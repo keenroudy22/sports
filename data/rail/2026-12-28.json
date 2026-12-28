@@ -1,0 +1,252 @@
+{
+ "day": "2026-12-28",
+ "due": "2026-12-28T15:42:00Z",
+ "savedAt": "2026-12-28T14:03:23Z",
+ "sources": {
+  "CFB-2026-W1-sheppard-over-88-5-rushyds-fd": [
+   "https://accsports.com/news/duke-qb-walker-eget-miss-holiday-bowl-dan-mahan-first-start/",
+   "https://goduke.com/documents/download/2026/12/14/Game_Notes_Holiday_Bowl.pdf"
+  ],
+  "NBA-reviewed-401910207-5093267-reb-over-dk": [
+   "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910191",
+   "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910190"
+  ],
+  "NBA-reviewed-401910209-4888725-reb-over-fd": [
+   "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910193",
+   "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909101"
+  ]
+ },
+ "cards": [
+  {
+   "kind": "slip",
+   "data": {
+    "id": "CFB-2026-W1-sheppard-over-88-5-rushyds-fd",
+    "league": "CFB",
+    "athleteId": "5164332",
+    "player": "Nate Sheppard",
+    "colors": [
+     "#00539b",
+     "#ffffff"
+    ],
+    "chef": true,
+    "bet": "over 88.5 rushing yards",
+    "side": "over",
+    "line": 88.5,
+    "stat": "rushing yards",
+    "games": [
+     {
+      "value": 154,
+      "opp": "STAN"
+     },
+     {
+      "value": 116,
+      "opp": "W&M"
+     },
+     {
+      "value": 99,
+      "opp": "GT"
+     },
+     {
+      "value": 77,
+      "opp": "UNC"
+     },
+     {
+      "value": 55,
+      "opp": "UVA"
+     },
+     {
+      "value": 97,
+      "opp": "BC"
+     },
+     {
+      "value": 217,
+      "opp": "NCSU"
+     },
+     {
+      "value": 131,
+      "opp": "MIA"
+     },
+     {
+      "value": 116,
+      "opp": "CLEM"
+     },
+     {
+      "value": 72,
+      "opp": "WAKE"
+     }
+    ],
+    "odds": -114,
+    "book": "FanDuel",
+    "units": 2,
+    "matchup": "Duke at Arizona",
+    "short": "DUKE at ARIZ",
+    "starts": "5 PM",
+    "reasons": [
+     "Walker Eget is out. Dan Mahan makes his first start for Duke against Arizona.",
+     "Sheppard took 41 of Duke’s 43 running back carries against Clemson and Wake Forest."
+    ],
+    "when": "MON, DEC 28",
+    "place": [
+     1,
+     3
+    ],
+    "published": "2026-12-28T16:00:00Z"
+   },
+   "key": "plays-2026-12-28-26b8fe2440-1"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910207-5093267-reb-over-dk",
+    "league": "NBA",
+    "athleteId": "5093267",
+    "player": "Collin Murray-Boyles",
+    "colors": [
+     "#d91244",
+     "#000000"
+    ],
+    "chef": false,
+    "bet": "over 6.5 rebounds",
+    "side": "over",
+    "line": 6.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 7,
+      "opp": "BKN"
+     },
+     {
+      "value": 5,
+      "opp": "DEN"
+     },
+     {
+      "value": 5,
+      "opp": "HOU"
+     },
+     {
+      "value": 4,
+      "opp": "CHA"
+     },
+     {
+      "value": 5,
+      "opp": "MIL"
+     },
+     {
+      "value": 7,
+      "opp": "GS"
+     },
+     {
+      "value": 8,
+      "opp": "HOU"
+     },
+     {
+      "value": 11,
+      "opp": "WSH"
+     },
+     {
+      "value": 6,
+      "opp": "MEM"
+     },
+     {
+      "value": 9,
+      "opp": "ORL"
+     }
+    ],
+    "odds": -103,
+    "book": "DraftKings",
+    "units": 1,
+    "matchup": "Pelicans at Raptors",
+    "short": "NO at TOR",
+    "starts": "7:30 PM",
+    "reasons": [
+     "With Scottie Barnes still out, he’s started four straight games for Toronto.",
+     "Brooklyn’s forwards grabbed 30 rebounds against New Orleans on Saturday."
+    ],
+    "when": "MON, DEC 28",
+    "place": [
+     2,
+     3
+    ],
+    "published": "2026-12-28T16:00:00Z"
+   },
+   "key": "plays-2026-12-28-26b8fe2440-2"
+  },
+  {
+   "kind": "slip",
+   "data": {
+    "id": "NBA-reviewed-401910209-4888725-reb-over-fd",
+    "league": "NBA",
+    "athleteId": "4888725",
+    "player": "Ryan Dunn",
+    "colors": [
+     "#29127a",
+     "#e56020"
+    ],
+    "chef": false,
+    "bet": "over 4.5 rebounds",
+    "side": "over",
+    "line": 4.5,
+    "stat": "rebounds",
+    "games": [
+     {
+      "value": 2,
+      "opp": "HOU"
+     },
+     {
+      "value": 6,
+      "opp": "OKC"
+     },
+     {
+      "value": 2,
+      "opp": "MIN"
+     },
+     {
+      "value": 3,
+      "opp": "ATL"
+     },
+     {
+      "value": 4,
+      "opp": "DET"
+     },
+     {
+      "value": 7,
+      "opp": "MIL"
+     },
+     {
+      "value": 6,
+      "opp": "MEM"
+     },
+     {
+      "value": 1,
+      "opp": "MIN"
+     },
+     {
+      "value": 5,
+      "opp": "IND"
+     },
+     {
+      "value": 5,
+      "opp": "DAL"
+     }
+    ],
+    "odds": -104,
+    "book": "FanDuel",
+    "units": 1,
+    "matchup": "Warriors at Suns",
+    "short": "GS at PHX",
+    "starts": "9 PM",
+    "reasons": [
+     "With Dillon Brooks and Koa Peat out, Dunn played 23 minutes as a starter for Phoenix.",
+     "Denver’s starting forwards grabbed 13 boards against Golden State on Christmas."
+    ],
+    "when": "MON, DEC 28",
+    "place": [
+     3,
+     3
+    ],
+    "published": "2026-12-28T16:00:00Z"
+   },
+   "key": "plays-2026-12-28-26b8fe2440-3"
+  }
+ ]
+}
