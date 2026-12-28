@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 608,
+   "gamesGraded": 610,
    "gamesQuoted": 621,
-   "moneylineSnapshots": 2718,
+   "moneylineSnapshots": 2720,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 569,
+     "gamesGraded": 571,
      "gamesQuoted": 580,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2718,
+   "snapshots": 2720,
    "status": "capturing",
-   "totalSnapshots": 2718
+   "totalSnapshots": 2720
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "EDM",
+    "id": "6",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/edm.png",
+    "name": "Edmonton Oilers",
+    "shortName": "Oilers"
+   },
+   "awayScore": 4,
+   "gameId": "NHL-401893006",
+   "gradedAt": "2026-12-28T02:01:32Z",
+   "home": {
+    "abbreviation": "CBJ",
+    "id": "29",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cbj.png",
+    "name": "Columbus Blue Jackets",
+    "shortName": "Blue Jackets"
+   },
+   "homeScore": 3,
+   "kickoff": "2026-12-27T23:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final/OT",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "NYR",
+    "id": "13",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyr.png",
+    "name": "New York Rangers",
+    "shortName": "Rangers"
+   },
+   "awayScore": 4,
+   "gameId": "NHL-401893007",
+   "gradedAt": "2026-12-28T02:01:32Z",
+   "home": {
+    "abbreviation": "STL",
+    "id": "19",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/stl.png",
+    "name": "St. Louis Blues",
+    "shortName": "Blues"
+   },
+   "homeScore": 2,
+   "kickoff": "2026-12-27T22:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "PHI",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "MTL",
-    "id": "10",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/mtl.png",
-    "name": "Montreal Canadiens",
-    "shortName": "Canadiens"
-   },
-   "awayScore": 5,
-   "gameId": "NHL-401892910",
-   "gradedAt": "2026-12-12T22:37:06Z",
-   "home": {
-    "abbreviation": "CBJ",
-    "id": "29",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cbj.png",
-    "name": "Columbus Blue Jackets",
-    "shortName": "Blue Jackets"
-   },
-   "homeScore": 2,
-   "kickoff": "2026-12-12T18:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "LA",
-    "id": "8",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/la.png",
-    "name": "Los Angeles Kings",
-    "shortName": "Kings"
-   },
-   "awayScore": 2,
-   "gameId": "NHL-401892908",
-   "gradedAt": "2026-12-12T16:57:56Z",
-   "home": {
-    "abbreviation": "SJ",
-    "id": "18",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/sj.png",
-    "name": "San Jose Sharks",
-    "shortName": "Sharks"
-   },
-   "homeScore": 5,
-   "kickoff": "2026-12-12T03:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-27T22:55:11Z"
+ "updatedAt": "2026-12-28T02:01:32Z"
 }
