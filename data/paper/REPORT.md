@@ -2,5 +2,5 @@
 
 Recorded before each game, graded after; nothing here is published. A -110 price needs 52.4%.
 
-- **NBA totals**: 478 games recorded, 279 paper plays graded. At the number recorded 133-146 (47.7%, -25.34u); at the opener 133-146; closing line value +0.45 points (90% +0.19 to +0.70).
+- **NBA totals**: 479 games recorded, 283 paper plays graded. At the number recorded 134-149 (47.3%, -27.47u); at the opener 134-149; closing line value +0.43 points (90% +0.18 to +0.69).
 - **CBB totals**: 2247 games recorded, 1121 paper plays graded. At the number recorded 567-554 (50.6%, -39.53u); at the opener 564-557; closing line value +0.20 points (90% +0.08 to +0.33).
