@@ -145,6 +145,17 @@ def cap_refusal(candidate, now, loaded=None):
     return f'{day} already has {len(taken)} straights; five a day across every sport is the limit (owner, Nov 30)'
 
 
+def straights_needed(card, chef):
+    """Dec 28: "2 more straights" pushed weak plays onto the card. One keeps the day from being blank; five is a limit."""
+    needed = []
+    if not card['straight']:
+        needed.append('one straight we like, so the day is not blank (two or three good ones is a full card)')
+    if not chef:
+        needed.append("the Chef's Pick if one qualifies: settled full-time role, 8+ games in it, 2u, "
+                      '"chef": true in its spec; otherwise none')
+    return needed
+
+
 def x_state(key, state, x_log, now):
     """Where a posted play stands on X (Dec 22: Mbadinga was on the site and Discord but never reached X, and nobody
     saw it). 'on X', 'X queued', 'X waits for the day's swipe', or 'NOT ON X' so it is seen the same morning."""
@@ -199,10 +210,7 @@ def checklist(now=None):
         recap = f'recap check failed ({type(error).__name__})'
     needed = []
     if on:
-        if len(card['straight']) < STRAIGHTS:
-            needed.append(f"{STRAIGHTS - len(card['straight'])} more straight(s) (have {len(card['straight'])} of {STRAIGHTS})")
-        if not chef:
-            needed.append("the Chef's Pick: the favorite of the five, 2u, \"chef\": true in its spec")
+        needed += straights_needed(card, chef)
         # The Daily Double is paused (owner, Dec 22) and the Double Dip is optional, so neither is required.
         if not card['parlay'] and not (weekend and football):
             needed.append('the daily parlay: favorites only, +300 to +560, none of the straight players (stored_ticket.py)')

@@ -13,10 +13,10 @@ directions; when the owner changes a rule, edit this block in place. Below it, o
 - Post a play we would not bet ourselves, or the same player twice in a day (straights, Daily Double, parlays, Santa).
 
 ## 2. How we pick: one compass
-1. Start from what has paid at real prices this season (`scripts/prop_spots.py`): college rushing and passing unders
-   against a top-40% defense, NBA rebounds that follow the position matchup, the under on a hot NBA scorer, and
-   receivers whose numbers sit far apart at the two books near kickoff (`scripts/book_gaps.py`).
-2. Outside those, a play needs a cause the price may not know yet: who is out today and who picks up the work, a new
+1. Use `scripts/prop_spots.py` and `scripts/book_gaps.py` as places to look, never as the reason for a play. The four
+   NBA spots are 51% since we found them and need about 53.5% (checked Dec 27). NBA rebounds are 15-17 since Nov 29:
+   how many rebounds the opponent gives up is not a cause, and a rebound price the second check calls thin is a pass.
+2. Every play needs a cause the price may not know yet: who is out today and who picks up the work, a new
    role, a new quarterback, the coach's words. A streak, a hot stretch or a better price alone is not a reason.
 3. Check it with `scripts/pick_check.py "Name"`: role and workload, earlier games against this opponent, what the
    opponent gives up, the last game date. Is his share of the work steady or rising? Does he clear this number in
@@ -48,15 +48,18 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   player-alt lotto, then straights only if we like them (zero is fine).
   TNF and MNF get a one-game "Primetime Plate" of player alternates that add up; Sunday keeps its three windows and
   the Kitchen Crew; Saturday leans NBA as college football ends. Check NFL playoff and division stakes now.
-- **Straights:** up to five a day across NFL, CFB and NBA player props, 1u each, best first. Three good ones beat
-  five forced ones. Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
+- **Straights:** two or three good ones a day across NFL, CFB and NBA player props, 1u each, best first. Five is the
+  most, never a target, and zero is fine once the day has another public play. Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
   most of the card public by 10:30 AM Eastern; only an NBA play that depends on the 11:30 injury report waits for noon.
   Owner, Dec 19: only an injury question on that exact player or game holds a play; nothing else does, the recap
   included (it has until 7:15). Before any later post, compare the line with the morning number. If it moved against us,
   take it only when the case still holds at the new number, otherwise pass. A play the release step withdraws gets that
   decision on the very next run (Fletcher under was ready at 80.5 at 7:25, was pulled at 9:03 and went out at 76.5 at 6 PM).
-- **Chef's Pick:** the favorite of the five, 2u (`"chef": true` in its spec). It is the engine (12-2, +16.2u Nov 29
+- **Chef's Pick:** the favorite of the day, 2u (`"chef": true` in its spec). It is the engine (12-2, +16.2u Nov 29
   to Dec 15): one a day, only the best play, never forced. A player may repeat (Chef included) with a new reason.
+  Only a player with a settled full-time role and at least 8 games in it this season: no backup, fill-in starter or
+  player just back from injury (owner, Dec 25, after Richardson and McKee). Nobody qualifies, no Chef's Pick.
+- **100 to 1,000 (owner, Dec 25):** private to the owner only, never on X, Discord or the site.
 - **On X (owner, Dec 21: "just do the one post of swipes for all straights for that day. Chefs pick could be its own"):**
   five posts a day at most ("limiting the amount of post is smart"): the morning recap, the Chef's Pick alone, one swipe
   with every straight, the ticket (several are grouped in one post) and one data list. A big win or a holiday can add one. Every play still reaches the site and Discord the moment it is ready. A straight the swipe cannot
@@ -71,9 +74,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   title a stranger gets at a glance, full names with their team, one or two hashtags. Holiday ideas from
   `docs/SEASONS.md`; a new sport's paper record after 25 graded. A series under 100 views three times in a row gets
   dropped. No videos.
-- **Where the card comes from (owner, Dec 16 audit):** tested spots first. A tested spot that passes pick_check posts
-  unless real news or a rule stops it (spots the operator cut on hit-rate judgment went 6-2; judgment-only passes
-  were a coin flip). A play waits for the 11:30 report only when its case depends on an unresolved player; a team
+- **Where the card comes from (changed Dec 28):** the news first: who is out, who takes the work, a new role. A spot
+  that passes pick_check still needs that cause to post. A play waits for the 11:30 report only when its case depends on an unresolved player; a team
   that has not filed or a Probable listing is no reason to wait. Decide every held play by 75 minutes before tip.
 - **Daily Double: paused (owner, Dec 22: "Daily doubles are ass").** Do not build or post one; its record stays as it is.
 - **Double Dip (owner, Dec 19: "3 -400 ish to where we get double back"):** three safe legs from three games, each

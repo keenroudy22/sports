@@ -378,6 +378,13 @@ class Checklist(unittest.TestCase):
                   'weekend': False, 'recapHold': None, 'needed': []}
         self.assertIn('do not add a sixth', daily_checklist.text(report))
 
+    def test_never_asks_to_fill_five(self):
+        play = {'title': 'A over 4.5', 'odds': -110}
+        self.assertEqual(daily_checklist.straights_needed({'straight': [play]}, True), [])
+        blank = daily_checklist.straights_needed({'straight': []}, False)
+        self.assertIn('not blank', blank[0])
+        self.assertIn('otherwise none', blank[1])
+
     def test_text_lists_what_is_still_needed(self):
         report = {'day': '2026-12-05', 'at': stamp(SATURDAY), 'slate': {'CFB': 9, 'NBA': 3},
                   'firstStart': stamp(SATURDAY + timedelta(hours=1)),
@@ -385,7 +392,7 @@ class Checklist(unittest.TestCase):
                            'lotto': [], 'ladder': []},
                   'chef': False, 'climb': {'run': 6, 'step': 1, 'stake': 50, 'state': 'due today'},
                   'weekend': True, 'recapHold': None,
-                  'needed': ['4 more straight(s) (have 1 of 5)', 'the weekend full-slate lotto']}
+                  'needed': ['the weekend full-slate lotto']}
         text = daily_checklist.text(report)
         self.assertIn('Straights 1/5: A over 4.5 -110', text)
         self.assertIn('first start 12:00 PM ET', text)
