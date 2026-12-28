@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T02:29:38Z",
+  "updatedAt": "2026-12-28T03:11:30Z",
   "timeZone": "America/Indianapolis",
   "leagues": {
     "NBA": {
@@ -13,15 +13,15 @@
         "picks": false
       },
       "coverageNote": "NBA Today has team projections, player research and a separate record of posted NBA picks.",
-      "lastAttemptAt": "2026-12-28T02:29:38Z",
+      "lastAttemptAt": "2026-12-28T03:11:30Z",
       "requestedWindow": {
         "from": "2026-12-27",
         "through": "2026-12-29",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-28T02:29:38Z",
-      "lastSuccessfulAt": "2026-12-28T02:29:38Z",
+      "checkedAt": "2026-12-28T03:11:30Z",
+      "lastSuccessfulAt": "2026-12-28T03:11:30Z",
       "error": null,
       "window": {
         "from": "2026-12-27",
@@ -77,7 +77,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910195/thunder-rockets"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910196",
@@ -118,7 +118,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910196/wizards-cavaliers"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910197",
@@ -159,7 +159,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910197/hornets-heat"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910198",
@@ -200,7 +200,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910198/nets-knicks"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910199",
@@ -241,7 +241,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910199/bucks-magic"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910200",
@@ -282,7 +282,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910200/jazz-kings"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910201",
@@ -295,10 +295,10 @@
           "kickoff": "2026-12-28T00:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "30.0 - 4th",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 4,
-          "clock": "30.0",
+          "clock": "0.0",
           "teams": {
             "home": {
               "id": "8",
@@ -321,9 +321,9 @@
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game?gameId=401910201"
+            "url": "https://www.espn.com/nba/game/_/gameId/401910201/trail-blazers-pistons"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910202",
@@ -364,7 +364,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910202/hawks-spurs"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910203",
@@ -378,9 +378,9 @@
           "timeConfirmed": true,
           "neutral": false,
           "status": "in_progress",
-          "statusDetail": "End of 3rd",
-          "period": 3,
-          "clock": "8:38",
+          "statusDetail": "4:21 - 4th",
+          "period": 4,
+          "clock": "4:21",
           "teams": {
             "home": {
               "id": "7",
@@ -398,14 +398,14 @@
             }
           },
           "scores": {
-            "home": 67,
-            "away": 47
+            "home": 109,
+            "away": 87
           },
           "source": {
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game?gameId=401910203"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910204",
@@ -419,9 +419,9 @@
           "timeConfirmed": true,
           "neutral": false,
           "status": "in_progress",
-          "statusDetail": "4:25 - 2nd",
-          "period": 2,
-          "clock": "4:25",
+          "statusDetail": "5:04 - 3rd",
+          "period": 3,
+          "clock": "5:04",
           "teams": {
             "home": {
               "id": "9",
@@ -439,14 +439,14 @@
             }
           },
           "scores": {
-            "home": 50,
-            "away": 34
+            "home": 71,
+            "away": 67
           },
           "source": {
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game?gameId=401910204"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910205",
@@ -460,9 +460,9 @@
           "timeConfirmed": true,
           "neutral": false,
           "status": "in_progress",
-          "statusDetail": "3:40 - 1st",
-          "period": 1,
-          "clock": "3:40",
+          "statusDetail": "Halftime",
+          "period": 2,
+          "clock": "0.0",
           "teams": {
             "home": {
               "id": "12",
@@ -480,14 +480,14 @@
             }
           },
           "scores": {
-            "home": 27,
-            "away": 19
+            "home": 58,
+            "away": 61
           },
           "source": {
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game?gameId=401910205"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910206",
@@ -501,9 +501,9 @@
           "timeConfirmed": true,
           "neutral": false,
           "status": "in_progress",
-          "statusDetail": "3:51 - 1st",
-          "period": 1,
-          "clock": "3:51",
+          "statusDetail": "34.2 - 2nd",
+          "period": 2,
+          "clock": "34.2",
           "teams": {
             "home": {
               "id": "13",
@@ -521,14 +521,14 @@
             }
           },
           "scores": {
-            "home": 14,
-            "away": 15
+            "home": 47,
+            "away": 55
           },
           "source": {
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game?gameId=401910206"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910207",
@@ -569,7 +569,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910207/pelicans-raptors"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910208",
@@ -610,7 +610,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910208/cavaliers-celtics"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910209",
@@ -651,7 +651,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910209/warriors-suns"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910210",
@@ -692,7 +692,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910210/timberwolves-nuggets"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910211",
@@ -733,7 +733,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910211/bulls-hawks"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910212",
@@ -774,7 +774,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910212/magic-hornets"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910213",
@@ -815,7 +815,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910213/clippers-pacers"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910214",
@@ -856,7 +856,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910214/heat-mavericks"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910215",
@@ -897,7 +897,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910215/spurs-grizzlies"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910216",
@@ -938,7 +938,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910216/bucks-thunder"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910217",
@@ -979,7 +979,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910217/nets-trail-blazers"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910218",
@@ -1020,7 +1020,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910218/76ers-kings"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NBA-401910219",
@@ -1061,7 +1061,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910219/rockets-lakers"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         }
       ]
     },
@@ -1075,15 +1075,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-28T02:29:38Z",
+      "lastAttemptAt": "2026-12-28T03:11:30Z",
       "requestedWindow": {
         "from": "2026-12-27",
         "through": "2026-12-29",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-28T02:29:38Z",
-      "lastSuccessfulAt": "2026-12-28T02:29:38Z",
+      "checkedAt": "2026-12-28T03:11:30Z",
+      "lastSuccessfulAt": "2026-12-28T03:11:30Z",
       "error": null,
       "window": {
         "from": "2026-12-27",
@@ -1111,15 +1111,15 @@
         "picks": true
       },
       "coverageNote": "CBB sourced desk picks have their own original-term record. Team score projections and sheets remain research.",
-      "lastAttemptAt": "2026-12-28T02:29:38Z",
+      "lastAttemptAt": "2026-12-28T03:11:30Z",
       "requestedWindow": {
         "from": "2026-12-27",
         "through": "2026-12-29",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-28T02:29:38Z",
-      "lastSuccessfulAt": "2026-12-28T02:29:38Z",
+      "checkedAt": "2026-12-28T03:11:30Z",
+      "lastSuccessfulAt": "2026-12-28T03:11:30Z",
       "error": null,
       "window": {
         "from": "2026-12-27",
@@ -1175,7 +1175,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925784/cleary-duquesne"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911260",
@@ -1216,7 +1216,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911260/missouri-bapt-saint-louis"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401928799",
@@ -1257,7 +1257,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928799/lady-of-lake-sam-houston"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920083",
@@ -1298,7 +1298,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920083/mcdaniel-george-mason"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401919767",
@@ -1339,7 +1339,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919767/mahattanville-fdu"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401926823",
@@ -1380,7 +1380,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926823/cairn-drexel"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401923267",
@@ -1421,7 +1421,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401923267/st-thomas-fl-fau"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911269",
@@ -1462,7 +1462,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911269/roberts-wslyn-st-bonaventure"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920884",
@@ -1503,7 +1503,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920884/ft-lauderdale-jacksonville"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922216",
@@ -1544,7 +1544,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922216/florida-tech-fgcu"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922289",
@@ -1585,7 +1585,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922289/va-lynchburg-sc-upstate"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401927356",
@@ -1626,7 +1626,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927356/truett-mccnnll-nc-central"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401925716",
@@ -1667,7 +1667,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925716/morris-winthrop"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401928363",
@@ -1708,7 +1708,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928363/southern-no-southern"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401928393",
@@ -1749,7 +1749,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928393/biblical-stud-grambling"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911388",
@@ -1790,10 +1790,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911388/charleston-so-old-dominion"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -12.5,
             "awayLine": 12.5,
             "homeOdds": -118,
@@ -1839,7 +1839,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917590/evergreen-portland"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922053",
@@ -1880,7 +1880,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922053/lynchburg-longwood"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401926866",
@@ -1921,7 +1921,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926866/columbia-sc-unc-wilmington"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401926861",
@@ -1962,7 +1962,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926861/johns-hopkins-towson"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911400",
@@ -2003,10 +2003,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911400/gardner-webb-kentucky"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -30.5,
             "awayLine": 30.5,
             "homeOdds": -110,
@@ -2052,7 +2052,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920421/pfeiffer-high-point"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921041",
@@ -2093,10 +2093,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921041/jackson-st-ole-miss"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -34.5,
             "awayLine": 34.5,
             "homeOdds": -111,
@@ -2142,7 +2142,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928350/columbia-intl-presbyterian"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401929454",
@@ -2183,7 +2183,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929454/notre-dame-md-james-madison"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401930569",
@@ -2224,7 +2224,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401930569/mobile-south-alabama"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401906799",
@@ -2265,10 +2265,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401906799/campbell-mississippi-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -18.5,
             "awayLine": 18.5,
             "homeOdds": -111,
@@ -2314,10 +2314,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917946/stetson-c-arkansas"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -14.5,
             "awayLine": 14.5,
             "homeOdds": -108,
@@ -2363,10 +2363,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921138/miss-valley-st-texas-tech"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -37.5,
             "awayLine": 37.5,
             "homeOdds": -104,
@@ -2412,7 +2412,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928803/bethel-tn-western-ky"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401906814",
@@ -2453,14 +2453,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401906814/ul-monroe-oklahoma"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -27.5,
             "awayLine": 27.5,
-            "homeOdds": -108,
-            "awayOdds": -112
+            "homeOdds": -113,
+            "awayOdds": -107
           }
         },
         {
@@ -2502,7 +2502,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917959/ut-southern-austin-peay"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921814",
@@ -2543,10 +2543,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921814/washington-st-lsu"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -20.5,
             "awayLine": 20.5,
             "homeOdds": -113,
@@ -2592,10 +2592,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922258/west-florida-tarleton-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -6.5,
             "awayLine": 6.5,
             "homeOdds": -118,
@@ -2641,7 +2641,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401923398/brescia-s-indiana"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401927870",
@@ -2682,7 +2682,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927870/btine-mesa-n-arizona"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401909749",
@@ -2723,14 +2723,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909749/incarnate-word-arizona"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -36.5,
             "awayLine": 36.5,
-            "homeOdds": -106,
-            "awayOdds": -114
+            "homeOdds": -110,
+            "awayOdds": -110
           }
         },
         {
@@ -2772,7 +2772,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911530/pacific-union-uc-davis"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922027",
@@ -2813,7 +2813,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922027/nw-indian-idaho-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401924726",
@@ -2854,10 +2854,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924726/cornell-washington"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -14.5,
             "awayLine": 14.5,
             "homeOdds": -110,
@@ -2903,10 +2903,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918095/virginia-clemson"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": 10.5,
             "awayLine": -10.5,
             "homeOdds": -108,
@@ -2952,7 +2952,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919046/hou-christian-oklahoma-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401919855",
@@ -2993,7 +2993,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919855/stonehill-dartmouth"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920361",
@@ -3034,7 +3034,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920361/harvard-bryant"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920875",
@@ -3075,7 +3075,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920875/st-elizabeth-njit"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920911",
@@ -3116,7 +3116,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920911/georgian-court-delaware"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922295",
@@ -3157,7 +3157,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922295/spartanburg-unc-asheville"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401923451",
@@ -3198,7 +3198,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401923451/emerson-umass-lowell"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401925102",
@@ -3239,7 +3239,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925102/texas-am-cc-houston"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401928847",
@@ -3280,7 +3280,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928847/bryant-str-oh-ohio"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911068",
@@ -3321,7 +3321,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911068/um-dearborn-c-michigan"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921752",
@@ -3362,7 +3362,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921752/bethune-cincinnati"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401929416",
@@ -3403,7 +3403,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929416/texas-am-sa-texas-southern"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401906778",
@@ -3444,7 +3444,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401906778/long-island-florida"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911065",
@@ -3485,7 +3485,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911065/aquinas-bowling-green"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911285",
@@ -3526,7 +3526,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911285/marywood-binghamton"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911318",
@@ -3567,7 +3567,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911318/maine-brown"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401918093",
@@ -3608,10 +3608,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918093/syracuse-florida-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -112,
@@ -3657,7 +3657,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921092/coppin-st-umbc"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921824",
@@ -3698,7 +3698,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921824/sc-state-south-carolina"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401926137",
@@ -3739,7 +3739,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926137/delaware-st-rutgers"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401916302",
@@ -3780,7 +3780,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401916302/radford-maryland"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401923321",
@@ -3821,7 +3821,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401923321/columbia-ualbany"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401925070",
@@ -3862,7 +3862,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925070/biblical-stud-nicholls"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401906790",
@@ -3903,7 +3903,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401906790/north-florida-georgia"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401906859",
@@ -3944,7 +3944,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401906859/norfolk-st-tennessee"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401909758",
@@ -3985,7 +3985,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909758/miss-valley-st-baylor"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911066",
@@ -4026,7 +4026,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911066/east-west-ball-state"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911067",
@@ -4067,7 +4067,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911067/akron-umass"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401913534",
@@ -4108,7 +4108,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913534/seattle-u-illinois"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401919792",
@@ -4149,7 +4149,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919792/suny-esf-le-moyne"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920700",
@@ -4190,7 +4190,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920700/w-new-england-vermont"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920929",
@@ -4231,7 +4231,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920929/marist-mount-st-marys"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921196",
@@ -4272,7 +4272,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921196/iona-merrimack"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922521",
@@ -4313,7 +4313,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922521/drake-indiana-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922524",
@@ -4354,7 +4354,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922524/northern-iowa-belmont"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401924767",
@@ -4395,7 +4395,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924767/siena-fairfield"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401924864",
@@ -4436,7 +4436,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924864/quinnipiac-rider"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401924916",
@@ -4477,7 +4477,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924916/westminster-ut-unlv"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401925753",
@@ -4518,7 +4518,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925753/elms-c-connecticut"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401926831",
@@ -4559,7 +4559,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926831/molloy-hofstra"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401928839",
@@ -4600,7 +4600,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928839/fdu-villanova"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401928844",
@@ -4641,7 +4641,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928844/union-ky-miami-oh"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911479",
@@ -4682,7 +4682,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911479/lincoln-ca-san-jose-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401925082",
@@ -4723,7 +4723,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925082/nwestern-st-sf-austin"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401906875",
@@ -4764,7 +4764,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401906875/east-texas-am-texas"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401909770",
@@ -4805,7 +4805,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909770/denver-colorado"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401909782",
@@ -4846,7 +4846,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909782/new-hampshire-iowa-state"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401909795",
@@ -4887,7 +4887,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909795/lsu-n-orleans-kansas"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401909806",
@@ -4928,7 +4928,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909806/omaha-kansas-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911355",
@@ -4969,7 +4969,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911355/justice-grand-canyon"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401916312",
@@ -5010,7 +5010,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401916312/utsa-minnesota"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401917593",
@@ -5051,7 +5051,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917593/dominican-ca-santa-clara"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401918094",
@@ -5092,10 +5092,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918094/nc-state-miami"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -10.5,
             "awayLine": 10.5,
             "homeOdds": -113,
@@ -5141,7 +5141,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919055/oral-roberts-tcu"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401919743",
@@ -5182,7 +5182,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919743/chicago-st-northwestern"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920815",
@@ -5223,7 +5223,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920815/prairie-view-texas-am"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921190",
@@ -5264,7 +5264,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921190/penn-michigan-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921830",
@@ -5305,7 +5305,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921830/alcorn-st-vanderbilt"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922522",
@@ -5346,7 +5346,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922522/illinois-st-evansville"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922523",
@@ -5387,7 +5387,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922523/uic-murray-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401925111",
@@ -5428,7 +5428,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925111/ut-rio-grande-arkansas"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920731",
@@ -5469,7 +5469,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920731/south-dakota-iowa"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920805",
@@ -5510,7 +5510,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920805/morgan-st-auburn"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401917592",
@@ -5551,7 +5551,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917592/pacific-utah-state"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401920958",
@@ -5592,7 +5592,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920958/s-illinois-arizona-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401922525",
@@ -5633,7 +5633,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922525/valparaiso-bradley"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401925019",
@@ -5674,7 +5674,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925019/lamar-boise-st"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401929183",
@@ -5715,7 +5715,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929183/fresno-st-uc-irvine"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401929618",
@@ -5756,7 +5756,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929618/nm-highlands-utep"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401944365",
@@ -5797,7 +5797,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401944365/northern-nm-new-mexico"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401906768",
@@ -5838,7 +5838,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401906768/samford-alabama"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911344",
@@ -5879,7 +5879,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911344/air-force-utah"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401911464",
@@ -5920,7 +5920,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911464/s-dakota-st-nevada"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401917591",
@@ -5961,7 +5961,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917591/princeton-saint-marys"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401917594",
@@ -6002,7 +6002,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917594/pepperdine-lmu"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401921070",
@@ -6043,7 +6043,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921070/yale-san-francisco"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "CBB-401926140",
@@ -6084,10 +6084,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926140/san-diego-st-ucla"
           },
-          "updatedAt": "2026-12-28T02:29:38Z",
+          "updatedAt": "2026-12-28T03:11:30Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2026-12-28T02:29:38Z",
+            "observedAt": "2026-12-28T03:11:30Z",
             "homeLine": -9.5,
             "awayLine": 9.5,
             "homeOdds": -108,
@@ -6106,15 +6106,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-28T02:29:38Z",
+      "lastAttemptAt": "2026-12-28T03:11:30Z",
       "requestedWindow": {
         "from": "2026-12-27",
         "through": "2026-12-29",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-28T02:29:38Z",
-      "lastSuccessfulAt": "2026-12-28T02:29:38Z",
+      "checkedAt": "2026-12-28T03:11:30Z",
+      "lastSuccessfulAt": "2026-12-28T03:11:30Z",
       "error": null,
       "window": {
         "from": "2026-12-27",
@@ -6142,15 +6142,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-28T02:29:38Z",
+      "lastAttemptAt": "2026-12-28T03:11:30Z",
       "requestedWindow": {
         "from": "2026-12-27",
         "through": "2026-12-29",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-28T02:29:38Z",
-      "lastSuccessfulAt": "2026-12-28T02:29:38Z",
+      "checkedAt": "2026-12-28T03:11:30Z",
+      "lastSuccessfulAt": "2026-12-28T03:11:30Z",
       "error": null,
       "window": {
         "from": "2026-12-27",
@@ -6206,7 +6206,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893005/flyers-blackhawks"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893007",
@@ -6247,7 +6247,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893007/rangers-blues"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893006",
@@ -6288,7 +6288,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893006/oilers-blue-jackets"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893008",
@@ -6301,10 +6301,10 @@
           "kickoff": "2026-12-28T00:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "3:07 - 3rd",
-          "period": 3,
-          "clock": "3:07",
+          "status": "final",
+          "statusDetail": "Final/OT",
+          "period": 4,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "10",
@@ -6322,14 +6322,14 @@
             }
           },
           "scores": {
-            "home": 2,
+            "home": 3,
             "away": 2
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nhl/game/_/gameId/401893008"
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893008/stars-canadiens"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893009",
@@ -6342,10 +6342,10 @@
           "kickoff": "2026-12-28T00:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "5:25 - 3rd",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 3,
-          "clock": "5:25",
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "11",
@@ -6368,9 +6368,9 @@
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nhl/game/_/gameId/401893009"
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893009/bruins-devils"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893010",
@@ -6383,10 +6383,10 @@
           "kickoff": "2026-12-28T00:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "7:57 - 3rd",
+          "status": "final",
+          "statusDetail": "Final",
           "period": 3,
-          "clock": "7:57",
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "12",
@@ -6409,9 +6409,9 @@
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nhl/game/_/gameId/401893010"
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893010/senators-islanders"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893011",
@@ -6425,9 +6425,9 @@
           "timeConfirmed": true,
           "neutral": false,
           "status": "in_progress",
-          "statusDetail": "8:07 - 2nd",
-          "period": 2,
-          "clock": "8:07",
+          "statusDetail": "16:09 - 3rd",
+          "period": 3,
+          "clock": "16:09",
           "teams": {
             "home": {
               "id": "25",
@@ -6445,14 +6445,14 @@
             }
           },
           "scores": {
-            "home": 2,
-            "away": 1
+            "home": 3,
+            "away": 2
           },
           "source": {
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893011"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893012",
@@ -6493,7 +6493,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893012/golden-knights-wild"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893013",
@@ -6534,7 +6534,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893013/red-wings-sabres"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893014",
@@ -6575,7 +6575,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893014/predators-panthers"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893015",
@@ -6616,7 +6616,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893015/oilers-capitals"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893016",
@@ -6657,7 +6657,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893016/lightning-hurricanes"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893017",
@@ -6698,7 +6698,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893017/sharks-jets"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893018",
@@ -6739,7 +6739,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893018/kings-canucks"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893019",
@@ -6780,7 +6780,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893019/blue-jackets-canadiens"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893020",
@@ -6821,7 +6821,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893020/stars-senators"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893021",
@@ -6862,7 +6862,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893021/predators-lightning"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893022",
@@ -6903,7 +6903,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893022/red-wings-rangers"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893023",
@@ -6944,7 +6944,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893023/hurricanes-penguins"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893024",
@@ -6985,7 +6985,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893024/golden-knights-blackhawks"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893025",
@@ -7026,7 +7026,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893025/sharks-flames"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893026",
@@ -7067,7 +7067,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893026/blues-avalanche"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893027",
@@ -7108,7 +7108,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893027/devils-mammoth"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893028",
@@ -7149,7 +7149,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893028/flyers-kraken"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "NHL-401893029",
@@ -7190,7 +7190,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893029/maple-leafs-ducks"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         }
       ]
     },
@@ -7204,15 +7204,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-28T02:29:38Z",
+      "lastAttemptAt": "2026-12-28T03:11:30Z",
       "requestedWindow": {
         "from": "2026-12-27",
         "through": "2026-12-29",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-28T02:29:38Z",
-      "lastSuccessfulAt": "2026-12-28T02:29:38Z",
+      "checkedAt": "2026-12-28T03:11:30Z",
+      "lastSuccessfulAt": "2026-12-28T03:11:30Z",
       "error": null,
       "window": {
         "from": "2026-12-27",
@@ -7268,7 +7268,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878736/chelsea-coventry-city"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "EPL-401879195",
@@ -7309,7 +7309,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879195/nottingham-forest-manchester-united"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "EPL-401878735",
@@ -7350,7 +7350,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878735/arsenal-crystal-palace"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "EPL-401879186",
@@ -7391,7 +7391,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879186/brighton-hove-albion-tottenham-hotspur"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "EPL-401879190",
@@ -7432,7 +7432,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879190/leeds-united-hull-city"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         },
         {
           "id": "EPL-401879192",
@@ -7473,7 +7473,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879192/manchester-city-everton"
           },
-          "updatedAt": "2026-12-28T02:29:38Z"
+          "updatedAt": "2026-12-28T03:11:30Z"
         }
       ]
     },
@@ -7487,15 +7487,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2026-12-28T02:29:38Z",
+      "lastAttemptAt": "2026-12-28T03:11:30Z",
       "requestedWindow": {
         "from": "2026-12-27",
         "through": "2026-12-29",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2026-12-28T02:29:38Z",
-      "lastSuccessfulAt": "2026-12-28T02:29:38Z",
+      "checkedAt": "2026-12-28T03:11:30Z",
+      "lastSuccessfulAt": "2026-12-28T03:11:30Z",
       "error": null,
       "window": {
         "from": "2026-12-27",
