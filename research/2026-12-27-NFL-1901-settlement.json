@@ -1,0 +1,346 @@
+{
+  "league": "NFL",
+  "publishedAt": "2026-12-28T00:01:30Z",
+  "targetWeek": 1,
+  "summary": "Research update for Dec 27: Settled 1: Ashton Jeanty OVER 37.5 receiving yards win. Nothing to close. Nothing published. settlement scan: no odds or prop requests",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "settled",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "4890973",
+      "market": "recYds",
+      "line": 37.5,
+      "direction": "over",
+      "gameIds": [
+        "NFL-401873152"
+      ],
+      "book": "DraftKings",
+      "odds": -109,
+      "projection": 41.4,
+      "edge": "Price-checked chance 50.4% against the exact two-sided price; 52.2% needed at -109: -1.8 percentage points.",
+      "cutoff": "OVER 37.5 at -109 or better; off the card at 38+, or at -110 or worse at 37.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2026-12-26T02:22:30Z",
+      "quotedAt": "2026-12-27T11:56:54Z",
+      "quoteType": "capture",
+      "quoteNote": "DraftKings's number and price from the 6:56 AM ET capture across 1 book; DraftKings is the only book with this market so far.",
+      "expiresAt": "2026-12-27T14:09:38Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 1,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.554,
+        "chance": 0.504,
+        "calibrated": true,
+        "calibration": 0.07,
+        "calibrationN": 6065,
+        "push": 0.0,
+        "breakEven": 0.522,
+        "edgePoints": -1.8,
+        "evPerUnit": -0.034,
+        "snapshotAt": "2026-12-26T02:22:30Z",
+        "probabilitySpec": "693038a1ef7fa9c686e430075784070e2dcff23d8dee58f373b8cffee480b9c8",
+        "evaluatedAt": "2026-12-27T12:09:38Z",
+        "fairChance": 0.494,
+        "anchoredChance": 0.504,
+        "gap": 1.0,
+        "calibrationFamily": "NFL/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Tennessee Titans at Las Vegas Raiders",
+      "title": "Ashton Jeanty OVER 37.5 receiving yards",
+      "id": "NFL-2026-W16-jeanty-over-37-5-recyds-dk",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/nfl/game/_/gameId/401873152",
+        "https://www.raiders.com/news/keys-to-the-game-eliminating-errors-controlling-pace-essential-for-raiders-to-top-titans",
+        "https://www.nfl.com/teams/tennessee-titans/stats",
+        "https://www.raiders.com/news/by-the-numbers-raiders-rookies-shine-in-last-minute-loss-to-broncos",
+        "https://www.raiders.com/news/raiders-titans-week-16-injury-report"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2026-12-27T12:06:59Z",
+        "why": "I’m on Ashton Jeanty over 37.5 receiving yards. His target share rose from 18% to 22% as the Raiders use him on screens and checkdowns.",
+        "case": [
+          "Tennessee allows 271.3 receiving yards a game, most in the NFL.",
+          "Ashton Jeanty leads NFL running backs with 688 receiving yards through 14 games."
+        ],
+        "role": "Jeanty leads the Raiders depth chart at running back. His target share rose from 18% to 22% over the last three games.",
+        "risk": "If the Raiders get ahead and lean on handoffs, there may be too few throws to Jeanty to clear the number.",
+        "sources": [
+          {
+            "kind": "role",
+            "url": "https://www.raiders.com/news/keys-to-the-game-eliminating-errors-controlling-pace-essential-for-raiders-to-top-titans",
+            "fact": "Raiders describe Jeanty’s use on screens and checkdowns. Target share from desk game logs rose from 18% to 22% over the last 3 games.",
+            "checkedAt": "2026-12-27T12:06:59Z"
+          },
+          {
+            "kind": "matchup",
+            "url": "https://www.nfl.com/teams/tennessee-titans/stats",
+            "fact": "Desk receiving totals from game books have Tennessee allowing 271.3 receiving yards a game, most of 32 teams.",
+            "checkedAt": "2026-12-27T12:06:59Z"
+          },
+          {
+            "kind": "role",
+            "url": "https://www.raiders.com/news/by-the-numbers-raiders-rookies-shine-in-last-minute-loss-to-broncos",
+            "fact": "Jeanty leads all NFL running backs with 688 receiving yards after 14 games.",
+            "checkedAt": "2026-12-27T12:06:59Z"
+          },
+          {
+            "kind": "availability",
+            "url": "https://www.raiders.com/news/raiders-titans-week-16-injury-report",
+            "fact": "The Raiders’ final Week 16 report does not list Ashton Jeanty. Michael Mayer is out.",
+            "checkedAt": "2026-12-27T12:06:59Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "why": "I’m on Ashton Jeanty over 37.5 receiving yards. His target share rose from 18% to 22% as the Raiders use him on screens and checkdowns.",
+      "risk": "If the Raiders get ahead and lean on handoffs, there may be too few throws to Jeanty to clear the number.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I’m on Ashton Jeanty over 37.5 receiving yards. His target share rose from 18% to 22% as the Raiders use him on screens and checkdowns.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2026-12-27T12:09:38Z"
+          },
+          {
+            "text": "Book says 37.5. I say 41.4.",
+            "numbers": {
+              "projection": 41.4,
+              "line": 37.5
+            },
+            "source": "Kook'n projection",
+            "time": "2026-12-26T02:22:30Z"
+          },
+          {
+            "text": "4 of his last 5 games finished over 37.5 receiving yards.",
+            "numbers": {
+              "values": [
+                46,
+                90,
+                66,
+                29,
+                86
+              ],
+              "hits": 4,
+              "games": 5,
+              "line": 37.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-12-20T21:25Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "If the Raiders get ahead and lean on handoffs, there may be too few throws to Jeanty to clear the number.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2026-12-27T12:09:38Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "Raiders describe Jeanty’s use on screens and checkdowns. Target share from desk game logs rose from 18% to 22% over the last 3 games.",
+            "numbers": {},
+            "source": "https://www.raiders.com/news/keys-to-the-game-eliminating-errors-controlling-pace-essential-for-raiders-to-top-titans",
+            "time": "2026-12-27T12:06:59Z"
+          },
+          {
+            "text": "Jeanty leads all NFL running backs with 688 receiving yards after 14 games.",
+            "numbers": {},
+            "source": "https://www.raiders.com/news/by-the-numbers-raiders-rookies-shine-in-last-minute-loss-to-broncos",
+            "time": "2026-12-27T12:06:59Z"
+          },
+          {
+            "text": "The Raiders’ final Week 16 report does not list Ashton Jeanty. Michael Mayer is out.",
+            "numbers": {},
+            "source": "https://www.raiders.com/news/raiders-titans-week-16-injury-report",
+            "time": "2026-12-27T12:06:59Z"
+          },
+          {
+            "text": "Jeremy Chinn (LV) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4043169/jeremy-chinn",
+            "time": "2026-12-26T02:57Z"
+          },
+          {
+            "text": "Maxx Crosby (LV) is listed Questionable.",
+            "numbers": {
+              "status": "Questionable"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3916655/maxx-crosby",
+            "time": "2026-12-26T01:20Z"
+          },
+          {
+            "text": "Michael Mayer (LV) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4429086/michael-mayer",
+            "time": "2026-12-25T23:44Z"
+          },
+          {
+            "text": "Truman Jones (TEN) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4367828/truman-jones",
+            "time": "2026-12-26T04:08Z"
+          },
+          {
+            "text": "John Franklin-Myers (TEN) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/3120464/john-franklin-myers",
+            "time": "2026-12-25T22:18Z"
+          },
+          {
+            "text": "Carnell Tate (TEN) is listed Out.",
+            "numbers": {
+              "status": "Out"
+            },
+            "source": "https://www.espn.com/nfl/player/_/id/4871023/carnell-tate",
+            "time": "2026-12-25T20:04Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 37.5,
+                "price": -109,
+                "time": "2026-12-27T11:56:54Z"
+              },
+              "now": {
+                "line": 37.5,
+                "price": -109,
+                "time": "2026-12-27T11:56:54Z"
+              }
+            },
+            "FanDuel": null
+          },
+          "best": {
+            "book": "DraftKings",
+            "line": 37.5,
+            "price": -109,
+            "time": "2026-12-27T11:56:54Z"
+          }
+        },
+        "ours": {
+          "projection": 41.4,
+          "line": 37.5,
+          "market": "recYds",
+          "text": "I’m on Ashton Jeanty over 37.5 receiving yards. His target share rose from 18% to 22% as the Raiders use him on screens and checkdowns.",
+          "snapshotAt": "2026-12-26T02:22:30Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "role",
+            "url": "https://www.raiders.com/news/keys-to-the-game-eliminating-errors-controlling-pace-essential-for-raiders-to-top-titans",
+            "time": "2026-12-27T12:06:59Z"
+          },
+          {
+            "label": "matchup",
+            "url": "https://www.nfl.com/teams/tennessee-titans/stats",
+            "time": "2026-12-27T12:06:59Z"
+          },
+          {
+            "label": "role",
+            "url": "https://www.raiders.com/news/by-the-numbers-raiders-rookies-shine-in-last-minute-loss-to-broncos",
+            "time": "2026-12-27T12:06:59Z"
+          },
+          {
+            "label": "availability",
+            "url": "https://www.raiders.com/news/raiders-titans-week-16-injury-report",
+            "time": "2026-12-27T12:06:59Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4043169/jeremy-chinn",
+            "time": "2026-12-26T02:57Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3916655/maxx-crosby",
+            "time": "2026-12-26T01:20Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4429086/michael-mayer",
+            "time": "2026-12-25T23:44Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4367828/truman-jones",
+            "time": "2026-12-26T04:08Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/3120464/john-franklin-myers",
+            "time": "2026-12-25T22:18Z"
+          },
+          {
+            "label": "ESPN injury report",
+            "url": "https://www.espn.com/nfl/player/_/id/4871023/carnell-tate",
+            "time": "2026-12-25T20:04Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/nfl/game/_/gameId/401873152",
+            "time": "2026-12-27T12:09:38Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.raiders.com/news/keys-to-the-game-eliminating-errors-controlling-pace-essential-for-raiders-to-top-titans",
+            "time": "2026-12-27T12:09:38Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.nfl.com/teams/tennessee-titans/stats",
+            "time": "2026-12-27T12:09:38Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.raiders.com/news/by-the-numbers-raiders-rookies-shine-in-last-minute-loss-to-broncos",
+            "time": "2026-12-27T12:09:38Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.raiders.com/news/raiders-titans-week-16-injury-report",
+            "time": "2026-12-27T12:09:38Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": false,
+      "publishedAt": "2026-12-27T12:17:08Z",
+      "result": "win",
+      "actual": "Ashton Jeanty: 56 receiving yards",
+      "settledAt": "2026-12-28T00:01:30Z",
+      "resultSource": "https://www.espn.com/nfl/boxscore/_/gameId/401873152",
+      "actualValue": 56,
+      "settlementStats": {
+        "car": 19,
+        "rushYds": 101,
+        "rec": 6,
+        "recYds": 56,
+        "tgt": 7
+      },
+      "units": 0.917
+    }
+  ]
+}
