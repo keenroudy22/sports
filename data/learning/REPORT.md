@@ -6,11 +6,12 @@
 
 - **Climb/alternate-offers** ladderSegments: 0 to 0. Weekly stored pregame alternate offers versus official final boxes.
 - **CFB/prop** calibration: 0.18 to 0.21. Calibrated chances predicted the later record better than the raw ones.
-- **researcher** domains: {'preferDomains': ['si.com', 'on3.com', 'sports.yahoo.com', 'abqjournal.com', 'steelers.com', 'chicagobears.com', 'seahawks.com', 'navysports.com'], 'avoidDomains': ['goduke.com', 'rolltide.com', 'startribune.com', 'storage.googleapis.com']} to {'preferDomains': ['si.com', 'on3.com', 'sports.yahoo.com', 'abqjournal.com', 'steelers.com', 'chicagobears.com', 'philadelphiaeagles.com', 'seahawks.com'], 'avoidDomains': ['rolltide.com', 'startribune.com', 'storage.googleapis.com']}. Which sites the researcher cites keep checking out.
+- **researcher** domains: {'avoidDomains': ['goduke.com', 'rolltide.com', 'startribune.com', 'storage.googleapis.com'], 'preferDomains': ['si.com', 'on3.com', 'sports.yahoo.com', 'abqjournal.com', 'steelers.com', 'chicagobears.com', 'seahawks.com', 'navysports.com']} to {'avoidDomains': ['rolltide.com', 'startribune.com', 'storage.googleapis.com'], 'preferDomains': ['si.com', 'on3.com', 'sports.yahoo.com', 'abqjournal.com', 'steelers.com', 'chicagobears.com', 'philadelphiaeagles.com', 'seahawks.com']}. Which sites the researcher cites keep checking out.
 - **CFB/prop:passYds** twoWay.trust: 0.879 to 0.893. CFB/prop:passYds trust 0.88 to 0.89.
 - **CFB/prop:rec** twoWay.trust: 0.961 to 0.972. CFB/prop:rec trust 0.96 to 0.97.
 - **CFB/prop:rushYds** twoWay.trust: 0.958 to 0.969. CFB/prop:rushYds trust 0.96 to 0.97.
 - **NFL/prop:passYds** twoWay.trust: 0.863 to 0.852. NFL/prop:passYds trust 0.86 to 0.85.
+- **Climb/alternate-offers** ladderSegments: 0 to 0. Weekly stored pregame alternate offers versus official final boxes.
 
 ## Direction changes
 
@@ -67,10 +68,6 @@ Report only (nothing loosens):
 
 ## Two-way Autopilot learning
 
-- Applied trust:CFB/prop:passYds: CFB/prop:passYds trust 0.88 to 0.89.
-- Applied trust:CFB/prop:rec: CFB/prop:rec trust 0.96 to 0.97.
-- Applied trust:CFB/prop:rushYds: CFB/prop:rushYds trust 0.96 to 0.97.
-- Applied trust:NFL/prop:passYds: NFL/prop:passYds trust 0.86 to 0.85.
 - Waiting for a second Tuesday: trust:NFL/prop:att (NFL/prop:att trust 0.88 to 0.88).
 - Waiting for a second Tuesday: trust:NFL/prop:rec (NFL/prop:rec trust 0.96 to 0.96).
 - Waiting for a second Tuesday: trust:NFL/prop:recYds (NFL/prop:recYds trust 0.97 to 0.95).
@@ -78,7 +75,7 @@ Report only (nothing loosens):
 
 ## Player chances
 
-- CFB/prop: 5917 graded projections; our favoured side came in 53.1% against a raw 60.6%; tested shrink k 0.21 (previous: 0.18).
+- CFB/prop: 5917 graded projections; our favoured side came in 53.1% against a raw 60.6%; tested shrink k 0.21 (previous: 0.21).
 - NFL/prop: 8394 graded projections; our favoured side came in 50.8% against a raw 61.4%; tested shrink k 0.04 (previous: 0.07).
 
 ## What each rule refused
@@ -584,6 +581,6 @@ p = 0.5 + k * (raw - 0.5); k = w*k_market + (1-w)*k_league; w = n_train/(n_train
 - R2: observation active; public behavior unchanged
 - R3: 11 prop markets observed
 - R4: observation active; public behavior unchanged
-- R5: 135 heavy alternates observed; default unchanged
+- R5: 106 heavy alternates observed; default unchanged
 - R6: observation active; public behavior unchanged
 - R7: observation active; public behavior unchanged
