@@ -348,7 +348,7 @@ def _order_rail(y):
     return (f'<rect x="40" y="{y + 26}" width="{W - 80}" height="18" fill="url(#railShade)"/>'
             f'<rect x="40" y="{y}" width="{W - 80}" height="32" rx="8" fill="url(#rail)"/>'
             f'<rect x="52" y="{y + 4}" width="{W - 104}" height="3" rx="1.5" fill="#FFFFFF" opacity="0.55"/>'
-            + ''.join(f'<circle cx="{cx}" cy="{y + 16}" r="5" fill="#5C6862"/><circle cx="{cx}" cy="{y + 14.5}" r="3" fill="#D4DDD8"/>'
+            + ''.join(f'<circle cx="{cx}" cy="{y + 16}" r="5" fill="#616166"/><circle cx="{cx}" cy="{y + 14.5}" r="3" fill="#D7D7DC"/>'
                       for cx in (62, W - 62)))
 
 
@@ -476,8 +476,8 @@ def _hanging_ticket(card, leg, x1, x2, top, perf, bottom, angle, compact=False):
     elif 'odds' in leg:
         s += card.text(cx, stub_y, kit.price(leg['odds']), ps, INK_SOFT, anchor='middle')
     # the clip that holds it on the rail
-    s += (f'<rect x="{cx - 26}" y="{top - 22}" width="52" height="36" rx="6" fill="#2A332F"/>'
-          f'<rect x="{cx - 20}" y="{top - 18}" width="40" height="6" rx="3" fill="#8D9A93"/>')
+    s += (f'<rect x="{cx - 26}" y="{top - 22}" width="52" height="36" rx="6" fill="#2E2E33"/>'
+          f'<rect x="{cx - 20}" y="{top - 18}" width="40" height="6" rx="3" fill="#929297"/>')
     return f'<g transform="rotate({angle} {cx} {top - 4})">{s}</g>'
 
 
@@ -1057,7 +1057,7 @@ def menu_board_card(p):
 # the $50 start, the money riding, what a win returns and the $1,000 finish.
 ROAST_PANEL = ('#8A1C1C', '#2A0A0A')
 ROAST_GLOW = '#FFE1DC'
-EMBER, EMBER_DEEP, MEAT, MEAT_DARK, TWINE, STEEL = '#C8261E', '#7A1010', '#6E2A1E', '#3F150E', '#F3E7DA', '#C9D2CE'
+EMBER, EMBER_DEEP, MEAT, MEAT_DARK, TWINE, STEEL = '#C8261E', '#7A1010', '#6E2A1E', '#3F150E', '#F3E7DA', '#CDCDD2'
 ROAST_START, ROAST_DONE, ROAST_HOURS = 50, 1000, 14
 DIAL = (800, 290, 114)              # centre x, centre y, radius of the thermometer face in the panel
 DIAL_SWEEP = (210, -30)             # degrees, counter-clockwise from 3 o'clock: $50 at lower left, DONE at lower right

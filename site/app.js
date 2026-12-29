@@ -114,7 +114,7 @@
   /* kit.team_panel (SPEC 5.4), ported exactly: banned gold/orange/brown primaries use the alternate, light ones the
      alternate or charcoal, reds darken x0.78, team greens darken until they can't pass for Kook'n green, and chalk
      text keeps 4.5:1. Returns [top, bottom, glow]. */
-  const CHALK = '#F2F7F4', CHARCOAL = '#2A2F33', HOUSE = ['#22222B', '#101018', CHALK];
+  const CHALK = '#F5F5F7', CHARCOAL = '#2A2F33', HOUSE = ['#22222B', '#101018', CHALK];
   const rgbOf = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
   const pyRound = x => { const f = Math.floor(x), d = x - f; return d > .5 ? f + 1 : d < .5 ? f : f % 2 ? f + 1 : f; };
   const shade = (c, f) => '#' + rgbOf(c).map(v => Math.max(0, Math.min(255, pyRound(f <= 1 ? v * f : v + (255 - v) * (f - 1)))).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -138,7 +138,7 @@
     let top = (h < 15 / 360 || h > 335 / 360) && s >= .35 && lum(color) > .07 ? shade(color, .78) : color;
     while (contrast(CHALK, top) < 4.5) top = shade(top, .92);
     for (let g = hls(top); g[0] >= 85 / 360 && g[0] <= 175 / 360 && g[2] >= .3 && lum(top) > .06; g = hls(top)) top = shade(top, .9);
-    return [top, shade(top, .34), lum(color) < lum('#0E2219') * 1.6 ? CHALK : color];
+    return [top, shade(top, .34), lum(color) < lum('#15151C') * 1.6 ? CHALK : color];
   };
   /* The split panel's two halves (SPEC 5.3). Two teams of one hue would read as one slab, so then the home team's
      alternate colour, else the away team's, else a darker home shade (each still passes teamPanel's rules). */

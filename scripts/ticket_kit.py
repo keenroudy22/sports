@@ -14,15 +14,16 @@ from xml.sax.saxutils import escape
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / 'site'
 
-# ------------------------------------------------------------------ tokens (casino felt, owner approved 2026-10-06)
-NIGHT, FELT, RAISED, LINE = '#07120D', '#0E2219', '#15301F', '#21412F'
-CHALK, DIM, GREEN, RED, RED_TEXT, GREEN_INK = '#F2F7F4', '#A9C0B3', '#20C774', '#F2414E', '#FF6B75', '#062B1C'
-INK, INK_SOFT = '#07120D', '#3E5448'          # print ink on chalk paper (INK_SOFT is 7.9:1 on chalk)
-PAPER_TOP_TONE, PAPER_LOW_TONE = '#F4F8F5', '#E7EEEA'
-RULE = '#C9D8D0'                               # hairlines printed on paper
-MUTED = '#8FA197'                              # muted route line on paper (non-text)
+# ------------------------------------------------------------------ tokens (neutral black since Dec 29: the owner dropped the green; green means a win)
+NIGHT, FELT, RAISED, LINE = '#0B0B10', '#15151C', '#1D1D26', '#30303C'
+CHALK, DIM, GREEN, RED, RED_TEXT, GREEN_INK = '#F5F5F7', '#BABCC8', '#20C774', '#F2414E', '#FF6B75', '#062B1C'
+INK, INK_SOFT = '#0B0B10', '#4A4A58'          # print ink on chalk paper (INK_SOFT is 7.9:1 on chalk)
+PAPER_TOP_TONE, PAPER_LOW_TONE = '#F7F7FA', '#EAEAF0'
+RULE = '#D0D0DA'                               # hairlines printed on paper
+MUTED = '#9698A6'                              # muted route line on paper (non-text)
+BLUE = '#5E9BD6'                               # Kook'n's own accent; green is only for wins
 CHARCOAL = ('#2A2F33', '#0B0D0F')              # neutral panel: win cards, unknown teams
-HOUSE = ('#173A2A', '#0A1B13')                 # felt house panel: Climb, Final, Prep List
+HOUSE = ('#262631', '#101016')                 # felt house panel: Climb, Final, Prep List
 
 W, H = 1080, 1350
 MINUS = '−'                               # true minus for prices; the [–—] guard never sees it
@@ -272,7 +273,7 @@ def base_defs(card, panel=None, glow=CHALK, sweep=None):
 <linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{bottom}" stop-opacity="0.80"/><stop offset="0.45" stop-color="{bottom}" stop-opacity="0.62"/><stop offset="0.66" stop-color="{bottom}" stop-opacity="0"/></linearGradient>
 <radialGradient id="panelHot" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
 <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="{glow}" stop-opacity="0.55"/><stop offset="0.6" stop-color="{glow}" stop-opacity="0.16"/><stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient>
-<linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8EEEA"/><stop offset="0.28" stop-color="#B9C4BE"/><stop offset="0.62" stop-color="#78857E"/><stop offset="1" stop-color="#3B4641"/></linearGradient>
+<linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAEAEF"/><stop offset="0.28" stop-color="#BDBDC2"/><stop offset="0.62" stop-color="#7D7D82"/><stop offset="1" stop-color="#404045"/></linearGradient>
 <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{PAPER_TOP_TONE}"/><stop offset="1" stop-color="{PAPER_LOW_TONE}"/></linearGradient>
 <linearGradient id="railShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.30"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
 <pattern id="speed" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><rect width="9" height="34" fill="#FFFFFF" fill-opacity="0.06"/></pattern>
@@ -314,14 +315,14 @@ def felt(card, sweep=True, bokeh=True, open_table=False):
     card.add(*parts)
 
 
-MARK = ('<rect x="10" y="38" width="100" height="62" rx="9" fill="#F2F7F4"/>'
-        '<path d="M82 38 L101 38 Q110 38 110 47 L110 91 Q110 100 101 100 L82 100 Z" fill="#20C774"/>'
-        '<circle cx="10" cy="69" r="8" fill="#07120D"/><circle cx="110" cy="69" r="8" fill="#07120D"/>'
-        '<path d="M82 44 L82 94" stroke="#07120D" stroke-width="3" stroke-dasharray="4 4"/>'
-        '<rect x="28" y="51" width="12" height="36" rx="2" fill="#07120D"/>'
-        '<path d="M45 69 L61 52" stroke="#07120D" stroke-width="11"/><path d="M45 69 L63 87" stroke="#07120D" stroke-width="11"/>'
-        '<path d="M88 70 L93 76 L101 63" stroke="#F2F7F4" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<g transform="rotate(-14 34 30) translate(16.8 14.7) scale(0.32)" fill="#F2F7F4" stroke="#07120D" stroke-width="6">'
+MARK = ('<rect x="10" y="38" width="100" height="62" rx="9" fill="#F5F5F7"/>'
+        '<path d="M82 38 L101 38 Q110 38 110 47 L110 91 Q110 100 101 100 L82 100 Z" fill="#5E9BD6"/>'
+        '<circle cx="10" cy="69" r="8" fill="#0B0B10"/><circle cx="110" cy="69" r="8" fill="#0B0B10"/>'
+        '<path d="M82 44 L82 94" stroke="#0B0B10" stroke-width="3" stroke-dasharray="4 4"/>'
+        '<rect x="28" y="51" width="12" height="36" rx="2" fill="#0B0B10"/>'
+        '<path d="M45 69 L61 52" stroke="#0B0B10" stroke-width="11"/><path d="M45 69 L63 87" stroke="#0B0B10" stroke-width="11"/>'
+        '<path d="M88 70 L93 76 L101 63" stroke="#F5F5F7" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<g transform="rotate(-14 34 30) translate(16.8 14.7) scale(0.32)" fill="#F5F5F7" stroke="#0B0B10" stroke-width="6">'
         '<circle cx="38" cy="44" r="17"/><circle cx="60" cy="33" r="22"/><circle cx="82" cy="44" r="17"/>'
         '<rect x="31" y="44" width="58" height="18" stroke="none"/><rect x="31" y="66" width="58" height="13" rx="3"/></g>')
 WORD = ('M0,0 L18,0 L18,40 L44,0 L66,0 L36,46 L68,100 L46,100 L18,56 L18,100 L0,100 Z M102,0 H106 A26,26 0 0 1 132,26 '
@@ -342,7 +343,7 @@ def brand(card, x=218, y=34):
     """Ticket mark plus the KOOK'N wordmark, to the right of the chef clip."""
     card.add(f'<g transform="translate({x} {y}) scale(0.62)">{MARK}</g>'
              f'<g transform="translate({x + 88} {y + 26}) scale(0.46)"><path fill="{CHALK}" fill-rule="evenodd" d="{WORD}"/>'
-             f'<path transform="translate(278 0)" fill="{GREEN}" d="{FLAME}"/></g>')
+             f'<path transform="translate(278 0)" fill="{BLUE}" d="{FLAME}"/></g>')
 
 
 def holiday(stamp):
@@ -412,9 +413,9 @@ def rail(card):
     y = RAIL_Y
     card.add(f'<rect x="18" y="{y + 30}" width="{W - 36}" height="22" fill="url(#railShade)"/>'
              f'<rect x="18" y="{y}" width="{W - 36}" height="38" rx="9" fill="url(#rail)"/>'
-             f'<rect x="18" y="{y + 30}" width="{W - 36}" height="3" fill="#2A332F" opacity="0.7"/>'
+             f'<rect x="18" y="{y + 30}" width="{W - 36}" height="3" fill="#2E2E33" opacity="0.7"/>'
              f'<rect x="30" y="{y + 4}" width="{W - 60}" height="3" rx="1.5" fill="#FFFFFF" opacity="0.55"/>'
-             + ''.join(f'<circle cx="{cx}" cy="{y + 19}" r="6" fill="#5C6862"/><circle cx="{cx}" cy="{y + 17.5}" r="3.5" fill="#D4DDD8"/>'
+             + ''.join(f'<circle cx="{cx}" cy="{y + 19}" r="6" fill="#616166"/><circle cx="{cx}" cy="{y + 17.5}" r="3.5" fill="#D7D7DC"/>'
                        for cx in (44, W - 44)))
 
 
@@ -442,7 +443,7 @@ def paper(card, perf, bottom):
 
 def footer(card):
     y1, y2 = card.h - (H - FOOT_1), card.h - (H - FOOT_2)
-    card.add(card.text(56, y2, 'keenkooks.com', 24, GREEN, 'd', 700, role='footer'),
+    card.add(card.text(56, y2, 'keenkooks.com', 24, BLUE, 'd', 700, role='footer'),
              card.text(W - 56, y2, '@keenkooks', 24, DIM, 'd', 600, 'end', role='footer'))
 
 
@@ -552,7 +553,7 @@ def face_thumb(card, name, cx, cy, r=30, ring=LINE):
     card.defs.append(f'<clipPath id="{cid}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>')
     x = cx - fx * scale
     y = cy - (top + crop / 2) * scale
-    return (f'<circle cx="{cx}" cy="{cy}" r="{r + 3}" fill="{ring}"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#DCE6E0"/>'
+    return (f'<circle cx="{cx}" cy="{cy}" r="{r + 3}" fill="{ring}"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="#E0E0E5"/>'
             f'<g clip-path="url(#{cid})">{card.use(name, x, y, sw * scale, sh * scale)}</g>')
 
 

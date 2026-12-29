@@ -144,7 +144,7 @@ def send_message(url, text, image_url=None, send=http_send, username="Kook'n Spo
         # The case was checked when the play was admitted and the betslip link is an address, so both join here.
         linked = f'{final_text[:-len(AGE_NOTICE)].rstrip()}\n\n{slip}\n\n{AGE_NOTICE}'
         final_text = linked if len(linked) <= 2000 else final_text
-    body = {'username': username, 'avatar_url': 'https://keenkooks.com/kookn-chef.png?v=20261202',
+    body = {'username': username, 'avatar_url': 'https://keenkooks.com/kookn-chef.png?v=20261229',
             'content': final_text}
     headers = {'Content-Type': 'application/json', 'User-Agent': 'KooknSports/1.0'}
     if image_url:

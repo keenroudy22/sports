@@ -19,9 +19,10 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 W, H = 1080, 1350
-FELT_NIGHT, FELT, FELT_RAISED, LINE = '#07120D', '#0E2219', '#15301F', '#21412F'
-CHALK, DIM, KOOKD, KOOKD_INK = '#F2F7F4', '#A9C0B3', '#20C774', '#062B1C'
-BURNT, BURNT_TEXT, TICKET, TICKET_INK, TICKET_DIM, TICKET_RULE = '#F2414E', '#FF6B75', '#F2F7F4', '#07120D', '#3D5447', '#C9D8D0'
+FELT_NIGHT, FELT, FELT_RAISED, LINE = '#0B0B10', '#15151C', '#1D1D26', '#30303C'
+CHALK, DIM, KOOKD, KOOKD_INK = '#F5F5F7', '#BABCC8', '#20C774', '#062B1C'
+BLUE = '#5E9BD6'  # Kook'n's own accent; green is only for wins
+BURNT, BURNT_TEXT, TICKET, TICKET_INK, TICKET_DIM, TICKET_RULE = '#F2414E', '#FF6B75', '#F5F5F7', '#0B0B10', '#3D5447', '#D0D0DA'
 DISPLAY = "'Barlow Condensed', 'Arial Narrow', sans-serif"
 BODY = "'DM Sans', 'Helvetica Neue', Arial, sans-serif"
 FOOTER = ''
@@ -113,7 +114,7 @@ def team_chip(x, y, team, r=34, logo=None):
 def mark(x, y, s=1.0):
     """The winning-ticket mark (120-unit grid)."""
     return (f'<g transform="translate({x} {y}) scale({s})"><rect x="10" y="38" width="100" height="62" rx="9" fill="{CHALK}"/>'
-            f'<path d="M82 38 L101 38 Q110 38 110 47 L110 91 Q110 100 101 100 L82 100 Z" fill="{KOOKD}"/>'
+            f'<path d="M82 38 L101 38 Q110 38 110 47 L110 91 Q110 100 101 100 L82 100 Z" fill="{BLUE}"/>'
             f'<circle cx="10" cy="69" r="8" fill="{FELT_NIGHT}"/><circle cx="110" cy="69" r="8" fill="{FELT_NIGHT}"/>'
             f'<path d="M82 44 L82 94" stroke="{FELT_NIGHT}" stroke-width="3" stroke-dasharray="4 4"/>'
             f'<rect x="28" y="51" width="12" height="36" rx="2" fill="{TICKET_INK}"/><path d="M45 69 L61 52" stroke="{TICKET_INK}" stroke-width="11"/>'
@@ -122,7 +123,7 @@ def mark(x, y, s=1.0):
             '<circle cx="60" cy="33" r="22"/><circle cx="82" cy="44" r="17"/><rect x="31" y="44" width="58" height="18" stroke="none"/><rect x="31" y="66" width="58" height="13" rx="3"/></g></g>')
 
 
-def frame(chip, body, chip_color=KOOKD, chip_ink=KOOKD_INK):
+def frame(chip, body, chip_color=BLUE, chip_ink=TICKET_INK):
     """Brand bar (0-140), body, footer (1230-1350)."""
     width = 40 + 21 * len(chip)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
@@ -133,7 +134,7 @@ def frame(chip, body, chip_color=KOOKD, chip_ink=KOOKD_INK):
             + t(W - 64 - width / 2, 97, chip.upper(), 30, chip_ink, BODY, 700, 'middle', 1.5)
             + body
             + f'<line x1="64" y1="1232" x2="{W - 64}" y2="1232" stroke="{LINE}" stroke-width="2"/>'
-            + t(64, 1276, FOOTER, 26, DIM) + t(64, 1314, SITE, 26, KOOKD, BODY, 700)
+            + t(64, 1276, FOOTER, 26, DIM) + t(64, 1314, SITE, 26, BLUE, BODY, 700)
             + '</svg>')
 
 
@@ -219,7 +220,7 @@ def keep_spread_with_team(text):
 
 
 def meter(x, y, w, chance, needs, on_paper=True):
-    track = '#D5E2DA' if on_paper else LINE
+    track = '#DADAE3' if on_paper else LINE
     tick = TICKET_INK if on_paper else CHALK
     return (f'<rect x="{x}" y="{y}" width="{w}" height="26" rx="13" fill="{track}"/>'
             f'<rect x="{x}" y="{y}" width="{max(26, w * chance):.0f}" height="26" rx="13" fill="{KOOKD}"/>'
@@ -276,7 +277,7 @@ def play_card(pick, game=None, record=None, featured=False, art=None):
                                                single_line_ratio=.43)
     body += '<g data-zone="play-selection">'
     for line in selection_lines:
-        body += t(64, y, line, f'{selection_size:.1f}', KOOKD, DISPLAY, 700)
+        body += t(64, y, line, f'{selection_size:.1f}', CHALK, DISPLAY, 700)
         y += selection_size * .98
     body += '</g>'
     top = max(y + 30, 520)
@@ -344,8 +345,8 @@ def receipt_outcome(result, words=True):
     if result == 'loss':
         return ('✗ MISS' if words else '✗'), BURNT, TICKET_INK
     if result == 'void':
-        return ('– VOID' if words else '– VOID'), '#C9D8D0', TICKET_INK
-    return ('– PUSH' if words else '– PUSH'), '#C9D8D0', TICKET_INK
+        return ('– VOID' if words else '– VOID'), '#D0D0DA', TICKET_INK
+    return ('– PUSH' if words else '– PUSH'), '#D0D0DA', TICKET_INK
 
 
 def receipt_hidden_best(rows):
@@ -510,7 +511,7 @@ def research_card(row):
     line = row.get('line')
     body = t(64, 230, 'RESEARCH · NOT A PLAY', 36, DIM, BODY, 700, spacing=2) + t(64, 330, str(row.get('player') or '').upper(), 76, CHALK, DISPLAY, 700)
     direction = 'UNDER' if row.get('direction') == 'under' else 'OVER'
-    body += t(64, 440, f"{direction} {line} {str(row.get('statWord') or '').upper()}", 92, KOOKD, DISPLAY, 700)
+    body += t(64, 440, f"{direction} {line} {str(row.get('statWord') or '').upper()}", 92, CHALK, DISPLAY, 700)
     if history:
         top, base, left, width = 520, 980, 96, W - 192
         hi = max([v for v in history if isinstance(v, (int, float))] + [line or 0]) * 1.15 or 1
@@ -599,7 +600,7 @@ def projection_sheet(games, league, day, week=None, logos=None, watches=None):
             + font_face() + f'<rect width="{W}" height="{H}" fill="{FELT_NIGHT}"/>'
             + f'<rect x="24" y="24" width="{W - 48}" height="{H - 48}" rx="36" fill="{FELT}" stroke="{LINE}" stroke-width="2"/>'
             + mark(56, 34, .8) + t(170, 98, 'KOOK’N', 52, CHALK, DISPLAY, 700, spacing=3)
-            + t(1016, 94, 'SAVE THIS', 28, KOOKD, BODY, 800, 'end', 2)
+            + t(1016, 94, 'SAVE THIS', 28, BLUE, BODY, 800, 'end', 2)
             + t(64, 176, title, 58, CHALK, DISPLAY, 700, spacing=.8)
             + t(64, 218, f'{day:%A, %B} {day.day}  ·  rings name the lines we like · watches, not picks', 27, DIM, BODY, 600))
     for index, card in enumerate(games):
@@ -648,7 +649,7 @@ def projection_sheet(games, league, day, week=None, logos=None, watches=None):
         body += fit_t(x + 18, ty, total_line, info_size, card_w - 36,
                       KOOKD if watch and watch[1] == 'total' else CHALK, DISPLAY, 700, minimum=15)
     body += f'<line x1="64" y1="1228" x2="{W - 64}" y2="1228" stroke="{LINE}" stroke-width="2"/>'
-    body += t(64, 1270, FOOTER, 26, DIM) + t(64, 1310, SITE, 26, KOOKD, BODY, 700)
+    body += t(64, 1270, FOOTER, 26, DIM) + t(64, 1310, SITE, 26, BLUE, BODY, 700)
     return body + '</svg>'
 
 

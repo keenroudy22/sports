@@ -6,7 +6,7 @@ rail runs off both edges at one height and picks up again on the next image. A s
 ten games against that number and why we like it. Once the game is over the same slip is stamped COOKED or BURNT.
 """
 import ticket_kit as kit
-from ticket_kit import CAP, CHALK, CHECK, CROSS, DIM, GREEN, GREEN_INK, HOUSE, INK, INK_SOFT, MINUS, RED, RULE, W, fit, width
+from ticket_kit import BLUE, CAP, CHALK, CHECK, CROSS, DIM, GREEN, GREEN_INK, HOUSE, INK, INK_SOFT, MINUS, RED, RULE, W, fit, width
 
 H = 1740
 RAIL = 176
@@ -40,7 +40,7 @@ def _bars(card, x1, x2, top, bottom, games, line, over):
         if g.get('final'):
             s += f'<rect x="{x - 6:.1f}" y="{floor - h - 6:.1f}" width="{w + 12:.1f}" height="{h + 12:.1f}" rx="11" fill="none" stroke="{INK}" stroke-width="5"/>'
         labels += card.text(x + w / 2, floor - h - 14, f"{g['value']:g}", 44, ink, anchor='middle',
-                            extra=' stroke="#EEF4F0" stroke-width="10" stroke-linejoin="round" paint-order="stroke"')
+                            extra=' stroke="#F0F0F5" stroke-width="10" stroke-linejoin="round" paint-order="stroke"')
         s += card.text(x + w / 2, bottom - 2, g['opp'], axis, INK_SOFT, anchor='middle', role='axis')
     y = floor - room * line / peak
     s += (f'<line x1="{x1 - 14}" y1="{y:.1f}" x2="{x2 + 14}" y2="{y:.1f}" stroke="{INK}" stroke-width="4" stroke-dasharray="4 12" stroke-linecap="round"/>')
@@ -184,10 +184,10 @@ def slip(p):
     s += card.text(IN2, sy, right, fit(right, 68, 420), INK, anchor='end')
     # clips
     for cx in (X1 + 220, X2 - 220):
-        s += (f'<rect x="{cx - 40}" y="{TOP - 34}" width="80" height="62" rx="10" fill="#2A332F"/>'
-              f'<rect x="{cx - 30}" y="{TOP - 26}" width="60" height="9" rx="4" fill="#8D9A93"/>')
+        s += (f'<rect x="{cx - 40}" y="{TOP - 34}" width="80" height="62" rx="10" fill="#2E2E33"/>'
+              f'<rect x="{cx - 30}" y="{TOP - 26}" width="60" height="9" rx="4" fill="#929297"/>')
     card.add(f'<g transform="rotate({TILTS[(place - 1) % len(TILTS)]} {W / 2} {RAIL + 20})">{s}</g>')
-    card.add(card.text(48, H - 28, 'keenkooks.com', 30, GREEN, 'd', 700, role='footer'),
+    card.add(card.text(48, H - 28, 'keenkooks.com', 30, BLUE, 'd', 700, role='footer'),
              card.text(W - 48, H - 28, '@keenkooks', 30, DIM, 'd', 600, 'end', role='footer'))
     return card
 
@@ -242,9 +242,9 @@ def cover(p):
     running = p['running'].upper()
     s += card.text(W / 2, PERF + 76, running, fit(running, 64, IN2 - IN1), INK, anchor='middle')
     for cx in (X1 + 220, X2 - 220):
-        s += (f'<rect x="{cx - 40}" y="{TOP - 34}" width="80" height="62" rx="10" fill="#2A332F"/>'
-              f'<rect x="{cx - 30}" y="{TOP - 26}" width="60" height="9" rx="4" fill="#8D9A93"/>')
+        s += (f'<rect x="{cx - 40}" y="{TOP - 34}" width="80" height="62" rx="10" fill="#2E2E33"/>'
+              f'<rect x="{cx - 30}" y="{TOP - 26}" width="60" height="9" rx="4" fill="#929297"/>')
     card.add(f'<g transform="rotate({TILTS[0]} {W / 2} {RAIL + 20})">{s}</g>')
-    card.add(card.text(48, H - 28, 'keenkooks.com', 30, GREEN, 'd', 700, role='footer'),
+    card.add(card.text(48, H - 28, 'keenkooks.com', 30, BLUE, 'd', 700, role='footer'),
              card.text(W - 48, H - 28, '@keenkooks', 30, DIM, 'd', 600, 'end', role='footer'))
     return card

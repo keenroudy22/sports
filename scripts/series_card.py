@@ -28,7 +28,7 @@ GOOD = '#0E7A45'
 def card(p, now):
     import swipe_cards as sc
     import ticket_kit as kit
-    from ticket_kit import CHALK, DIM, GREEN, INK, INK_SOFT, MINUS, RULE, W, fit, width
+    from ticket_kit import BLUE, CHALK, DIM, GREEN, INK, INK_SOFT, MINUS, RULE, W, fit, width
     say = lambda value: str(value or '').replace('-', MINUS) if str(value or '')[:1] in '-+' else str(value or '')
     rows = p.get('rows') or []
     if len(rows) > MOST_ROWS or not (rows or p.get('big')):
@@ -101,7 +101,7 @@ def card(p, now):
         s += (f'<rect x="{cx - 40}" y="{sc.TOP - 34}" width="80" height="62" rx="10" fill="#2A332F"/>'
               f'<rect x="{cx - 30}" y="{sc.TOP - 26}" width="60" height="9" rx="4" fill="#8D9A93"/>')
     out.add(f'<g transform="rotate({sc.TILTS[0]} {W / 2} {sc.RAIL + 20})">{s}</g>')
-    out.add(out.text(48, sc.H - 28, 'keenkooks.com', 30, GREEN, 'd', 700, role='footer'),
+    out.add(out.text(48, sc.H - 28, 'keenkooks.com', 30, BLUE, 'd', 700, role='footer'),
             out.text(W - 48, sc.H - 28, '@keenkooks', 30, DIM, 'd', 600, 'end', role='footer'))
     if problems := kit.qa(out, 'series card'):
         raise ValueError('; '.join(problems))
