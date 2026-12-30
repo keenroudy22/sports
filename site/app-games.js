@@ -668,7 +668,7 @@
       : sp && sp.home ? (sp.home < 0 ? 'home' : 'away') : null;
     const spreadDiff = sp && isNum(p.margin) ? p.margin + sp.home : null;
     const totalDiff = tt && isNum(p.total) ? p.total - tt.line : null;
-    /* The NBA score model does not adjust for injuries. Dec 1 we replayed about 2,700 NBA games (2024-25 to now):
+    /* The NBA score model itself does not adjust for injuries (scripts/live_line.py meets the line). Dec 1 we replayed about 2,700 NBA games (2024-25 to now):
        an injury-adjusted number moved closer to Vegas but picked no more winners, and its leans still landed about
        half the time, so the baseline stays. Games missing a 25-minute player went like any other night (68% winners
        either way, leans near 50%), so their reads stay on; the card names who is out and the note says what we checked. */
@@ -706,7 +706,7 @@
        disagree with the closing favorite, our loss is its win. */
     const [w, l] = rec.winner || [], [uw, ul] = rec.upset || [], favorite = isNum(w) && isNum(uw) ? pctOf([w - uw + ul, l - ul + uw]) : null;
     return `<details class="more-box gb-rec" data-box="rec:${esc(league)}"><summary>How these projections have done${rec.winner ? ` · ${pctOf(rec.winner)}% of winners` : ''}</summary><div class="gb-score" aria-label="${esc(BOARD_NAME[league])} record">${tile('Winner picks', rec.winner)}${tile('Upset alerts', rec.upset)}${tile('Spread leans', rec.side)}${tile('Total leans', rec.total)}</div>
-      <p class="gb-note">How our ${esc(BOARD_NAME[league])} model did, ${esc(rec.basis)}. Winner picks only has to name the team that won${favorite ? `, and the Vegas favorite won ${favorite}% of the same games` : ''}. Spread and total leans land about half the time, so treat them as tiebreakers. Our bets are on <a href="#record">Results ›</a>${missing ? ' These numbers don’t adjust for injuries, so check who is out on each card.' : ''}</p></details>`;
+      <p class="gb-note">How our ${esc(BOARD_NAME[league])} model did, ${esc(rec.basis)}. Winner picks only has to name the team that won${favorite ? `, and the Vegas favorite won ${favorite}% of the same games` : ''}. Spread and total leans land about half the time, so treat them as tiebreakers. Our bets are on <a href="#record">Results ›</a>${missing ? ' An injury reaches these numbers through the book’s line, so check who is out.' : ''}</p></details>`;
   };
   /* Posted plays and ticket legs by game, so a card can say "on the card". */
   const postedByGame = picks => {
@@ -803,7 +803,7 @@
       .sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)) || String(a.id).localeCompare(String(b.id)));
     const q = state.games.q.trim().toLowerCase();
     if (q) games = games.filter(b => [b.home.abbr, b.home.name, b.home.short, b.away.abbr, b.away.name, b.away.short].some(v => String(v || '').toLowerCase().includes(q)));
-    const top = `${head('Games', 'Game board', 'Projected scores, who wins, and where we lean against Vegas.')}${gameTabs('upcoming')}`;
+    const top = `${head('Games', 'Game board', 'Our number met halfway with the book’s line, so new injury news moves it.')}${gameTabs('upcoming')}`;
     const onDay = d => games.filter(b => C.dayOf(b.kickoff) === d);
     const dayKeys = [...new Set(games.map(b => C.dayOf(b.kickoff)))].sort();
     const day = state.games.upDay === 'all' || dayKeys.includes(state.games.upDay) ? state.games.upDay : dayKeys[0];

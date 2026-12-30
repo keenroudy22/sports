@@ -47,6 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import boxscores
 import asset_versions
 import bowl_checks
+import live_line
 import betslips
 import features
 import game_alternates
@@ -2600,7 +2601,8 @@ def build(now=None):
     for game_id, rows in forecasts.items():
         lineup = bowl_checks.state(by_id.get(game_id), bowl)
         if lineup and lineup['adjusted']:
-            forecasts[game_id] = [bowl_checks.adjust_snapshot(row, lineup) for row in rows]
+            points = {key: lineup['adjustment'][key] for key in ('homePoints', 'totalPoints')}   # the line comes later
+            forecasts[game_id] = [bowl_checks.adjust_snapshot(row, {**lineup, 'adjustment': points}) for row in rows]
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -2787,14 +2789,28 @@ def build(now=None):
         by_id, contract_bonus_reports, {g['id'] for g in window}, football_indexes['NFL'])})
     gap_rows = market_read.load_rows()
     first_quarter_slate = []
+    # Every displayed score meets the current line halfway, so each new report shows up with the next build
+    # (owner, Dec 30). The last pregame line is kept through the game the way the basketball numbers are.
+    archive = os.environ.get('KOOKN_PROJECTION_CACHE')
+    line_cache = Path(archive) / 'football-lines.json' if archive else None
+    met_lines = live_line.football_lines(window, read(line_cache, {}) if line_cache else {}, now, instant, market)
+    if line_cache:
+        write(line_cache, met_lines)
     for game in sorted(window, key=lambda g: (g['kickoff'], g['id'])):
         snaps_for = pregame(forecasts.get(game['id'], []), game['kickoff'])
         latest_snap = snaps_for[-1] if snaps_for else None
         block = market_read.read(game, latest_snap, books.get(game['id']), gap_rows) if game.get('state') == 'pre' else None
+        lineup = bowl_checks.state(game, bowl)
+        met = met_lines.get(game['id']) or (lineup or {}).get('adjustment') or {}
+        if latest_snap:
+            shown = live_line.snapshot(latest_snap, met.get('homeLine'), met.get('bookTotal'))
+            snaps_for, latest_snap = [*snaps_for[:-1], shown], shown
         card = game_card(game, forecasts_v1, latest_snap, names, identities, block, paused, values.get(game['id']),
                          league_data[game['league']]['strength'])
         card['fcs'] = game['league'] == 'CFB' and not {str(game['home']['id']), str(game['away']['id'])} <= fbs
-        lineup = bowl_checks.state(game, bowl)
+        if lineup and lineup['adjustment']:
+            lineup['adjustment'] = {**lineup['adjustment'], **{key: met[key] for key in ('homeLine', 'bookTotal')
+                                                               if met.get(key) is not None}}
         if lineup:
             card['bowlCheck'] = {key: lineup[key] for key in ('status', 'held', 'adjusted', 'adjustment', 'title',
                                                               'note', 'checkedAt', 'sources')}
@@ -2954,6 +2970,8 @@ def build(now=None):
     write(OUT / 'sport-research.json', sport_research.build(now))
     import cbb_today
     cbb = cbb_today.build(now)
+    for game in cbb['games']:
+        live_line.hoops(game)
     import cbb_picks
     cbb['picks'] = cbb_picks.payload(delivered=cbb_public)
     cbb_sheets, cbb['sheets'] = cbb_today.exports(cbb)
@@ -2990,6 +3008,9 @@ def build(now=None):
     line_index['matchups'] = {g['id']: label for g in (*cards, *nba_overview['games'])
                               if g.get('id') in draft_games and (label := matchup_label(g))}
     write(OUT / 'lines.json', line_index)
+    for game in nba_overview['games']:
+        if (game.get('status') or 'scheduled') == 'scheduled' and instant(game['kickoff']) > now:
+            live_line.hoops(game)
     keep_pregame_projections(nba_overview, nba_scoreboard, Path(archive) / 'nba.json' if archive else None, now)
     write(OUT / 'nba.json', nba_overview)
     write(OUT / 'nba-props.json', nba_props)

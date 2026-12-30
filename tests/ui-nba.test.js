@@ -124,13 +124,13 @@ test('NBA board shows both books\' numbers, the fair Vegas chance, leans with da
  g.out={'1':[{name:'Big Star',status:'Out',minutes:34}]};g.projection={...g.projection,margin:-2,winProb:.45};
  let missing=(await views.games({tab:'upcoming'})).replace(/&#39;/g,"'");
  assert.ok(missing.includes('Big Star <span class="gb-move">34 min</span>'),'who is out');
- assert.ok((missing.match(/adjust for injuries/g)||[]).length===1,'said once, not on every card');
+ assert.ok((missing.match(/An injury reaches these numbers/g)||[]).length===1,'said once, not on every card');
  assert.ok(missing.includes('Lean AWY +3.5')&&missing.includes('Lean Over'),'leans stay on');
  assert.ok(missing.includes('gb-flag up'),'the upset call stays on');
  assert.ok(/gb-badge">PICK/.test(missing),'the pick is highlighted');
  assert.doesNotMatch(missing,/Held:|Leans held/);
  g.out={'2':[{name:'Bench Player',status:'Out',minutes:18}]};
- assert.doesNotMatch((await views.games({tab:'upcoming'})).replace(/&#39;/g,"'"),/adjust for injuries/,'no note when only a bench player is out');
+ assert.doesNotMatch((await views.games({tab:'upcoming'})).replace(/&#39;/g,"'"),/An injury reaches these numbers/,'no note when only a bench player is out');
  g.spreadQuote.retrievedAt=g.totalQuote.retrievedAt=g.moneylineQuote.retrievedAt=new Date(Date.now()-18000000).toISOString();
  html=await views.games({tab:'upcoming'});assert.ok(!html.includes('Lean HOM'));assert.ok(!html.includes('Vegas: '));assert.ok(html.includes('Old line · no lean'));
  g.status='final';g.scores={home:112,away:111};html=await views.games({tab:'final'});

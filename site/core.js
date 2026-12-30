@@ -69,8 +69,9 @@
      inputs that projection itself multiplies, from fields the page already ships. */
   const MODEL_NOTE = 'My number is the model’s estimate, not a play. The book’s line has been closer more often.';
   const nf = n => Number(n).toFixed(1).replace(/\.0$/, '');
+  /* Half ours, half the book's line, which moves with every report (scripts/live_line.py). */
   const propModelHtml = (value, line, word, why) => !isNum(value) || !isNum(line) ? ''
-    : `<p class="pr-note"><b>My number: ${esc(nf(value))} ${esc(word)}</b>${why ? `<br>Why: ${esc(why)}` : ''}</p>`;
+    : `<p class="pr-note"><b>My number: ${esc(nf((value + line) / 2))} ${esc(word)}</b><br>${why ? `Why: ${esc(why)} That makes ${esc(nf(value))}` : `Mine alone is ${esc(nf(value))}`}, then halfway to the book’s ${esc(nf(line))}.</p>`;
   /* A published football projection is [mean, low, high]; the model's own form is { mean, low, high }. */
   const projMean = (p, key) => { const v = p && p[key], m = Array.isArray(v) ? v[0] : v && typeof v === 'object' ? v.mean : v; return isNum(m) ? m : null; };
   /* scripts/projections.py: the team's projected volume × his share of it × his rate (shrunk toward his position). */
@@ -93,7 +94,7 @@
   const nbaModelWhy = (projection, word) => {
     const p = projection || {};
     if (!isNum(p.value) || !isNum(p.minutes) || p.minutes <= 0) return '';
-    return `${nf(p.minutes)} minutes expected × ${(p.value / p.minutes).toFixed(2)} ${word} a minute in his full-role games ${p.window === 'Last season' ? 'last season' : 'this season'}. Not adjusted for the opponent or who is out.`;
+    return `${nf(p.minutes)} minutes expected × ${(p.value / p.minutes).toFixed(2)} ${word} a minute in his full-role games ${p.window === 'Last season' ? 'last season' : 'this season'}.`;
   };
   /* Spread and total in words. homeLine is the book's home spread (-3.5: home gives 3.5); margin is home minus away. */
   const teamLeans = (home, away, margin, homeLine, total, bookTotal) => {

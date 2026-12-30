@@ -110,7 +110,7 @@ test('basketball cards open matchup details and NBA props stay in their own game
   assert.match(matchup, /Matched player[\s\S]*<b class="num">15\.5<\/b> points<\/span><span class="pr-o num">O −110 · U −114<\/span>/);
   assert.match(matchup, /#player\/NBA\/42\?stat=pts&amp;line=15\.5&amp;direction=over&amp;book=FanDuel&amp;game=NBA-2/);
   assert.doesNotMatch(matchup, /Other game player|Kook’n range|Projection gap/);
-  assert.match(matchup, /<p class="pr-note"><b>My number: 17\.2 points<\/b><\/p>/, 'no minutes stored, so no why');
+  assert.match(matchup, /<p class="pr-note"><b>My number: [\d.]+ points<\/b><br>Mine alone is 17\.2, then halfway to the book’s [\d.]+\.<\/p>/, 'no minutes stored, so no why');
 });
 
 test('an NBA prop row is one book\'s whole quote, DraftKings first, and team ids decide who is on the page', async () => {
@@ -208,13 +208,13 @@ test('an NBA line shows my number and its why in plain words, never beside my pl
    throw Error(path);
  });
  const page = await v.game({id:nba.id});
- assert.match(page, /<p class="pr-note"><b>My number: 27\.4 points<\/b><br>Why: 34 minutes expected × 0\.81 points a minute in his full-role games this season\. Not adjusted for the opponent or who is out\.<\/p>/);
- assert.match(page, /My number: 5\.7 rebounds<\/b>/, 'the number alone');
- assert.match(page, /My number: 12\.1 points<\/b>/, 'questionable is not out');
- assert.match(page, /My number: 8\.1 assists/, 'his other line keeps its number');
- assert.doesNotMatch(page, /My number: 21 points/, 'never beside my posted play');
- assert.doesNotMatch(page, /My number: 11\.2|My number: 9\.4|My number: 12 points/, 'not for an Out player, a ticket leg or a held role');
- assert.match(page, /My number: 13 points/, 'the ticket player\'s other line is fine');
+ assert.match(page, /<p class="pr-note"><b>My number: 25\.9 points<\/b><br>Why: 34 minutes expected × 0\.81 points a minute in his full-role games this season\. That makes 27\.4, then halfway to the book’s 24\.5\.<\/p>/);
+ assert.match(page, /(?:makes|alone is) 5\.7,/, 'the number alone');
+ assert.match(page, /(?:makes|alone is) 12\.1,/, 'questionable is not out');
+ assert.match(page, /(?:makes|alone is) 8\.1,/, 'his other line keeps its number');
+ assert.doesNotMatch(page, /(?:makes|alone is) 21,/, 'never beside my posted play');
+ assert.doesNotMatch(page, /(?:makes|alone is) 11\.2,|(?:makes|alone is) 9\.4,|(?:makes|alone is) 12,/, 'not for an Out player, a ticket leg or a held role');
+ assert.match(page, /(?:makes|alone is) 13,/, 'the ticket player\'s other line is fine');
  assert.match(page, /My number is the model’s estimate, not a play\. The book’s line has been closer more often\./);
  for (const note of page.match(/<p class="pr-note"><b>My number[\s\S]*?<\/p>/g)) assert.doesNotMatch(note.slice(20), /class=|style=|\b(green|red|good|bad)\b|edge|↑|↓|▲|▼|%/, 'plain words only');
  const final = await views(async path => path === 'app/games/NBA-2.json' ? {game:{...nba,status:'final'},generatedAt:'same',matchupPropEvents:['2'],players:[]}
@@ -242,7 +242,7 @@ test('a play or ticket leg written with descriptive market words still keeps my 
    throw Error(path);
  });
  const page = await v.game({id:nba.id});
- for (const gone of ['10.4','34.1','8.3','14.4','6.6','13.7','3.4']) assert.doesNotMatch(page, new RegExp(`My number: ${gone.replace('.','\\.')} `), gone);
- for (const kept of ['22.2','21.3','17.6','19.6']) assert.match(page, new RegExp(`My number: ${kept.replace('.','\\.')} points`), kept);
+ for (const gone of ['10.4','34.1','8.3','14.4','6.6','13.7','3.4']) assert.doesNotMatch(page, new RegExp(`(makes|alone is) ${gone.replace('.','\\.')},`), gone);
+ for (const kept of ['22.2','21.3','17.6','19.6']) assert.match(page, new RegExp(`(makes|alone is) ${kept.replace('.','\\.')},`), kept);
  assert.match(page, /My play: over 8\.5 at [−-]115[\s\S]*My play: over 30\.5/, 'the word "rebounds" is the reb line');
 });

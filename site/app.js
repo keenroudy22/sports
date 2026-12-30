@@ -2200,7 +2200,7 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-36f779a653ed';
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
-  const GAMES_ASSET = 'app-games.js?v=sha256-0147248c68b2';
+  const GAMES_ASSET = 'app-games.js?v=sha256-68c9beb49360';
   const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-0d3b713e95db';
   const TICKER_ASSET = 'app-ticker.js?v=sha256-0ea03dcb681b';
   const COPY_ASSET = 'app-copy.js?v=sha256-d02c0a0d13a5';
