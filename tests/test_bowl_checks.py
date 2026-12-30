@@ -183,6 +183,19 @@ class States(unittest.TestCase):
         self.assertAlmostEqual(bowl_checks.win_prob(2.9, 14.6), 0.578, places=2, msg='same conversion as the model')
         self.assertEqual(out['range80'], {'margin': [-22.8, 14.6], 'total': [39.8, 80.8]})
         self.assertEqual(bowl_checks.adjust_snapshot(snapshot, {'adjustment': None}), snapshot)
+        halfway = bowl_checks.adjust_snapshot(snapshot, {'adjustment': {'homePoints': -7.0, 'totalPoints': -3.0,
+                                                                        'homeLine': 10.0, 'bookTotal': 50.3}})
+        self.assertEqual((halfway['margin'], halfway['total']), (-7.05, 55.3), 'halfway between -4.1 and the book, away by 10')
+        self.assertEqual(json.dumps(snapshot, sort_keys=True), stored)
+
+    def test_a_changed_check_saves_the_line_it_saw(self):
+        market = {'market': {'spread': -14.5, 'total': 50.5}}
+        row = bowl_checks.new_row({**game(), **market}, 'changed', 'QB out', ['https://example.com/a'], NOW, 8.0, -4.0)
+        self.assertEqual((row['homeLine'], row['bookTotal']), (-14.5, 50.5))
+        self.assertEqual(bowl_checks.adjustment(row)['homeLine'], -14.5)
+        self.assertNotIn('homeLine', bowl_checks.new_row(game(), 'changed', 'QB out', ['https://example.com/a'], NOW, 8.0))
+        self.assertNotIn('homeLine', bowl_checks.new_row({**game(), **market}, 'clear', 'All in', ['https://example.com/a'], NOW))
+        self.assertTrue(bowl_checks.row_problems({**row, 'homeLine': 'x'}))
         self.assertIsNone(bowl_checks.state(game(league='NFL'), {}), 'NFL is not gated')
 
 

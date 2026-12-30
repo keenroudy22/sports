@@ -164,7 +164,7 @@
     const link = v.status !== 'pending' && v.source ? ` <a href="${esc(v.source)}" target="_blank" rel="noopener">Source ↗</a>` : '';
     const pts = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}`;
     const home = (g.home && (g.home.abbr || g.home.abbreviation || g.home.name)) || 'Home';
-    const moved = v.adjusted ? ` · Model moved ${esc(home)} ${pts(Number(v.adjustment.homePoints) || 0)} on the margin, total ${pts(Number(v.adjustment.totalPoints) || 0)}` : '';
+    const moved = v.adjusted ? ` · Model moved ${esc(home)} ${pts(Number(v.adjustment.homePoints) || 0)} on the margin, total ${pts(Number(v.adjustment.totalPoints) || 0)}${isNum(v.adjustment.homeLine) ? `, then halfway to the book’s ${esc(spreadText(home, v.adjustment.homeLine))}` : ''}` : '';
     return `<p class="bowl-check is-${v.adjusted ? 'adjusted' : v.status} ${v.adjusted ? 'small' : cls}"><b>${esc(v.title)}</b>${v.note ? ` · ${esc(v.note)}` : ''}${moved}${link}</p>`;
   };
 

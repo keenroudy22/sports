@@ -16,6 +16,13 @@ and appended a row here with a source:
       homePoints optional, "changed" only: points added to the home side's projected margin (negative lowers it)
       totalPoints optional, "changed" only: points added to the projected total
 
+      homeLine, bookTotal  optional: the book's home spread and total when the check was made (saved by the tool)
+
+Owner, Dec 30 (Louisville without its quarterback and seven more, ours Auburn by 5.5, the book by 14.5): roster points
+alone are too small. In the 22 bowls with a changed lineup before that day our adjusted margin missed by 13.1 points,
+the closing line by 12.9 and the average of the two by 12.8 (typical error 16.3, 15.6 and 15.8). So a changed row that
+saved a line shows the halfway point. A small sample; recheck after the bowls.
+
 Owner, Dec 18 ("update your score predictions"): a "changed" row with an adjustment shows an UPDATED projection,
 "Adjusted for bowl absences": the stored model margin and total plus the adjustment, the two scores recomputed from
 them and the win chance recomputed with the model's own conversion (a normal on the margin with the forecast's sd).
@@ -100,6 +107,10 @@ def row_problems(row):
             problems.append(f'{key} must be a number of points between -{ADJUSTMENT_MAX} and {ADJUSTMENT_MAX}')
         elif row.get('status') != 'changed':
             problems.append('an adjustment needs status changed')
+    for key, low, high in (('homeLine', -70, 70), ('bookTotal', 15, 120)):
+        value = row.get(key)
+        if key in row and (isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high):
+            problems.append(f'{key} must be a number between {low} and {high}')
     return problems
 
 
@@ -107,7 +118,8 @@ def adjustment(row):
     """{'homePoints', 'totalPoints'} from a changed row that carries one, else None."""
     if not row or row.get('status') != 'changed' or not ({'homePoints', 'totalPoints'} & set(row)):
         return None
-    return {'homePoints': float(row.get('homePoints') or 0), 'totalPoints': float(row.get('totalPoints') or 0)}
+    out = {'homePoints': float(row.get('homePoints') or 0), 'totalPoints': float(row.get('totalPoints') or 0)}
+    return {**out, **{key: float(row[key]) for key in ('homeLine', 'bookTotal') if key in row}}
 
 
 def win_prob(margin, sd):
@@ -127,12 +139,16 @@ def adjust_snapshot(snapshot, block):
     out = copy.deepcopy(snapshot)
     margin = float(snapshot['margin']) + adj['homePoints']
     total = float(snapshot['total']) + adj['totalPoints']
+    if adj.get('homeLine') is not None:
+        margin = (margin - adj['homeLine']) / 2      # a home spread of -14.5 is home by 14.5
+    if adj.get('bookTotal') is not None:
+        total = (total + adj['bookTotal']) / 2
     out['margin'], out['total'] = round(margin, 2), round(total, 2)
     out.setdefault('home', {})['points'] = round((total + margin) / 2, 1)
     out.setdefault('away', {})['points'] = round((total - margin) / 2, 1)
     sd = (snapshot.get('sd') or {}).get('margin')
     out['homeWinProb'] = round(win_prob(margin, sd), 3) if isinstance(sd, (int, float)) and sd > 0 else None
-    for key, delta in (('margin', adj['homePoints']), ('total', adj['totalPoints'])):
+    for key, delta in (('margin', margin - float(snapshot['margin'])), ('total', total - float(snapshot['total']))):
         bounds = (out.get('range80') or {}).get(key)
         if isinstance(bounds, list) and len(bounds) == 2:
             out['range80'][key] = [round(bounds[0] + delta, 1), round(bounds[1] + delta, 1)]
@@ -209,6 +225,11 @@ def new_row(game, status, note, sources, now=None, home_points=None, total_point
         row['homePoints'] = home_points
     if total_points is not None:
         row['totalPoints'] = total_points
+    market = game.get('market') or {}
+    if adjustment(row):
+        for key, value in (('homeLine', market.get('spread')), ('bookTotal', market.get('total'))):
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                row[key] = value
     problems = row_problems(row)
     if problems:
         raise ValueError('; '.join(problems))

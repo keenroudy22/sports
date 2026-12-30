@@ -2805,6 +2805,8 @@ def build(now=None):
         elif lineup and lineup['adjusted']:
             # Backtest gap percentiles describe the raw model, not a hand adjustment.
             card['marketRead'] = None
+            if 'homeLine' in lineup['adjustment']:
+                card['lean'] = card['value'] = None   # it already meets the book halfway
         card['upsetWatch'] = research_views.upset_watch(card, now, latest_snap)
         if card['upsetWatch'] and lineup and lineup['adjusted']:
             card['upsetWatch']['warnings'].append(f"{lineup['title']}: {lineup['note']}")

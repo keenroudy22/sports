@@ -672,10 +672,11 @@
        an injury-adjusted number moved closer to Vegas but picked no more winners, and its leans still landed about
        half the time, so the baseline stays. Games missing a 25-minute player went like any other night (68% winners
        either way, leans near 50%), so their reads stay on; the card names who is out and the note says what we checked. */
+    const own = !b.bowl?.adjusted; /* A number that already meets the book halfway has no lean against it. */
     const missing = Object.values(b.out || {}).flat().some(o => isNum(o.minutes) && o.minutes >= OUT_MINUTES);
     return { pick, chance, vegasHome, vegasFav, missing, pickShown: Boolean(pick), upset: Boolean(pick && vegasFav && pick !== vegasFav),
-      spreadLean: spreadDiff != null && Math.abs(spreadDiff) >= 1 ? (spreadDiff > 0 ? 'home' : 'away') : null,
-      totalLean: totalDiff != null && Math.abs(totalDiff) >= 1.5 ? (totalDiff > 0 ? 'over' : 'under') : null };
+      spreadLean: own && spreadDiff != null && Math.abs(spreadDiff) >= 1 ? (spreadDiff > 0 ? 'home' : 'away') : null,
+      totalLean: own && totalDiff != null && Math.abs(totalDiff) >= 1.5 ? (totalDiff > 0 ? 'over' : 'under') : null };
   };
   /* The measured record behind each read, by league: [won, lost]. */
   const boardRecords = (league, { today, nba, cbb }) => {
