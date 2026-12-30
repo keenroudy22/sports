@@ -75,10 +75,12 @@ def run_codex(text, runner=subprocess.run):
 def run_gemini(text, runner=subprocess.run):
     if not AGY.exists():
         raise FileNotFoundError('agy not installed')
-    done = runner([str(AGY), '-p', text, '--mode', 'plan', '--model', 'gemini-4-neon-high',
+    done = runner([str(AGY), '-p', text, '--mode', 'plan',      # no --model: a retired name failed quietly (Dec 30)
                    *(['--project', GEMINI_PROJECT] if GEMINI_PROJECT else []),
                    '--print-timeout', '280s'], capture_output=True, text=True, timeout=TIMEOUT,
                   stdin=subprocess.DEVNULL)
+    if getattr(done, 'returncode', 0) or not (done.stdout or '').strip():
+        raise RuntimeError('agy gave no answer')      # reported as a missing checker, never as a quiet pass
     return done.stdout
 
 
