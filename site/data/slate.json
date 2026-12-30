@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T03:12:01Z",
+  "updatedAt": "2026-12-30T03:59:38Z",
   "sources": [
     {
       "league": "NFL",
@@ -14,7 +14,7 @@
         "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=3&week=4&limit=1000",
         "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=3&week=5&limit=1000"
       ],
-      "retrievedAt": "2026-12-30T03:12:01Z",
+      "retrievedAt": "2026-12-30T03:59:38Z",
       "trainingCoverage": "season feed",
       "fetchStatus": "ok",
       "fetchMethod": "verified season-week union"
@@ -54,7 +54,7 @@
         "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=2026&seasontype=3&week=5&limit=1000&groups=80",
         "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261228&groups=90&limit=1000"
       ],
-      "retrievedAt": "2026-12-30T03:12:01Z",
+      "retrievedAt": "2026-12-30T03:59:38Z",
       "trainingCoverage": "limited weekly provider sample",
       "fetchStatus": "ok",
       "fetchMethod": "verified season-week union"
@@ -498855,7 +498855,7 @@
       "week": 1,
       "state": "in",
       "completed": false,
-      "status": "In Progress",
+      "status": "Halftime",
       "neutral": true,
       "timeValid": true,
       "source": "https://www.espn.com/college-football/game/_/gameId/401874426",
@@ -498865,7 +498865,7 @@
         "short": "Oregon",
         "abbreviation": "ORE",
         "school": "Oregon",
-        "score": 10,
+        "score": 17,
         "color": "#00934b",
         "alternateColor": "#fff41b"
       },
@@ -498875,7 +498875,7 @@
         "short": "Houston",
         "abbreviation": "HOU",
         "school": "Houston",
-        "score": 3,
+        "score": 10,
         "color": "#c8102e",
         "alternateColor": "#ffffff"
       },
@@ -499613,7 +499613,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873160",
@@ -500269,7 +500269,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873158",
@@ -500865,7 +500865,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873159",
@@ -501521,7 +501521,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873164",
@@ -502117,7 +502117,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873162",
@@ -502761,7 +502761,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873165",
@@ -503369,7 +503369,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873166",
@@ -503965,7 +503965,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873161",
@@ -504573,7 +504573,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873163",
@@ -505169,7 +505169,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873167",
@@ -505741,7 +505741,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873168",
@@ -506361,7 +506361,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873169",
@@ -506411,23 +506411,11 @@
         "totalOpen": "o49.5",
         "overOdds": "-112",
         "underOdds": "-107",
-        "homeML": "-226",
+        "homeML": "-227",
         "awayML": "+188",
         "link": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118227"
       },
       "marketHistory": [
-        {
-          "provider": "DraftKings",
-          "spread": "-3.5",
-          "spreadOdds": "-109",
-          "total": 52.5,
-          "overOdds": "-109",
-          "underOdds": "-110",
-          "homeML": "-183",
-          "awayML": "+153",
-          "retrievedAt": "2026-12-23T17:30:16Z",
-          "phase": "pregame"
-        },
         {
           "provider": "DraftKings",
           "spread": "-3.5",
@@ -507015,9 +507003,21 @@
           "awayML": "+188",
           "retrievedAt": "2026-12-30T02:51:45Z",
           "phase": "pregame"
+        },
+        {
+          "provider": "DraftKings",
+          "spread": "-5.5",
+          "spreadOdds": "-107",
+          "total": 49.5,
+          "overOdds": "-112",
+          "underOdds": "-107",
+          "homeML": "-227",
+          "awayML": "+188",
+          "retrievedAt": "2026-12-30T03:59:38Z",
+          "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873170",
@@ -507661,7 +507661,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873157",
@@ -508317,7 +508317,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873171",
@@ -508973,7 +508973,7 @@
           "phase": "pregame"
         }
       ],
-      "marketRetrievedAt": "2026-12-30T03:12:01Z"
+      "marketRetrievedAt": "2026-12-30T03:59:38Z"
     },
     {
       "id": "NFL-401873181",
