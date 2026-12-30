@@ -155,6 +155,16 @@ def main(argv=None):
         spare = STATE.with_suffix('.tmp')
         spare.write_text(json.dumps(new, indent=1))
         spare.replace(STATE)
+    try:
+        import lineup_watch
+        games = json.loads((ROOT / 'site/data/slate.json').read_text(encoding='utf-8')).get('games', [])
+        before = lineup_watch.load()
+        after = lineup_watch.run(now, games, before, read,
+                                 lambda title, body: run.alert(title, body, click='https://keenkooks.com/', topic_env=run.POSTED_PLAY_TOPIC))
+        if after != before:
+            lineup_watch.save(after)
+    except Exception as error:   # game news must never stop the check on posted plays
+        print(f'lineup watch: failed ({type(error).__name__})')
     return 0
 
 

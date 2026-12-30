@@ -251,6 +251,9 @@ def text(report):
     lines.append(f"Yesterday's recap: {report['recapHold'] or 'done'}")
     if report.get('site'):
         lines.append(report['site'])
+    if report.get('lineups'):
+        lines.append('LINEUP NEWS TO CHECK NOW (read it, then bowl_check.py add for a bowl, and recheck any play in the game):')
+        lines += [f'  - {item}' for item in report['lineups']]
     if report['needed']:
         lines.append('Still needed:')
         lines += [f'  - {item}' for item in report['needed']]
@@ -296,9 +299,27 @@ def site_line(now, published, pushed):
     return f'Website: up to date ({clock:%-I:%M %p} ET)'
 
 
+def lineup_news(now):
+    """Owner, Dec 30: Kentucky's quarterback was reported out the night before and no run went back to look."""
+    try:
+        import bowl_checks
+        import lineup_watch
+        games = json.loads((ROOT / 'site/data/slate.json').read_text(encoding='utf-8')).get('games', [])
+        checks = bowl_checks.load()
+        state = lineup_watch.load()
+        out = [f"{row['game']}: {row['headline']} ({row['at']})" for row in lineup_watch.waiting(state, checks, now)[:12]]
+        out += [f'{line}, check it again' for line in lineup_watch.open_checks(games, checks, now)]
+        if not state.get('readAt') or now - lineup_watch.when(state['readAt']) > timedelta(hours=1):
+            out.append('the lineup watch has not read ESPN in over an hour: search each game by hand and tell the builder')
+        return out
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return [f'the lineup watch could not be read ({type(error).__name__}): search each game by hand']
+
+
 def main():
     report = checklist()
     now = datetime.now(timezone.utc)
+    report['lineups'] = lineup_news(now)
     report['site'] = site_line(now, published_at(), waiting_since(now))
     print(json.dumps(report, indent=1, default=str) if '--json' in sys.argv else text(report))
 
