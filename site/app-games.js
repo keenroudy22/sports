@@ -7,7 +7,7 @@
   const { C, L, state, esc, head, section, empty, seg, segLinks, FOOTBALL, LEAGUE_NAME, teamDirectory,
     maybe, get, indexGames, withLive, defenseRows, projCard, teamMark, headshot, whenShort, dayLabel,
     bookLabel, ago, oddsText, isNum, inLeague, setLeague, liveStamp, liveFor, LIVE, favSpread, quoteAge,
-    etDay, lineData, niceTitle, favoritePath, pctText, modelRecord, allPicks, gameRow, clock, gamePlays, propTeams, ticketPlayers, setPlayExtras } = ctx;
+    etDay, lineData, niceTitle, favoritePath, pctText, modelRecord, allPicks, gameRow, clock, gamePlays, playCards, lastTen, propTeams, ticketPlayers, setPlayExtras } = ctx;
   const views = {};
   /* Navigator, "why" and badge styles arrive with this bundle, so the first-load shell stays inside its budget. */
   const GAMES_CSS = ".kt-worth-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, 1fr); gap: 10px; margin: 10px 0 6px; padding-bottom: 6px; }\n.kt-worth-card { display: grid; gap: 4px; align-content: start; padding: 10px 12px; background: var(--felt); border: 1px solid var(--line); border-radius: var(--radius); color: var(--chalk); min-width: 0; }\n.kt-worth-card:hover { text-decoration: none; border-color: var(--line-strong); }\n.kt-worth-card .wc-t { font: 700 15px/1.1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.kt-worth-card b { font: 500 14px/1.3 var(--font-body); color: var(--kookd); }\n.kt-worth-card small { font-size: 13px; color: var(--dim); }\n"
@@ -144,7 +144,7 @@
     if (teams.some(t => t.players.length)) {
       const checked = rows.filter(fresh).map(row => row.sourceAt).filter(Boolean).sort().pop();
       const note = teams.some(t => t.players.some(p => p.lines.some(x => x.model))) ? ` ${C.MODEL_NOTE}` : '';
-      return section('Player props', propTeams(league, teams, 5), '', `${pregame ? `Each number is the book’s line. The boxes are his last five games, newest on the right, green when he beat it.${checked ? ` Prices checked ${esc(ago(checked))}.` : ''}` : 'The lines from before tip, against his last five games. These are not live prices.'}${note}`);
+      return section('Player props', propTeams(league, teams, 5), '', `${pregame ? `Each number is the book’s line. The bars are his last ten games, newest on the right, blue when he beat it.${checked ? ` Prices checked ${esc(ago(checked))}.` : ''}` : 'The lines from before tip, against his last five games. These are not live prices.'}${note}`);
     }
     /* No book prices (most college games): who plays, and what they have done in their last five. */
     const table = side => {
@@ -160,6 +160,14 @@
     const card = side => { const list = (game.out || {})[game.teams[side].id] || []; return list.length ? `<div class="card"><p class="eyebrow">${esc(bballTeam(game, side).name)}</p>${list.map(p => `<p class="inj"><span class="badge warn">${esc(p.status)}</span><b>${esc(p.name)}</b> <span class="muted">${isNum(p.minutes) ? `${esc(Math.round(p.minutes))} minutes a game` : ''}</span></p>`).join('')}</div>` : ''; };
     const cards = card('away') + card('home');
     return cards ? section('Who’s out', `<div class="grid two">${cards}</div>`, '', 'Rotation players only. Check the report again before tip.') : '';
+  };
+  /* Who has done more, or less, with a listed-out teammate missing this season (scripts/best_lines.py). */
+  const bballWithout = (game, without) => {
+    const cards = ['away', 'home'].flatMap(side => ((without || {})[game.teams[side].id] || []).map(group => {
+      const top = Math.max(...group.players.flatMap(p => [p.with, p.without]), 1), bar = (v, on) => `<span class="wo-bar${on ? ' on' : ''}" style="width:${Math.max(4, Math.round(100 * v / top))}%"></span>`;
+      return `<div class="card"><p class="eyebrow">${esc(bballTeam(game, side).abbr)} without ${esc(group.name)}</p>${group.players.map(p => `<a class="wo" href="#player/NBA/${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.games)} games without · ${esc(p.minWithout)} min</small>
+        <span class="wo-row">${bar(p.with)}<i class="num">${esc(p.with)} with</i></span><span class="wo-row">${bar(p.without, true)}<i class="num">${esc(p.without)} without</i></span></a>`).join('')}</div>`; }));
+    return cards.length ? section('With and without', `<div class="grid two">${cards.join('')}</div>`, '', 'Points a game this season, with him in the lineup and with him out.') : '';
   };
   const bballTeams = game => {
     const card = side => { const s = game.stats?.[side]?.current; return s?.games ? `<div class="card"><p class="eyebrow">${esc(bballTeam(game, side).name)}</p><p><b>${esc(s.wins)}–${esc(s.losses)}</b> · scores ${esc(s.ppg)}, gives up ${esc(s.allowed)} a game</p></div>` : ''; };
@@ -391,6 +399,42 @@
       : '<p class="small muted">No upcoming matchup has a fresh quote and a model projection for this date.</p>');
   };
 
+  /* How one number moved: [[time, value], ...], drawn as steps with the first and latest written out. */
+  const moveChart = (label, points, show = String) => {
+    const p = (points || []).filter(x => isNum(x[1])), v = p.map(x => x[1]);
+    if (new Set(v).size < 2) return '';
+    const low = Math.min(...v), high = Math.max(...v), t = p.map(x => Date.parse(x[0])), span = t[t.length - 1] - t[0] || 1;
+    const x = i => (4 + 192 * (t[i] - t[0]) / span).toFixed(1), y = i => (6 + 32 * (high - v[i]) / (high - low)).toFixed(1);
+    const path = p.map((_, i) => i ? `H${x(i)}V${y(i)}` : `M${x(0)} ${y(0)}`).join('');
+    return `<figure class="mv" role="img" aria-label="${esc(`${label} moved from ${show(v[0])} to ${show(v[v.length - 1])}`)}"><figcaption><small>${esc(label)}</small><b class="num">${esc(show(v[0]))} → ${esc(show(v[v.length - 1]))}</b></figcaption>
+      <svg viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path d="${path}H196"/></svg><small>First seen ${esc(whenShort(p[0][0]))}</small></figure>`;
+  };
+  const lineMoves = (home, away, rows) => {
+    const charts = moveChart('Spread', rows.map(r => [r[0], r[1]]), n => favSpread(home, away, n)) + moveChart('Total', rows.map(r => [r[0], r[2]]));
+    return charts ? section('How the line has moved', `<div class="mv-grid">${charts}</div>`) : '';
+  };
+  /* The short list (owner, Dec 30): our posted plays, then the few lines with a reason a reader can check. */
+  const shortList = async (selected, tabs) => {
+    const [today, best] = await Promise.all([get('app/today.json').catch(() => null), maybe('app/best-lines.json')]);
+    if (today) { indexGames(today); setPlayExtras(today); }
+    const mine = league => selected === 'ALL' || league === selected, now = Date.now();
+    const plays = (today?.picks || []).filter(p => p.posted === true && !p.community && !p.historicalImport && !p.entryNote && p.status !== 'withdrawn' && !p.result
+      && !C.isParlay(p) && Date.parse(p.kickoff) > now && C.dayOf(p.kickoff) === etDay() && mine(p.league));
+    const lines = (best?.lines || []).filter(x => mine(x.league) && Date.parse(x.kickoff) > now && now - Date.parse(x.checkedAt) <= 4 * 3600000);
+    const card = x => {
+      const move = x.move?.length ? moveChart('Line', x.move) : '', o = x.other;
+      const href = C.playerLineHref({ league: x.league, athleteId: x.athleteId, stat: x.stat, line: x.line, direction: x.direction, book: x.book, gameId: x.gameId });
+      return `<article class="bl-card"><a class="bl-top" href="${esc(href || '#game/' + encodeURIComponent(x.gameId))}">${headshot(x.league, x.athleteId, 'sm')}<span><b>${esc(x.name)} ${esc(x.direction)} ${esc(x.line)}</b><small>${esc(x.statName)} · ${esc(x.matchup)} · ${esc(clock(x.kickoff))}</small></span><span class="bl-price"><b class="num">${esc(oddsText(x.odds))}</b><small>${esc(x.book)}</small></span></a>
+        <p class="bl-why">${esc(x.reason)}</p>${lastTen(x.last10, x.line, x.direction)}${move}
+        <p class="bl-foot">${o && isNum(o.odds) ? `${esc(o.book)}: ${esc(o.line)} at ${esc(oddsText(o.odds))} · ` : ''}Checked ${esc(ago(x.checkedAt))}</p></article>`;
+    };
+    const nav = [['ALL', 'All sports'], ...FAVORITE_LEAGUES.map(l => [l, l])].map(([key, label]) => [favoritePath(key), label, key]);
+    return `${head('Games', 'Favorite lines', 'Our posted plays first, then the few lines with a real reason: a better number at one book, or a teammate who just went out.')}${gameTabs('favorites')}${tabs}
+      <div class="chip-scroll">${segLinks(nav, selected)}</div>${plays.length ? section('Our plays today', playCards(plays)) : ''}
+      ${lines.length ? section('Lines worth a look', `<div class="bl">${lines.map(card).join('')}</div>`, '', 'Best price of the books we check. Prices move, so check your app.') : ''}
+      ${plays.length || lines.length ? '' : empty('Nothing on the list right now', 'We only list a line with a real reason. New prices come in through the day.', 'games')}`;
+  };
+
   views.favoriteLines = async (route = {}) => {
     const selected = FAVORITE_LEAGUES.includes(route.league) ? route.league : 'ALL';
     const leagues = selected === 'ALL' ? FAVORITE_LEAGUES : [selected];
@@ -401,10 +445,13 @@
     const selectedBook = sportsbooks.find(([key]) => key === route.book) || sportsbooks[0];
     const book = selectedBook[0] ? selectedBook[1] : null;
     const path = (league, date) => favoritePath(league, date, review, selectedBook[0]);
+    const short = route.review === undefined && route.tab === 'favorites' && !route.day && !route.book;
     const tabs = `<div class="chip-scroll">${segLinks([
-      [favoritePath(selected, route.day, true, selectedBook[0]), 'All model reviews', 'review'],
-      [favoritePath(selected, route.day, false), 'Matchup favorites', 'favorites'],
-    ], review ? 'review' : 'favorites')}</div>`;
+      [favoritePath(selected), 'Today’s list', 'short'],
+      [favoritePath(selected, route.day, false), 'By game', 'favorites'],
+      [favoritePath(selected, route.day, true, selectedBook[0]), 'Every line', 'review'],
+    ], short ? 'short' : review ? 'review' : 'favorites')}</div>`;
+    if (short) return shortList(selected, tabs);
     const [today, nflPrices, cfbPrices, nba, cbb, sports, record] = await Promise.all([
       get('app/today.json').catch(() => null), !past && leagues.includes('NFL') ? lineData('NFL') : null, !past && leagues.includes('CFB') ? lineData('CFB') : null,
       !review && leagues.includes('NBA') ? maybe('app/nba.json') : null, !review && leagues.includes('CBB') ? maybe('app/cbb.json') : null,
@@ -502,6 +549,17 @@
     .gb-stat b { font:700 22px/1.05 var(--font-display); }
     .gb-stat i { font-style:normal; color:var(--dim); font-size:12px; }
     .gb-note { margin:2px 0 12px; color:var(--dim); font-size:13px; }
+    .gb-rec { margin:4px 0 12px; }
+    .mv-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); } .mv { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--felt); }
+    .mv figcaption { display: flex; justify-content: space-between; gap: 10px; } .mv small { font-size: 13px; color: var(--dim); } .mv svg { display: block; width: 100%; height: 44px; } .mv path { fill: none; stroke: var(--kookd); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+    .bl { display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); margin-top:10px; }
+    .bl-card { display:grid; gap:9px; align-content:start; min-width:0; padding:13px 14px; border:1px solid var(--line); border-radius:16px; background:var(--felt); }
+    .bl-top { display:flex; align-items:center; gap:10px; min-width:0; color:var(--chalk); } .bl-top > span:nth-child(2) { display:grid; gap:2px; flex:1; min-width:0; }
+    .bl-top b { font:700 19px/1.15 var(--font-display); } .bl-top small, .bl-foot { color:var(--dim); font-size:13px; } .bl-price { display:grid; justify-items:end; gap:2px; text-align:right; }
+    .bl-why { margin:0; font-size:15px; line-height:1.4; } .bl-foot { margin:0; }
+    .wo { display:grid; gap:3px; padding:9px 0; border-top:1px solid var(--line); color:var(--chalk); } .wo small { color:var(--dim); font-size:13px; }
+    .wo-row { display:grid; grid-template-columns:minmax(0,1fr) 96px; align-items:center; gap:8px; } .wo-row i { font-style:normal; font-size:13px; color:var(--dim); }
+    .wo-bar { display:block; height:8px; border-radius:99px; background:#4A4A58; } .wo-bar.on { background:var(--kookd); }
     .gb-spot { display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; margin:4px 0 10px; }
     .gb-spot a { flex:0 0 auto; display:grid; gap:2px; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:var(--felt); color:var(--chalk); font-size:13px; }
     .gb-spot a b { font:700 15px/1.1 var(--font-display); letter-spacing:.03em; }
@@ -580,7 +638,7 @@
     if (g.cbbSource) {
       const s = g.cbbSource, p = s.projection, q = freshCbbSpread(s), t = s.firstTotal, st = s.stats || {};
       if (!p) return null;
-      return { id: s.id, league: 'CBB', kickoff: s.kickoff,
+      return { id: s.id, league: 'CBB', kickoff: s.kickoff, big: s.big || 0,
         home: boardTeam(s.teams.home, winLoss(st.home?.current)), away: boardTeam(s.teams.away, winLoss(st.away?.current)),
         proj: { home: p.home, away: p.away, margin: marginOf(p), total: p.total, winProb: chanceOf(p.winProb) },
         spread: q && isNum(q.homeLine) ? { home: q.homeLine, homeOdds: q.homeOdds, awayOdds: q.awayOdds, book: q.book, at: q.observedAt } : null,
@@ -602,7 +660,8 @@
   const OUT_MINUTES = 25;
   const boardReads = (b, now = Date.now()) => {
     const p = b.proj, sp = current(b.spread, b.kickoff, now) ? b.spread : null, tt = current(b.total, b.kickoff, now) ? b.total : null;
-    const pick = isNum(p.margin) && p.margin !== 0 ? (p.margin > 0 ? 'home' : 'away') : null;
+    /* Under a point apart is a toss-up: a 23-23 card must not wear a PICK badge (Dec 30). */
+    const pick = isNum(p.margin) && Math.abs(p.margin) >= 1 ? (p.margin > 0 ? 'home' : 'away') : null;
     const chance = pick && isNum(p.winProb) ? (pick === 'home' ? p.winProb : 1 - p.winProb) : null;
     const vegasHome = current(b.ml, b.kickoff, now) ? fairHome(b.ml.home, b.ml.away) : null;
     const vegasFav = vegasHome != null && Math.abs(vegasHome - .5) > .001 ? (vegasHome > .5 ? 'home' : 'away')
@@ -639,14 +698,14 @@
   /* A chance is never shown as a sure thing (owner, Dec 1: "what does this mean?" on a 100% small-school game). */
   const shown = x => Math.min(99, Math.max(1, Math.round(100 * x)));
   const countOf = r => r ? `${r[0].toLocaleString('en-US')}–${r[1].toLocaleString('en-US')}` : '';
-  const boardScore = (league, rec) => {
+  const boardScore = (league, rec, missing) => {
     if (!rec) return '';
     const tile = (label, r) => r ? `<span class="gb-stat"><small>${esc(label)}</small><b>${pctOf(r)}%</b><i>${esc(countOf(r))}</i></span>` : '';
     /* Owner, Dec 4: "If we win 67% of time thats crazy." It names who wins the game, and so does the favorite. Where we
        disagree with the closing favorite, our loss is its win. */
     const [w, l] = rec.winner || [], [uw, ul] = rec.upset || [], favorite = isNum(w) && isNum(uw) ? pctOf([w - uw + ul, l - ul + uw]) : null;
-    return `<div class="gb-score" aria-label="${esc(BOARD_NAME[league])} record">${tile('Winner picks', rec.winner)}${tile('Upset alerts', rec.upset)}${tile('Spread leans', rec.side)}${tile('Total leans', rec.total)}</div>
-      <p class="gb-note">How our ${esc(BOARD_NAME[league])} model did, ${esc(rec.basis)}. Winner picks only has to name the team that won${favorite ? `, and the Vegas favorite won ${favorite}% of the same games` : ''}. Spread and total leans land about half the time, so treat them as tiebreakers. Our bets are on <a href="#record">Results ›</a></p>`;
+    return `<details class="more-box gb-rec" data-box="rec:${esc(league)}"><summary>How these projections have done${rec.winner ? ` · ${pctOf(rec.winner)}% of winners` : ''}</summary><div class="gb-score" aria-label="${esc(BOARD_NAME[league])} record">${tile('Winner picks', rec.winner)}${tile('Upset alerts', rec.upset)}${tile('Spread leans', rec.side)}${tile('Total leans', rec.total)}</div>
+      <p class="gb-note">How our ${esc(BOARD_NAME[league])} model did, ${esc(rec.basis)}. Winner picks only has to name the team that won${favorite ? `, and the Vegas favorite won ${favorite}% of the same games` : ''}. Spread and total leans land about half the time, so treat them as tiebreakers. Our bets are on <a href="#record">Results ›</a>${missing ? ' These numbers don’t adjust for injuries, so check who is out on each card.' : ''}</p></details>`;
   };
   /* Posted plays and ticket legs by game, so a card can say "on the card". */
   const postedByGame = picks => {
@@ -708,10 +767,14 @@
       <div class="gb-teams">${team('away')}${team('home')}</div>${meter}${lines}${bowlNote}
       ${on.length ? `<p class="gb-list gb-on"><b>On the card</b> · ${on.map(esc).join(' · ')}</p>` : ''}
       ${outs.length ? `<p class="gb-list gb-out"><b>OUT</b> · ${outs.join(' · ')}</p>` : ''}
-      ${r.missing ? '<p class="gb-list gb-move">Our number doesn\'t adjust for injuries. Replayed over 2,700 NBA games, it picked 68% of winners with a 25-minute player out, the same as other nights.</p>' : ''}
       ${moves.length ? `<p class="gb-list gb-move">${moveWord}: ${moves.join(' · ')}</p>` : ''}
       <p class="gb-foot"><span>${checked ? `${esc(bookLabel((sp || tt || ml).book) || 'Book')} · ${esc(ago(checked))}` : 'No current line'}</span><a href="#game/${esc(b.id)}">Game page ›</a></p></article>`;
   };
+  /* The rest of the college slate, one tappable line a game. */
+  const boardRowOf = b => { const ls = b.liveScore, a = ls?.teams?.away?.score, h = ls?.teams?.home?.score;
+    return gameRow({ href: `#game/${b.id}`, away: { ...b.away, name: b.away.short }, home: { ...b.home, name: b.home.short }, league: b.league, live: Boolean(b.started && ls && !ls.completed),
+      status: b.started ? (ls?.completed ? 'Final' : b.gameStatus) : clock(b.kickoff), score: b.started && isNum(a) && isNum(h) ? `${a}–${h}` : '',
+      line: b.spread ? favSpread(b.home.abbr, b.away.abbr, b.spread.home) : '', total: b.total ? C.fixed(b.total.line, 1) : '' }); };
   const gameBoard = async () => {
     const want = l => state.league === 'ALL' || state.league === l;
     const load = (league, path) => state.league === league ? get(path) : want(league) ? maybe(path) : null;
@@ -754,12 +817,14 @@
       /* Games no book has priced (small-school opponents) go last; there is nothing to bet or lean on. */
       const rows = list.filter(b => b.league === league).sort((a, b) => Number(Boolean(b.started)) - Number(Boolean(a.started)) || Number(!(a.spread || a.total || a.ml)) - Number(!(b.spread || b.total || b.ml)));
       if (!rows.length) return '';
-      const limit = q ? rows.length : league === 'CBB' || league === 'CFB' ? 12 : 16;
+      if (league === 'CBB') rows.sort((a, b) => Number(posted.has(b.id)) - Number(posted.has(a.id)) || Number(Boolean(b.started)) - Number(Boolean(a.started)) || (b.big || 0) - (a.big || 0));
+      const limit = q ? rows.length : league === 'CBB' ? (state.league === 'CBB' ? 12 : 4) : league === 'CFB' ? 12 : 16;
       const first = rows.slice(0, limit), rest = rows.slice(limit);
       return `<section class="section" id="board-${league.toLowerCase()}"><div class="section-head"><h2>${esc(BOARD_NAME[league])} · ${rows.length}</h2></div>
-        ${boardScore(league, boardRecords(league, { today, nba, cbb }))}
+        ${boardScore(league, boardRecords(league, { today, nba, cbb }), rows.some(b => !b.started && boardReads(b).missing))}
         <div class="gb-grid">${first.map(b => boardCard(b, posted)).join('')}</div>
-        ${rest.length ? `<details class="more-box"><summary>All ${rows.length} ${esc(BOARD_NAME[league])} games</summary><div class="gb-grid">${rest.map(b => boardCard(b, posted)).join('')}</div></details>` : ''}</section>`;
+        ${rest.length ? `<details class="more-box"><summary>All ${rows.length} ${esc(BOARD_NAME[league])} games</summary>${league === 'CBB' ? `<div class="today-game-list">${rest.sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff))).map(boardRowOf).join('')}</div>`
+          : `<div class="gb-grid">${rest.map(b => boardCard(b, posted)).join('')}</div>`}</details>` : ''}</section>`;
     }).join('');
     return `${top}${toolbar}${spotlight}${sections}`;
   };
@@ -891,7 +956,7 @@
       return `${back}${head(league === 'NBA' ? 'NBA' : 'College basketball', `${bballTeam(game, 'away').name} at ${bballTeam(game, 'home').name}`, '')}${bballCard(game, { big: true, link: false, projection })}
         ${pregame ? '' : `${checkScore ? liveStamp({ ...snap, asked: true }) : ''}<p class="small"><a href="#games/live?sport=${league}">Live scores ›</a></p>${bballNumbers(game, projection, detail?.generatedAt)}`}
         ${gamePlays(game, picks) || (pregame ? '<p class="gp-none">No play from me in this game yet. If I find one, it shows up here and in Discord.</p>' : '')}
-        ${basketballProps(league, game, detail || {}, props, picks)}${bballOut(game)}${bballTeams(game)}${pregame ? bballNumbers(game, projection, detail?.generatedAt) : ''}`;
+        ${pregame ? lineMoves(bballTeam(game, 'home').abbr, bballTeam(game, 'away').abbr, detail?.lineHistory || []) : ''}${basketballProps(league, game, detail || {}, props, picks)}${bballOut(game)}${pregame ? bballWithout(game, detail?.without) : ''}${bballTeams(game)}${pregame ? bballNumbers(game, projection, detail?.generatedAt) : ''}`;
     }
     return head('', 'Game page not available', 'This matchup is outside the stored basketball schedule.', back);
   };

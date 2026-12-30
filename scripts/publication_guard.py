@@ -19,7 +19,7 @@ DATA_FILES = {'slate.json', 'research-context.json', 'desk-notes.json', 'sports.
               'research.json', 'scoreboard.json', 'player-history.json', 'opponent-history.json',
               'market-lab.json', 'market-lines.json', 'depth-charts.json', 'player-identity.json',
               'scoreboard-games.json', 'forecasts.json', 'feed.xml'}
-APP_FILES = {'today.json', 'today-hero.json', 'record.json', 'lines.json', 'lines-NFL.json', 'lines-CFB.json',
+APP_FILES = {'today.json', 'today-hero.json', 'best-lines.json', 'record.json', 'lines.json', 'lines-NFL.json', 'lines-CFB.json',
              'kvb-NFL.json', 'kvb-CFB.json', 'research.json', 'sport-research.json', 'vegas.json',
              'nba.json', 'nba-props.json', 'cbb.json', 'contract-bonuses.json', 'first-quarter-slate.json', 'secret-santa.json'}
 PRIVATE_NAMES = {'env', '.env', 'desk-health.html', 'desk-health.json', 'desk-health-state.json',

@@ -124,7 +124,7 @@ test('NBA board shows both books\' numbers, the fair Vegas chance, leans with da
  g.out={'1':[{name:'Big Star',status:'Out',minutes:34}]};g.projection={...g.projection,margin:-2,winProb:.45};
  let missing=(await views.games({tab:'upcoming'})).replace(/&#39;/g,"'");
  assert.ok(missing.includes('Big Star <span class="gb-move">34 min</span>'),'who is out');
- assert.ok(missing.includes("Our number doesn't adjust for injuries. Replayed over 2,700 NBA games, it picked 68% of winners with a 25-minute player out"));
+ assert.ok((missing.match(/adjust for injuries/g)||[]).length===1,'said once, not on every card');
  assert.ok(missing.includes('Lean AWY +3.5')&&missing.includes('Lean Over'),'leans stay on');
  assert.ok(missing.includes('gb-flag up'),'the upset call stays on');
  assert.ok(/gb-badge">PICK/.test(missing),'the pick is highlighted');
@@ -180,7 +180,8 @@ test('basketball prop boxes are the stored last games, newest on the right, with
  const recentValues={'11':{pts:[30,12,14,15,0,22],reb:[1,1,1,1,1,1],ast:[9,8,7,6,5,4],fg3m:[1,0,0,2,0,0],min:[36,30,30,30,30,32]}};
  const views=s.KRGames(api.gamesContext({get:async path=>path==='app/games/NBA-1.json'?{game,generatedAt:sourceAt,players:[['11','Guard','G','1','AWY']],recentValues,matchupPropEvents:['1']}:{rows,generatedAt:sourceAt},maybe:async()=>null}));
  const html=await views.game({id:game.id}),line=word=>html.match(/<a class="pr-line[\s\S]*?<\/a>/g).find(a=>a.includes(`</b> ${word}</span>`));
- assert.match(line('points'),/aria-label="Last 5 games: 12, 14, 15, 0, 22"><i class="num">12<\/i><i class="num">14<\/i><i class="num hit">15<\/i><i class="num">0<\/i><i class="num hit">22<\/i><\/span><span class="pr-h">Over in 3 of 6</);
+ assert.doesNotMatch(line('points'),/pr-v/,'the first line of a player gets the chart instead of the boxes');
+ assert.match(html,/Last games, oldest first: 30, 12, 14, 15, 0, 22 against the 14\.5 line\. Over 14\.5 in 3 of his last 6\./);
  assert.match(line('points + assists'),/aria-label="Last 5 games: 20, 21, 21, 5, 26"/,'each combo game adds the same night');
  assert.match(line('threes'),/<i class="num">0<\/i><i class="num">0<\/i><i class="num hit">2<\/i><i class="num">0<\/i><i class="num">0<\/i>/);
  assert.match(html,/30 minutes a game lately/,'the last five games, not the sixth');

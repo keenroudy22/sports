@@ -1228,7 +1228,64 @@ def keep_pregame_projections(overview, scoreboard, path, now):
         write(path, snapshots)
 
 
-def write_basketball_matchups(league, overview, scoreboard, index, picks, position_games=None, histories=None):
+def short_lists(nba, overview, boxes, cards, league_data, injuries, picks, now):
+    """({NBA game: with/without table and line history}, the Favorite lines list). See scripts/best_lines.py."""
+    import best_lines
+    import book_gaps
+    plain = best_lines.football.plain
+    tonight = [game for game in overview['games'] if (game.get('status') or 'scheduled') == 'scheduled'
+               and instant(game['kickoff']) > now]
+    season = now.year + (now.month > 6)
+    regulars, rosters = best_lines.history(boxes, season)
+    quotes = defaultdict(list)
+    for path in (DATA / 'nba-capture/quotes').glob('*.jsonl'):
+        for row in boxscores.read_store(path):
+            quotes[f"NBA-{row['eventId']}"].append(row)
+    extras = {game['id']: {'without': best_lines.without_table(game, regulars, rosters),
+                           'lineHistory': best_lines.line_history(quotes.get(game['id'], []))} for game in tonight}
+    by_id = {card['id']: card for card in cards}
+
+    def player(name, game_id):
+        game = by_id.get(game_id)
+        if not game:
+            return None
+        sides = {str(game[side]['id']) for side in ('away', 'home')}
+        for pid, rows in league_data[game_id[:3]]['player_logs'].items():
+            mine = [row for row in rows if row.get('season') == game.get('season') and row.get('seasonType') == 2]
+            if mine and str(mine[-1].get('team')) in sides and plain(mine[-1].get('name')) == plain(name):
+                return pid, mine
+        return None
+
+    def listed(game, name):
+        teams = injuries.get(game['league']) or {}
+        hurt = [row.get('name') for side in ('away', 'home') for row in teams.get(str(game[side]['id'])) or []]
+        note = plain((game.get('bowlCheck') or {}).get('note'))
+        return plain(name) in {plain(who) for who in hurt} or plain(name) in note
+
+    found = best_lines.basketball(nba['playerProps']['rows'], tonight, boxes, season, now,
+                                  best_lines.recent_quotes(now, {game['id'][4:] for game in tonight}))
+    found += best_lines.gridiron(book_gaps.board(now), cards, player, now, listed)
+    return extras, best_lines.choose(found, picks, now, day)
+
+
+# The ACC, Big 12, Big Ten and SEC come from the stored football list (ESPN shares team ids); these are the rest.
+HOOPS_POWER = {'41', '46', '87', '156', '222', '269', '305', '2086', '2250', '2507', '2550', '2599', '2752'}    # Big East, Gonzaga, Notre Dame
+
+
+def mark_big_games(games):
+    """Power-conference college games lead the board; the small-school slate folds up under them (owner, Dec 30)."""
+    conferences = read(DATA / 'team-conferences-cfb.json', {}).get('teams') or {}
+
+    def power(team):
+        return str(team.get('id')) in HOOPS_POWER or conferences.get(str(team.get('id'))) in ('1', '4', '5', '8')
+
+    for game in games:
+        count = sum(power(game['teams'][side]) for side in ('away', 'home'))
+        if count:
+            game['big'] = count + (.5 if abs((game.get('projection') or {}).get('margin') or 99) <= 10 else 0)
+
+
+def write_basketball_matchups(league, overview, scoreboard, index, picks, position_games=None, histories=None, extras=None):
     by_team = matchup_player_rows(index)
     open_picks = defaultdict(list)
     for pick in picks:
@@ -1261,6 +1318,7 @@ def write_basketball_matchups(league, overview, scoreboard, index, picks, positi
             **({'recentValues': values} if values else {}),
             'players': [entry for team in sorted(team_ids) for entry in by_team[team]],
             **({'positionGames': recent} if recent else {}),
+            **{key: value for key, value in ((extras or {}).get(game_id) or {}).items() if value},
             'picks': open_picks[game_id],
             'matchupPropEvents': [game_id[4:]] if game_id[4:] in priced else [],
         })
@@ -2898,6 +2956,7 @@ def build(now=None):
     cbb['picks'] = cbb_picks.payload(delivered=cbb_public)
     cbb_sheets, cbb['sheets'] = cbb_today.exports(cbb)
     cbb['modelCheck'] = hoops_model_check('CBB')
+    mark_big_games(cbb['games'])
     sports_scoreboard = read(DATA / 'sports.json', {}).get('leagues') or {}
     archive = os.environ.get('KOOKN_PROJECTION_CACHE')
     keep_pregame_projections(cbb, sports_scoreboard.get('CBB'), Path(archive) / 'cbb.json' if archive else None, now)
@@ -2915,6 +2974,15 @@ def build(now=None):
     })
     nba_overview['matchupPropEvents'] = list(nba_matchup_props)
     nba_overview['modelCheck'] = hoops_model_check('NBA')
+    # The short Favorite lines list, who does more without a teammate, and how tonight's lines have moved.
+    try:
+        nba_extras, short_list = short_lists(nba, nba_overview, nba_boxes, cards, league_data, injuries_by_league,
+                                             [*posted_records, *nba_public, *cbb_public, *nba_fun], now)
+    except (ArithmeticError, AttributeError, LookupError, OSError, TypeError, ValueError) as error:
+        # An extra must never hold back the site.
+        print(f'best lines: HELD - {type(error).__name__}: {error}')
+        nba_extras, short_list = {}, []
+    write(OUT / 'best-lines.json', {'generatedAt': stamp(now), 'lines': short_list})
     draft_games = {row.get('gameId') for row in lines}
     draft_games.update(f"NBA-{row['eventId']}" for row in nba_props.get('rows', []) if row.get('eventId'))
     line_index['matchups'] = {g['id']: label for g in (*cards, *nba_overview['games'])
@@ -2930,7 +2998,8 @@ def build(now=None):
                                          'players': nba_index, 'season': nba_season})
     write_player_shards('NBA', nba_index, nba_shards, nba_season, NBA_LOG_KEYS)
     write_basketball_matchups('NBA', nba_overview, nba_scoreboard, nba_index, nba_public,
-                              opponent_position_games(nba_boxes, nba_season), box_histories(nba_boxes, nba_season))
+                              opponent_position_games(nba_boxes, nba_season), box_histories(nba_boxes, nba_season),
+                              nba_extras)
     cbb_boxes = list({row['eventId']: row for path in (ROOT / 'data' / 'sport-box').glob('cbb-*.jsonl')
                       for row in boxscores.read_store(path)}.values())
     import secret_santa

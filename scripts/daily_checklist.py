@@ -208,16 +208,15 @@ def checklist(now=None):
                                                 cutoff=False)
     except Exception as error:  # read-only report; never stop the run over it
         recap = f'recap check failed ({type(error).__name__})'
-    needed = []
+    needed, optional = [], []
     if on:
         needed += straights_needed(card, chef)
         # The Daily Double is paused (owner, Dec 22) and the Double Dip is optional, so neither is required.
+        # Owner, Dec 28 and 30: "I dont want to force anything". A parlay is an extra, only with legs we would bet alone.
         if not card['parlay'] and not (weekend and football):
-            needed.append('the daily parlay: favorites only, +300 to +560, none of the straight players (stored_ticket.py)')
+            optional.append('a daily parlay, only with legs we would each bet alone (+300 to +560, stored_ticket.py)')
         if weekend and football and len(card['parlay']) < 3:
-            # Owner, Dec 1: early, midday and late slate parlays on Saturday and Sunday (optional, never forced).
-            needed.append(f"weekend slate parlays: {len(card['parlay'])} of 3 (early, midday, late; each +300 to +560, "
-                          'legs from that window only, posted before its first game)')
+            optional.append(f"weekend slate parlays: {len(card['parlay'])} of 3 (early, midday, late; +300 to +560)")
         if climb['needed']:
             needed.append(f"a Climb step: {climb['state']} (stored_ticket.py --climb)")
         if weekend and football and not card['lotto']:
@@ -226,7 +225,7 @@ def checklist(now=None):
             'slate': {league: len(starts) for league, starts in sorted(on.items())},
             'firstStart': gates.stamp(first_start) if first_start else None,
             'card': card, 'chef': chef, 'climb': climb, 'weekend': weekend,
-            'recapHold': recap, 'needed': needed}
+            'recapHold': recap, 'needed': needed, 'optional': optional}
 
 
 def text(report):
@@ -255,7 +254,10 @@ def text(report):
     if report['needed']:
         lines.append('Still needed:')
         lines += [f'  - {item}' for item in report['needed']]
-    elif report['slate']:
+    if report.get('optional'):
+        lines.append('Optional, never forced:')
+        lines += [f'  - {item}' for item in report['optional']]
+    if not report['needed'] and report['slate']:
         lines.append('The card is full. Five straights is the whole day: do not add a sixth.')
     return '\n'.join(lines)
 

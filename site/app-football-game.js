@@ -292,7 +292,7 @@
     };
     const sides = ['away', 'home'].map(propSide), modelShown = sides.some(t => t.players.some(p => [...p.lines, ...(p.alts || [])].some(x => x.model))), checkedAt = [...(detail.lines || []), ...(detail.bookLines || [])].filter(r => C.quoteStatus({ state: 'open', ...r }, g.kickoff, now).current).map(r => r.observedAt).filter(Boolean).sort().pop();
     const propsHtml = sides.some(t => t.players.length) ? anchored('props', section('Player props', propTeams(g.league, sides), `<a class="more" href="#research/trends?game=${esc(g.id)}">Season trends ›</a>`,
-      `${pregame ? `Each number is the book’s line. The boxes are his last five games, newest on the right, green when he beat it.${checkedAt ? ` Prices checked ${esc(ago(checkedAt))}.` : ''}` : 'The lines from before kickoff, against his last five games. These are not live prices.'}${g.garbageTime ? ` <b>${GARBAGE}</b> Starters may sit early.` : ''}${modelShown ? ` ${C.MODEL_NOTE}` : ''}`)) : '';
+      `${pregame ? `Each number is the book’s line. The bars are his last ten games, newest on the right, blue when he beat it.${checkedAt ? ` Prices checked ${esc(ago(checkedAt))}.` : ''}` : 'The lines from before kickoff, against his last five games. These are not live prices.'}${g.garbageTime ? ` <b>${GARBAGE}</b> Starters may sit early.` : ''}${modelShown ? ` ${C.MODEL_NOTE}` : ''}`)) : '';
 
     /* What each defense allows, by position. */
     const defRows = ((teams || {}).defense || {}).rows || {};

@@ -564,7 +564,7 @@
         const day = ['favorites', 'live'].includes(a) && gameDate(params.get('date'));
         return { view: 'games', tab: ['favorites', 'live', 'final'].includes(a) ? a : 'upcoming',
           league: params.get('sport') ? params.get('sport').toUpperCase() : null, ...(day ? { day } : {}),
-          ...(a === 'favorites' ? { review: params.get('view') !== 'matchups', book: params.get('book') } : {}) };
+          ...(a === 'favorites' ? { review: { review: true, matchups: false }[params.get('view')], book: params.get('book') } : {}) };
       }
       case 'scores': return { view: 'games', tab: 'live', league: a ? a.toUpperCase() : 'ALL', legacy: true };
       case 'sport': return { view: 'games', tab: 'live', league: (a || 'NBA').toUpperCase(), legacy: true };
@@ -883,15 +883,19 @@
     const m = t.match(/^(.*?)\s+((?:over|under)\s+[\d.]+.*|[\d.]+\+.*|[+−-][\d.]+|anytime touchdown)$/i);
     return m ? [m[1], minus(m[2].replace(/anytime touchdown/i, 'anytime TD')).toUpperCase()] : [t, '']; };
   /* The compact hit strip: five bars on a 34 px plot, values under the bars, the line labelled at the end. */
-  const strip = (h, line, dir) => {
+  const strip = (h, line, dir = 'over') => {
     if (!h || !(h.v || []).length || !isNum(Number(line))) return '';
     const max = Math.max(...h.v, Number(line)) || 1, px = v => Math.max(2, 34 * Math.max(0, v) / max);
     const res = v => C.thresholdResult(v, Number(line), dir === 'under' ? 'under' : 'over', false);
-    const cap = `${dir === 'under' ? 'Under' : 'Over'} ${line} in ${h.season[0]} of ${h.season[1]} this season`;
-    return `<figure class="kt-strip" role="img" aria-label="This season: ${esc(h.v.join(', '))} against the ${esc(line)} line. ${esc(cap)}.">
+    const cap = h.cap || `${dir === 'under' ? 'Under' : 'Over'} ${line} in ${h.season[0]} of ${h.season[1]} this season`;
+    return `<figure class="kt-strip${h.cap ? ' ten' : ''}" role="img" aria-label="${h.cap ? 'Last games, oldest first' : 'This season'}: ${esc(h.v.join(', '))} against the ${esc(line)} line. ${esc(cap)}.">
       <div class="kt-bars" aria-hidden="true">${h.v.map(v => `<div class="col"><div class="bar ${res(v)}" style="height:${px(v).toFixed(1)}px"></div><b class="v ${res(v)}">${esc(v)}</b></div>`).join('')}
       <div class="line" style="bottom:${px(Number(line)).toFixed(1)}px"><span>${esc(line)}</span></div></div>
       <figcaption><b>${esc(cap)}</b>${h.last10 && h.last10[1] >= 6 ? `${esc(h.last10[0])} of his last ${esc(h.last10[1])}` : ''}</figcaption></figure>`;
+  };
+  const lastTen = (values, line, dir) => {
+    const v = (values || []).filter(isNum).slice(-10), n = v.filter(x => dir === 'under' ? x < line : x > line).length;
+    return v.length < 3 ? '' : strip({ v, cap: `${dir === 'under' ? 'Under' : 'Over'} ${line} in ${n} of his last ${v.length}` }, line, dir);
   };
   const tierOf = (pick, vm) => isChefPick(pick) ? `Chef's Pick · ${C.stakeOf(pick)}u`
     : pick.selectionPolicy === '2026-10-19-1u-2u' && pick.lane === 'best_bet' ? `Best Bet · ${C.stakeOf(pick)}u`
@@ -2066,17 +2070,16 @@
     const also = tickets.map(p => { const vm = pickVM(p); return `<li><a href="${esc(vm.href)}">${esc(tierOf(p, vm))} · ${esc(odd(vm.odds))}${vm.book ? ` ${esc(vm.book)}` : ''} <span aria-hidden="true">›</span></a></li>`; }).join('');
     return `${own.length ? section(own.length === 1 ? 'My play in this game' : 'My plays in this game', playCards(own)) : ''}${also ? section(own.length ? 'Also on a ticket' : 'On my tickets', `<ul class="gp-also">${also}</ul>`) : ''}`;
   };
-  /* Player props on a game page (owner, Dec 3): the book's number and both prices beside what he has actually done. */
-  const propLine = x => {
+  const propLine = (x, chart) => {
     const v = (x.values || []).filter(isNum), over = v.filter(n => n > x.line).length;
+    const bars = chart === true && v.length > 5 ? lastTen(v, x.line) : '';
     const price = [isNum(x.over) ? `O ${odd(x.over)}` : '', isNum(x.under) ? `U ${odd(x.under)}` : ''].filter(Boolean).join(' · ') || 'No price';
     return `<a class="pr-line${x.mine ? ' is-mine' : ''}" href="${esc(x.href)}"><span class="pr-m"><b class="num">${esc(x.line)}</b> ${esc(x.word)}</span><span class="pr-o num">${esc(price)}</span>
-      <span class="pr-v" aria-label="Last ${Math.min(5, v.length)} games: ${esc(v.slice(-5).join(', ') || 'none')}">${v.slice(-5).map(n => `<i class="num${n > x.line ? ' hit' : ''}">${esc(n)}</i>`).join('')}</span><span class="pr-h">${v.length ? `Over in ${over} of ${v.length}` : 'No games yet'}</span>${x.mine ? `<span class="pr-mine">My play: ${esc(x.mine)}</span>` : ''}</a>${x.model || ''}`;
+      ${bars ? '' : `<span class="pr-v" aria-label="Last ${Math.min(5, v.length)} games: ${esc(v.slice(-5).join(', ') || 'none')}">${v.slice(-5).map(n => `<i class="num${n > x.line ? ' hit' : ''}">${esc(n)}</i>`).join('')}</span><span class="pr-h">${v.length ? `Over in ${over} of ${v.length}` : 'No games yet'}</span>`}${x.mine ? `<span class="pr-mine">My play: ${esc(x.mine)}</span>` : ''}</a>${bars}${x.model || ''}`;
   };
   const propWho = (league, p, tag) => `<${tag}${tag === 'a' ? ` href="#player/${esc(league)}/${esc(p.id)}"` : ''} class="pr-who">${headshot(league, p.id, 'sm')}<span><b>${esc(p.name)}</b><small>${esc([p.pos, p.sub].filter(Boolean).join(' · '))}</small></span></${tag}>${p.status ? `<span class="badge warn">${esc(p.status)}</span>` : ''}`;
-  const propBody = p => `${p.ticket ? `<a class="pr-mine" href="${esc(p.ticket.href)}">${esc(p.ticket.text)} ›</a>` : ''}${p.note ? `<p class="pr-note">${esc(p.note)}</p>` : ''}${p.lines.slice(0, 3).map(propLine).join('')}${p.lines.length > 3 ? `<details class="pr-more" data-box="pr:${esc(p.id)}"><summary>${p.lines.length - 3} more line${p.lines.length === 4 ? '' : 's'}</summary>${p.lines.slice(3).map(propLine).join('')}</details>` : ''}${(p.alts || []).length ? `<details class="pr-more" data-box="alt:${esc(p.id)}"><summary>Alternate lines · ${p.alts.length}</summary>${p.alts.map(propLine).join('')}</details>` : ''}`;
+  const propBody = p => `${p.ticket ? `<a class="pr-mine" href="${esc(p.ticket.href)}">${esc(p.ticket.text)} ›</a>` : ''}${p.note ? `<p class="pr-note">${esc(p.note)}</p>` : ''}${p.lines.slice(0, 3).map((x, i) => propLine(x, i === 0)).join('')}${p.lines.length > 3 ? `<details class="pr-more" data-box="pr:${esc(p.id)}"><summary>${p.lines.length - 3} more line${p.lines.length === 4 ? '' : 's'}</summary>${p.lines.slice(3).map(x => propLine(x)).join('')}</details>` : ''}${(p.alts || []).length ? `<details class="pr-more" data-box="alt:${esc(p.id)}"><summary>Alternate lines · ${p.alts.length}</summary>${p.alts.map(x => propLine(x)).join('')}</details>` : ''}`;
   const propPlayer = (league, p) => `<article class="pr"><div class="pr-top">${propWho(league, p, 'a')}</div>${propBody(p)}</article>`;
-  /* Every player a book lists is on the page by name (owner, Dec 4): the top few open, the rest one tappable row each. */
   const propRow = (league, p) => `<details class="pr pr-fold" data-box="pr-who:${esc(p.id)}"><summary class="pr-top">${propWho(league, p, 'span')}<span class="pr-peek"><b class="num">${esc(p.lines[0].line)}</b> ${esc(p.lines[0].word)}</span></summary>${propBody(p)}<a class="pr-all" href="#player/${esc(league)}/${esc(p.id)}">All of his games ›</a></details>`;
   const propTeams = (league, teams, first = 4) => `<div class="pr-teams">${teams.filter(t => t.players.length).map(t => {
     const open = Math.max(first, t.players.filter(p => p.ours).length);
@@ -2197,8 +2200,8 @@
   const GAMES_VIEW_NAMES = ['games', 'game', 'team'];
   const MORE_ASSET = 'app-more.js?v=sha256-36f779a653ed';
   const PLAYER_ASSET = 'app-player.js?v=sha256-98b15d70b7cd';
-  const GAMES_ASSET = 'app-games.js?v=sha256-4ce6aa87de64';
-  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-b56a9821b177';
+  const GAMES_ASSET = 'app-games.js?v=sha256-f576befba090';
+  const FOOTBALL_GAME_ASSET = 'app-football-game.js?v=sha256-fbae35283cdf';
   const TICKER_ASSET = 'app-ticker.js?v=sha256-0ea03dcb681b';
   const COPY_ASSET = 'app-copy.js?v=sha256-d02c0a0d13a5';
   const KVB_ASSET = 'app-kvb.js?v=sha256-ec749aa4d7bb';
@@ -2214,7 +2217,7 @@
     dayLabel, bookLabel, ago, niceTitle, allPicks, lineData, saved, oddsText, units, wl, rate, receipt, climbRow, cumulativeUnits, clvSummary, ticketRows, ticketSummary, arbFor, arbSummary, officialKey, isNum, inLeague, pickVM, meter,
     GAMES, HEADSHOT, MARK, STAT_UNITS, clock, gameRow, defGames, defenseVerdict, disc, filtersFold, hasValue, lineVM, logoImg, minus, nameSize, odd, onBoard, panelVars, pctOne, teamPanel, ticketWhen, toneFor, watchButton, HOUSE, rail, holdOf, heldWords, slip, etDay, opponentTrendText, modelRecord, ...overrides });
   const gamesContext = (overrides = {}) => moreContext({ setLeague, favoritePath, liveStamp, liveFor, LIVE, gapScore, STAT_WORD, favSpread, marketLabel, quoteAge, round1, fairAmerican,
-    boardRow, researchPrice, pctText, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, propTeams, ticketPlayers, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
+    boardRow, researchPrice, pctText, heavyFavorite, trendText, opponentTrendText, historyChart, ticket, ticketButton, resultLine, luminance, gamePlays, playCards, lastTen, propTeams, ticketPlayers, LIVE_WORD, setPlayExtras, injuryList, ...overrides });
   const BUNDLES = { more: { asset: MORE_ASSET, global: 'KRMore', context: moreContext, word: 'More pages' },
     player: { asset: PLAYER_ASSET, global: 'KRPlayer', context: moreContext, word: 'Player research' },
     games: { asset: GAMES_ASSET, global: 'KRGames', context: gamesContext, word: 'Games pages' },

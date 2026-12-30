@@ -69,15 +69,8 @@
      inputs that projection itself multiplies, from fields the page already ships. */
   const MODEL_NOTE = 'My number is the model’s estimate, not a play. The book’s line has been closer more often.';
   const nf = n => Number(n).toFixed(1).replace(/\.0$/, '');
-  /* Our own threshold for a player lean (scripts/nba_player_props.py): half a stat or 10% of the line. */
-  const playerLean = (value, line) => {
-    if (!isNum(value) || !isNum(line)) return '';
-    const gap = value - line, floor = Math.max(.5, .1 * Math.abs(line));
-    return Math.abs(gap) < floor ? `No lean (within ${nf(floor)} of the line)`
-      : `Model leans ${gap > 0 ? 'over' : 'under'} (${nf(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} the line)`;
-  };
   const propModelHtml = (value, line, word, why) => !isNum(value) || !isNum(line) ? ''
-    : `<p class="pr-note"><b>My number: ${esc(nf(value))} ${esc(word)}</b> · ${esc(playerLean(value, line))}${why ? `<br>Why: ${esc(why)}` : ''}</p>`;
+    : `<p class="pr-note"><b>My number: ${esc(nf(value))} ${esc(word)}</b>${why ? `<br>Why: ${esc(why)}` : ''}</p>`;
   /* A published football projection is [mean, low, high]; the model's own form is { mean, low, high }. */
   const projMean = (p, key) => { const v = p && p[key], m = Array.isArray(v) ? v[0] : v && typeof v === 'object' ? v.mean : v; return isNum(m) ? m : null; };
   /* scripts/projections.py: the team's projected volume × his share of it × his rate (shrunk toward his position). */
@@ -1153,7 +1146,7 @@
     return parts.join(' · ');
   };
 
-  return { bowlCheckView, bowlCheckHtml, MODEL_NOTE, statKey, playerLean, propModelHtml, projMean, footballModelWhy, nbaModelWhy, teamLeans, teamLeanHtml, playerNumbersOk, OUT_WORD, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
+  return { bowlCheckView, bowlCheckHtml, MODEL_NOTE, statKey, propModelHtml, projMean, footballModelWhy, nbaModelWhy, teamLeans, teamLeanHtml, playerNumbersOk, OUT_WORD, RESEARCH_DEFAULTS, researchPreferences, researchReset, researchContext, researchHash, researchMatches, researchStat, trendGameFilter, chartHistory, chartGeometry, thresholdResult, quoteStatus, basketballAvailabilityHold, esc, DASH, odds, signed, fixed, pct, when, whenShort, dayLabel, ago, spreadText, modelSpread, injurySleeperSignal, deliveryText, trendWindow, bestTrendPrices, filterTrends, quarterMatchupOrder, deskNotes,
     column, cell, observedCell, observedStat, playerHistory, statValue, summarize, windows, splits, hits, POSITION_STATS, LABEL, PROJECTION_MARKET, POS_GROUP, marketKey, roleOf,
     rankDefenses, rankOf, rankTone, decimal, american, arbSplit, eligible, summarizeTicket, nbaTicketLines, compareTicketLeg, ticketText,
     modelRecord, unitsFor, stakeOf, recordOf, recordBreakdown, chefRecord, cardSchedule, projectionScorecard, theRecord, recordPhaseOf, recordArchive, isParlay, isLadder, ladderSplit, theLadder, dayOf, isUnpricedImport, countsPublic: headlineDeliveryEligible, isHeadline, summaryOf: summarizePicks, kindOf, KIND_WORD, weekOf, pickState, isOpen, isLongshot, gradeOf, tierOf, byGrade, byConfidence, rankConfidence, category, parseRoute, pickResearchRoute, labelBoardPicks, playerLineHref, nbaMatchupProps, nbaUpcomingProps, nbaPropHistory, chartPlayer, shardOf, BASE };

@@ -110,7 +110,7 @@ test('basketball cards open matchup details and NBA props stay in their own game
   assert.match(matchup, /Matched player[\s\S]*<b class="num">15\.5<\/b> points<\/span><span class="pr-o num">O −110 · U −114<\/span>/);
   assert.match(matchup, /#player\/NBA\/42\?stat=pts&amp;line=15\.5&amp;direction=over&amp;book=FanDuel&amp;game=NBA-2/);
   assert.doesNotMatch(matchup, /Other game player|Kook’n range|Projection gap/);
-  assert.match(matchup, /<p class="pr-note"><b>My number: 17\.2 points<\/b> · Model leans over \(1\.7 above the line\)<\/p>/, 'no minutes stored, so no why');
+  assert.match(matchup, /<p class="pr-note"><b>My number: 17\.2 points<\/b><\/p>/, 'no minutes stored, so no why');
 });
 
 test('an NBA prop row is one book\'s whole quote, DraftKings first, and team ids decide who is on the page', async () => {
@@ -208,9 +208,9 @@ test('an NBA line shows my number and its why in plain words, never beside my pl
    throw Error(path);
  });
  const page = await v.game({id:nba.id});
- assert.match(page, /<p class="pr-note"><b>My number: 27\.4 points<\/b> · Model leans over \(2\.9 above the line\)<br>Why: 34 minutes expected × 0\.81 points a minute in his full-role games this season\. Not adjusted for the opponent or who is out\.<\/p>/);
- assert.match(page, /My number: 5\.7 rebounds<\/b> · No lean \(within 0\.6 of the line\)/, 'inside 10% of the line is no lean');
- assert.match(page, /My number: 12\.1 points<\/b> · Model leans under \(2\.4 below the line\)/, 'questionable is not out');
+ assert.match(page, /<p class="pr-note"><b>My number: 27\.4 points<\/b><br>Why: 34 minutes expected × 0\.81 points a minute in his full-role games this season\. Not adjusted for the opponent or who is out\.<\/p>/);
+ assert.match(page, /My number: 5\.7 rebounds<\/b>/, 'the number alone');
+ assert.match(page, /My number: 12\.1 points<\/b>/, 'questionable is not out');
  assert.match(page, /My number: 8\.1 assists/, 'his other line keeps its number');
  assert.doesNotMatch(page, /My number: 21 points/, 'never beside my posted play');
  assert.doesNotMatch(page, /My number: 11\.2|My number: 9\.4|My number: 12 points/, 'not for an Out player, a ticket leg or a held role');
