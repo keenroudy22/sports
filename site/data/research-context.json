@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T13:07:17Z",
+  "updatedAt": "2026-12-31T13:28:34Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -697,6 +697,15 @@
           "name": "Buffalo Bills",
           "players": [
             {
+              "id": "4426883",
+              "name": "DeWayne Carter",
+              "position": "DT",
+              "status": "Questionable",
+              "injury": "Calf",
+              "reportedAt": "2026-12-31T13:23Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4426883/dewayne-carter"
+            },
+            {
               "id": "3930086",
               "name": "Dawson Knox",
               "position": "TE",
@@ -911,15 +920,6 @@
               "injury": null,
               "reportedAt": "2026-12-21T17:04Z",
               "source": "https://www.espn.com/nfl/player/_/id/4684527/tj-sanders"
-            },
-            {
-              "id": "4427348",
-              "name": "Te'Cory Couch",
-              "position": "CB",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-15T20:38Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4427348/tecory-couch"
             }
           ]
         },
@@ -4029,7 +4029,7 @@
               "name": "RJ Mickens",
               "position": "S",
               "status": "Questionable",
-              "injury": "Shin",
+              "injury": null,
               "reportedAt": "2026-12-29T12:07Z",
               "source": "https://www.espn.com/nfl/player/_/id/4429018/rj-mickens"
             },
@@ -7767,8 +7767,8 @@
         }
       ],
       "status": "ok",
-      "checkedAt": "2026-12-31T13:07:17Z",
-      "lastAttemptAt": "2026-12-31T13:07:17Z",
+      "checkedAt": "2026-12-31T13:28:34Z",
+      "lastAttemptAt": "2026-12-31T13:28:34Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2026-12-31T13:07:17Z",
-      "lastAttemptAt": "2026-12-31T13:07:17Z",
+      "checkedAt": "2026-12-31T13:28:34Z",
+      "lastAttemptAt": "2026-12-31T13:28:34Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
