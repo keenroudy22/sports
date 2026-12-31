@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 635,
-   "gamesQuoted": 645,
-   "moneylineSnapshots": 2814,
+   "gamesGraded": 637,
+   "gamesQuoted": 650,
+   "moneylineSnapshots": 2826,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,70 @@
      "season": 2027
     },
     {
-     "gamesGraded": 596,
-     "gamesQuoted": 604,
+     "gamesGraded": 598,
+     "gamesQuoted": 609,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2815,
+   "snapshots": 2827,
    "status": "capturing",
-   "totalSnapshots": 2815
+   "totalSnapshots": 2827
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "TOR",
+    "id": "21",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tor.png",
+    "name": "Toronto Maple Leafs",
+    "shortName": "Maple Leafs"
+   },
+   "awayScore": 2,
+   "gameId": "NHL-401893034",
+   "gradedAt": "2026-12-31T16:48:07Z",
+   "home": {
+    "abbreviation": "LA",
+    "id": "8",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/la.png",
+    "name": "Los Angeles Kings",
+    "shortName": "Kings"
+   },
+   "homeScore": 3,
+   "kickoff": "2026-12-31T03:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
+  {
+   "away": {
+    "abbreviation": "SEA",
+    "id": "124292",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/sea.png",
+    "name": "Seattle Kraken",
+    "shortName": "Kraken"
+   },
+   "awayScore": 1,
+   "gameId": "NHL-401893033",
+   "gradedAt": "2026-12-31T16:48:07Z",
+   "home": {
+    "abbreviation": "VAN",
+    "id": "22",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/van.png",
+    "name": "Vancouver Canucks",
+    "shortName": "Canucks"
+   },
+   "homeScore": 3,
+   "kickoff": "2026-12-31T02:30:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "EDM",
@@ -2593,59 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final/OT",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "LA",
-    "id": "8",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/la.png",
-    "name": "Los Angeles Kings",
-    "shortName": "Kings"
-   },
-   "awayScore": 0,
-   "gameId": "NHL-401892933",
-   "gradedAt": "2026-12-16T04:30:26Z",
-   "home": {
-    "abbreviation": "DET",
-    "id": "5",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/det.png",
-    "name": "Detroit Red Wings",
-    "shortName": "Red Wings"
-   },
-   "homeScore": 3,
-   "kickoff": "2026-12-16T00:30:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "FLA",
-    "id": "26",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png",
-    "name": "Florida Panthers",
-    "shortName": "Panthers"
-   },
-   "awayScore": 3,
-   "gameId": "NHL-401892931",
-   "gradedAt": "2026-12-16T04:30:26Z",
-   "home": {
-    "abbreviation": "BOS",
-    "id": "1",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/bos.png",
-    "name": "Boston Bruins",
-    "shortName": "Bruins"
-   },
-   "homeScore": 4,
-   "kickoff": "2026-12-16T00:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final/OT",
-   "type": "grade"
   }
  ],
- "updatedAt": "2026-12-31T15:44:31Z"
+ "updatedAt": "2026-12-31T16:48:07Z"
 }
