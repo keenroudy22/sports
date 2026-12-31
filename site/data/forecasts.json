@@ -18016,5 +18016,77 @@
     "sources": [
       "https://www.espn.com/college-football/game/_/gameId/401874299"
     ]
+  },
+  {
+    "gameId": "CFB-401874429",
+    "publishedAt": "2026-12-31T05:48:19Z",
+    "home": 24,
+    "away": 21,
+    "model": "elo-total-v1",
+    "type": "baseline",
+    "confidence": 3,
+    "sparse": false,
+    "trainingGames": {
+      "home": 17,
+      "away": 20
+    },
+    "why": "Opponent-adjusted historical scoring margin with smoothed team game totals. No injury, roster, weather, or betting-market adjustment. Analyst review pending.",
+    "sources": [
+      "https://www.espn.com/college-football/game/_/gameId/401874429"
+    ]
+  },
+  {
+    "gameId": "CFB-401874396",
+    "publishedAt": "2026-12-31T05:48:19Z",
+    "home": 26,
+    "away": 25,
+    "model": "elo-total-v1",
+    "type": "baseline",
+    "confidence": 3,
+    "sparse": false,
+    "trainingGames": {
+      "home": 17,
+      "away": 16
+    },
+    "why": "Opponent-adjusted historical scoring margin with smoothed team game totals. No injury, roster, weather, or betting-market adjustment. Analyst review pending.",
+    "sources": [
+      "https://www.espn.com/college-football/game/_/gameId/401874396"
+    ]
+  },
+  {
+    "gameId": "CFB-401874430",
+    "publishedAt": "2026-12-31T05:48:19Z",
+    "home": 27,
+    "away": 28,
+    "model": "elo-total-v1",
+    "type": "baseline",
+    "confidence": 3,
+    "sparse": false,
+    "trainingGames": {
+      "home": 24,
+      "away": 20
+    },
+    "why": "Opponent-adjusted historical scoring margin with smoothed team game totals. No injury, roster, weather, or betting-market adjustment. Analyst review pending.",
+    "sources": [
+      "https://www.espn.com/college-football/game/_/gameId/401874430"
+    ]
+  },
+  {
+    "gameId": "CFB-401874431",
+    "publishedAt": "2026-12-31T05:48:19Z",
+    "home": 26,
+    "away": 25,
+    "model": "elo-total-v1",
+    "type": "baseline",
+    "confidence": 3,
+    "sparse": false,
+    "trainingGames": {
+      "home": 21,
+      "away": 16
+    },
+    "why": "Opponent-adjusted historical scoring margin with smoothed team game totals. No injury, roster, weather, or betting-market adjustment. Analyst review pending.",
+    "sources": [
+      "https://www.espn.com/college-football/game/_/gameId/401874431"
+    ]
   }
 ]
