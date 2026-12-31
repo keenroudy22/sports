@@ -289,3 +289,15 @@ class GameBoardFieldTests(unittest.TestCase):
         self.assertEqual(out, {'5': [{'name': 'Starter', 'status': 'Out', 'minutes': 32}],
                                '11': [{'name': 'Wing', 'status': 'Doubtful', 'minutes': 22}]},
                          'fringe minutes, questionable tags and other teams stay off the board')
+
+    def test_missing_rotation_lists_a_regular_hurt_before_his_third_game(self):
+        game_ = {'teams': {'home': {'id': '11'}, 'away': {'id': '19'}}}
+        rows = [{'athleteId': 'p', 'name': 'Star', 'status': 'Out', 'team': '19'},
+                {'athleteId': 'q', 'name': 'Deep bench', 'status': 'Out', 'team': '19'},
+                {'athleteId': 'r', 'name': 'Rookie', 'status': 'Out', 'team': '19'}]
+        history = lambda minutes, n: [{'team': '19', 'stats': {'min': minutes}} for _ in range(n)]
+        logs = {(2027, 'p'): history(33, 2), (2026, 'p'): history(35, 60), (2026, 'q'): history(12, 60),
+                (2027, 'r'): history(30, 1)}
+        with patch.object(nba_capture, 'availability_for_game', return_value=(rows, {})):
+            out = nba_today.missing_rotation(game_, {}, logs, 2027, NOW)
+        self.assertEqual(out, {'19': [{'name': 'Star', 'status': 'Out', 'minutes': 35, 'lastSeason': True}]})

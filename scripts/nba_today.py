@@ -154,11 +154,13 @@ def first_seen(first, latest):
 
 
 ROTATION_MINUTES = 15
+REGULAR_MINUTES, REGULAR_GAMES = 25, 20
 
 
-def missing_rotation(game, snapshot, logs, season, now, limit=4):
+def missing_rotation(game, snapshot, logs, season, now, limit=6):
     """Rotation players (15+ minutes a game this season, three or more games) listed Out or Doubtful for this game,
-    most minutes first. Fringe two-way players stay off the board; the game page keeps the full report."""
+    most minutes first. A regular who got hurt before his third game (Paolo Banchero, owner Dec 31: "Is banchero
+    out?!!") is listed on last season's minutes, marked lastSeason. Fringe two-way players stay off the board; the game page keeps the full report."""
     rows, _ = nba_capture.availability_for_game(snapshot, game, now)
     teams = {str(t.get('id')) for t in (game.get('teams') or {}).values()}
     out = {}
@@ -168,10 +170,18 @@ def missing_rotation(game, snapshot, logs, season, now, limit=4):
             continue
         minutes = [h['stats'].get('min') for h in logs.get((season, str(row.get('athleteId'))), [])
                    if h.get('team') == str(row.get('team')) and isinstance(h['stats'].get('min'), (int, float))]
-        if len(minutes) < 3 or sum(minutes) / len(minutes) < ROTATION_MINUTES:
+        floor, last = ROTATION_MINUTES, False
+        if len(minutes) < 3:
+            minutes = [h['stats'].get('min') for h in logs.get((season - 1, str(row.get('athleteId'))), [])
+                       if isinstance(h['stats'].get('min'), (int, float))]
+            floor, last = REGULAR_MINUTES, True
+            if len(minutes) < REGULAR_GAMES:
+                continue
+        if sum(minutes) / len(minutes) < floor:
             continue
         out.setdefault(str(row['team']), []).append({'name': row.get('name'), 'status': status.title(),
-                                                     'minutes': round(sum(minutes) / len(minutes))})
+                                                     'minutes': round(sum(minutes) / len(minutes)),
+                                                     **({'lastSeason': True} if last else {})})
     return {team: sorted(players, key=lambda p: -p['minutes'])[:limit] for team, players in out.items()}
 
 

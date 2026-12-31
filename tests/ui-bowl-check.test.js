@@ -119,6 +119,7 @@ test('board and game page: a changed check with an adjustment shows the adjusted
   const lined = card(await board({ ...g, bowlCheck: { ...checks.adjusted, adjustment: { homePoints: -7, totalPoints: -3, homeLine: 2.5 } } }));
   assert.match(lined, /then halfway to the book’s FAU \+2\.5/);
   assert.doesNotMatch(lined, /Lean (FAU|CONN|Over|Under)/, 'no lean against a line it already uses');
+  assert.match(lined, /gb-lean none">No lean</, 'a gap that wide is not close to Vegas');
   const noAdjustment = C.bowlCheckView(bowl({ ...checks.adjusted, adjustment: null }));
   assert.equal(noAdjustment.held, true, 'changed without an adjustment stays on hold');
 });

@@ -157,7 +157,7 @@
     return tables ? section('Who plays', `<div class="grid two">${tables}</div>`, '', 'Averages over each player’s last five games.') : '';
   };
   const bballOut = game => {
-    const card = side => { const list = (game.out || {})[game.teams[side].id] || []; return list.length ? `<div class="card"><p class="eyebrow">${esc(bballTeam(game, side).name)}</p>${list.map(p => `<p class="inj"><span class="badge warn">${esc(p.status)}</span><b>${esc(p.name)}</b> <span class="muted">${isNum(p.minutes) ? `${esc(Math.round(p.minutes))} minutes a game` : ''}</span></p>`).join('')}</div>` : ''; };
+    const card = side => { const list = (game.out || {})[game.teams[side].id] || []; return list.length ? `<div class="card"><p class="eyebrow">${esc(bballTeam(game, side).name)}</p>${list.map(p => `<p class="inj"><span class="badge warn">${esc(p.status)}</span><b>${esc(p.name)}</b> <span class="muted">${isNum(p.minutes) ? `${esc(Math.round(p.minutes))} minutes a game${p.lastSeason ? ' last season' : ''}` : ''}</span></p>`).join('')}</div>` : ''; };
     const cards = card('away') + card('home');
     return cards ? section('Who’s out', `<div class="grid two">${cards}</div>`, '', 'Rotation players only. Check the report again before tip.') : '';
   };
@@ -750,14 +750,16 @@
     const sp = b.spread, tt = b.total, ml = b.ml;
     const bookSpread = sp ? favSpread(H, A, sp.home) : 'No line';
     const old = '<em class="gb-lean none">Old line · no lean</em>';
-    const leanSpread = !sp || held ? '' : !current(sp, b.kickoff) ? old : r.spreadLean ? `<em class="gb-lean">Lean ${esc(C.spreadText(sideName(b, r.spreadLean), r.spreadLean === 'home' ? sp.home : -sp.home))}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
-    const leanTotal = !tt || held ? '' : !current(tt, b.kickoff) ? old : r.totalLean ? `<em class="gb-lean">Lean ${r.totalLean === 'over' ? 'Over' : 'Under'}</em>` : '<em class="gb-lean none">Close to Vegas</em>';
+    /* An adjusted bowl has no lean even when it sits far from the book (USC, Dec 31: 61.5 against 69.5). */
+    const near = (gap, least) => `<em class="gb-lean none">${!isNum(gap) || (b.bowl?.adjusted && Math.abs(gap) >= least) ? 'No lean' : 'Close to Vegas'}</em>`;
+    const leanSpread = !sp || held ? '' : !current(sp, b.kickoff) ? old : r.spreadLean ? `<em class="gb-lean">Lean ${esc(C.spreadText(sideName(b, r.spreadLean), r.spreadLean === 'home' ? sp.home : -sp.home))}</em>` : near(isNum(p.margin) ? p.margin + sp.home : null, 1);
+    const leanTotal = !tt || held ? '' : !current(tt, b.kickoff) ? old : r.totalLean ? `<em class="gb-lean">Lean ${r.totalLean === 'over' ? 'Over' : 'Under'}</em>` : near(isNum(p.total) ? p.total - tt.line : null, 1.5);
     const first = r.pickShown ? r.pick : 'away', second = first === 'home' ? 'away' : 'home';
     const lines = `<div class="gb-lines">
       <div class="gb-line"><small>Spread</small><b>${esc(bookSpread)}</b>${held ? '' : `<span>Kook'n ${esc(C.modelSpread(H, A, p.margin))}</span>`}${leanSpread}</div>
       <div class="gb-line"><small>Total${tt?.opened && b.league === 'CBB' ? ' · opened' : ''}</small><b>${tt ? esc(tt.line) : 'No line'}</b>${held ? '' : `<span>Kook'n ${isNum(p.total) ? esc(C.fixed(p.total, 1)) : '–'}</span>`}${leanTotal}</div>
       <div class="gb-line ml"><small>To win</small>${ml ? `<b>${esc(sideName(b, first))} ${esc(oddsText(ml[first]))}</b><span>${esc(sideName(b, second))} ${esc(oddsText(ml[second]))}</span>` : `<b>–</b><span>${b.league === 'CBB' ? 'Spread only' : 'Not captured'}</span>`}${r.pickShown ? `<em class="gb-lean">Pick ${esc(sideName(b, r.pick))}</em>` : ''}</div></div>`;
-    const outs = ['away', 'home'].map(side => { const list = outFor(side); return list.length ? `<b>${esc(sideName(b, side))}:</b> ${list.map(o => `${esc(o.name)}${o.status === 'Doubtful' ? ' (doubtful)' : ''} <span class="gb-move">${esc(o.minutes)} min</span>`).join(', ')}` : ''; }).filter(Boolean);
+    const outs = ['away', 'home'].map(side => { const list = outFor(side); return list.length ? `<b>${esc(sideName(b, side))}:</b> ${list.map(o => `${esc(o.name)}${o.status === 'Doubtful' ? ' (doubtful)' : ''} <span class="gb-move">${esc(o.minutes)} min${o.lastSeason ? ' last season' : ''}</span>`).join(', ')}` : ''; }).filter(Boolean);
     const moves = [sp && isNum(sp.first) ? `spread ${esc(favSpread(H, A, sp.first))} → ${esc(favSpread(H, A, sp.home))}` : '',
       tt && isNum(tt.first) ? `total ${esc(tt.first)} → ${esc(tt.line)}` : ''].filter(Boolean);
     const moveWord = b.opened ? 'Opened' : b.firstAt ? `Since ${esc(whenShort(b.firstAt))}` : 'Moved';

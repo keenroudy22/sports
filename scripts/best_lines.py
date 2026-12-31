@@ -65,7 +65,8 @@ def split(games, team, teammate, team_games, stat):
 
 def absent(game, team, players, team_games):
     """Teammates listed Out tonight who play 20+ minutes: [(id, name, played in one of the last three)]."""
-    names = {row['name']: row for row in (game.get('out') or {}).get(team, []) if row.get('status') == 'Out' and (row.get('minutes') or 0) >= STAR}
+    names = {row['name']: row for row in (game.get('out') or {}).get(team, []) if row.get('status') == 'Out'
+             and not row.get('lastSeason') and (row.get('minutes') or 0) >= STAR}
     out = []
     for pid, games in players.items():
         if games[-1]['name'] in names and games[-1]['team'] == team:
