@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 645,
+   "gamesGraded": 646,
    "gamesQuoted": 664,
-   "moneylineSnapshots": 2856,
+   "moneylineSnapshots": 2869,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,44 @@
      "season": 2027
     },
     {
-     "gamesGraded": 606,
+     "gamesGraded": 607,
      "gamesQuoted": 623,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2857,
+   "snapshots": 2870,
    "status": "capturing",
-   "totalSnapshots": 2857
+   "totalSnapshots": 2870
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "FLA",
+    "id": "26",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/fla.png",
+    "name": "Florida Panthers",
+    "shortName": "Panthers"
+   },
+   "awayScore": 3,
+   "gameId": "NHL-401893042",
+   "gradedAt": "2027-01-01T22:33:48Z",
+   "home": {
+    "abbreviation": "NSH",
+    "id": "27",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nsh.png",
+    "name": "Nashville Predators",
+    "shortName": "Predators"
+   },
+   "homeScore": 4,
+   "kickoff": "2027-01-01T19:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final/SO",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "NYR",
@@ -2619,33 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final/OT",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "SJ",
-    "id": "18",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/sj.png",
-    "name": "San Jose Sharks",
-    "shortName": "Sharks"
-   },
-   "awayScore": 4,
-   "gameId": "NHL-401892945",
-   "gradedAt": "2026-12-17T16:51:10Z",
-   "home": {
-    "abbreviation": "VGK",
-    "id": "37",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/vgk.png",
-    "name": "Vegas Golden Knights",
-    "shortName": "Golden Knights"
-   },
-   "homeScore": 3,
-   "kickoff": "2026-12-17T03:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final/SO",
-   "type": "grade"
   }
  ],
- "updatedAt": "2027-01-01T19:23:54Z"
+ "updatedAt": "2027-01-01T22:33:48Z"
 }
