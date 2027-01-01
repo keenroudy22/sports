@@ -23,9 +23,9 @@
    "totalSnapshots": 173
   },
   "NHL": {
-   "gamesGraded": 644,
-   "gamesQuoted": 650,
-   "moneylineSnapshots": 2836,
+   "gamesGraded": 645,
+   "gamesQuoted": 662,
+   "moneylineSnapshots": 2853,
    "seasons": [
     {
      "gamesGraded": 39,
@@ -34,18 +34,44 @@
      "season": 2027
     },
     {
-     "gamesGraded": 605,
-     "gamesQuoted": 609,
+     "gamesGraded": 606,
+     "gamesQuoted": 621,
      "phase": "regular",
      "season": 2027
     }
    ],
-   "snapshots": 2837,
+   "snapshots": 2854,
    "status": "capturing",
-   "totalSnapshots": 2837
+   "totalSnapshots": 2854
   }
  },
  "recentResults": [
+  {
+   "away": {
+    "abbreviation": "NYR",
+    "id": "13",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyr.png",
+    "name": "New York Rangers",
+    "shortName": "Rangers"
+   },
+   "awayScore": 5,
+   "gameId": "NHL-401893041",
+   "gradedAt": "2027-01-01T16:25:08Z",
+   "home": {
+    "abbreviation": "DAL",
+    "id": "9",
+    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/dal.png",
+    "name": "Dallas Stars",
+    "shortName": "Stars"
+   },
+   "homeScore": 4,
+   "kickoff": "2027-01-01T02:00:00Z",
+   "league": "NHL",
+   "season": 2027,
+   "seasonType": "regular-season",
+   "statusDetail": "Final",
+   "type": "grade"
+  },
   {
    "away": {
     "abbreviation": "WPG",
@@ -2619,33 +2645,7 @@
    "seasonType": "regular-season",
    "statusDetail": "Final/SO",
    "type": "grade"
-  },
-  {
-   "away": {
-    "abbreviation": "NYI",
-    "id": "12",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/nyi.png",
-    "name": "New York Islanders",
-    "shortName": "Islanders"
-   },
-   "awayScore": 3,
-   "gameId": "NHL-401892943",
-   "gradedAt": "2026-12-17T16:51:10Z",
-   "home": {
-    "abbreviation": "COL",
-    "id": "17",
-    "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/col.png",
-    "name": "Colorado Avalanche",
-    "shortName": "Avalanche"
-   },
-   "homeScore": 5,
-   "kickoff": "2026-12-17T02:00:00Z",
-   "league": "NHL",
-   "season": 2027,
-   "seasonType": "regular-season",
-   "statusDetail": "Final",
-   "type": "grade"
   }
  ],
- "updatedAt": "2027-01-01T16:17:57Z"
+ "updatedAt": "2027-01-01T16:25:08Z"
 }
