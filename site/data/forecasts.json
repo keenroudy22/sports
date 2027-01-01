@@ -18088,5 +18088,59 @@
     "sources": [
       "https://www.espn.com/college-football/game/_/gameId/401874431"
     ]
+  },
+  {
+    "gameId": "CFB-401874320",
+    "publishedAt": "2027-01-01T05:45:09Z",
+    "home": 26,
+    "away": 21,
+    "model": "elo-total-v1",
+    "type": "baseline",
+    "confidence": 3,
+    "sparse": false,
+    "trainingGames": {
+      "home": 23,
+      "away": 19
+    },
+    "why": "Opponent-adjusted historical scoring margin with smoothed team game totals. No injury, roster, weather, or betting-market adjustment. Analyst review pending.",
+    "sources": [
+      "https://www.espn.com/college-football/game/_/gameId/401874320"
+    ]
+  },
+  {
+    "gameId": "CFB-401874342",
+    "publishedAt": "2027-01-01T05:45:09Z",
+    "home": 32,
+    "away": 20,
+    "model": "elo-total-v1",
+    "type": "baseline",
+    "confidence": 3,
+    "sparse": false,
+    "trainingGames": {
+      "home": 25,
+      "away": 24
+    },
+    "why": "Opponent-adjusted historical scoring margin with smoothed team game totals. No injury, roster, weather, or betting-market adjustment. Analyst review pending.",
+    "sources": [
+      "https://www.espn.com/college-football/game/_/gameId/401874342"
+    ]
+  },
+  {
+    "gameId": "CFB-401874321",
+    "publishedAt": "2027-01-01T05:45:09Z",
+    "home": 29,
+    "away": 25,
+    "model": "elo-total-v1",
+    "type": "baseline",
+    "confidence": 3,
+    "sparse": false,
+    "trainingGames": {
+      "home": 16,
+      "away": 24
+    },
+    "why": "Opponent-adjusted historical scoring margin with smoothed team game totals. No injury, roster, weather, or betting-market adjustment. Analyst review pending.",
+    "sources": [
+      "https://www.espn.com/college-football/game/_/gameId/401874321"
+    ]
   }
 ]
