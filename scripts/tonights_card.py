@@ -93,6 +93,8 @@ def post(first, latest, games, log_book, now):
     day = eastern_date(now)
     key = f'{PREFIX}{day.isoformat()}'
     import play_rail
+    if day >= one_swipe.ALONE:                     # every straight has its own post, so a card would repeat them
+        return None
     rail = play_rail.saved(day)
     if not rail and day >= one_swipe.FROM:         # the swipe replaced the plain evening list
         return None

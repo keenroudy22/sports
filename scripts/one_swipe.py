@@ -12,6 +12,9 @@ import gates
 from sports_refresh import eastern_date
 
 FROM = date(2026, 12, 22)
+# Owner, Jan 1: "you need to post more straights and parlays on x". In December a straight alone drew about 300 views, a
+# recap about 80, and plays held for the card missed X when their quote ran out. From here every straight posts alone.
+ALONE = date(2027, 1, 1)
 CUT = (12, 30)                       # Eastern: no slips saved by now, so every play goes out alone
 ROOM = timedelta(minutes=75)         # before kickoff, for a play with no slip
 SLACK = timedelta(minutes=30)        # after the card was due, for a play with one
@@ -30,7 +33,7 @@ def state(play, kickoff, log_book, now, root=None):
     """'carried' (X has the day's card with it), 'waits' (the card can still carry it) or None (post it by itself)."""
     import play_rail
     day = eastern_date(kickoff)
-    if day < FROM or eastern_date(now) != day or alone(play):
+    if day < FROM or day >= ALONE or eastern_date(now) != day or alone(play):
         return None
     rail = play_rail.saved(day, root or play_rail.ROOT)
     on = bool(rail) and any(card['data'].get('id') == play.get('id') for card in rail['cards'])

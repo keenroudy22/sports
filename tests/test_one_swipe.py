@@ -48,6 +48,20 @@ class OneSwipe(unittest.TestCase):
         for extra in ({'dailyChef': True}, {'lane': 'chef_pick'}, {'legs': [1]}, {'parlayType': 'ladder'}):
             self.assertIsNone(self.state(**extra), extra)
 
+    def test_every_straight_posts_alone_from_january_1(self):
+        # Owner, Jan 1: more straights on X. Daniels (Dec 31) waited for the card and never reached X.
+        kick = datetime(2027, 1, 2, 0, 0, tzinfo=timezone.utc)
+        now = datetime(2027, 1, 1, 13, 0, tzinfo=timezone.utc)
+        self.assertIsNone(one_swipe.state(PLAY, kick, {'posts': []}, now, self.root))
+        day_before = timedelta(days=1)
+        self.assertEqual(one_swipe.state(PLAY, kick - day_before, {'posts': []}, now - day_before, self.root), 'waits')
+
+    def test_no_card_repeats_the_straights_from_january_1(self):
+        import play_rail
+        now = datetime(2027, 1, 1, 15, 0, tzinfo=timezone.utc)
+        with mock.patch.object(play_rail, 'saved', side_effect=AssertionError('the card is retired')):
+            self.assertIsNone(tonights_card.post({}, {}, {}, {'posts': []}, now))
+
     def test_a_play_posts_alone_when_no_card_can_carry_it(self):
         self.assertIsNone(self.state(now=MORNING + timedelta(hours=4, minutes=30)))       # 12:30, no slips saved
         self.rail('NBA-other')
