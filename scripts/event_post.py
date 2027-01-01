@@ -8,6 +8,7 @@ words alone with --text-only (owner, Dec 21: "not everything needs a graphic").
   run.sh py scripts/event_post.py --key tasting-menu-teaser:2026-12-10 --text-file PATH --menu-board "COURSE 1 TONIGHT"
   run.sh py scripts/event_post.py --key low-and-slow-launch:2026-12-11 --text-file PATH --low-slow-board "FIRST COOK SATURDAY"
   run.sh py scripts/event_post.py --key soup-bowls-launch:2026-12-18 --text-file PATH --image work/events/soup.png
+  run.sh py scripts/event_post.py --key owner-slip:2027-01-01 --text-file PATH --owner-slip CROPPED.png --slip-checked --channel plays
   ... add --go to publish. Without --go it only checks the words and writes the card for a look.
 
 Publishing: the Discord channel named by --channel first (the upload is the durable image), then X through Buffer with
@@ -17,6 +18,7 @@ $1,000). A full-rollover challenge made for the day (Open to Close) lists its ow
 --channel (owner, Dec 19: posts were in the wrong places): plays for anything to bet, recaps for records and results,
 wins for a cashed ticket. Low & Slow (owner, Dec 11) is run 7: $50 cooks into $1,000 by Christmas Day, one oven hour a day."""
 import argparse
+import hashlib
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -97,7 +99,7 @@ def discord_hook(channel):
             'wins': discord_post.wins_webhook}[channel]()
 
 
-def publish(key, text, image_path, amounts, now=None, *, channel):
+def publish(key, text, image_path, amounts, now=None, *, channel, owner_slip=False):
     import buffer_post
     import discord_post
     import run
@@ -124,11 +126,13 @@ def publish(key, text, image_path, amounts, now=None, *, channel):
         stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
         entry = {'id': key, 'kind': 'buffer:hype', 'postedAt': stamp, 'dueAt': due.strftime('%Y-%m-%dT%H:%M:%SZ'),
                  'bufferPostId': post_id, 'textHash': x_post.text_hash(text), 'queuedText': text, 'card': bool(image_path),
-                 'cardTheme': 'event' if image_path else 'none',
+                 'cardTheme': 'owner-screenshot' if owner_slip else 'event' if image_path else 'none',
                  'discord': {'state': 'sent', 'sentAt': stamp, 'channel': channel, 'messageId': (receipt or {}).get('id')}}
         if image_path:                  # the uploaded attachment's own URL is the receipt (desk_health checks for it)
             entry['image'] = image_url
             entry['discord'].update(image=image_url, attachmentReceipt=image_url, attachmentState='attached')
+        if owner_slip:                  # buffer_post.owner_slip_post reads this: a real slip has no style mark
+            entry['ownerSlip'] = {'sha256': hashlib.sha256(image[0]).hexdigest(), 'checked': True}
         if amounts:
             entry['climbAmounts'] = list(amounts)
         log['posts'].append(entry)
@@ -145,10 +149,13 @@ def main(argv=None):
     art.add_argument('--menu-board', metavar='KICKER', help='draw the Tasting Menu board with this top line')
     art.add_argument('--low-slow-board', metavar='KICKER', help='draw the Low & Slow roast board with this top line')
     art.add_argument('--image', help='a finished 1080x1350 PNG for another event')
+    art.add_argument('--owner-slip', metavar='PNG', help="the owner's own bet slip, cropped, when they ask for it to be posted")
     art.add_argument('--text-only', action='store_true', help='a list people save, with no card')
     parser.add_argument('--channel', required=True, choices=('plays', 'recaps', 'wins'),
                         help='Discord channel: plays = anything to bet, recaps = records and results, wins = a cashed ticket')
     parser.add_argument('--amounts', default='', help="with --image: a full-rollover challenge's own dollars, like '$100 $177 $1,000'")
+    parser.add_argument('--slip-checked', action='store_true',
+                        help='with --owner-slip: you opened the picture and it shows no bet ID, account name or balance')
     parser.add_argument('--go', action='store_true', help='publish (otherwise check and draw only)')
     args = parser.parse_args(argv)
     if ':' not in args.key:
@@ -165,7 +172,7 @@ def main(argv=None):
     elif args.text_only:
         image = None
     else:
-        image = Path(args.image)
+        image = Path(args.image or args.owner_slip)
         if not image.is_file() or image.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
             parser.error(f'{image} is not a PNG')
         amounts = tuple(args.amounts.split())
@@ -175,6 +182,13 @@ def main(argv=None):
         if not social_style.current_png(image, challenge=amounts):
             # The queue check cancels an unattested card minutes later, after Discord already has it (Dec 19).
             problems.append('the card has no current style mark (render it with pick_card.render; dollars need --amounts)')
+    if args.owner_slip:                 # owner, Jan 1: "post that banger", "with my pic"
+        if not args.key.startswith('owner-slip:'):
+            problems.append('an owner slip needs a key like owner-slip:2027-01-01')
+        if args.channel == 'recaps':
+            problems.append('an owner slip goes to plays before the game or wins after it')
+        if not args.slip_checked:
+            problems.append('open the picture first: no bet ID, account name or balance, then add --slip-checked')
     print(text)
     print(f"\ncard: {image or 'none (text only)'}")
     if problems:
@@ -183,7 +197,8 @@ def main(argv=None):
     if not args.go:
         print('ready (add --go to publish)')
         return 0
-    entry = publish(args.key, text, image, amounts, channel=args.channel)
+    entry = publish(args.key, text, image, amounts, channel=args.channel,
+                    **({'owner_slip': True} if args.owner_slip else {}))
     print(f"scheduled on X for {entry['dueAt']} (Buffer {entry['bufferPostId']}); Discord {entry['discord']['messageId']}")
     return 0
 

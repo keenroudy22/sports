@@ -114,6 +114,32 @@ class EventTextTests(unittest.TestCase):
                     event_post.main(base)
             publish.assert_not_called()
 
+    def test_an_owner_slip_posts_only_when_the_picture_was_checked(self):
+        # Jan 1: the owner asked for their own slip on the post and the tool took only our drawn cards.
+        with TemporaryDirectory() as folder:
+            text = Path(folder) / 'post.txt'
+            text.write_text('Notre Dame parlay +365 DraftKings', encoding='utf-8')
+            png = Path(folder) / 'slip.png'
+            png.write_bytes(b'\x89PNG\r\n\x1a\n' + b'0' * 32)
+            base = ['--text-file', str(text), '--owner-slip', str(png), '--go']
+            good = ['--key', 'owner-slip:2027-01-01', '--channel', 'plays', '--slip-checked']
+            with patch.object(event_post, 'publish', return_value={'dueAt': 'x', 'bufferPostId': 'b', 'discord': {
+                    'messageId': '1'}}) as publish, patch('builtins.print'):
+                self.assertEqual(event_post.main([*base, *good[:-1]]), 1)
+                self.assertEqual(event_post.main([*base, *good[2:], '--key', 'soup:2027-01-01']), 1)
+                self.assertEqual(event_post.main([*base, '--key', good[1], '--channel', 'recaps', '--slip-checked']), 1)
+                publish.assert_not_called()
+                self.assertEqual(event_post.main([*base, *good]), 0)
+            self.assertIs(publish.call_args.kwargs['owner_slip'], True)
+
+    def test_the_queue_check_keeps_a_checked_owner_slip_and_nothing_else(self):
+        import buffer_post
+        slip = {'id': 'owner-slip:2027-01-01', 'kind': 'buffer:hype', 'ownerSlip': {'sha256': 'a' * 64, 'checked': True}}
+        self.assertTrue(buffer_post.owner_slip_post(slip))
+        for bad in ({'id': 'soup:2027-01-01'}, {'kind': 'buffer:play'}, {'ownerSlip': None},
+                    {'ownerSlip': {'sha256': 'a' * 64}}, {'ownerSlip': {'sha256': 'x', 'checked': True}}):
+            self.assertFalse(buffer_post.owner_slip_post({**slip, **bad}), bad)
+
     def test_length_counts_the_age_line_x_adds(self):
         self.assertTrue(any('too long' in p for p in event_post.check_text('a ' * 139)))
 

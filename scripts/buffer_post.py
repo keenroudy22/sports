@@ -773,6 +773,13 @@ def owner_slip_image(guid, kind, card_key, items=None, now=None):
                 and card_key in (x_post.SITE + path, x_post.LEGACY_SITE + path))
 
 
+def owner_slip_post(entry):
+    """The owner's own slip, posted at their word through event_post.py --owner-slip after someone checked the picture."""
+    slip = entry.get('ownerSlip') or {}
+    return bool(str(entry.get('id') or '').startswith('owner-slip:') and entry.get('kind') == 'buffer:hype'
+                and slip.get('checked') is True and re.fullmatch(r'[0-9a-f]{64}', str(slip.get('sha256') or '')))
+
+
 def quote_source_id(guid):
     """Return the immutable original-play id for an individual Final."""
     for prefix in ('cashed:', 'burnt:', 'ladder-loss:', 'ladder-push:', 'ladder-void:'):
@@ -1545,7 +1552,8 @@ def audit_pending_style(log_book, now, key=None, send=http_send, log=print, art_
                 problems.append('retired caption voice; fresh casual revision required')
             card = entry.get('cardKey')
             image = entry.get('bufferImage') or (entry.get('discord') or {}).get('image') or (card_url(card) if card else None)
-            owner = owner_slip_image(entry['id'], 'community' if str(entry.get('kind')) == 'buffer:community' else '', card, items, now=now)
+            owner = owner_slip_post(entry) or owner_slip_image(
+                entry['id'], 'community' if str(entry.get('kind')) == 'buffer:community' else '', card, items, now=now)
             if entry.get('card') and not owner:
                 # Discord-first official releases archive the exact attachment
                 # before pushing their report. Pages may still be deploying;
