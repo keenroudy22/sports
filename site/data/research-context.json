@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T08:56:44Z",
+  "updatedAt": "2027-01-01T13:21:23Z",
   "leagues": {
     "NFL": {
       "teams": {
@@ -2997,6 +2997,15 @@
           "name": "Indianapolis Colts",
           "players": [
             {
+              "id": "4430957",
+              "name": "Tanor Bortolini",
+              "position": "C",
+              "status": "Active",
+              "injury": null,
+              "reportedAt": "2027-01-01T11:45Z",
+              "source": "https://www.espn.com/nfl/player/_/id/4430957/tanor-bortolini"
+            },
+            {
               "id": "4566154",
               "name": "Jaylahn Tuimoloau",
               "position": "DE",
@@ -3031,15 +3040,6 @@
               "injury": "Hip - Labrum",
               "reportedAt": "2026-12-31T01:26Z",
               "source": "https://www.espn.com/nfl/player/_/id/4362580/bernhard-raimann"
-            },
-            {
-              "id": "4430957",
-              "name": "Tanor Bortolini",
-              "position": "C",
-              "status": "Questionable",
-              "injury": "Ankle",
-              "reportedAt": "2026-12-30T20:42Z",
-              "source": "https://www.espn.com/nfl/player/_/id/4430957/tanor-bortolini"
             },
             {
               "id": "4682909",
@@ -3687,6 +3687,15 @@
           "name": "Las Vegas Raiders",
           "players": [
             {
+              "id": "2972342",
+              "name": "Adam Butler",
+              "position": "DT",
+              "status": "Questionable",
+              "injury": "Back",
+              "reportedAt": "2027-01-01T11:47Z",
+              "source": "https://www.espn.com/nfl/player/_/id/2972342/adam-butler"
+            },
+            {
               "id": "4045305",
               "name": "Ian Thomas",
               "position": "TE",
@@ -3703,15 +3712,6 @@
               "injury": "Concussion",
               "reportedAt": "2026-12-31T22:33Z",
               "source": "https://www.espn.com/nfl/player/_/id/4686658/mike-washington-jr"
-            },
-            {
-              "id": "2972342",
-              "name": "Adam Butler",
-              "position": "DT",
-              "status": "Active",
-              "injury": null,
-              "reportedAt": "2026-12-31T02:39Z",
-              "source": "https://www.espn.com/nfl/player/_/id/2972342/adam-butler"
             },
             {
               "id": "4682488",
@@ -7367,22 +7367,6 @@
       "changes": [
         {
           "teamId": "30",
-          "name": "Nate Boerkircher",
-          "from": "Questionable",
-          "to": "Active",
-          "observedAt": "2026-12-31T22:15:06Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4686248/nate-boerkircher"
-        },
-        {
-          "teamId": "30",
-          "name": "Wyatt Milum",
-          "from": "Questionable",
-          "to": "Out",
-          "observedAt": "2026-12-31T22:15:06Z",
-          "source": "https://www.espn.com/nfl/player/_/id/4431463/wyatt-milum"
-        },
-        {
-          "teamId": "30",
           "name": "Daniel Faalele",
           "from": "Questionable",
           "to": "Active",
@@ -7764,11 +7748,27 @@
           "to": "Questionable",
           "observedAt": "2027-01-01T08:56:44Z",
           "source": "https://www.espn.com/nfl/player/_/id/4601278/nate-wiggins"
+        },
+        {
+          "teamId": "11",
+          "name": "Tanor Bortolini",
+          "from": "Questionable",
+          "to": "Active",
+          "observedAt": "2027-01-01T13:21:23Z",
+          "source": "https://www.espn.com/nfl/player/_/id/4430957/tanor-bortolini"
+        },
+        {
+          "teamId": "13",
+          "name": "Adam Butler",
+          "from": "Active",
+          "to": "Questionable",
+          "observedAt": "2027-01-01T13:21:23Z",
+          "source": "https://www.espn.com/nfl/player/_/id/2972342/adam-butler"
         }
       ],
       "status": "ok",
-      "checkedAt": "2027-01-01T08:56:44Z",
-      "lastAttemptAt": "2027-01-01T08:56:44Z",
+      "checkedAt": "2027-01-01T13:21:23Z",
+      "lastAttemptAt": "2027-01-01T13:21:23Z",
       "source": "https://www.espn.com/nfl/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     },
@@ -7819,8 +7819,8 @@
       },
       "changes": [],
       "status": "ok",
-      "checkedAt": "2027-01-01T08:56:44Z",
-      "lastAttemptAt": "2027-01-01T08:56:44Z",
+      "checkedAt": "2027-01-01T13:21:23Z",
+      "lastAttemptAt": "2027-01-01T13:21:23Z",
       "source": "https://www.espn.com/college-football/injuries",
       "coverage": "Provider-listed injuries only; not confirmed starters or game-day inactives."
     }
