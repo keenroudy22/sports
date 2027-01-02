@@ -16,8 +16,10 @@ directions; when the owner changes a rule, edit this block in place. Below it, o
 1. Use `scripts/prop_spots.py` and `scripts/book_gaps.py` as places to look, never as the reason for a play. The four
    NBA spots are 51% since we found them and need about 53.5% (checked Dec 27). NBA rebounds are 15-17 since Nov 29:
    how many rebounds the opponent gives up is not a cause, and a rebound price the second check calls thin is a pass.
-2. Every play needs a cause the price may not know yet: who is out today and who picks up the work, a new
-   role, a new quarterback, the coach's words. A streak, a hot stretch or a better price alone is not a reason.
+2. Every play needs one real reason for tonight (owner, Jan 1: "im very annoyed plays aren't getting posted"): who is
+   out and who has picked up the work, a role that grew, a new quarterback, how this opponent plays him. It does not
+   have to be new today: a teammate out for a week still counts when his numbers without that teammate beat what the
+   price needs. A streak, a hot stretch, the opponent's rank or a better price alone is still not a reason.
 3. Check it with `scripts/pick_check.py "Name"`: role and workload, earlier games against this opponent, what the
    opponent gives up, the last game date. Is his share of the work steady or rising? Does he clear this number in
    most games? Then the news and the injury report.
@@ -26,7 +28,8 @@ directions; when the owner changes a rule, edit this block in place. Below it, o
    still clears (`"stingyReason"` in the spec, e.g. who is out); without one the tools refuse it (owner, Dec 16: it
    cut 5 winners in 6). No set of plays that
    needs more from one offense than its opponent usually gives up (two receivers' catch overs need more completions
-   than that defense allows). News that was public a day or more before the price is already in it, not a cause.
+   than that defense allows). Old news is a weaker reason, so show
+   what he has done since it happened.
    Every day, check who is sitting or resting, bowl opt-outs, trades and what each team is still playing for (playoff
    spot, seed, nothing). No Colts play without asking the owner first.
 4. Write it down: the why (the post, 150 characters, with a real number), two or three facts, the one way it loses.
@@ -45,11 +48,12 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 ## 3. What we post
 - **The week without football (owner, Dec 16: "take lead and grow this community... More lottos. More fun. Blast
   winnings. Be creative"):** in this order every day: Chef's Pick, Four on the Floor, the
-  player-alt lotto, then straights only if we like them (zero is fine).
+  player-alt lotto, then two or three straights.
   TNF and MNF get a one-game "Primetime Plate" of player alternates that add up; Sunday keeps its three windows and
   the Kitchen Crew; Saturday leans NBA as college football ends. Check NFL playoff and division stakes now.
 - **Straights:** two or three good ones a day across NFL, CFB and NBA player props, 1u each, best first. Five is the
-  most, never a target, and zero is fine once the day has another public play. Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
+  most. A day with games and no straight is a miss, and the handoff says why (Jan 1; the Dec 28 wording "zero is fine"
+  took us from two or three a day to none). Post each play as soon as it is ready (owner, Dec 6: "people may not have time at noon"):
   most of the card public by 10:30 AM Eastern; only an NBA play that depends on the 11:30 injury report waits for noon.
   Owner, Dec 19: only an injury question on that exact player or game holds a play; nothing else does, the recap
   included (it has until 7:15). Before any later post, compare the line with the morning number. If it moved against us,
@@ -76,9 +80,13 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
   title a stranger gets at a glance, full names with their team, one or two hashtags. Holiday ideas from
   `docs/SEASONS.md`; a new sport's paper record after 25 graded. A series under 100 views three times in a row gets
   dropped. No videos.
-- **Where the card comes from (changed Dec 28):** the news first: who is out, who takes the work, a new role. A spot
-  that passes pick_check still needs that cause to post. A play waits for the 11:30 report only when its case depends on an unresolved player; a team
-  that has not filed or a Probable listing is no reason to wait. Decide every held play by 75 minutes before tip.
+- **Where the card comes from (changed Jan 1):** rank the whole slate, take the best ones and post them. Only these stop
+  the best play: no real reason for tonight, a wrong or unsettled fact, fewer than two working checkers, real doubt that he plays or keeps his minutes, a line that moved past the number we
+  like, a price longer than -101, a player already used today, or a tool refusal. A checker's opinion, a season hit
+  rate from before his role changed, or "no fresh news" goes in the handoff and stops nothing. If one of those stops
+  it, the next best goes through the same test at once. A play waits for the 11:30 report only when its case depends on
+  an unresolved player; a team that has not filed or a Probable listing is no reason to wait. Decide every held play by
+  75 minutes before tip.
 - **Daily Double: paused (owner, Dec 22: "Daily doubles are ass").** Do not build or post one; its record stays as it is.
 - **Double Dip (owner, Dec 19: "3 -400 ish to where we get double back"):** three safe legs from three games, each
   -300 to -500, together -130 to +130, 0.25u ($50 wins about $50). Two or three a week, only on days
@@ -140,7 +148,8 @@ five plays from one kind of spot means you stopped looking. Streaks of 10 to 20 
 
 ## 6. Learning and the bankroll (owner, Dec 16: "lets do it")
 - Units: a 100u bankroll, 1u = 1%, fixed for the month; never raise stakes to chase. Straights 1u, the Chef 2u,
-  tickets 0.25u and never more than 10% of a day's risk, at most 7u at risk a day.
+  tickets 0.25u, four a day at most (Jan 1: the old 10% share blocked every parlay on a day with one or two
+  straights), at most 7u at risk a day.
 - The early warning is the closing price: are we beating it? Results follow it; a hot or cold month alone is luck.
 - Tuesdays, private: grade by market, over or under, favorite or plus money, against the close, and grade the
   passes too (what we cut and what it did), so every rule and habit has to earn its place.
