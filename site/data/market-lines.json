@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2027-01-02T15:09:46Z",
+  "updatedAt": "2027-01-02T17:19:38Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
     "lines": 229,
     "current": 0,
-    "references": 2
+    "references": 1
   },
   "lines": [
     {
@@ -13327,9 +13327,9 @@
       "quoteType": "source reference",
       "checkedAt": "2027-01-02T11:46:07Z",
       "kickoff": "2027-01-02T17:00Z",
-      "status": "reference",
-      "quoteStatus": "reference",
-      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "status": "closed",
+      "quoteStatus": "closed",
+      "reason": "Game has started or finished; retained for research history only.",
       "builderEligible": false,
       "title": "John Mateer OVER 39.5 rushing yards",
       "id": "line-55db5eb6202773fea098",
