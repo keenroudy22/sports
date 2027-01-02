@@ -1237,6 +1237,22 @@ def quote_time(candidate, ctx, game_id, now):
     return stamp(now)
 
 
+def quoted_elsewhere(candidate, ctx, game_id, market, book, now):
+    """Does any other stored book carry this market? Decides only whether a note may call ours the only one; the other
+    book is never named (Jan 2: Hard Rock had John Mateer's rushing number while the note said FanDuel was alone)."""
+    if candidate.get('athleteId'):
+        import book_compare
+        rows = (getattr(ctx, 'prop_odds_history', None) or {}).get(game_id)
+        rows = rows or [row for row in [ctx.prop_odds.get(game_id)] if row]
+        name = candidate.get('_player') or gates.player_name(candidate, ctx)
+        keys = {role_sanity.book_key(quote['key']) for quote in book_compare.quotes(rows, name, now)
+                if quote['stat'] == market}
+    else:
+        record = ctx.odds.get(game_id) or {}
+        keys = {role_sanity.book_key(key) for key, entry in (record.get('books') or {}).items() if entry.get(market)}
+    return bool(keys - {role_sanity.book_key(book)})
+
+
 def price(candidate, ctx, now):
     """Take the quote with the best expected value; copy the desk's numbers verbatim."""
     game = ctx.games[candidate['gameIds'][0]]
@@ -1298,8 +1314,13 @@ def price(candidate, ctx, now):
     seen = quote_time(candidate, ctx, game['id'], now)
     if not seen:
         return None
-    note = f"{book}'s number and price from the {et(seen)} capture across {len(books)} book{'s' if len(books) != 1 else ''}"
-    note += ', the best expected value on the board for this side.' if len(books) > 1 else f'; {book} is the only book with this market so far.'
+    note = f"{book}'s number and price from the {et(seen)} capture"
+    if len(books) > 1:
+        note += f' across {len(books)} books, the best expected value on the board for this side.'
+    elif quoted_elsewhere(candidate, ctx, game['id'], market, book, now):
+        note += '.'
+    else:
+        note += f' across 1 book; {book} is the only book with this market so far.'
     kickoff = gates.when(game['kickoff'])
     candidate.update(book=book, line=line, odds=odds, _desk=p, projection=p['projection'], edge=p['edge'],
                      cutoff=p['cutoff'], modelVersion=p['model'], snapshotAt=p['snapshotAt'], quotedAt=seen,
@@ -3391,7 +3412,10 @@ def _run(args, now, slot, kinds, status):
         ok, decisions = gates.admit(dict(candidate, league=league), ctx)
         for decision in decisions:
             if decision.rule == 'one_book' and decision.data.get('quoteNoteRequired'):
-                candidate['quoteNote'] += f" {candidate['book']} is the only book with this market; its paired game-day price passed the check."
+                alone = not quoted_elsewhere(candidate, ctx, candidate['gameIds'][0], gates.market_key(candidate),
+                                             candidate['book'], now)
+                candidate['quoteNote'] += (f" {candidate['book']} is the only book with this market; its paired game-day price "
+                                           'passed the check.' if alone else ' Its paired game-day price passed the check.')
             if decision.rule == 'cfb_jurisdiction' and decision.data.get('jurisdictionVerified'):
                 candidate['jurisdictionVerified'] = True
         if not ok:

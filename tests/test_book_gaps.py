@@ -33,7 +33,7 @@ class BookGaps(unittest.TestCase):
         (self.root / 'data/prop-odds/cfb-2026.jsonl').write_text(''.join(json.dumps(row) + '\n' for row in rows))
 
     def test_it_names_the_over_at_the_lower_number_whichever_book_has_it(self):
-        self.save(capture(12, 1, {'recYds': {'Lee End': line(57.5, -127, None), 'Sam Wide Jr.': line(30.5)},
+        self.save(capture(12, 1, {'recYds': {'Lee End': line(57.5, -127, -101), 'Sam Wide Jr.': line(30.5)},
                                   'rushYds': {'Run Back': line(57.5)}},
                           {'recYds': {'Lee End': line(45.5, -118, -112), 'Sam Wide': line(40.5)},
                            'rushYds': {'Run Back': line(45.5)}}))   # a rushing gap is not a proven edge, so it is not listed

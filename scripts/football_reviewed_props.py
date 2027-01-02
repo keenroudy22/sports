@@ -11,7 +11,8 @@ Usage (through the standard wrapper, from the production checkout):
     scripts/football_reviewed_props.py --spec PATH --queue    # admit to the private release queue
 
 Spec JSON: gameId, athleteId, player, market, line, direction, book, optional
-odds, position and chef (true for the day's 2u Chef's Pick), and review {reviewer: "kookn-desk", reviewedAt, why, risk,
+odds, position, chef (true for the day's 2u Chef's Pick) and bookGapReason (why our number is
+still right when another stored book is clearly better; private), and review {reviewer: "kookn-desk", reviewedAt, why, risk,
 role, sources: [{kind, url, fact, checkedAt}]}.
 """
 import copy
@@ -247,6 +248,25 @@ def switch_to_better(candidate, ctx, now, name, why):
     return switched
 
 
+def stored_offers(candidate, ctx, now, name):
+    """Every stored book's current number for this player and market, both feeds, for private comparison."""
+    import book_compare
+    game_id = candidate['gameIds'][0]
+    rows = (getattr(ctx, 'prop_odds_history', None) or {}).get(game_id)
+    if not rows:
+        rows = [row for row in [(getattr(ctx, 'prop_odds', None) or {}).get(game_id)] if row]
+    return [o for o in book_compare.quotes(rows, name, now)
+            if o['stat'] == candidate['market'] and book_compare.fresh(o, now)]
+
+
+def book_gap_refusal(candidate, ctx, now, name, reason=None):
+    """Jan 2 (John Mateer): another stored book clearly better for our side holds the play until the spec explains it."""
+    import book_compare
+    side = candidate['direction']
+    mine = {'book': candidate.get('book'), 'line': candidate.get('line'), side: candidate.get('odds')}
+    return book_compare.refusal(mine, stored_offers(candidate, ctx, now, name), side, candidate['market'], reason)
+
+
 def _position(athlete, spec, records=()):
     import line_payload
     import build_site
@@ -318,6 +338,9 @@ def build(spec, ctx, now, records, context_file):
     if not timedelta(minutes=-1) <= now - read <= QUOTE_HOLD:
         return None, (f"The stored {candidate.get('book')} price was read at {gates.stamp(read)}, more than "
                       f"{QUOTE_HOLD.total_seconds() / 3600:g} hours ago; wait for the next capture and re-rank at that number")
+    held = book_gap_refusal(candidate, ctx, now, name, spec.get('bookGapReason'))
+    if held:
+        return None, held
     import line_shop
     paused = line_shop.plus_money_refusal(candidate.get('odds'))
     if paused:
@@ -438,6 +461,8 @@ def main():
     args = parser.parse_args()
     spec = json.loads(args.spec.read_text(encoding='utf-8'))
 
+    compared = []      # every stored book's number for our side; private, never on the play
+
     def attempt():
         now = datetime.now(timezone.utc)
         records = run.features.load()
@@ -456,6 +481,11 @@ def main():
             with tempfile.TemporaryDirectory() as scratch:
                 _, held = draft_refusal(pick, ctx, now, Path(scratch))
             pick = None if held else pick
+        name = ctx.names.get(str(spec.get('athleteId') or ''))
+        if name and spec.get('gameId') and spec.get('direction') in ('over', 'under'):
+            import book_compare
+            seen = stored_offers({'gameIds': [spec['gameId']], 'market': spec.get('market')}, ctx, now, name)
+            compared[:] = book_compare.lines(seen, spec['direction'])
         return pick, held
 
     if args.queue:
@@ -468,7 +498,7 @@ def main():
                       'id': pick.get('id') if pick else None,
                       'terms': ({key: pick.get(key) for key in ('title', 'book', 'line', 'odds', 'riskUnits')}
                                 if pick else None),
-                      'reason': held}))
+                      'reason': held, 'storedBooks': compared}))
     return 1 if held else 0
 
 

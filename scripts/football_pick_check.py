@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+import book_compare
 import boxscores
 import gates
 import why_facts
@@ -95,32 +96,31 @@ def log(games, who, played=()):
 
 
 def prices(league, season, name, now, root=ROOT):
-    """The last stored price of every rung for his next game, at both books."""
-    latest = None
+    """The last stored price of every rung for his next game, at every stored book (the two we pick from first)."""
+    games = {}
     for path in boxscores.parts(Path(root) / 'data/prop-odds', f'{league}-{season}'):
         for text in path.read_text(encoding='utf-8').splitlines():
             if not text.strip():
                 continue
             row = json.loads(text)
-            if gates.when(row['kickoff']) <= now:
+            if gates.when(row['kickoff']) <= now or gates.when(row['retrievedAt']) > now:
                 continue
-            mine = any(plain(player) == plain(name) for book in BOOKS
-                       for players in ((row['books'].get(book) or {}).get('markets') or {}).values() for player in players)
-            if mine and (latest is None or (row['kickoff'], latest['retrievedAt']) <= (latest['kickoff'], row['retrievedAt'])):
-                latest = row
+            games.setdefault(row['gameId'], []).append(row)
+    offers, latest = [], None
+    for rows in sorted(games.values(), key=lambda rows: rows[-1]['kickoff']):
+        offers = book_compare.quotes(rows, name, now)
+        if offers:
+            latest = max(rows, key=lambda row: row['retrievedAt'])
+            break
+    order = [*BOOKS.values(), *sorted({o['book'] for o in offers} - set(BOOKS.values()))]
     rungs = []
-    for book, title in BOOKS.items():
-        markets = ((latest or {}).get('books', {}).get(book) or {}).get('markets') or {}
-        for stat in STATS:
-            for player, quote in (markets.get(stat) or {}).items():
-                if plain(player) != plain(name):
-                    continue
-                if quote.get('line') is not None:
-                    rungs.append({'book': title, 'stat': stat, 'line': quote['line'], 'over': quote.get('over'),
-                                  'under': quote.get('under'), 'main': True})
-                rungs += [{'book': title, 'stat': stat, 'line': rung['line'], 'over': rung.get('over'),
-                           'under': None, 'main': False} for rung in quote.get('alternates') or []
-                          if rung.get('line') is not None and rung.get('over') is not None]
+    for quote in sorted((o for o in offers if o['stat'] in STATS),
+                        key=lambda o: (order.index(o['book']), list(STATS).index(o['stat']))):
+        keys = ('book', 'stat', 'line', 'over', 'under', 'readAt', 'alternates', 'ladderAt')
+        rungs.append({**{key: quote[key] for key in keys}, 'main': True})
+        rungs += [{'book': quote['book'], 'stat': quote['stat'], 'line': rung['line'], 'over': rung.get('over'),
+                   'under': None, 'main': False} for rung in quote['alternates']
+                  if rung.get('line') is not None and rung.get('over') is not None]
     return latest, rungs
 
 
@@ -178,6 +178,9 @@ def check(who, now=None, root=ROOT, played=None):
                   'carryShare': (round(100 * mine / backs) if backs and carries >= 4 * len(games)
                                  and sum(g['stats'].get('att') or 0 for g in games) < 5 * len(games) else None)}
         report['warnings'] = warnings(report)
+        offers = [r for r in rungs if r['main'] and book_compare.fresh(r, now)]
+        report['bookWarnings'] = {stat: book_compare.warnings([o for o in offers if o['stat'] == stat], stat)
+                                  for stat in STATS}
         return report
     return None
 
@@ -235,7 +238,9 @@ def text(report, root=ROOT):
                 out.append(f"  GOOD DEFENSE: college {STATS[stat]} overs against teams this stingy have lost more than 20% this "
                            'season and the under made about 10%. An over here needs a very good reason.')
         out += gap(report, stat)
-        for book in BOOKS.values():
+        out += ['  ' + words for words in (report.get('bookWarnings') or {}).get(stat) or []]
+        others = sorted({r['book'] for r in report['rungs']} - set(BOOKS.values()))
+        for book in (*BOOKS.values(), *others):
             for rung in sorted((r for r in report['rungs'] if r['stat'] == stat and r['book'] == book
                                 and (r['main'] or SHOWN[0] <= r['over'] <= SHOWN[1])),
                                key=lambda r: (not r['main'], r['line'])):
@@ -247,9 +252,13 @@ def text(report, root=ROOT):
                                      f"(needs {needs(rung[side]):.0f}%, won {seen[side]} of {seen['games']})")
                 where = '' if seen['share'] is None else f" · line is {seen['share']}% of his average"
                 flag = ' · too close for a ticket leg' if (not rung['main'] and seen['share'] or 0) >= CLOSE else ''
-                out.append(f"  {book}{'' if rung['main'] else ' alt'}: {' · '.join(sides)}{where}{flag}")
+                alone = book_compare.one_sided(rung) if rung['main'] else None
+                when = f" · read {book_compare.clock(rung['readAt'])}" if rung['main'] else ''
+                only = ' (compare only, we do not pick there)' if book in others else ''
+                out.append(f"  {book}{'' if rung['main'] else ' alt'}{only}: {' · '.join(sides)}"
+                           f"{f' · {alone}, may be an alternate (unconfirmed main line)' if alone else ''}{where}{flag}{when}")
     if not report['rungs']:
-        out.append('No stored DraftKings or FanDuel price for his next game')
+        out.append('No stored price at any book for his next game')
     out += ['Straight: name what is different this week, and check he has won this bet about as often as the price needs.',
             'Ticket: start with favorites\' moneylines. Low player overs have lost 6 to 12% a leg this season, so each one '
             'needs its own reason, not a streak.']

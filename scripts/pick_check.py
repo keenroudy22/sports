@@ -11,6 +11,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import book_compare
 import gates
 from sports_refresh import eastern_date
 
@@ -100,7 +101,9 @@ def check(who, now=None):
         lines.append({'stat': r['stat'], 'book': r['book'], 'line': r.get('line'), 'over': r.get('over'),
                       'under': r.get('under'), 'openedAt': open_.get('line'),
                       'last10': log[r['stat']][-10:], 'cleared': cleared(log[r['stat']], r['line']),
-                      'hold': r.get('hold')})
+                      'hold': r.get('hold'), 'readAt': r.get('sourceAt')})
+    fresh = [l for l in lines if l['readAt'] and book_compare.fresh(l, now)]
+    compared = {stat: book_compare.warnings([l for l in fresh if l['stat'] == stat], stat) for stat in STATS}
     ladders = nba_player_props.alternates(nba_capture.STORE, now)
     alternates = []
     for stat in nba_player_props.ALT_STATS:
@@ -113,7 +116,7 @@ def check(who, now=None):
     other = next((r for r in board if r['eventId'] == first['eventId'] and str(r.get('team')) != team), {})
     return {'player': first.get('name'), 'team': first.get('teamAbbr'), 'event': event,
             'tip': first.get('kickoff'), 'minutes': role.get('minutes'), 'starts': role.get('starts'),
-            'medianMinutes': role.get('medianMinutes'), 'absent': absent, 'lines': lines,
+            'medianMinutes': role.get('medianMinutes'), 'absent': absent, 'lines': lines, 'bookWarnings': compared,
             'alternates': alternates, 'games': log,
             'reasons': reasons(str(first['athleteId']), other, lines, absent, now)}
 
@@ -243,11 +246,13 @@ def text(report):
     for l in report['lines']:
         moved = f" (opened {l['openedAt']:g})" if isinstance(l['openedAt'], (int, float)) and l['openedAt'] != l['line'] else ''
         out.append(f"  {l['stat']} {l['book']}: {l['line']:g}{moved} o{l['over']} u{l['under']} · last 10 {l['last10']} · {l['cleared']}"
-                   + (f" · {hold_words(l['hold'])}" if l['hold'] else ''))
+                   + (f" · {hold_words(l['hold'])}" if l['hold'] else '')
+                   + (f" · read {book_compare.clock(l['readAt'])}" if l.get('readAt') else ''))
         if hot_scorer(l):
             out.append(f'    HOT SCORER: his last five average {sum(l["last10"][-5:]) / 5:g} against {l["line"]:g}. This season the '
                        'under won 55% of 860 spots like this (61% at 18+ points) and the over lost 16% at real prices. '
                        'Take the under, or name what changed for an over.')
+    out += [f'  {stat}: {words}' for stat in STATS for words in (report.get('bookWarnings') or {}).get(stat) or []]
     if any((report.get('reasons') or {}).values()):
         out.append('REAL REASONS, from the box scores (a straight needs one of these or real news, not a count of overs):')
         out += [f'  {stat}: {fact.strip()}' for stat in STATS for fact in (report['reasons'].get(stat) or [])]

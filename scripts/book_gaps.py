@@ -32,7 +32,10 @@ def apart(one, two):
 
 
 def true_main(quote):
-    return bool(quote) and bool(quote.get('line')) and quote.get('over') is not None and MAIN[0] <= quote['over'] <= MAIN[1]
+    # Both sides priced: DraftKings' college numbers come with no under and can be an alternate (Jan 2: Aiden Flora's 120+
+    # was stored as his main line while the real one was 102+), so a one-sided number is never half of a gap.
+    return (bool(quote) and bool(quote.get('line')) and quote.get('over') is not None and quote.get('under') is not None
+            and MAIN[0] <= quote['over'] <= MAIN[1])
 
 
 def compare(books):

@@ -512,6 +512,23 @@ def offer_from(spec, now, root=nba_capture.STORE):
     return play
 
 
+def stored_offers(play, now, rows):
+    """Every stored book's current main number for this player and stat, for private comparison."""
+    import book_compare
+    event = str(play['eventId']).removeprefix('NBA-')
+    found = [dict(r, readAt=r['sourceAt']) for r in rows if str(r.get('eventId')).removeprefix('NBA-') == event
+             and str(r.get('athleteId')) == str(play['athleteId']) and r.get('stat') == play['stat'] and r.get('sourceAt')]
+    return [r for r in found if book_compare.fresh(r, now)]
+
+
+def book_gap_refusal(play, now, rows, reason=None):
+    """Jan 2 (John Mateer): another stored book clearly better for our side holds the play until the spec explains it."""
+    import book_compare
+    side = play['direction']
+    mine = {'book': play['book'], 'line': play['line'], side: play['odds']}
+    return book_compare.refusal(mine, stored_offers(play, now, rows), side, play['stat'], reason)
+
+
 def easier_or_same(a, b, side):
     """Is offer a's number the same as or easier than b's for this side?"""
     return a['line'] <= b['line'] if side == 'over' else a['line'] >= b['line']
@@ -561,11 +578,18 @@ def main():
             run.sync()
         now = datetime.now(timezone.utc)
         offer = json.loads(args.spec.read_text())
+        gap_reason = offer.pop('bookGapReason', None)      # private: never recorded on the play
         if 'selectionMethod' not in offer:
             offer = offer_from(offer, now)
         held = refusal(offer, now)
         if held:
             raise ValueError(held)
+        import book_compare
+        rows = nba_player_props.build(now, nba_capture.STORE, limit=None)['rows']
+        compared = book_compare.lines(stored_offers(offer, now, rows), offer['direction'])
+        held = book_gap_refusal(offer, now, rows, gap_reason)
+        if held:
+            raise ValueError(f"{held}. Stored books: {'; '.join(compared)}")
         import gates
         import passed_today
         import release_queue
@@ -594,7 +618,7 @@ def main():
             print(json.dumps({'state': 'admitted', 'id': offer['id'], 'riskUnits': offer['riskUnits'],
                               'commit': run.commit_log(now)}))
         else:
-            print(json.dumps({'state': 'reviewed-preview', 'id': offer['id']}))
+            print(json.dumps({'state': 'reviewed-preview', 'id': offer['id'], 'storedBooks': compared}))
 
 
 if __name__ == '__main__':
