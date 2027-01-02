@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-02T17:46:35Z",
+  "updatedAt": "2027-01-02T19:37:25Z",
   "timeZone": "America/Indianapolis",
   "leagues": {
     "NBA": {
@@ -13,15 +13,15 @@
         "picks": false
       },
       "coverageNote": "NBA Today has team projections, player research and a separate record of posted NBA picks.",
-      "lastAttemptAt": "2027-01-02T17:46:35Z",
+      "lastAttemptAt": "2027-01-02T19:37:25Z",
       "requestedWindow": {
         "from": "2027-01-02",
         "through": "2027-01-04",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2027-01-02T17:46:35Z",
-      "lastSuccessfulAt": "2027-01-02T17:46:35Z",
+      "checkedAt": "2027-01-02T19:37:25Z",
+      "lastSuccessfulAt": "2027-01-02T19:37:25Z",
       "error": null,
       "window": {
         "from": "2027-01-02",
@@ -49,10 +49,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0.0",
+          "status": "in_progress",
+          "statusDetail": "3:08 - 3rd",
+          "period": 3,
+          "clock": "3:08",
           "teams": {
             "home": {
               "id": "30",
@@ -70,14 +70,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 73,
+            "away": 77
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nba/game/_/gameId/401910241/cavaliers-hornets"
+            "url": "https://www.espn.com/nba/game?gameId=401910241"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910242",
@@ -118,7 +118,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910242/knicks-nuggets"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910243",
@@ -159,7 +159,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910243/timberwolves-pacers"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910244",
@@ -200,7 +200,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910244/heat-pelicans"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910245",
@@ -241,7 +241,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910245/mavericks-hawks"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910246",
@@ -282,7 +282,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910246/lakers-bulls"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910247",
@@ -323,7 +323,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910247/jazz-thunder"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910248",
@@ -364,7 +364,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910248/nets-warriors"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910249",
@@ -405,7 +405,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910249/kings-suns"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910250",
@@ -446,7 +446,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910250/celtics-trail-blazers"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910251",
@@ -487,7 +487,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910251/pistons-nuggets"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910252",
@@ -528,7 +528,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910252/hornets-bucks"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910253",
@@ -569,7 +569,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910253/grizzlies-magic"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910254",
@@ -610,7 +610,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910254/lakers-raptors"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910255",
@@ -651,7 +651,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910255/clippers-wizards"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910256",
@@ -692,7 +692,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910256/cavaliers-rockets"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910257",
@@ -733,7 +733,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910257/spurs-timberwolves"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910258",
@@ -774,7 +774,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910258/kings-thunder"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910259",
@@ -815,7 +815,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910259/bulls-pacers"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910260",
@@ -856,7 +856,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910260/hawks-76ers"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910261",
@@ -897,7 +897,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910261/mavericks-pelicans"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910262",
@@ -938,7 +938,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910262/celtics-suns"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910263",
@@ -979,7 +979,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910263/nets-jazz"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NBA-401910264",
@@ -1020,7 +1020,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nba/game/_/gameId/401910264/knicks-trail-blazers"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         }
       ]
     },
@@ -1034,15 +1034,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2027-01-02T17:46:35Z",
+      "lastAttemptAt": "2027-01-02T19:37:25Z",
       "requestedWindow": {
         "from": "2027-01-02",
         "through": "2027-01-04",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2027-01-02T17:46:35Z",
-      "lastSuccessfulAt": "2027-01-02T17:46:35Z",
+      "checkedAt": "2027-01-02T19:37:25Z",
+      "lastSuccessfulAt": "2027-01-02T19:37:25Z",
       "error": null,
       "window": {
         "from": "2027-01-02",
@@ -1070,15 +1070,15 @@
         "picks": true
       },
       "coverageNote": "CBB sourced desk picks have their own original-term record. Team score projections and sheets remain research.",
-      "lastAttemptAt": "2027-01-02T17:46:35Z",
+      "lastAttemptAt": "2027-01-02T19:37:25Z",
       "requestedWindow": {
         "from": "2027-01-02",
         "through": "2027-01-04",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2027-01-02T17:46:35Z",
-      "lastSuccessfulAt": "2027-01-02T17:46:35Z",
+      "checkedAt": "2027-01-02T19:37:25Z",
+      "lastSuccessfulAt": "2027-01-02T19:37:25Z",
       "error": null,
       "window": {
         "from": "2027-01-02",
@@ -1106,10 +1106,10 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "3:21 - 1st",
-          "period": 1,
-          "clock": "3:21",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "2097",
@@ -1127,14 +1127,14 @@
             }
           },
           "scores": {
-            "home": 36,
-            "away": 30
+            "home": 73,
+            "away": 69
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401905219"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905219/towson-campbell"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401913273",
@@ -1147,9 +1147,9 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "Halftime",
-          "period": 1,
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
           "clock": "0:00",
           "teams": {
             "home": {
@@ -1168,14 +1168,14 @@
             }
           },
           "scores": {
-            "home": 34,
-            "away": 30
+            "home": 73,
+            "away": 67
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401913273"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913273/new-hampshire-umass-lowell"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401918105",
@@ -1188,10 +1188,10 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "3:05 - 1st",
-          "period": 1,
-          "clock": "3:05",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "183",
@@ -1209,14 +1209,14 @@
             }
           },
           "scores": {
-            "home": 16,
-            "away": 25
+            "home": 69,
+            "away": 61
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401918105"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918105/georgia-tech-syracuse"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920585",
@@ -1229,10 +1229,10 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "1:54 - 1st",
-          "period": 1,
-          "clock": "1:54",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "2752",
@@ -1250,14 +1250,14 @@
             }
           },
           "scores": {
-            "home": 43,
-            "away": 47
+            "home": 90,
+            "away": 85
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401920585"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920585/seton-hall-xavier"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921893",
@@ -1270,10 +1270,10 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "3:47 - 1st",
-          "period": 1,
-          "clock": "3:47",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "2294",
@@ -1291,14 +1291,14 @@
             }
           },
           "scores": {
-            "home": 23,
-            "away": 21
+            "home": 71,
+            "away": 67
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921893"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921893/ohio-state-iowa"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921898",
@@ -1311,9 +1311,9 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "Halftime",
-          "period": 1,
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
           "clock": "0:00",
           "teams": {
             "home": {
@@ -1332,14 +1332,14 @@
             }
           },
           "scores": {
-            "home": 54,
-            "away": 37
+            "home": 88,
+            "away": 72
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921898"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921898/rutgers-purdue"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922769",
@@ -1352,10 +1352,10 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "2:40 - 1st",
-          "period": 1,
-          "clock": "2:40",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "66",
@@ -1373,14 +1373,14 @@
             }
           },
           "scores": {
-            "home": 36,
-            "away": 31
+            "home": 84,
+            "away": 70
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401922769"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922769/arizona-iowa-state"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922772",
@@ -1393,10 +1393,10 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "0:52 - 1st",
-          "period": 1,
-          "clock": "0:52",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "239",
@@ -1414,14 +1414,14 @@
             }
           },
           "scores": {
-            "home": 34,
-            "away": 32
+            "home": 67,
+            "away": 59
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401922772"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922772/kansas-st-baylor"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922774",
@@ -1434,10 +1434,10 @@
           "kickoff": "2027-01-02T17:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "2:48 - 1st",
-          "period": 1,
-          "clock": "2:48",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "2132",
@@ -1455,14 +1455,14 @@
             }
           },
           "scores": {
-            "home": 16,
-            "away": 40
+            "home": 54,
+            "away": 85
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401922774"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922774/texas-tech-cincinnati"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927217",
@@ -1475,10 +1475,10 @@
           "kickoff": "2027-01-02T17:30:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "in_progress",
-          "statusDetail": "13:35 - 1st",
-          "period": 1,
-          "clock": "13:35",
+          "status": "final",
+          "statusDetail": "Final",
+          "period": 2,
+          "clock": "0:00",
           "teams": {
             "home": {
               "id": "2670",
@@ -1496,14 +1496,14 @@
             }
           },
           "scores": {
-            "home": 6,
-            "away": 8
+            "home": 74,
+            "away": 50
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401927217"
+            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927217/duquesne-vcu"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401902308",
@@ -1516,10 +1516,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "11:02 - 2nd",
+          "period": 2,
+          "clock": "11:02",
           "teams": {
             "home": {
               "id": "145",
@@ -1537,22 +1537,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 74,
+            "away": 52
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902308/georgia-ole-miss"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401902308"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -8.5,
-            "awayLine": 8.5,
-            "homeOdds": -115,
-            "awayOdds": -105
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911839",
@@ -1565,10 +1557,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "4:34 - 2nd",
+          "period": 2,
+          "clock": "4:34",
           "teams": {
             "home": {
               "id": "2643",
@@ -1586,22 +1578,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 48,
+            "away": 73
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911839/chattanooga-the-citadel"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911839"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 6.5,
-            "awayLine": -6.5,
-            "homeOdds": -106,
-            "awayOdds": -114
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911843",
@@ -1614,10 +1598,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "8:36 - 2nd",
+          "period": 2,
+          "clock": "8:36",
           "teams": {
             "home": {
               "id": "2717",
@@ -1635,22 +1619,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 60,
+            "away": 51
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911843/vmi-w-carolina"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911843"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -8.5,
-            "awayLine": 8.5,
-            "homeOdds": -110,
-            "awayOdds": -110
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911964",
@@ -1663,10 +1639,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "3:35 - 2nd",
+          "period": 2,
+          "clock": "3:35",
           "teams": {
             "home": {
               "id": "2026",
@@ -1684,22 +1660,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 64,
+            "away": 66
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911964/south-alabama-app-state"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911964"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -5.5,
-            "awayLine": 5.5,
-            "homeOdds": -106,
-            "awayOdds": -115
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911965",
@@ -1712,10 +1680,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:54 - 2nd",
+          "period": 2,
+          "clock": "7:54",
           "teams": {
             "home": {
               "id": "324",
@@ -1733,22 +1701,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 55,
+            "away": 50
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911965/ul-monroe-coastal"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911965"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -9.5,
-            "awayLine": 9.5,
-            "homeOdds": -110,
-            "awayOdds": -110
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911967",
@@ -1761,10 +1721,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "9:34 - 2nd",
+          "period": 2,
+          "clock": "9:34",
           "teams": {
             "home": {
               "id": "2247",
@@ -1782,22 +1742,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 52,
+            "away": 44
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911967/louisiana-georgia-st"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911967"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -5.5,
-            "awayLine": 5.5,
-            "homeOdds": -114,
-            "awayOdds": -106
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401913274",
@@ -1810,10 +1762,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "3:52 - 2nd",
+          "period": 2,
+          "clock": "3:52",
           "teams": {
             "home": {
               "id": "2378",
@@ -1831,22 +1783,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 65,
+            "away": 69
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913274/njit-umbc"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401913274"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -4.5,
-            "awayLine": 4.5,
-            "homeOdds": -108,
-            "awayOdds": -112
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401918104",
@@ -1859,10 +1803,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:45 - 2nd",
+          "period": 2,
+          "clock": "7:45",
           "teams": {
             "home": {
               "id": "152",
@@ -1880,22 +1824,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 55,
+            "away": 49
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918104/clemson-nc-state"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401918104"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -7.5,
-            "awayLine": 7.5,
-            "homeOdds": -119,
-            "awayOdds": -102
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919793",
@@ -1908,10 +1844,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "5:30 - 2nd",
+          "period": 2,
+          "clock": "5:30",
           "teams": {
             "home": {
               "id": "112358",
@@ -1929,22 +1865,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 58,
+            "away": 59
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919793/le-moyne-long-island"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401919793"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -1.5,
-            "awayLine": 1.5,
-            "homeOdds": -111,
-            "awayOdds": -109
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919835",
@@ -1957,10 +1885,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "4:08 - 2nd",
+          "period": 2,
+          "clock": "4:08",
           "teams": {
             "home": {
               "id": "2441",
@@ -1978,22 +1906,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 45,
+            "away": 50
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919835/mercyhurst-new-haven"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401919835"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 3.5,
-            "awayLine": -3.5,
-            "homeOdds": -111,
-            "awayOdds": -109
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920781",
@@ -2006,10 +1926,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "4:55 - 2nd",
+          "period": 2,
+          "clock": "4:55",
           "teams": {
             "home": {
               "id": "322",
@@ -2027,22 +1947,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 58,
+            "away": 61
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920781/colgate-lafayette"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401920781"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 4.5,
-            "awayLine": -4.5,
-            "homeOdds": -117,
-            "awayOdds": -104
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922776",
@@ -2055,9 +1967,9 @@
           "kickoff": "2027-01-02T18:30:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:30 PM EST",
-          "period": 0,
+          "status": "in_progress",
+          "statusDetail": "Halftime",
+          "period": 1,
           "clock": "0:00",
           "teams": {
             "home": {
@@ -2076,22 +1988,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 46,
+            "away": 31
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922776/west-virginia-kansas"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401922776"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -8.5,
-            "awayLine": 8.5,
-            "homeOdds": -106,
-            "awayOdds": -114
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401905217",
@@ -2104,10 +2008,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "3:34 - 1st",
+          "period": 1,
+          "clock": "3:34",
           "teams": {
             "home": {
               "id": "2275",
@@ -2125,22 +2029,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 19,
+            "away": 30
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905217/stony-brook-hofstra"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401905217"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 3.5,
-            "awayLine": -3.5,
-            "homeOdds": -105,
-            "awayOdds": -115
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401905218",
@@ -2153,10 +2049,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:20 - 1st",
+          "period": 1,
+          "clock": "7:20",
           "teams": {
             "home": {
               "id": "2261",
@@ -2174,22 +2070,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 18,
+            "away": 36
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905218/drexel-hampton"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401905218"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 1.5,
-            "awayLine": -1.5,
-            "homeOdds": -114,
-            "awayOdds": -106
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401905221",
@@ -2202,10 +2090,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:01 - 1st",
+          "period": 1,
+          "clock": "7:01",
           "teams": {
             "home": {
               "id": "2729",
@@ -2223,22 +2111,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 26,
+            "away": 26
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905221/elon-william-mary"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401905221"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -8.5,
-            "awayLine": 8.5,
-            "homeOdds": -108,
-            "awayOdds": -112
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401905610",
@@ -2251,10 +2131,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "5:31 - 1st",
+          "period": 1,
+          "clock": "5:31",
           "teams": {
             "home": {
               "id": "338",
@@ -2272,22 +2152,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 25,
+            "away": 22
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905610/mtsu-kennesaw-st"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401905610"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -5.5,
-            "awayLine": 5.5,
-            "homeOdds": -106,
-            "awayOdds": -114
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911069",
@@ -2300,10 +2172,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "4:25 - 1st",
+          "period": 1,
+          "clock": "4:25",
           "teams": {
             "home": {
               "id": "113",
@@ -2321,22 +2193,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 30,
+            "away": 27
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911069/ball-state-umass"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911069"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -8.5,
-            "awayLine": 8.5,
-            "homeOdds": -104,
-            "awayOdds": -117
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911070",
@@ -2349,10 +2213,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "6:20 - 1st",
+          "period": 1,
+          "clock": "6:20",
           "teams": {
             "home": {
               "id": "2309",
@@ -2370,22 +2234,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 24,
+            "away": 19
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911070/buffalo-kent-state"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911070"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -6.5,
-            "awayLine": 6.5,
-            "homeOdds": -119,
-            "awayOdds": -102
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911071",
@@ -2398,10 +2254,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "6:26 - 1st",
+          "period": 1,
+          "clock": "6:26",
           "teams": {
             "home": {
               "id": "193",
@@ -2419,22 +2275,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 24,
+            "away": 14
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911071/e-michigan-miami-oh"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911071"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -7.5,
-            "awayLine": 7.5,
-            "homeOdds": -117,
-            "awayOdds": -104
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911072",
@@ -2447,10 +2295,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "2:17 - 1st",
+          "period": 1,
+          "clock": "2:17",
           "teams": {
             "home": {
               "id": "2006",
@@ -2468,22 +2316,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 36,
+            "away": 29
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911072/w-michigan-akron"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911072"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -9.5,
-            "awayLine": 9.5,
-            "homeOdds": -102,
-            "awayOdds": -119
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911073",
@@ -2496,10 +2336,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "3:25 - 1st",
+          "period": 1,
+          "clock": "3:25",
           "teams": {
             "home": {
               "id": "189",
@@ -2517,22 +2357,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 32,
+            "away": 35
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911073/ohio-bowling-green"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911073"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -1.5,
-            "awayLine": 1.5,
-            "homeOdds": 100,
-            "awayOdds": -121
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911842",
@@ -2545,10 +2377,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "5:02 - 1st",
+          "period": 1,
+          "clock": "5:02",
           "teams": {
             "home": {
               "id": "2430",
@@ -2566,22 +2398,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 28,
+            "away": 26
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911842/wofford-unc-greensboro"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911842"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 1.5,
-            "awayLine": -1.5,
-            "homeOdds": -121,
-            "awayOdds": 100
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911968",
@@ -2594,10 +2418,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "4:17 - 1st",
+          "period": 1,
+          "clock": "4:17",
           "teams": {
             "home": {
               "id": "256",
@@ -2615,22 +2439,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 23,
+            "away": 24
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911968/troy-james-madison"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911968"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -9.5,
-            "awayLine": 9.5,
-            "homeOdds": -112,
-            "awayOdds": -108
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911970",
@@ -2643,10 +2459,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "3:48 - 1st",
+          "period": 1,
+          "clock": "3:48",
           "teams": {
             "home": {
               "id": "295",
@@ -2664,22 +2480,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 23,
+            "away": 21
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911970/louisiana-tech-old-dominion"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401911970"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -3.5,
-            "awayLine": 3.5,
-            "homeOdds": -102,
-            "awayOdds": -118
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401913272",
@@ -2692,10 +2500,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:48 - 1st",
+          "period": 1,
+          "clock": "7:48",
           "teams": {
             "home": {
               "id": "2066",
@@ -2713,22 +2521,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 17,
+            "away": 21
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913272/vermont-binghamton"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401913272"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 8.5,
-            "awayLine": -8.5,
-            "homeOdds": -104,
-            "awayOdds": -117
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401917912",
@@ -2741,10 +2541,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "6:55 - 1st",
+          "period": 1,
+          "clock": "6:55",
           "teams": {
             "home": {
               "id": "91",
@@ -2762,22 +2562,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 25,
+            "away": 20
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917912/west-georgia-bellarmine"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401917912"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -2.5,
-            "awayLine": 2.5,
-            "homeOdds": -113,
-            "awayOdds": -107
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401917961",
@@ -2790,10 +2582,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:57 - 1st",
+          "period": 1,
+          "clock": "7:57",
           "teams": {
             "home": {
               "id": "2697",
@@ -2811,22 +2603,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 18,
+            "away": 33
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917961/austin-peay-west-florida"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401917961"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 1.5,
-            "awayLine": -1.5,
-            "homeOdds": -107,
-            "awayOdds": -113
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401918103",
@@ -2839,10 +2623,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:38 - 1st",
+          "period": 1,
+          "clock": "7:38",
           "teams": {
             "home": {
               "id": "221",
@@ -2860,22 +2644,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 15,
+            "away": 21
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918103/miami-pitt"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401918103"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 5.5,
-            "awayLine": -5.5,
-            "homeOdds": -118,
-            "awayOdds": -102
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919596",
@@ -2888,10 +2664,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "11:14 - 1st",
+          "period": 1,
+          "clock": "11:14",
           "teams": {
             "home": {
               "id": "2130",
@@ -2909,22 +2685,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 9,
+            "away": 12
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919596/c-connecticut-chicago-st"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401919596"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 1.5,
-            "awayLine": -1.5,
-            "homeOdds": -118,
-            "awayOdds": -102
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919856",
@@ -2937,10 +2705,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "3:38 - 1st",
+          "period": 1,
+          "clock": "3:38",
           "teams": {
             "home": {
               "id": "284",
@@ -2958,22 +2726,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 23,
+            "away": 22
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919856/wagner-stonehill"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401919856"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -1.5,
-            "awayLine": 1.5,
-            "homeOdds": -113,
-            "awayOdds": -107
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920584",
@@ -2986,10 +2746,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:41 - 1st",
+          "period": 1,
+          "clock": "7:41",
           "teams": {
             "home": {
               "id": "305",
@@ -3007,22 +2767,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 16,
+            "away": 20
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920584/providence-depaul"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401920584"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -1.5,
-            "awayLine": 1.5,
-            "homeOdds": -109,
-            "awayOdds": -111
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921249",
@@ -3035,10 +2787,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "3:54 - 1st",
+          "period": 1,
+          "clock": "3:54",
           "teams": {
             "home": {
               "id": "2426",
@@ -3056,22 +2808,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 25,
+            "away": 25
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921249/bucknell-navy"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921249"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -2.5,
-            "awayLine": 2.5,
-            "homeOdds": -109,
-            "awayOdds": -111
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921292",
@@ -3084,10 +2828,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "4:44 - 1st",
+          "period": 1,
+          "clock": "4:44",
           "teams": {
             "home": {
               "id": "44",
@@ -3105,22 +2849,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 27,
+            "away": 30
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921292/holy-cross-american"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921292"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -15.5,
-            "awayLine": 15.5,
-            "homeOdds": -113,
-            "awayOdds": -107
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921782",
@@ -3133,10 +2869,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:04 - 1st",
+          "period": 1,
+          "clock": "7:04",
           "teams": {
             "home": {
               "id": "84",
@@ -3154,22 +2890,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 25,
+            "away": 19
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921782/usc-indiana"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921782"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -6.5,
-            "awayLine": 6.5,
-            "homeOdds": -117,
-            "awayOdds": -103
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921895",
@@ -3182,10 +2910,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "9:41 - 1st",
+          "period": 1,
+          "clock": "9:41",
           "teams": {
             "home": {
               "id": "130",
@@ -3203,22 +2931,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 29,
+            "away": 15
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921895/washington-michigan"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921895"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -14.5,
-            "awayLine": 14.5,
-            "homeOdds": -108,
-            "awayOdds": -112
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921897",
@@ -3231,10 +2951,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "8:18 - 1st",
+          "period": 1,
+          "clock": "8:18",
           "teams": {
             "home": {
               "id": "213",
@@ -3252,22 +2972,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 20,
+            "away": 19
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921897/oregon-penn-state"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401921897"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 1.5,
-            "awayLine": -1.5,
-            "homeOdds": -104,
-            "awayOdds": -117
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922238",
@@ -3280,10 +2992,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "6:43 - 1st",
+          "period": 1,
+          "clock": "6:43",
           "teams": {
             "home": {
               "id": "2511",
@@ -3301,22 +3013,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 30,
+            "away": 26
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922238/e-kentucky-queens"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401922238"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -11.5,
-            "awayLine": 11.5,
-            "homeOdds": -115,
-            "awayOdds": -105
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922246",
@@ -3329,10 +3033,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "5:33 - 1st",
+          "period": 1,
+          "clock": "5:33",
           "teams": {
             "home": {
               "id": "56",
@@ -3350,22 +3054,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 13,
+            "away": 30
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922246/ut-arlington-stetson"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401922246"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -1.5,
-            "awayLine": 1.5,
-            "homeOdds": -108,
-            "awayOdds": -112
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922528",
@@ -3378,10 +3074,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "4:25 - 1st",
+          "period": 1,
+          "clock": "4:25",
           "teams": {
             "home": {
               "id": "2460",
@@ -3399,22 +3095,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 16,
+            "away": 32
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922528/evansville-northern-iowa"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401922528"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -5.5,
-            "awayLine": 5.5,
-            "homeOdds": -106,
-            "awayOdds": -114
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401923405",
@@ -3427,10 +3115,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "5:31 - 1st",
+          "period": 1,
+          "clock": "5:31",
           "teams": {
             "home": {
               "id": "2329",
@@ -3448,22 +3136,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 25,
+            "away": 15
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401923405/boston-u-lehigh"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401923405"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 4.5,
-            "awayLine": -4.5,
-            "homeOdds": -113,
-            "awayOdds": -107
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401925904",
@@ -3476,10 +3156,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "5:14 - 1st",
+          "period": 1,
+          "clock": "5:14",
           "teams": {
             "home": {
               "id": "2450",
@@ -3497,22 +3177,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 23,
+            "away": 23
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925904/nc-central-norfolk-st"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401925904"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -7.5,
-            "awayLine": 7.5,
-            "homeOdds": -112,
-            "awayOdds": -108
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927637",
@@ -3525,10 +3197,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "8:01 - 1st",
+          "period": 1,
+          "clock": "8:01",
           "teams": {
             "home": {
               "id": "5",
@@ -3546,22 +3218,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 17,
+            "away": 14
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927637/east-carolina-uab"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401927637"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -6.5,
-            "awayLine": 6.5,
-            "homeOdds": -117,
-            "awayOdds": -103
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927638",
@@ -3574,10 +3238,10 @@
           "kickoff": "2027-01-02T19:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "5:19 - 1st",
+          "period": 1,
+          "clock": "5:19",
           "teams": {
             "home": {
               "id": "218",
@@ -3595,22 +3259,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 25,
+            "away": 20
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927638/utsa-temple"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401927638"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -10.5,
-            "awayLine": 10.5,
-            "homeOdds": -102,
-            "awayOdds": -119
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401918100",
@@ -3623,10 +3279,10 @@
           "kickoff": "2027-01-02T19:15:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:15 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "12:29 - 1st",
+          "period": 1,
+          "clock": "12:29",
           "teams": {
             "home": {
               "id": "150",
@@ -3644,22 +3300,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 14,
+            "away": 7
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918100/california-duke"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401918100"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -17.5,
-            "awayLine": 17.5,
-            "homeOdds": -112,
-            "awayOdds": -108
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927216",
@@ -3672,10 +3320,10 @@
           "kickoff": "2027-01-02T19:30:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 2:30 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "19:12 - 1st",
+          "period": 1,
+          "clock": "19:12",
           "teams": {
             "home": {
               "id": "2166",
@@ -3693,22 +3341,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 0,
+            "away": 2
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927216/dayton-davidson"
+            "url": "https://www.espn.com/mens-college-basketball/game?gameId=401927216"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
-          "spreadQuote": {
-            "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -4.5,
-            "awayLine": 4.5,
-            "homeOdds": -115,
-            "awayOdds": -105
-          }
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911074",
@@ -3749,10 +3389,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911074/toledo-c-michigan"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 4.5,
             "awayLine": -4.5,
             "homeOdds": -108,
@@ -3798,14 +3438,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911966/southern-miss-ga-southern"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -3.5,
-            "awayLine": 3.5,
-            "homeOdds": -107,
-            "awayOdds": -113
+            "observedAt": "2027-01-02T19:37:25Z",
+            "homeLine": -2.5,
+            "awayLine": 2.5,
+            "homeOdds": -109,
+            "awayOdds": -111
           }
         },
         {
@@ -3847,7 +3487,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920855/st-olaf-st-thomas"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921018",
@@ -3888,7 +3528,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921018/spurgeon-kansas-city"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922530",
@@ -3929,10 +3569,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922530/s-illinois-valparaiso"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -5.5,
             "awayLine": 5.5,
             "homeOdds": -107,
@@ -3978,10 +3618,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902304/south-carolina-lsu"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -11.5,
             "awayLine": 11.5,
             "homeOdds": -114,
@@ -4027,10 +3667,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905608/fiu-sam-houston"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -2.5,
             "awayLine": 2.5,
             "homeOdds": -106,
@@ -4076,7 +3716,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920971/asbury-morehead-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401925719",
@@ -4117,14 +3757,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925719/bethune-florida-am"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 15.5,
-            "awayLine": -15.5,
-            "homeOdds": -105,
-            "awayOdds": -115
+            "observedAt": "2027-01-02T19:37:25Z",
+            "homeLine": 16.5,
+            "awayLine": -16.5,
+            "homeOdds": -115,
+            "awayOdds": -105
           }
         },
         {
@@ -4166,10 +3806,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921896/michigan-st-nebraska"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -3.5,
             "awayLine": 3.5,
             "homeOdds": -117,
@@ -4215,10 +3855,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902303/missouri-arkansas"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -7.5,
             "awayLine": 7.5,
             "homeOdds": -115,
@@ -4264,10 +3904,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902306/kentucky-oklahoma"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -112,
@@ -4313,10 +3953,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905220/nc-at-charleston"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -11.5,
             "awayLine": 11.5,
             "homeOdds": -114,
@@ -4362,10 +4002,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905611/missouri-st-new-mexico-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -10.5,
             "awayLine": 10.5,
             "homeOdds": -112,
@@ -4411,10 +4051,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911841/tennessee-tech-furman"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -105,
@@ -4460,10 +4100,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911969/arkansas-st-marshall"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -113,
@@ -4509,10 +4149,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913271/maine-bryant"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -8.5,
             "awayLine": 8.5,
             "homeOdds": -118,
@@ -4558,14 +4198,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913434/portland-st-montana"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 2.5,
-            "awayLine": -2.5,
-            "homeOdds": -112,
-            "awayOdds": -108
+            "observedAt": "2027-01-02T19:37:25Z",
+            "homeLine": 1.5,
+            "awayLine": -1.5,
+            "homeOdds": -109,
+            "awayOdds": -111
           }
         },
         {
@@ -4607,10 +4247,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917395/santa-barbara-uc-riverside"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 7.5,
             "awayLine": -7.5,
             "homeOdds": -104,
@@ -4656,14 +4296,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917397/csu-northridge-utah-valley"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -3.5,
             "awayLine": 3.5,
-            "homeOdds": -112,
-            "awayOdds": -108
+            "homeOdds": -114,
+            "awayOdds": -106
           }
         },
         {
@@ -4705,10 +4345,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918107/north-carolina-boston-college"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -1.5,
             "awayLine": 1.5,
             "homeOdds": -104,
@@ -4754,14 +4394,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921042/jackson-st-alcorn-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 5.5,
-            "awayLine": -5.5,
-            "homeOdds": -117,
-            "awayOdds": -104
+            "observedAt": "2027-01-02T19:37:25Z",
+            "homeLine": 4.5,
+            "awayLine": -4.5,
+            "homeOdds": -106,
+            "awayOdds": -114
           }
         },
         {
@@ -4803,10 +4443,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922775/utah-ucf"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -10.5,
             "awayLine": 10.5,
             "homeOdds": -102,
@@ -4852,10 +4492,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925668/miss-valley-st-alabama-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -2.5,
             "awayLine": 2.5,
             "homeOdds": -112,
@@ -4901,10 +4541,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925845/md-eastern-morgan-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -7.5,
             "awayLine": 7.5,
             "homeOdds": -116,
@@ -4950,10 +4590,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927218/fordham-la-salle"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 3.5,
             "awayLine": -3.5,
             "homeOdds": -105,
@@ -4999,10 +4639,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927221/saint-josephs-g-washington"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -7.5,
             "awayLine": 7.5,
             "homeOdds": -117,
@@ -5048,10 +4688,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927222/st-bonaventure-saint-louis"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -9.5,
             "awayLine": 9.5,
             "homeOdds": -110,
@@ -5097,10 +4737,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911548/tennessee-st-e-illinois"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 12.5,
             "awayLine": -12.5,
             "homeOdds": -104,
@@ -5146,14 +4786,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911564/ut-martin-lindenwood"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 5.5,
             "awayLine": -5.5,
-            "homeOdds": -106,
-            "awayOdds": -114
+            "homeOdds": -117,
+            "awayOdds": -104
           }
         },
         {
@@ -5195,14 +4835,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911689/siue-w-illinois"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 4.5,
             "awayLine": -4.5,
-            "homeOdds": -103,
-            "awayOdds": -118
+            "homeOdds": -108,
+            "awayOdds": -111
           }
         },
         {
@@ -5244,10 +4884,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911699/s-indiana-se-missouri"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -7.5,
             "awayLine": 7.5,
             "homeOdds": -109,
@@ -5293,10 +4933,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924959/incarnate-word-hou-christian"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -8.5,
             "awayLine": 8.5,
             "homeOdds": -111,
@@ -5342,10 +4982,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925054/lsu-n-orleans-nwestern-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -9.5,
             "awayLine": 9.5,
             "homeOdds": -110,
@@ -5391,10 +5031,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925636/delaware-st-coppin-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -1.5,
             "awayLine": 1.5,
             "homeOdds": -112,
@@ -5440,10 +5080,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925929/sc-state-howard"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -11.5,
             "awayLine": 11.5,
             "homeOdds": -113,
@@ -5489,10 +5129,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927219/george-mason-rhode-island"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 5.5,
             "awayLine": -5.5,
             "homeOdds": -106,
@@ -5538,10 +5178,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905609/western-ky-jax-state"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 6.5,
             "awayLine": -6.5,
             "homeOdds": -111,
@@ -5587,14 +5227,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911422/hawaii-san-jose-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": -2.5,
-            "awayLine": 2.5,
-            "homeOdds": -104,
-            "awayOdds": -116
+            "observedAt": "2027-01-02T19:37:25Z",
+            "homeLine": -1.5,
+            "awayLine": 1.5,
+            "homeOdds": -117,
+            "awayOdds": -103
           }
         },
         {
@@ -5636,10 +5276,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911840/etsu-samford"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -1.5,
             "awayLine": 1.5,
             "homeOdds": -102,
@@ -5685,14 +5325,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913431/utah-tech-e-washington"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -5.5,
             "awayLine": 5.5,
-            "homeOdds": -104,
-            "awayOdds": -117
+            "homeOdds": -107,
+            "awayOdds": -113
           }
         },
         {
@@ -5734,10 +5374,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913432/southern-utah-idaho"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -8.5,
             "awayLine": 8.5,
             "homeOdds": -104,
@@ -5783,14 +5423,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920715/north-alabama-lipscomb"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -4.5,
             "awayLine": 4.5,
-            "homeOdds": -111,
-            "awayOdds": -109
+            "homeOdds": -117,
+            "awayOdds": -103
           }
         },
         {
@@ -5832,10 +5472,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921272/army-loyola-md"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 2.5,
             "awayLine": -2.5,
             "homeOdds": -107,
@@ -5881,10 +5521,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922229/north-florida-tarleton-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -3.5,
             "awayLine": 3.5,
             "homeOdds": -110,
@@ -5930,10 +5570,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922529/indiana-st-illinois-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -12.5,
             "awayLine": 12.5,
             "homeOdds": -109,
@@ -5979,10 +5619,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925645/ar-pine-bluff-alabama-am"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -12.5,
             "awayLine": 12.5,
             "homeOdds": -110,
@@ -6028,10 +5668,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928364/southern-texas-southern"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -3.5,
             "awayLine": 3.5,
             "homeOdds": -103,
@@ -6077,7 +5717,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929408/ozark-chrstn-south-dakota"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920824",
@@ -6118,10 +5758,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920824/se-louisiana-sf-austin"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -11.5,
             "awayLine": 11.5,
             "homeOdds": -112,
@@ -6167,10 +5807,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925103/texas-am-cc-ut-rio-grande"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -2.5,
             "awayLine": 2.5,
             "homeOdds": -116,
@@ -6216,10 +5856,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926122/grambling-prairie-view"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 3.5,
             "awayLine": -3.5,
             "homeOdds": -108,
@@ -6265,7 +5905,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929436/dkta-wesleyan-s-dakota-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401902305",
@@ -6306,10 +5946,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902305/alabama-mississippi-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -111,
@@ -6355,10 +5995,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902310/florida-texas"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -1.5,
             "awayLine": 1.5,
             "homeOdds": -106,
@@ -6404,10 +6044,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905607/delaware-liberty"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -9.5,
             "awayLine": 9.5,
             "homeOdds": -111,
@@ -6453,10 +6093,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913433/n-arizona-idaho-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -109,
@@ -6502,10 +6142,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918101/stanford-louisville"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -13.5,
             "awayLine": 13.5,
             "homeOdds": -107,
@@ -6551,10 +6191,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918102/smu-virginia"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -13.5,
             "awayLine": 13.5,
             "homeOdds": -107,
@@ -6600,10 +6240,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920988/nicholls-east-texas-am"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -6.5,
             "awayLine": 6.5,
             "homeOdds": -107,
@@ -6649,10 +6289,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921894/ucla-maryland"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 5.5,
             "awayLine": -5.5,
             "homeOdds": -113,
@@ -6698,10 +6338,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927220/loyola-chicago-richmond"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -118,
@@ -6747,7 +6387,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929178/csu-pueblo-colorado-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401905216",
@@ -6788,10 +6428,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401905216/northeastern-unc-wilmington"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -11.5,
             "awayLine": 11.5,
             "homeOdds": -109,
@@ -6837,10 +6477,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917394/uc-irvine-fullerton"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 3.5,
             "awayLine": -3.5,
             "homeOdds": -115,
@@ -6886,10 +6526,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917597/santa-clara-pacific"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 7.5,
             "awayLine": -7.5,
             "homeOdds": -110,
@@ -6935,10 +6575,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917599/denver-san-francisco"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -8.5,
             "awayLine": 8.5,
             "homeOdds": -110,
@@ -6984,10 +6624,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917976/jacksonville-abilene-chrstn"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -5.5,
             "awayLine": 5.5,
             "homeOdds": -103,
@@ -7033,10 +6673,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902309/vanderbilt-tennessee"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 2.5,
             "awayLine": -2.5,
             "homeOdds": -111,
@@ -7082,10 +6722,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911403/grand-canyon-uc-davis"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 13.5,
             "awayLine": -13.5,
             "homeOdds": -113,
@@ -7131,14 +6771,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911537/new-mexico-utep"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
-            "homeLine": 10.5,
-            "awayLine": -10.5,
-            "homeOdds": -104,
-            "awayOdds": -117
+            "observedAt": "2027-01-02T19:37:25Z",
+            "homeLine": 11.5,
+            "awayLine": -11.5,
+            "homeOdds": -118,
+            "awayOdds": -103
           }
         },
         {
@@ -7180,10 +6820,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913435/n-colorado-montana-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -13.5,
             "awayLine": 13.5,
             "homeOdds": -105,
@@ -7229,10 +6869,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917393/cal-poly-ca-baptist"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -111,
@@ -7278,10 +6918,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917598/pepperdine-portland"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 6.5,
             "awayLine": -6.5,
             "homeOdds": -119,
@@ -7327,14 +6967,14 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921836/illinois-wisconsin"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 13.5,
             "awayLine": -13.5,
-            "homeOdds": -118,
-            "awayOdds": -102
+            "homeOdds": -114,
+            "awayOdds": -106
           }
         },
         {
@@ -7376,10 +7016,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922217/fgcu-little-rock"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -2.5,
             "awayLine": 2.5,
             "homeOdds": -106,
@@ -7425,10 +7065,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922771/colorado-oklahoma-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -12.5,
             "awayLine": 12.5,
             "homeOdds": -116,
@@ -7474,10 +7114,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922773/tcu-houston"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -12.5,
             "awayLine": 12.5,
             "homeOdds": -117,
@@ -7523,10 +7163,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924917/north-dakota-unlv"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -16.5,
             "awayLine": 16.5,
             "homeOdds": -103,
@@ -7572,10 +7212,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925020/lamar-mcneese"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -9.5,
             "awayLine": 9.5,
             "homeOdds": -111,
@@ -7621,7 +7261,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401929403/ok-panhandle-oral-roberts"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911438",
@@ -7662,10 +7302,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911438/nevada-wyoming"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -122,
@@ -7711,10 +7351,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401902307/auburn-texas-am"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -3.5,
             "awayLine": 3.5,
             "homeOdds": -116,
@@ -7760,10 +7400,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401918106/virginia-tech-wake-forest"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -1.5,
             "awayLine": 1.5,
             "homeOdds": -107,
@@ -7809,10 +7449,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917396/uc-san-diego-long-beach-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -106,
@@ -7858,10 +7498,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917392/bakersfield-sacramento-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -1.5,
             "awayLine": 1.5,
             "homeOdds": -101,
@@ -7907,10 +7547,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917595/san-diego-saint-marys"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -12.5,
             "awayLine": 12.5,
             "homeOdds": -113,
@@ -7956,10 +7596,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401917596/lmu-seattle-u"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": -13.5,
             "awayLine": 13.5,
             "homeOdds": -102,
@@ -8005,10 +7645,10 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922770/byu-arizona-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z",
+          "updatedAt": "2027-01-02T19:37:25Z",
           "spreadQuote": {
             "book": "DraftKings",
-            "observedAt": "2027-01-02T17:46:35Z",
+            "observedAt": "2027-01-02T19:37:25Z",
             "homeLine": 1.5,
             "awayLine": -1.5,
             "homeOdds": -118,
@@ -8054,7 +7694,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920588/villanova-georgetown"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919220",
@@ -8095,7 +7735,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919220/green-bay-detroit-mercy"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921198",
@@ -8136,7 +7776,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921198/fairfield-iona"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924814",
@@ -8177,7 +7817,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924814/quinnipiac-merrimack"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927641",
@@ -8218,7 +7858,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927641/memphis-south-florida"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919222",
@@ -8259,7 +7899,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919222/n-illinois-robert-morris"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919223",
@@ -8300,7 +7940,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919223/purdue-fw-wright-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919224",
@@ -8341,7 +7981,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919224/cleveland-st-n-kentucky"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920285",
@@ -8382,7 +8022,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920285/canisius-sacred-heart"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920586",
@@ -8423,7 +8063,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920586/uconn-creighton"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920930",
@@ -8464,7 +8104,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920930/manhattan-mount-st-marys"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924036",
@@ -8505,7 +8145,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924036/sc-upstate-high-point"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924038",
@@ -8546,7 +8186,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924038/winthrop-unc-asheville"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924799",
@@ -8587,7 +8227,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924799/niagara-marist"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924871",
@@ -8628,7 +8268,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924871/rider-saint-peters"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927640",
@@ -8669,7 +8309,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927640/fau-tulsa"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919221",
@@ -8710,7 +8350,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919221/milwaukee-oakland"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919225",
@@ -8751,7 +8391,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919225/youngstown-st-iu-indy"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924037",
@@ -8792,7 +8432,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924037/presbyterian-longwood"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927639",
@@ -8833,7 +8473,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927639/wichita-st-charlotte"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924035",
@@ -8874,7 +8514,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924035/charleston-so-radford"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927754",
@@ -8915,7 +8555,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927754/washington-st-fresno-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920587",
@@ -8956,7 +8596,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920587/st-johns-butler"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401927642",
@@ -8997,7 +8637,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401927642/rice-tulane"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401921899",
@@ -9038,7 +8678,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401921899/minnesota-northwestern"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911410",
@@ -9079,7 +8719,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911410/penn-princeton"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920244",
@@ -9120,7 +8760,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920244/harvard-dartmouth"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401911319",
@@ -9161,7 +8801,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911319/brown-yale"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919597",
@@ -9202,7 +8842,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919597/wagner-c-connecticut"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919768",
@@ -9243,7 +8883,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919768/fdu-stonehill"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919794",
@@ -9284,7 +8924,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919794/mercyhurst-le-moyne"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401919815",
@@ -9325,7 +8965,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401919815/long-island-new-haven"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920825",
@@ -9366,7 +9006,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920825/se-louisiana-lamar"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924997",
@@ -9407,7 +9047,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924997/ut-rio-grande-incarnate-word"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401925669",
@@ -9448,7 +9088,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925669/ar-pine-bluff-alabama-st"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401920989",
@@ -9489,7 +9129,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920989/lsu-n-orleans-east-texas-am"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401922531",
@@ -9530,7 +9170,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401922531/murray-st-bradley"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401925071",
@@ -9571,7 +9211,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925071/nwestern-st-nicholls"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401924960",
@@ -9612,7 +9252,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924960/hou-christian-texas-am-cc"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401926123",
@@ -9653,7 +9293,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401926123/southern-prairie-view"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401925646",
@@ -9694,7 +9334,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925646/miss-valley-st-alabama-am"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401928394",
@@ -9735,7 +9375,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401928394/grambling-texas-southern"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "CBB-401925036",
@@ -9776,7 +9416,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925036/sf-austin-mcneese"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         }
       ]
     },
@@ -9790,15 +9430,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2027-01-02T17:46:35Z",
+      "lastAttemptAt": "2027-01-02T19:37:25Z",
       "requestedWindow": {
         "from": "2027-01-02",
         "through": "2027-01-04",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2027-01-02T17:46:35Z",
-      "lastSuccessfulAt": "2027-01-02T17:46:35Z",
+      "checkedAt": "2027-01-02T19:37:25Z",
+      "lastSuccessfulAt": "2027-01-02T19:37:25Z",
       "error": null,
       "window": {
         "from": "2027-01-02",
@@ -9826,15 +9466,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2027-01-02T17:46:35Z",
+      "lastAttemptAt": "2027-01-02T19:37:25Z",
       "requestedWindow": {
         "from": "2027-01-02",
         "through": "2027-01-04",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2027-01-02T17:46:35Z",
-      "lastSuccessfulAt": "2027-01-02T17:46:35Z",
+      "checkedAt": "2027-01-02T19:37:25Z",
+      "lastSuccessfulAt": "2027-01-02T19:37:25Z",
       "error": null,
       "window": {
         "from": "2027-01-02",
@@ -9862,10 +9502,10 @@
           "kickoff": "2027-01-02T18:00:00Z",
           "timeConfirmed": true,
           "neutral": false,
-          "status": "scheduled",
-          "statusDetail": "1/2 - 1:00 PM EST",
-          "period": 0,
-          "clock": "0:00",
+          "status": "in_progress",
+          "statusDetail": "7:49 - 2nd",
+          "period": 2,
+          "clock": "7:49",
           "teams": {
             "home": {
               "id": "26",
@@ -9883,14 +9523,14 @@
             }
           },
           "scores": {
-            "home": null,
-            "away": null
+            "home": 4,
+            "away": 3
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/nhl/game/_/gameId/401893048/canadiens-panthers"
+            "url": "https://www.espn.com/nhl/game/_/gameId/401893048"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893047",
@@ -9931,7 +9571,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893047/oilers-red-wings"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893049",
@@ -9972,7 +9612,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893049/sabres-lightning"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893050",
@@ -10013,7 +9653,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893050/senators-capitals"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893051",
@@ -10054,7 +9694,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893051/predators-hurricanes"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893052",
@@ -10095,7 +9735,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893052/bruins-blue-jackets"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893053",
@@ -10136,7 +9776,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893053/blues-wild"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893054",
@@ -10177,7 +9817,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893054/flames-jets"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893055",
@@ -10218,7 +9858,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893055/maple-leafs-sharks"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893056",
@@ -10259,7 +9899,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893056/blackhawks-stars"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893057",
@@ -10300,7 +9940,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893057/devils-kings"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893058",
@@ -10341,7 +9981,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893058/canucks-mammoth"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893059",
@@ -10382,7 +10022,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893059/avalanche-golden-knights"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893060",
@@ -10423,7 +10063,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893060/islanders-kraken"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893061",
@@ -10464,7 +10104,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893061/oilers-penguins"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893062",
@@ -10505,7 +10145,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893062/blue-jackets-rangers"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893063",
@@ -10546,7 +10186,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893063/flames-blues"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893064",
@@ -10587,7 +10227,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893064/flyers-ducks"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893065",
@@ -10628,7 +10268,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893065/canucks-kraken"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893066",
@@ -10669,7 +10309,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893066/jets-sabres"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893067",
@@ -10710,7 +10350,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893067/blackhawks-canadiens"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893068",
@@ -10751,7 +10391,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893068/maple-leafs-capitals"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893069",
@@ -10792,7 +10432,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893069/red-wings-stars"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893070",
@@ -10833,7 +10473,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893070/golden-knights-avalanche"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893071",
@@ -10874,7 +10514,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893071/flyers-kings"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "NHL-401893072",
@@ -10915,7 +10555,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/nhl/game/_/gameId/401893072/devils-sharks"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         }
       ]
     },
@@ -10929,15 +10569,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2027-01-02T17:46:35Z",
+      "lastAttemptAt": "2027-01-02T19:37:25Z",
       "requestedWindow": {
         "from": "2027-01-02",
         "through": "2027-01-04",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2027-01-02T17:46:35Z",
-      "lastSuccessfulAt": "2027-01-02T17:46:35Z",
+      "checkedAt": "2027-01-02T19:37:25Z",
+      "lastSuccessfulAt": "2027-01-02T19:37:25Z",
       "error": null,
       "window": {
         "from": "2027-01-02",
@@ -10993,7 +10633,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401878728/manchester-united-brighton-hove-albion"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401879178",
@@ -11034,7 +10674,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879178/hull-city-sunderland"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401879179",
@@ -11075,7 +10715,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879179/fulham-nottingham-forest"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401879181",
@@ -11116,7 +10756,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879181/coventry-city-liverpool"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401879184",
@@ -11157,7 +10797,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879184/crystal-palace-brentford"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401879185",
@@ -11198,7 +10838,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879185/ipswich-town-arsenal"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401878729",
@@ -11211,10 +10851,10 @@
           "kickoff": "2027-01-02T17:30:00Z",
           "timeConfirmed": true,
           "neutral": null,
-          "status": "in_progress",
-          "statusDetail": "17'",
-          "period": 1,
-          "clock": "17'",
+          "status": "final",
+          "statusDetail": "FT",
+          "period": 2,
+          "clock": "90'+4'",
           "teams": {
             "home": {
               "id": "349",
@@ -11232,14 +10872,14 @@
             }
           },
           "scores": {
-            "home": 0,
-            "away": 0
+            "home": 1,
+            "away": 1
           },
           "source": {
             "name": "ESPN",
-            "url": "https://www.espn.com/soccer/match/_/gameId/401878729"
+            "url": "https://www.espn.com/soccer/match/_/gameId/401878729/aston-villa-afc-bournemouth"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401879183",
@@ -11280,7 +10920,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879183/newcastle-united-chelsea"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         },
         {
           "id": "EPL-401879180",
@@ -11321,7 +10961,7 @@
             "name": "ESPN",
             "url": "https://www.espn.com/soccer/match/_/gameId/401879180/tottenham-hotspur-manchester-city"
           },
-          "updatedAt": "2027-01-02T17:46:35Z"
+          "updatedAt": "2027-01-02T19:37:25Z"
         }
       ]
     },
@@ -11335,15 +10975,15 @@
         "picks": false
       },
       "coverageNote": "Schedules and scores only. Researched picks and forecasts are not yet available.",
-      "lastAttemptAt": "2027-01-02T17:46:35Z",
+      "lastAttemptAt": "2027-01-02T19:37:25Z",
       "requestedWindow": {
         "from": "2027-01-02",
         "through": "2027-01-04",
         "timeZone": "America/Indianapolis"
       },
       "status": "ok",
-      "checkedAt": "2027-01-02T17:46:35Z",
-      "lastSuccessfulAt": "2027-01-02T17:46:35Z",
+      "checkedAt": "2027-01-02T19:37:25Z",
+      "lastSuccessfulAt": "2027-01-02T19:37:25Z",
       "error": null,
       "window": {
         "from": "2027-01-02",
