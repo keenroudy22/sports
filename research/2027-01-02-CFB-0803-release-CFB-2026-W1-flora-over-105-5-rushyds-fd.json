@@ -1,0 +1,264 @@
+{
+  "league": "CFB",
+  "publishedAt": "2027-01-02T13:03:03Z",
+  "summary": "Released 1: Aiden Flora OVER 105.5 rushing yards -114 at FanDuel.",
+  "takeaways": [],
+  "props": [
+    {
+      "status": "active",
+      "favorite": false,
+      "modelLean": true,
+      "position": "RB",
+      "athleteId": "5219258",
+      "market": "rushYds",
+      "line": 105.5,
+      "direction": "over",
+      "gameIds": [
+        "CFB-401874395"
+      ],
+      "stingyReason": "LSU is without 14-TFL edge Princewill Umanmielen and 67-tackle safety Ty Benefield. Flora took 79% of Iowa State RB carries in its last two games.",
+      "book": "FanDuel",
+      "odds": -114,
+      "projection": 126.0,
+      "edge": "Price-checked chance 51.6% against the exact two-sided price; 53.3% needed at -114: -1.7 percentage points.",
+      "cutoff": "OVER 105.5 at -114 or better; off the card at 106+, or at -115 or worse at 105.5.",
+      "modelVersion": "v2.1",
+      "snapshotAt": "2027-01-02T08:55:02Z",
+      "quotedAt": "2027-01-02T12:13:30Z",
+      "quoteType": "capture",
+      "quoteNote": "FanDuel's number and price from the 7:13 AM ET capture across 1 book; FanDuel is the only book with this market so far.",
+      "expiresAt": "2027-01-02T15:02:42Z",
+      "selectionPolicy": "2026-10-19-1u-2u",
+      "lane": "best_bet",
+      "riskUnits": 2,
+      "stakingPolicy": "2026-10-29-one-two-unit-shared-cap",
+      "probabilityAtPublication": {
+        "rawChance": 0.577,
+        "chance": 0.516,
+        "calibrated": true,
+        "calibration": 0.21,
+        "calibrationN": 5917,
+        "push": 0.0,
+        "breakEven": 0.533,
+        "edgePoints": -1.7,
+        "evPerUnit": -0.031,
+        "snapshotAt": "2027-01-02T08:55:02Z",
+        "probabilitySpec": "902d2b5f3b79d0bcdfca8401711233991c74efac4645fc0dda8005bc4af50b9f",
+        "evaluatedAt": "2027-01-02T13:02:42Z",
+        "fairChance": 0.5,
+        "anchoredChance": 0.516,
+        "gap": 1.6,
+        "calibrationFamily": "CFB/prop",
+        "calibrationMethod": "neutral-centered-held-out"
+      },
+      "matchup": "Iowa State Cyclones at LSU Tigers",
+      "title": "Aiden Flora OVER 105.5 rushing yards",
+      "id": "CFB-2026-W1-flora-over-105-5-rushyds-fd",
+      "confidence": 2,
+      "sources": [
+        "https://www.espn.com/college-football/game/_/gameId/401874395",
+        "https://cyclones.com/news/2026/12/28/football-liberty-bowl-primer-iowa-state-vs-lsu",
+        "https://www.cfbstats.com/2026/player/311/50303320/rushing/gamelog.html",
+        "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+        "https://www.audacy.com/wwl/local-sports/lsu/lsu-five-things-liberty-bowl"
+      ],
+      "selectionMethod": "sourced-football-prop-v1",
+      "sourceReview": {
+        "reviewer": "kookn-desk",
+        "reviewedAt": "2027-01-02T13:00:47Z",
+        "why": "I like Aiden Flora with 79% of Iowa State’s RB carries in his last two games. LSU is missing Princewill Umanmielen and his 14 tackles for loss.",
+        "risk": "Starting center Braden Smith is out and an early LSU lead can take away Flora's carries.",
+        "role": "Iowa State's lead back logged double-digit carries in 11 games, with 21 to 29 carries in each of the last five.",
+        "case": [
+          "LSU safety Ty Benefield, who made 67 tackles, is also sitting out the bowl.",
+          "Flora carried 23 times for 171 yards even in a 31-point loss at UCF.",
+          "Flora cleared 105.5 in 7 of his 11 games with double-digit carries."
+        ],
+        "beats": "If LSU leads early, Flora could lose carries behind a line missing 767-snap starter Braden Smith.",
+        "sources": [
+          {
+            "kind": "team",
+            "url": "https://cyclones.com/news/2026/12/28/football-liberty-bowl-primer-iowa-state-vs-lsu",
+            "fact": "Flora ended the season with five consecutive 170-yard rushing games.",
+            "checkedAt": "2027-01-02T13:00:47Z"
+          },
+          {
+            "kind": "game-log",
+            "url": "https://www.cfbstats.com/2026/player/311/50303320/rushing/gamelog.html",
+            "fact": "Flora logged double-digit carries in 11 games, exceeded 105.5 yards in 7 of those games and ran for 171 yards on 23 carries in a 31-point loss at UCF.",
+            "checkedAt": "2027-01-02T13:00:47Z"
+          },
+          {
+            "kind": "availability",
+            "url": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "fact": "LSU end Princewill Umanmielen had 14 tackles for loss and safety Ty Benefield had 67 tackles. Iowa State center Braden Smith had 767 snaps before entering the transfer portal.",
+            "checkedAt": "2027-01-02T13:00:47Z"
+          },
+          {
+            "kind": "availability",
+            "url": "https://www.audacy.com/wwl/local-sports/lsu/lsu-five-things-liberty-bowl",
+            "fact": "Umanmielen and Benefield will sit out. TJ Dottery remains uncertain and this case assumes he plays.",
+            "checkedAt": "2027-01-02T13:00:47Z"
+          }
+        ],
+        "method": "sourced-football-prop-v1"
+      },
+      "dailyChef": true,
+      "why": "I like Aiden Flora with 79% of Iowa State’s RB carries in his last two games. LSU is missing Princewill Umanmielen and his 14 tackles for loss.",
+      "risk": "Starting center Braden Smith is out and an early LSU lead can take away Flora's carries.",
+      "dossier": {
+        "reasons": [
+          {
+            "text": "I like Aiden Flora with 79% of Iowa State’s RB carries in his last two games. LSU is missing Princewill Umanmielen and his 14 tackles for loss.",
+            "numbers": {},
+            "source": "Game box scores or verified report",
+            "time": "2027-01-02T13:02:42Z"
+          },
+          {
+            "text": "Book says 105.5. I say 126.",
+            "numbers": {
+              "projection": 126.0,
+              "line": 105.5
+            },
+            "source": "Kook'n projection",
+            "time": "2027-01-02T08:55:02Z"
+          },
+          {
+            "text": "5 of his last 5 games finished over 105.5 rushing yards.",
+            "numbers": {
+              "values": [
+                221,
+                182,
+                216,
+                171,
+                208
+              ],
+              "hits": 5,
+              "games": 5,
+              "line": 105.5
+            },
+            "source": "ESPN box scores",
+            "time": "2026-11-28T19:00Z"
+          }
+        ],
+        "risks": [
+          {
+            "text": "Starting center Braden Smith is out and an early LSU lead can take away Flora's carries.",
+            "numbers": {},
+            "source": "Published risk note",
+            "time": "2027-01-02T13:02:42Z"
+          }
+        ],
+        "reports": [
+          {
+            "text": "LSU end Princewill Umanmielen had 14 tackles for loss and safety Ty Benefield had 67 tackles. Iowa State center Braden Smith had 767 snaps before entering the transfer portal.",
+            "numbers": {},
+            "source": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "time": "2027-01-02T13:00:47Z"
+          },
+          {
+            "text": "Umanmielen and Benefield will sit out. TJ Dottery remains uncertain and this case assumes he plays.",
+            "numbers": {},
+            "source": "https://www.audacy.com/wwl/local-sports/lsu/lsu-five-things-liberty-bowl",
+            "time": "2027-01-02T13:00:47Z"
+          }
+        ],
+        "weather": null,
+        "line": {
+          "books": {
+            "DraftKings": {
+              "open": null,
+              "firstCaptured": {
+                "line": 119.5,
+                "price": -103,
+                "time": "2027-01-02T12:13:30Z"
+              },
+              "now": {
+                "line": 119.5,
+                "price": -103,
+                "time": "2027-01-02T12:13:30Z"
+              }
+            },
+            "FanDuel": {
+              "open": null,
+              "firstCaptured": {
+                "line": 105.5,
+                "price": -114,
+                "time": "2027-01-02T12:13:30Z"
+              },
+              "now": {
+                "line": 105.5,
+                "price": -114,
+                "time": "2027-01-02T12:13:30Z"
+              }
+            }
+          },
+          "best": {
+            "book": "FanDuel",
+            "line": 105.5,
+            "price": -114,
+            "time": "2027-01-02T12:13:30Z"
+          }
+        },
+        "ours": {
+          "projection": 126.0,
+          "line": 105.5,
+          "market": "rushYds",
+          "text": "I like Aiden Flora with 79% of Iowa State’s RB carries in his last two games. LSU is missing Princewill Umanmielen and his 14 tackles for loss.",
+          "snapshotAt": "2027-01-02T08:55:02Z"
+        },
+        "history": null,
+        "sources": [
+          {
+            "label": "team",
+            "url": "https://cyclones.com/news/2026/12/28/football-liberty-bowl-primer-iowa-state-vs-lsu",
+            "time": "2027-01-02T13:00:47Z"
+          },
+          {
+            "label": "game-log",
+            "url": "https://www.cfbstats.com/2026/player/311/50303320/rushing/gamelog.html",
+            "time": "2027-01-02T13:00:47Z"
+          },
+          {
+            "label": "availability",
+            "url": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "time": "2027-01-02T13:00:47Z"
+          },
+          {
+            "label": "availability",
+            "url": "https://www.audacy.com/wwl/local-sports/lsu/lsu-five-things-liberty-bowl",
+            "time": "2027-01-02T13:00:47Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.espn.com/college-football/game/_/gameId/401874395",
+            "time": "2027-01-02T13:02:42Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://cyclones.com/news/2026/12/28/football-liberty-bowl-primer-iowa-state-vs-lsu",
+            "time": "2027-01-02T13:02:42Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.cfbstats.com/2026/player/311/50303320/rushing/gamelog.html",
+            "time": "2027-01-02T13:02:42Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.covers.com/ncaaf/bowl-game-opt-out-tracker",
+            "time": "2027-01-02T13:02:42Z"
+          },
+          {
+            "label": "Published source",
+            "url": "https://www.audacy.com/wwl/local-sports/lsu/lsu-five-things-liberty-bowl",
+            "time": "2027-01-02T13:02:42Z"
+          }
+        ],
+        "partial": false
+      },
+      "jurisdictionVerified": true,
+      "publishedAt": "2027-01-02T13:03:03Z"
+    }
+  ]
+}
