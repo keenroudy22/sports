@@ -45338,7 +45338,7 @@
    "tweetId": "2136430886136463745",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2027-01-01T01:01:18Z",
+    "checkedAt": "2027-01-02T01:01:24Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b2e2f8220526577bb450e97",
     "postUrl": "https://x.com/1753110091912413184/status/2136430886136463745",
@@ -45357,10 +45357,11 @@
      }
     ]
    },
-   "metricsAttemptAt": "2027-01-01T01:01:18Z",
+   "metricsAttemptAt": "2027-01-02T01:01:24Z",
    "metricsAttempts": [
     "2026-12-26T13:38:00Z",
-    "2027-01-01T01:01:18Z"
+    "2027-01-01T01:01:18Z",
+    "2027-01-02T01:01:24Z"
    ],
    "metricsHistory": [
     {
@@ -45390,6 +45391,20 @@
      },
      "providerUpdatedAt": "2026-12-31T11:41:12.092Z",
      "followup": true
+    },
+    {
+     "at": "2027-01-02T01:01:24Z",
+     "checkpointHours": 168,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0,
+      "reposts": 0,
+      "impressions": 40,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2027-01-01T10:41:22.153Z",
+     "followup": true
     }
    ],
    "metrics": {
@@ -45400,9 +45415,10 @@
     "impressions": 40,
     "clicks": 0
    },
-   "metricsAt": "2027-01-01T01:01:18Z",
+   "metricsAt": "2027-01-02T01:01:24Z",
    "metricsRefreshAttempts": [
-    "2027-01-01T01:01:18Z"
+    "2027-01-01T01:01:18Z",
+    "2027-01-02T01:01:24Z"
    ]
   },
   {
@@ -45444,7 +45460,7 @@
    "tweetId": "2136437556334022880",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2027-01-01T01:01:18Z",
+    "checkedAt": "2027-01-02T01:01:24Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b2e5fb06a8dfd2bf7c353ad",
     "postUrl": "https://x.com/1753110091912413184/status/2136437556334022880",
@@ -45455,10 +45471,11 @@
      }
     ]
    },
-   "metricsAttemptAt": "2027-01-01T01:01:18Z",
+   "metricsAttemptAt": "2027-01-02T01:01:24Z",
    "metricsAttempts": [
     "2026-12-26T13:38:00Z",
-    "2027-01-01T01:01:18Z"
+    "2027-01-01T01:01:18Z",
+    "2027-01-02T01:01:24Z"
    ],
    "metricsHistory": [
     {
@@ -45488,19 +45505,34 @@
      },
      "providerUpdatedAt": "2026-12-31T11:41:12.092Z",
      "followup": true
+    },
+    {
+     "at": "2027-01-02T01:01:24Z",
+     "checkpointHours": 168,
+     "metrics": {
+      "reactions": 0,
+      "comments": 2,
+      "engagementRate": 1.92,
+      "reposts": 0,
+      "impressions": 208,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2027-01-01T10:41:22.153Z",
+     "followup": true
     }
    ],
    "metrics": {
     "reactions": 0,
     "comments": 2,
-    "engagementRate": 1.93,
+    "engagementRate": 1.92,
     "reposts": 0,
-    "impressions": 207,
+    "impressions": 208,
     "clicks": 0
    },
-   "metricsAt": "2027-01-01T01:01:18Z",
+   "metricsAt": "2027-01-02T01:01:24Z",
    "metricsRefreshAttempts": [
-    "2027-01-01T01:01:18Z"
+    "2027-01-01T01:01:18Z",
+    "2027-01-02T01:01:24Z"
    ]
   },
   {
@@ -45623,7 +45655,7 @@
    "tweetId": "2136459511690842558",
    "mediaReceipt": {
     "state": "attached",
-    "checkedAt": "2026-12-26T15:01:22Z",
+    "checkedAt": "2027-01-02T01:01:24Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b2e745c9150bd720a42c812",
     "postUrl": "https://x.com/1753110091912413184/status/2136459511690842558",
@@ -45634,9 +45666,10 @@
      }
     ]
    },
-   "metricsAttemptAt": "2026-12-26T15:01:22Z",
+   "metricsAttemptAt": "2027-01-02T01:01:24Z",
    "metricsAttempts": [
-    "2026-12-26T15:01:22Z"
+    "2026-12-26T15:01:22Z",
+    "2027-01-02T01:01:24Z"
    ],
    "metricsHistory": [
     {
@@ -45652,17 +45685,34 @@
      },
      "providerUpdatedAt": "2026-12-25T17:40:12.082Z",
      "followup": false
+    },
+    {
+     "at": "2027-01-02T01:01:24Z",
+     "checkpointHours": 168,
+     "metrics": {
+      "reactions": 0,
+      "comments": 1,
+      "engagementRate": 2.74,
+      "reposts": 0,
+      "impressions": 73,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2027-01-01T10:41:22.153Z",
+     "followup": true
     }
    ],
    "metrics": {
     "reactions": 0,
     "comments": 1,
-    "engagementRate": 3.57,
+    "engagementRate": 2.74,
     "reposts": 0,
-    "impressions": 56,
+    "impressions": 73,
     "clicks": 0
    },
-   "metricsAt": "2026-12-26T15:01:22Z"
+   "metricsAt": "2027-01-02T01:01:24Z",
+   "metricsRefreshAttempts": [
+    "2027-01-02T01:01:24Z"
+   ]
   },
   {
    "id": "same-day:2026-12-25-leg1",
@@ -45685,7 +45735,7 @@
    "tweetId": "2136476058123645299",
    "mediaReceipt": {
     "state": "missing",
-    "checkedAt": "2026-12-26T15:01:22Z",
+    "checkedAt": "2027-01-02T01:01:24Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b2e834c3b7750b7ea964901",
     "postUrl": "https://x.com/1753110091912413184/status/2136476058123645299",
@@ -45695,9 +45745,10 @@
     "checkedAt": "2026-12-25T14:57:22Z",
     "state": "already-public"
    },
-   "metricsAttemptAt": "2026-12-26T15:01:22Z",
+   "metricsAttemptAt": "2027-01-02T01:01:24Z",
    "metricsAttempts": [
-    "2026-12-26T15:01:22Z"
+    "2026-12-26T15:01:22Z",
+    "2027-01-02T01:01:24Z"
    ],
    "metricsHistory": [
     {
@@ -45713,6 +45764,20 @@
      },
      "providerUpdatedAt": "2026-12-25T17:40:12.082Z",
      "followup": false
+    },
+    {
+     "at": "2027-01-02T01:01:24Z",
+     "checkpointHours": 168,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0,
+      "reposts": 0,
+      "impressions": 122,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2027-01-01T10:41:22.153Z",
+     "followup": true
     }
    ],
    "metrics": {
@@ -45720,10 +45785,13 @@
     "comments": 0,
     "engagementRate": 0,
     "reposts": 0,
-    "impressions": 101,
+    "impressions": 122,
     "clicks": 0
    },
-   "metricsAt": "2026-12-26T15:01:22Z"
+   "metricsAt": "2027-01-02T01:01:24Z",
+   "metricsRefreshAttempts": [
+    "2027-01-02T01:01:24Z"
+   ]
   },
   {
    "id": "NBA-reviewed-401909100-4278073-pts-under-dk",
@@ -45778,9 +45846,10 @@
      }
     ]
    },
-   "metricsAttemptAt": "2026-12-27T01:01:35Z",
+   "metricsAttemptAt": "2027-01-02T01:01:24Z",
    "metricsAttempts": [
-    "2026-12-27T01:01:35Z"
+    "2026-12-27T01:01:35Z",
+    "2027-01-02T01:01:24Z"
    ],
    "metricsHistory": [
     {
@@ -45806,7 +45875,10 @@
     "impressions": 889,
     "clicks": 0
    },
-   "metricsAt": "2026-12-27T01:01:35Z"
+   "metricsAt": "2026-12-27T01:01:35Z",
+   "metricsRefreshAttempts": [
+    "2027-01-02T01:01:24Z"
+   ]
   },
   {
    "id": "xmas-td-scorers:2026-12-25",
@@ -48385,7 +48457,7 @@
    "tweetId": "2138796282986504646",
    "mediaReceipt": {
     "state": "missing",
-    "checkedAt": "2027-01-01T00:36:38Z",
+    "checkedAt": "2027-01-02T01:01:24Z",
     "source": "Buffer Sent API",
     "bufferPostId": "6b36f42157624d7ef779d7c2",
     "postUrl": "https://x.com/1753110091912413184/status/2138796282986504646",
@@ -48394,7 +48466,36 @@
    "socialStyleAudit": {
     "checkedAt": "2027-01-01T00:36:38Z",
     "state": "already-public"
-   }
+   },
+   "metricsAttemptAt": "2027-01-02T01:01:24Z",
+   "metricsAttempts": [
+    "2027-01-02T01:01:24Z"
+   ],
+   "metricsHistory": [
+    {
+     "at": "2027-01-02T01:01:24Z",
+     "checkpointHours": 24,
+     "metrics": {
+      "reactions": 0,
+      "comments": 0,
+      "engagementRate": 0,
+      "reposts": 0,
+      "impressions": 119,
+      "clicks": 0
+     },
+     "providerUpdatedAt": "2027-01-01T10:41:22.152Z",
+     "followup": false
+    }
+   ],
+   "metrics": {
+    "reactions": 0,
+    "comments": 0,
+    "engagementRate": 0,
+    "reposts": 0,
+    "impressions": 119,
+    "clicks": 0
+   },
+   "metricsAt": "2027-01-02T01:01:24Z"
   },
   {
    "id": "receipt:day:2026-12-31",
