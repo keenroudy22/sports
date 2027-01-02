@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2027-01-02T12:16:31Z",
+  "updatedAt": "2027-01-02T15:09:46Z",
   "status": "ok",
   "coverage": "Observed NFL/CFB player markets from saved research and dated public references. Not an exhaustive sportsbook menu. Rebuilding does not refresh quote times or create recommendations.",
   "freshnessPolicy": "Direct observed prices expire after at most 60 minutes or a sooner supplied expiry; all article/comparison prices require independent sportsbook recheck.",
   "counts": {
-    "lines": 227,
+    "lines": 229,
     "current": 0,
-    "references": 0
+    "references": 2
   },
   "lines": [
     {
@@ -13302,6 +13302,132 @@
           "source": "https://www.espn.com/college-football/game/_/gameId/401915453",
           "marketWindow": "Full game",
           "cutoff": "OVER 88.5 at -114 or better; off the card at 89+, or at -115 or worse at 88.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401874432",
+      "player": "John Mateer",
+      "athleteId": null,
+      "position": "QB",
+      "reportId": "CFB-2026-W1-mateer-over-39-5-rushyds-fd",
+      "identityVerified": false,
+      "direction": "OVER",
+      "line": 39.5,
+      "market": "rushing yards",
+      "book": "FanDuel",
+      "odds": -114,
+      "observedAt": "2027-01-02T11:46:07Z",
+      "expiresAt": "2027-01-02T14:04:18Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401874432",
+      "marketWindow": "Full game",
+      "cutoff": "OVER 39.5 at -114 or better; off the card at 40+, or at -115 or worse at 39.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2027-01-02T11:46:07Z",
+      "kickoff": "2027-01-02T17:00Z",
+      "status": "reference",
+      "quoteStatus": "reference",
+      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "builderEligible": false,
+      "title": "John Mateer OVER 39.5 rushing yards",
+      "id": "line-55db5eb6202773fea098",
+      "observations": [
+        {
+          "line": 39.5,
+          "odds": -114,
+          "observedAt": "2027-01-02T11:46:07Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874432",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401874432",
+          "player": "John Mateer",
+          "athleteId": null,
+          "position": "QB",
+          "reportId": "CFB-2026-W1-mateer-over-39-5-rushyds-fd",
+          "identityVerified": false,
+          "direction": "OVER",
+          "line": 39.5,
+          "market": "rushing yards",
+          "book": "FanDuel",
+          "odds": -114,
+          "observedAt": "2027-01-02T11:46:07Z",
+          "expiresAt": "2027-01-02T14:04:18Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874432",
+          "marketWindow": "Full game",
+          "cutoff": "OVER 39.5 at -114 or better; off the card at 40+, or at -115 or worse at 39.5.",
+          "quoteType": "source reference"
+        }
+      ]
+    },
+    {
+      "league": "CFB",
+      "gameId": "CFB-401874395",
+      "player": "Aiden Flora",
+      "athleteId": "5219258",
+      "position": "RB",
+      "reportId": "CFB-2026-W1-flora-over-105-5-rushyds-fd",
+      "identityVerified": true,
+      "direction": "OVER",
+      "line": 105.5,
+      "market": "rushing yards",
+      "book": "FanDuel",
+      "odds": -114,
+      "observedAt": "2027-01-02T12:13:30Z",
+      "expiresAt": "2027-01-02T15:02:42Z",
+      "source": "https://www.espn.com/college-football/game/_/gameId/401874395",
+      "marketWindow": "Full game",
+      "cutoff": "OVER 105.5 at -114 or better; off the card at 106+, or at -115 or worse at 105.5.",
+      "quoteType": "source reference",
+      "checkedAt": "2027-01-02T12:13:30Z",
+      "kickoff": "2027-01-03T00:50Z",
+      "status": "reference",
+      "quoteStatus": "reference",
+      "reason": "Public article or comparison quote; verify the exact market in your sportsbook.",
+      "builderEligible": false,
+      "title": "Aiden Flora OVER 105.5 rushing yards",
+      "id": "line-5436b3afb26b00e81f0f",
+      "observations": [
+        {
+          "line": 105.5,
+          "odds": -114,
+          "observedAt": "2027-01-02T12:13:30Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874395",
+          "quoteType": "source reference",
+          "sourceDate": null,
+          "sourcePart": null,
+          "sourceTimeNote": null
+        }
+      ],
+      "observationCount": 1,
+      "originalRecommendations": [
+        {
+          "league": "CFB",
+          "gameId": "CFB-401874395",
+          "player": "Aiden Flora",
+          "athleteId": "5219258",
+          "position": "RB",
+          "reportId": "CFB-2026-W1-flora-over-105-5-rushyds-fd",
+          "identityVerified": true,
+          "direction": "OVER",
+          "line": 105.5,
+          "market": "rushing yards",
+          "book": "FanDuel",
+          "odds": -114,
+          "observedAt": "2027-01-02T12:13:30Z",
+          "expiresAt": "2027-01-02T15:02:42Z",
+          "source": "https://www.espn.com/college-football/game/_/gameId/401874395",
+          "marketWindow": "Full game",
+          "cutoff": "OVER 105.5 at -114 or better; off the card at 106+, or at -115 or worse at 105.5.",
           "quoteType": "source reference"
         }
       ]
